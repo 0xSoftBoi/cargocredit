@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import TrancheStack from '../graphics/TrancheStack'
+import { ArtPlanes } from '../graphics/art'
 
 const terms: [string, string][] = [
   ['Instrument', 'Cargo Note 001, a CHF-denominated ledger-based security under the Swiss DLT Act (CO art. 973d ff.), issued as an ERC-3643 token on Ethereum'],
@@ -36,12 +37,17 @@ export default function Investors() {
     <main>
       <section className="section" style={{ paddingBottom: 40 }}>
         <div className="bg-grid" />
+        <div className="wrap split" style={{ position: 'relative' }}>
+          <div>
+            <div className="eyebrow">First issuance</div>
+            <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Small on purpose. The point is a <em>clean record.</em></h1>
+            <p className="lede" style={{ marginTop: 22 }}>
+              One Interasia cargo of biofuel, Ulaanbaatar to Busan via Tianjin. A CHF 64,000 note subscribed in ZCHF against US$100,000 of cargo, founder junior beneath, five signed attestations before drawdown, repaid from the Korean offtaker's LC. Every signature, every payment and the waterfall published. Series one and the open protocol are raised off that record.
+            </p>
+          </div>
+          <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)' }}><ArtPlanes /></div>
+        </div>
         <div className="wrap" style={{ position: 'relative' }}>
-          <div className="eyebrow">First issuance</div>
-          <h1 className="h-display" style={{ fontSize: 'clamp(40px, 6vw, 72px)' }}>US$100,000 of biofuel. Small on purpose. The point is a <em>clean record.</em></h1>
-          <p className="lede" style={{ marginTop: 22 }}>
-            One Interasia cargo, Ulaanbaatar to Busan via Tianjin. A CHF 64,000 note subscribed in ZCHF, founder junior beneath, five signed attestations before drawdown, repaid from the Korean offtaker's LC. Every signature, every payment and the waterfall published. Series one and the open protocol are raised off that record.
-          </p>
           <div className="grid cols-3" style={{ marginTop: 36 }}>
             <div className="stat"><div className="num" style={{ color: 'var(--chf)' }}>CHF 51.2k</div><div className="lbl">senior in ZCHF, 90 days, lead rate + 9.5%</div></div>
             <div className="stat"><div className="num" style={{ color: 'var(--amber)' }}>20%</div><div className="lbl">founder junior first-loss beneath the senior, absorbs FX and credit first</div></div>

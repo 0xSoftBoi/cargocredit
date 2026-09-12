@@ -4,6 +4,7 @@ import type { Address, Hex } from 'viem'
 import { DOCS, DOMAIN, advance, attest, cargoId, makeAttestor, noteMath, short, verify, type Attestation, type Attestor, type Role } from '../lib/issuance'
 import { LienBook, commitment, randomSalt } from '../lib/lien'
 import { fmt, fmtM } from '../lib/frankencoin'
+import { ArtGrid } from '../graphics/art'
 
 const ROLES: { role: Role; label: string }[] = [
   { role: 'inspector', label: 'SGS Tianjin' },
@@ -96,16 +97,19 @@ export default function Desk() {
     <main>
       <section className="section tight" style={{ paddingBottom: 24 }}>
         <div className="bg-grid" />
-        <div className="wrap" style={{ position: 'relative' }}>
-          <div className="eyebrow">Issuance desk</div>
-          <h1 className="h1">Issue a note against one cargo.</h1>
-          <p className="lede" style={{ marginTop: 14 }}>
-            Every party that issues a document signs its hash as EIP-712 typed data. The protocol verifies the signature, checks the signer is registered for that role, and only then lets the document count toward the advance. Keys here are generated in your browser and labelled SIMULATED; nothing leaves this page.
-          </p>
-          <div className="btn-row" style={{ marginTop: 18 }}>
-            <span className="pill amber"><span className="dot" />attestor keys: SIMULATED (production: attestor wallets / HSMs)</span>
-            <span className="pill"><span className="dot" />cargo {short(cargo)}</span>
+        <div className="wrap split" style={{ position: 'relative', gap: 'clamp(24px, 4vw, 56px)' }}>
+          <div>
+            <div className="eyebrow">Issuance desk</div>
+            <h1 className="h1">Issue a note against <em style={{ fontStyle: 'italic', color: 'var(--lime)' }}>one cargo.</em></h1>
+            <p className="lede" style={{ marginTop: 14 }}>
+              Every party that issues a document signs its hash as EIP-712 typed data. The protocol verifies the signature, checks the signer is registered for that role, and only then lets the document count toward the advance. Keys here are generated in your browser and labelled SIMULATED; nothing leaves this page.
+            </p>
+            <div className="btn-row" style={{ marginTop: 18 }}>
+              <span className="pill amber"><span className="dot" />attestor keys: SIMULATED (production: attestor wallets / HSMs)</span>
+              <span className="pill"><span className="dot" />cargo {short(cargo)}</span>
+            </div>
           </div>
+          <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)', maxHeight: 300 }}><ArtGrid /></div>
         </div>
       </section>
 

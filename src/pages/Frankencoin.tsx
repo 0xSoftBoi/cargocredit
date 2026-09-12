@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import FrankencoinFlow from '../graphics/FrankencoinFlow'
+import { ArtFlow } from '../graphics/art'
 import { ADDR, RPC, connectWallet, fmt, fmtM, readStats, type Stats, type Wallet } from '../lib/frankencoin'
 
 export default function Frankencoin() {
@@ -27,17 +28,20 @@ export default function Frankencoin() {
       <section className="section" style={{ paddingBottom: 40 }}>
         <div className="bg-grid" />
         <div className="glow" style={{ width: 520, height: 380, background: '#ff4d6d', top: -180, right: -80, opacity: 0.18 }} />
-        <div className="wrap" style={{ position: 'relative' }}>
-          <div className="eyebrow chf">Cargo notes on Frankencoin</div>
-          <h1 className="h-display" style={{ fontSize: 'clamp(40px, 6vw, 72px)' }}>Issued in francs. Subscribed in <em style={{ color: 'var(--chf)' }}>ZCHF.</em></h1>
-          <p className="lede" style={{ marginTop: 22 }}>
-            Every cargo note on the protocol is a CHF ledger-based security under the Swiss DLT Act, subscribed, serviced and repaid in ZCHF, Frankencoin's over-collateralised, oracle-free franc. The first one is CHF 64,000 against US$100,000 of Interasia's biofuel. The coupon is quoted as a spread over the Frankencoin savings lead rate. Noteholders are KYC-verified wallets; the note is an ERC-3643 token with transfers restricted to verified holders. Nothing about the note's closed-end structure changes.
-          </p>
-          <div className="btn-row" style={{ marginTop: 26 }}>
-            <a href="#calculator" className="btn chf">Note calculator</a>
-            <a href="#live" className="btn">Live mainnet reads</a>
-            <a className="btn ghost" href="https://docs.frankencoin.com" target="_blank" rel="noreferrer">docs.frankencoin.com ↗</a>
+        <div className="wrap split" style={{ position: 'relative' }}>
+          <div>
+            <div className="eyebrow chf">Cargo notes on Frankencoin</div>
+            <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Issued in francs. Subscribed in <em style={{ color: 'var(--chf)' }}>ZCHF.</em></h1>
+            <p className="lede" style={{ marginTop: 22 }}>
+              Every cargo note is a CHF ledger-based security under the Swiss DLT Act, subscribed, serviced and repaid in ZCHF, Frankencoin's over-collateralised, oracle-free franc. The first is CHF 64,000 against US$100,000 of Interasia's biofuel, priced as a spread over the Frankencoin savings lead rate. Holders are KYC-verified wallets; the note is ERC-3643 with transfers restricted to verified holders.
+            </p>
+            <div className="btn-row" style={{ marginTop: 26 }}>
+              <a href="#calculator" className="btn chf">Note calculator</a>
+              <a href="#live" className="btn">Live mainnet reads</a>
+              <a className="btn ghost" href="https://docs.frankencoin.com" target="_blank" rel="noreferrer">docs.frankencoin.com</a>
+            </div>
           </div>
+          <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)' }}><ArtFlow /></div>
         </div>
       </section>
 

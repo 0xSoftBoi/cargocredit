@@ -46,21 +46,26 @@ export function ArtGrid({ accent = 'var(--lime)' }: { accent?: string }) {
 
 /** Bundled sweeping curves converging into one bright channel, meeting a single wave: ZCHF in, dollars out, ZCHF back. */
 export function ArtFlow({ accent = 'var(--violet)' }: { accent?: string }) {
-  const lines = Array.from({ length: 48 }, (_, i) => i)
+  // three bands of stacked S-curves; the middle band is bright and reaches furthest right, meeting a single wave.
+  const band = (cy: number, n: number, bright: boolean, reach: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const t = i / (n - 1)
+      const y0 = cy - 44 + t * 88
+      const x1 = 40 + t * 18
+      const yEnd = cy - 60 + t * 120
+      const o = bright ? 0.35 + Math.sin(t * Math.PI) * 0.6 : 0.1 + Math.sin(t * Math.PI) * 0.22
+      return <path key={`${cy}-${i}`} d={`M${x1} ${y0} C ${x1 + 90} ${y0}, ${reach - 140} ${yEnd}, ${reach} ${yEnd}`} fill="none" stroke="#fff" strokeOpacity={o} strokeWidth={bright ? 1 : 0.8} />
+    })
   return (
-    <svg className="gfx" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Bundled curves converging into one bright channel">
+    <svg className="gfx" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Three bands of bundled curves; the bright middle band meets a single accent wave">
       <rect width={W} height={H} fill="#1b1b1b" />
-      {lines.map((i) => {
-        const y = 90 + i * 6.2
-        const bright = i > 16 && i < 32
-        const o = bright ? 0.55 + ((i - 16) / 16) * 0.4 : 0.12 + (i / 48) * 0.25
-        const x2 = bright ? 440 : 330 + (i % 3) * 20
-        return (
-          <path key={i} d={`M0 ${y} C 120 ${y}, 160 ${y - 20 + (i % 5) * 8}, 240 ${y} S ${x2 - 60} ${y + 4}, ${x2} ${y}`} fill="none" stroke="#fff" strokeOpacity={o} strokeWidth="0.9" />
-        )
-      })}
-      <path d="M540 120 c 40 0, 40 60, 80 60 s 40 60, 80 60 s -40 60, -80 60 s -40 60, -80 60" fill="none" stroke={accent} strokeOpacity="0.95" strokeWidth="1.6" />
-      <path d="M520 150 c 40 0, 40 50, 80 50 s 40 50, 80 50 s -40 50, -80 50 s -40 50, -80 50" fill="none" stroke="#fff" strokeOpacity="0.3" strokeWidth="1" />
+      {band(120, 26, false, 380)}
+      {band(240, 34, true, 450)}
+      {band(360, 26, false, 380)}
+      {/* the single wave the bright band meets */}
+      <path d="M520 130 c 44 0, 44 55, 88 55 s 44 55, 88 55 s -44 55, -88 55 s -44 55, -88 55" fill="none" stroke={accent} strokeOpacity="0.95" strokeWidth="1.6" />
+      <path d="M500 158 c 44 0, 44 41, 88 41 s 44 41, 88 41 s -44 41, -88 41 s -44 41, -88 41" fill="none" stroke="#fff" strokeOpacity="0.28" strokeWidth="1" />
+      <path d="M540 102 c 44 0, 44 69, 88 69 s 44 69, 88 69 s -44 69, -88 69 s -44 69, -88 69" fill="none" stroke="#fff" strokeOpacity="0.16" strokeWidth="0.9" />
     </svg>
   )
 }
