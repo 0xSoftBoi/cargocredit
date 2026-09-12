@@ -1,8 +1,13 @@
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import TrancheStack from '../graphics/TrancheStack'
-import { ArtPlanes } from '../graphics/art'
 import InvestorGate from '../components/InvestorGate'
+import DealCard from '../components/DealCard'
+import NoteFacts from '../components/NoteFacts'
+import MarketContext from '../components/MarketContext'
+import TrackRecord from '../components/TrackRecord'
+import Documents from '../components/Documents'
+import Disclaimer from '../components/Disclaimer'
 
 const terms: [string, string][] = [
   ['Instrument', 'Cargo Note 001, a CHF-denominated ledger-based security under the Swiss DLT Act (CO art. 973d ff.), issued as an ERC-3643 token on Ethereum'],
@@ -33,45 +38,75 @@ const risks: [string, string, string][] = [
   ['Smart-contract risk', 'med', 'minimal contracts: registry, note, escrow, waterfall; audited before series one; no upgradeable proxies holding funds'],
 ]
 
+const steps: [string, string][] = [
+  ['Self-certify', 'Confirm your jurisdiction and investor category. Retail and unverified US persons are not admitted.'],
+  ['KYC the wallet', 'Identity, source of funds and sanctions screening by a licensed provider; the wallet is whitelisted on the ERC-3643 note.'],
+  ['Read the documents', 'Term sheet, information memorandum, subscription agreement. Counsel-reviewed definitive versions replace the drafts below.'],
+  ['Subscribe in ZCHF', 'Subscribe at par through the issuance desk once five attestations are signed. Allocation closes on the fifth signature.'],
+  ['Paid at maturity', 'The Korean offtaker\'s LC pays the SPV; collections convert to ZCHF; the waterfall pays senior, then junior, on-chain.'],
+]
+
 export default function Investors() {
   return (
     <main>
       <InvestorGate>
       <section className="section" style={{ paddingBottom: 40 }}>
         <div className="bg-grid" />
-        <div className="wrap split" style={{ position: 'relative' }}>
+        <div className="wrap split top" style={{ position: 'relative' }}>
           <div>
-            <div className="eyebrow">First issuance</div>
+            <div className="eyebrow">For investors · first issuance</div>
             <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Small on purpose. The point is a <em>clean record.</em></h1>
             <p className="lede" style={{ marginTop: 22 }}>
-              One Interasia cargo of biofuel, Ulaanbaatar to Busan via Tianjin. A CHF 64,000 note subscribed in ZCHF against US$100,000 of cargo, founder junior beneath, five signed attestations before drawdown, repaid from the Korean offtaker's LC. Every signature, every payment and the waterfall published. Series one and the open protocol are raised off that record.
+              One Interasia cargo of biofuel, Ulaanbaatar to Busan via Tianjin. A CHF 64,000 note subscribed in ZCHF against US$100,000 of cargo, founder junior beneath, five signed attestations before drawdown, repaid from the Korean offtaker's LC. Every signature, every payment and the waterfall published.
             </p>
+            <div className="btn-row" style={{ marginTop: 28 }}>
+              <a className="btn primary" href="https://github.com/0xSoftBoi" target="_blank" rel="noreferrer">Register interest</a>
+              <a href="#facts" className="btn ghost">Note facts</a>
+              <a href="#documents" className="btn ghost">Documents</a>
+            </div>
+            <div className="grid cols-3" style={{ marginTop: 36 }}>
+              <div className="stat"><div className="num" style={{ color: 'var(--chf)', fontSize: 'clamp(24px,2.2vw,30px)' }}>CHF 51.2k</div><div className="lbl">senior in ZCHF, 90 days, lead rate + 9.5%</div></div>
+              <div className="stat"><div className="num" style={{ color: 'var(--amber)', fontSize: 'clamp(24px,2.2vw,30px)' }}>20%</div><div className="lbl">founder junior first-loss beneath the senior</div></div>
+              <div className="stat"><div className="num" style={{ color: 'var(--ok)', fontSize: 'clamp(24px,2.2vw,30px)' }}>5</div><div className="lbl">signed attestations from four independent parties before a franc is drawn</div></div>
+            </div>
           </div>
-          <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)' }}><ArtPlanes /></div>
+          <Reveal delay={1}><DealCard link={false} /></Reveal>
         </div>
-        <div className="wrap" style={{ position: 'relative' }}>
-          <div className="grid cols-3" style={{ marginTop: 36 }}>
-            <div className="stat"><div className="num" style={{ color: 'var(--chf)' }}>CHF 51.2k</div><div className="lbl">senior in ZCHF, 90 days, lead rate + 9.5%</div></div>
-            <div className="stat"><div className="num" style={{ color: 'var(--amber)' }}>20%</div><div className="lbl">founder junior first-loss beneath the senior, absorbs FX and credit first</div></div>
-            <div className="stat"><div className="num" style={{ color: 'var(--ok)' }}>5</div><div className="lbl">signed attestations from four independent parties before a franc is drawn</div></div>
-          </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <Reveal><div className="eyebrow">Note facts</div>
+            <h2 className="h2">The first page of the term sheet, in the labels the industry uses.</h2></Reveal>
+          <Reveal delay={1}><div style={{ marginTop: 32 }}><NoteFacts /></div></Reveal>
         </div>
       </section>
 
       <section className="section">
         <div className="wrap split top">
           <Reveal>
-            <div className="eyebrow">Then series one, then anyone</div>
-            <h2 className="h2">Built so it cannot fail the way Centrifuge did, at any size.</h2>
-            <ul style={{ marginTop: 18, paddingLeft: 18, color: 'var(--ink-2)', display: 'grid', gap: 10 }}>
-              <li>Closed-end, fixed-term notes. Holders are paid when the offtaker pays. There is no redemption window, and we say so first.</li>
-              <li>Junior first-loss of at least 20% on every note: the founder for the first cargo, the trader or a sponsor once the protocol opens.</li>
-              <li>Series one: CHF 2–3m across 3–4 Interasia cargoes on the same corridor with the same attestors.</li>
-              <li>Then the protocol opens: any KYC-verified trader registers a cargo, collects attestations from registered attestors, and issues under the same advance function and waterfall.</li>
-              <li>What goes on-chain is proof, not fundraising: commitments, hashes, signatures, note, waterfall.</li>
-            </ul>
+            <div className="eyebrow">How to invest</div>
+            <h2 className="h2">Five steps, none of them a redemption window.</h2>
+            <ol className="steps" style={{ marginTop: 24 }}>
+              {steps.map(([t, d], i) => <li key={t}><span className="steps-n">0{i + 1}</span><div><b>{t}</b><p>{d}</p></div></li>)}
+            </ol>
           </Reveal>
           <Reveal delay={1}><div className="card ink" style={{ padding: 'clamp(12px, 2vw, 24px)' }}><TrancheStack /></div></Reveal>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <Reveal><div className="eyebrow chf">Market context</div>
+            <h2 className="h2">Where the target sits against what the industry publishes.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Trade finance is short-dated, self-liquidating and secured by the goods, which is why banks report default rates in basis points. Our coupon is priced for a single borrower, a single cargo and no track record, which is why it sits where direct lending does.</p></Reveal>
+          <Reveal delay={1}><div style={{ marginTop: 32 }}><MarketContext /></div></Reveal>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <Reveal><TrackRecord /></Reveal>
         </div>
       </section>
 
@@ -94,18 +129,28 @@ export default function Investors() {
       </section>
 
       <section className="section">
+        <div className="wrap split top">
+          <Reveal>
+            <div className="eyebrow">Documents</div>
+            <h2 className="h2">Every document, with its real status.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '50ch' }}>Drafts are drafts. Nothing here is definitive until counsel in each jurisdiction has signed off, and the badge will say so when they have.</p>
+            <div className="btn-row" style={{ marginTop: 22 }}>
+              <Link to="/frankencoin#calculator" className="btn chf">Note calculator</Link>
+              <Link to="/desk" className="btn ghost">Issuance desk</Link>
+            </div>
+          </Reveal>
+          <Reveal delay={1}><Documents /></Reveal>
+        </div>
+      </section>
+
+      <section className="section">
         <div className="wrap">
-          <Reveal><div className="eyebrow">Indicative terms · Cargo Note 001</div>
+          <Reveal><div className="eyebrow muted">Indicative terms · long form</div>
             <h2 className="h2">For counsel, not for distribution.</h2></Reveal>
           <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 28 }}>
             <table className="table"><tbody>
               {terms.map(([k, v]) => <tr key={k}><td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{k}</td><td style={{ color: 'var(--ink-2)' }}>{v}</td></tr>)}
             </tbody></table>
-          </div></Reveal>
-          <Reveal delay={2}><div className="btn-row" style={{ marginTop: 18 }}>
-            <Link to="/frankencoin#calculator" className="btn chf">Note calculator</Link>
-            <Link to="/desk" className="btn ghost">Issuance desk</Link>
-            <Link to="/docs/06-raise-structure" className="btn ghost">Raise structure</Link>
           </div></Reveal>
         </div>
       </section>
@@ -126,7 +171,7 @@ export default function Investors() {
         </div>
       </section>
 
-      <section className="section" style={{ background: 'linear-gradient(180deg, transparent, rgba(61,220,151,0.06))' }}>
+      <section className="section" style={{ background: 'linear-gradient(180deg, transparent, rgba(227,199,124,0.05))' }}>
         <div className="wrap" style={{ textAlign: 'center' }}>
           <Reveal>
             <h2 className="h2" style={{ margin: '0 auto' }}>Register interest in Cargo Note 001.</h2>
@@ -135,9 +180,17 @@ export default function Investors() {
               <a className="btn primary" href="https://github.com/0xSoftBoi" target="_blank" rel="noreferrer">Talk to Toma</a>
               <Link to="/frankencoin" className="btn chf">How ZCHF subscription works</Link>
             </div>
-            <p className="small" style={{ marginTop: 22, color: 'var(--faint)', maxWidth: '70ch', marginInline: 'auto' }}>This page is not an offer to sell or a solicitation of an offer to buy any security. Any offering will be made only to eligible investors under the applicable Swiss, Singapore, Hong Kong or US exemptions, by definitive documents. <Link to="/legal#important" style={{ textDecoration: 'underline' }}>Important information</Link>.</p>
+            <div style={{ marginTop: 26, display: 'grid', justifyItems: 'center' }}><Disclaimer /></div>
           </Reveal>
         </div>
+        <style>{`
+          .steps{list-style:none;margin:0;padding:0;display:grid;gap:0}
+          .steps li{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+          .steps li:last-child{border-bottom:1px solid var(--line)}
+          .steps-n{font-family:var(--display);font-size:26px;color:var(--lime);line-height:1}
+          .steps b{display:block;font-weight:600;font-size:15.5px}
+          .steps p{color:var(--muted);font-size:14.5px;margin-top:4px;max-width:52ch}
+        `}</style>
       </section>
       </InvestorGate>
     </main>

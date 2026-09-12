@@ -15,10 +15,10 @@ export function Mark({ size = 28 }: { size?: number }) {
 
 const links = [
   { to: '/', label: 'Overview' },
+  { to: '/desk', label: 'For traders' },
+  { to: '/investors', label: 'For investors' },
   { to: '/protocol', label: 'Protocol' },
-  { to: '/desk', label: 'Issuance desk' },
   { to: '/frankencoin', label: 'Frankencoin' },
-  { to: '/investors', label: 'First issuance' },
   { to: '/legal', label: 'Legal' },
   { to: '/docs', label: 'Docs' },
 ]

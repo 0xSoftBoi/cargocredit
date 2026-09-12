@@ -13,9 +13,10 @@ export default function Footer() {
         <div>
           <h4>Product</h4>
           <ul>
-            <li><Link to="/desk">Issuance desk</Link></li>
+            <li><Link to="/desk">For traders · issuance desk</Link></li>
+            <li><Link to="/investors">For investors · Cargo Note 001</Link></li>
+            <li><Link to="/investors#documents">Documents</Link></li>
             <li><Link to="/frankencoin">Frankencoin integration</Link></li>
-            <li><Link to="/investors">First issuance</Link></li>
             <li><Link to="/protocol">Protocol</Link></li>
           </ul>
         </div>

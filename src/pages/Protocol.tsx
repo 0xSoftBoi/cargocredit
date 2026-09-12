@@ -181,7 +181,7 @@ export default function Protocol() {
               </ul>
             </div>
           </Reveal>
-          <Reveal delay={1}><Roadmap /></Reveal>
+          <Reveal delay={1}><div id="roadmap"><Roadmap /></div></Reveal>
         </div>
       </section>
     </main>

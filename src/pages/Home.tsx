@@ -5,6 +5,8 @@ import AttestationGauge from '../graphics/AttestationGauge'
 import Jurisdictions from '../graphics/Jurisdictions'
 import { ArtFlow, ArtGrid, ArtHero, ArtPlanes } from '../graphics/art'
 import Tombstone from '../components/Tombstone'
+import TrackRecord from '../components/TrackRecord'
+import Disclaimer from '../components/Disclaimer'
 
 export default function Home() {
   return (
@@ -114,16 +116,33 @@ export default function Home() {
         </div>
       </section>
 
-      {/* STATS BAND */}
-      <section className="section tight">
+      {/* OFFERINGS */}
+      <section className="section">
         <div className="wrap">
-          <div className="grid cols-4">
-            <Reveal delay={1}><div className="stat"><div className="num" style={{ color: 'var(--bad)' }}>$5bn+</div><div className="lbl">bank exposure to two Singapore frauds in 2020. Forged documents, cargo pledged twice</div></div></Reveal>
-            <Reveal delay={2}><div className="stat"><div className="num">2 banks</div><div className="lbl">left commodity finance. Traders between US$50m and US$1bn turnover lost their lines</div></div></Reveal>
-            <Reveal delay={3}><div className="stat"><div className="num" style={{ color: 'var(--lime)' }}>5</div><div className="lbl">signatures from four independent parties before a franc is drawn on any cargo</div></div></Reveal>
-            <Reveal delay={4}><div className="stat"><div className="num" style={{ color: 'var(--chf)' }}>US$100k</div><div className="lbl">first cargo. Small on purpose. The point is a published record</div></div></Reveal>
+          <Reveal><div className="eyebrow">Offerings</div>
+            <h2 className="h2">One note now. A series next. Then anyone's cargo.</h2></Reveal>
+          <div className="offers" style={{ marginTop: 36 }}>
+            {[
+              { k: 'CN-001', t: 'Cargo Note 001', s: 'Single-cargo senior secured note · CHF', o: 'Seeks to return principal and a coupon of lead rate + 9.50% from one Interasia biofuel cargo, Mongolia to Korea, repaid by the offtaker\'s LC.', f: [['Size', 'CHF 64,000'], ['Term', '90 days'], ['Junior', '20% · founder'], ['Status', 'Pre-launch']], to: '/investors', cta: 'For investors', st: 'amber' },
+              { k: 'Series 1', t: 'Cargo Notes 002–005', s: 'Programme of single-cargo notes · CHF', o: 'Seeks to repeat the first note three to four times on the same corridor with the same attestors, raising CHF 2–3m in ZCHF against Interasia cargoes.', f: [['Size', 'CHF 2–3m'], ['Term', '60–120 days'], ['Junior', '≥ 20% · sponsor'], ['Status', 'After CN-001 repays']], to: '/protocol#roadmap', cta: 'Roadmap', st: '' },
+              { k: 'Protocol', t: 'Open issuance', s: 'Any KYC-verified trader · any registered attestor', o: 'Seeks to let a trader anywhere register a cargo, collect signed attestations and issue under the same advance function and waterfall, once the venue is licensed.', f: [['Size', 'Per cargo'], ['Term', 'Cargo-matched'], ['Junior', '≥ 20% · issuer'], ['Status', 'Licence-gated']], to: '/desk', cta: 'For traders', st: 'chf' },
+            ].map((c) => (
+              <Reveal key={c.k} delay={1}><Link to={c.to} className="offer">
+                <div className="offer-top"><span className="k">{c.k}</span><span className={'pill ' + c.st}><span className="dot" />{c.f[3][1]}</span></div>
+                <h3>{c.t}</h3>
+                <div className="offer-s">{c.s}</div>
+                <p>{c.o}</p>
+                <dl>{c.f.slice(0, 3).map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+                <span className="btn sm noarrow" style={{ justifySelf: 'start' }}>{c.cta} →</span>
+              </Link></Reveal>
+            ))}
           </div>
         </div>
+      </section>
+
+      {/* TRACK RECORD */}
+      <section className="section tight">
+        <div className="wrap"><Reveal><TrackRecord /></Reveal></div>
       </section>
 
       {/* TRY IT */}
@@ -200,8 +219,21 @@ export default function Home() {
               </div>
             </div>
           </Reveal>
+          <Reveal delay={1}><div style={{ marginTop: 28 }}><Disclaimer /></div></Reveal>
         </div>
         <style>{`
+          .offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+          .offer{display:grid;grid-template-rows:auto auto auto 1fr auto auto;gap:12px;padding:26px;border-radius:var(--radius);border:1px solid var(--line);background:var(--bg-2);transition:border-color .2s ease,transform .2s ease}
+          .offer:hover{border-color:rgba(227,199,124,.6);transform:translateY(-3px)}
+          .offer-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+          .offer .k{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+          .offer h3{font-family:var(--display);font-size:28px;font-weight:400}
+          .offer-s{font-size:13px;color:var(--muted);margin-top:-6px}
+          .offer p{color:var(--muted);font-size:14.5px}
+          .offer dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+          .offer dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+          .offer dd{margin:3px 0 0;font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+          @media(max-width:900px){.offers{grid-template-columns:1fr}}
           .hero-split{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
           .hero-art{position:relative}
           .hero-tomb{position:absolute;right:-8px;bottom:-28px;width:min(420px,88%)}
