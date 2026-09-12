@@ -27,12 +27,13 @@ function Loading() {
   return <main className="section"><div className="wrap muted mono small">loading…</div></main>
 }
 
-/** Static hosts without a rewrite rule (VITE_ROUTER=hash at build time) get hash routes; everything else gets clean URLs. */
+/** Static hosts without a rewrite rule (VITE_ROUTER=hash at build time) get hash routes; everything else gets clean URLs under the build's base path. */
 const Router = import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 export default function App() {
   return (
-    <Router>
+    <Router basename={basename}>
       <ScrollToTop />
       <Nav />
       <Suspense fallback={<Loading />}>
