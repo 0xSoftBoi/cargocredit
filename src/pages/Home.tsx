@@ -235,9 +235,9 @@ export default function Home() {
           .offer dd{margin:3px 0 0;font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
           @media(max-width:900px){.offers{grid-template-columns:1fr}}
           .hero-split{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
-          .hero-art{position:relative}
-          .hero-tomb{position:absolute;right:-8px;bottom:-28px;width:min(420px,88%)}
-          @media(max-width:960px){.hero-tomb{position:static;width:auto;margin-top:16px}}
+          .hero-art{position:relative;padding-bottom:300px}
+          .hero-tomb{position:absolute;right:-12px;bottom:0;width:min(420px,80%)}
+          @media(max-width:960px){.hero-art{padding-bottom:0}.hero-tomb{position:static;width:auto;margin-top:16px}}
           .cta-card{padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:32px;align-items:center}
           .cta-btns{justify-content:flex-end}
           @media(max-width:960px){.hero-split{grid-template-columns:1fr}.cta-card{grid-template-columns:1fr}.cta-btns{justify-content:flex-start}}

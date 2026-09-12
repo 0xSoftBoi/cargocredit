@@ -76,7 +76,7 @@ export function ArtFlow({ accent = 'var(--violet)' }: { accent?: string }) {
   )
 }
 
-/** Hero: a wireframe container in isometric perspective, a stream of thin lines flowing through it, and six document plates behind. */
+/** Hero: a wireframe container in isometric perspective, a stream of thin lines flowing through it, and five document plates behind (plus one dim for the lien). */
 export function ArtHero() {
   const stream = Array.from({ length: 36 }, (_, i) => i)
   const plates = [0, 1, 2, 3, 4, 5]
@@ -109,7 +109,7 @@ export function ArtHero() {
         <path d="M190 360 l 110 40" strokeOpacity="0.6" pathLength={1} />
       </g>
       <text x="300" y="440" className="lbl-mono" fill="#9a9a9a" fontSize="10.5">ONE CARGO · 74.48 t BIOFUEL · ULAANBAATAR → TIANJIN → BUSAN</text>
-      <text x="560" y="290" className="lbl-mono" fill="#9a9a9a" fontSize="10.5">SIX SIGNED DOCUMENTS · ONE LIEN · ONE NOTE</text>
+      <text x="560" y="290" className="lbl-mono" fill="#9a9a9a" fontSize="10.5">FIVE SIGNED DOCUMENTS · ONE LIEN · ONE NOTE</text>
     </svg>
   )
 }
