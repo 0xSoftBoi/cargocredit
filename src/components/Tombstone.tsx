@@ -1,0 +1,41 @@
+import { Link } from 'react-router-dom'
+
+/** A classic deal tombstone for Cargo Note 001. */
+export default function Tombstone({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className={'tomb' + (compact ? ' compact' : '')}>
+      <div className="tomb-top">
+        <span className="tomb-k">Cargo Note 001</span>
+        <span className="tomb-k">Indicative · Private placement</span>
+      </div>
+      <div className="tomb-amt">CHF 64,000</div>
+      <div className="tomb-sub">Senior Secured Cargo Note · Series 001</div>
+      <dl className="tomb-grid">
+        <div><dt>Collateral</dt><dd>74.48 t biofuel · Ulaanbaatar → Busan</dd></div>
+        <div><dt>Borrower</dt><dd>Interasia (Hong Kong)</dd></div>
+        <div><dt>Tenor</dt><dd>90 days</dd></div>
+        <div><dt>Coupon</dt><dd>Lead rate + 9.50%</dd></div>
+        <div><dt>Senior / Junior</dt><dd>CHF 51,200 / CHF 12,800</dd></div>
+        <div><dt>Repayment</dt><dd>Offtaker LC → SPV → ZCHF</dd></div>
+      </dl>
+      <div className="tomb-foot">
+        <span>Issuer: Zero 1 Labs Cargo Credit Pte. Ltd. · Singapore</span>
+        {!compact && <Link to="/investors" className="tomb-link">Terms →</Link>}
+      </div>
+      <style>{`
+        .tomb{background:linear-gradient(160deg,#1c1b18,#141414);border:1px solid rgba(227,199,124,.35);border-radius:var(--radius);padding:26px 28px;box-shadow:0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04)}
+        .tomb.compact{padding:20px 22px}
+        .tomb-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+        .tomb-k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+        .tomb-amt{font-family:var(--display);font-size:clamp(38px,4vw,52px);line-height:1;margin-top:18px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+        .tomb-sub{margin-top:6px;color:var(--muted);font-size:13.5px;letter-spacing:.02em}
+        .tomb-grid{margin:20px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+        .tomb-grid dt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-family:var(--mono)}
+        .tomb-grid dd{margin:3px 0 0;font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+        .tomb-foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--faint)}
+        .tomb-link{color:var(--lime)}
+        @media(max-width:520px){.tomb-grid{grid-template-columns:1fr}}
+      `}</style>
+    </div>
+  )
+}

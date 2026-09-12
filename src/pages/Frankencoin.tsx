@@ -117,7 +117,7 @@ export default function Frankencoin() {
             </dl>
           </Reveal>
           <Reveal delay={1}>
-            <div className="card ink pad-lg" style={{ borderColor: 'rgba(255,77,109,0.4)' }}>
+            <div className="card ink pad-lg" style={{ borderColor: 'rgba(227,199,124,0.4)' }}>
               <div className="eyebrow chf" style={{ marginBottom: 10 }}>Open questions, stated plainly</div>
               <ol style={{ paddingLeft: 20, color: 'var(--muted)', fontSize: 15, display: 'grid', gap: 12, margin: 0 }}>
                 <li><b style={{ color: 'var(--ink)' }}>Size against supply.</b> ZCHF supply is about 31 million. The first note is 0.2% of it; series one at CHF 2–3m is 6–10%. We soft-circle in ZCHF before close, accept subscribers who mint their own ZCHF against their own collateral, and cap any single note at 10% of supply.</li>

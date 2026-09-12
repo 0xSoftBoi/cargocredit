@@ -13,7 +13,7 @@ export function ArtPlanes({ accent = 'var(--lime)' }: { accent?: string }) {
   const fan = Array.from({ length: 60 }, (_, i) => i)
   return (
     <svg className="gfx" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Stacked wireframe planes receding into a dense fan of lines">
-      <rect width={W} height={H} fill="#1b1b1b" />
+      <rect width={W} height={H} fill="#171716" />
       <g className="draw">
       {planes.map((i) => {
         const x = 60 + i * 44, o = 0.35 + (i / 9) * 0.55
@@ -38,10 +38,10 @@ export function ArtGrid({ accent = 'var(--lime)' }: { accent?: string }) {
   }
   return (
     <svg className="gfx" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Isometric grid of wireframe squares with two highlighted">
-      <rect width={W} height={H} fill="#1b1b1b" />
+      <rect width={W} height={H} fill="#171716" />
       <g className="draw">
       {cells.map((c, i) => (
-        <path key={i} d={`M${c.x} ${c.y} l 140 -22 l 30 60 l -140 22 z`} fill={c.hi ? 'rgba(243,255,151,0.06)' : 'none'} stroke={c.hi ? accent : '#fff'} strokeOpacity={c.hi ? 0.95 : 0.16 + c.z * 0.14} strokeWidth={c.hi ? 1.4 : 0.9} pathLength={1} />
+        <path key={i} d={`M${c.x} ${c.y} l 140 -22 l 30 60 l -140 22 z`} fill={c.hi ? 'rgba(227,199,124,0.06)' : 'none'} stroke={c.hi ? accent : '#fff'} strokeOpacity={c.hi ? 0.95 : 0.16 + c.z * 0.14} strokeWidth={c.hi ? 1.4 : 0.9} pathLength={1} />
       ))}
       </g>
     </svg>
@@ -62,7 +62,7 @@ export function ArtFlow({ accent = 'var(--violet)' }: { accent?: string }) {
     })
   return (
     <svg className="gfx" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Three bands of bundled curves; the bright middle band meets a single accent wave">
-      <rect width={W} height={H} fill="#1b1b1b" />
+      <rect width={W} height={H} fill="#171716" />
       <g className="draw">
       {band(120, 26, false, 380)}
       {band(240, 34, true, 450)}
@@ -84,7 +84,7 @@ export function ArtHero() {
     <svg className="gfx" viewBox="0 0 900 560" role="img" aria-label="A wireframe cargo container with a stream of lines flowing through it and six document plates behind">
       <defs>
         <linearGradient id="ah-fade" x1="0" x2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="0.5" stopColor="#fff" stopOpacity="0.9" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
-        <linearGradient id="ah-lime" x1="0" x2="1"><stop offset="0" stopColor="#f3ff97" stopOpacity="0" /><stop offset="0.5" stopColor="#f3ff97" /><stop offset="1" stopColor="#875cff" stopOpacity="0.2" /></linearGradient>
+        <linearGradient id="ah-lime" x1="0" x2="1"><stop offset="0" stopColor="#e3c77c" stopOpacity="0" /><stop offset="0.5" stopColor="#e3c77c" /><stop offset="1" stopColor="#8fa3c7" stopOpacity="0.2" /></linearGradient>
       </defs>
       {/* stream */}
       <g className="drift">
@@ -96,7 +96,7 @@ export function ArtHero() {
       </g>
       {/* plates behind */}
       {plates.map((i) => (
-        <path key={i} d={`M${560 + i * 26} ${90 + i * 8} l 150 -30 l 0 120 l -150 30 z`} fill="none" stroke={i === 3 ? '#f3ff97' : '#fff'} strokeOpacity={i === 3 ? 0.8 : 0.18 + i * 0.06} strokeWidth={i === 3 ? 1.3 : 0.9} />
+        <path key={i} d={`M${560 + i * 26} ${90 + i * 8} l 150 -30 l 0 120 l -150 30 z`} fill="none" stroke={i === 3 ? '#e3c77c' : '#fff'} strokeOpacity={i === 3 ? 0.8 : 0.18 + i * 0.06} strokeWidth={i === 3 ? 1.3 : 0.9} />
       ))}
       {/* container */}
       <g className="draw" stroke="#fff" strokeWidth="1.1" fill="none">

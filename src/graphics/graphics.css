@@ -39,7 +39,7 @@
 .map-rail { stroke-dasharray: 4 6; }
 
 /* franken flow */
-@keyframes chfGlow { 0%, 100% { filter: drop-shadow(0 0 4px rgba(255,77,109,0.4)); } 50% { filter: drop-shadow(0 0 14px rgba(255,77,109,0.9)); } }
+@keyframes chfGlow { 0%, 100% { filter: drop-shadow(0 0 4px rgba(227,199,124,0.4)); } 50% { filter: drop-shadow(0 0 14px rgba(227,199,124,0.9)); } }
 .chf-node { animation: chfGlow 2.6s ease-in-out infinite; }
 
 /* waterfall bars */

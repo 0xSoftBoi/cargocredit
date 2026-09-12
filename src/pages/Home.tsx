@@ -4,6 +4,7 @@ import Ticker from '../components/Ticker'
 import AttestationGauge from '../graphics/AttestationGauge'
 import Jurisdictions from '../graphics/Jurisdictions'
 import { ArtFlow, ArtGrid, ArtHero, ArtPlanes } from '../graphics/art'
+import Tombstone from '../components/Tombstone'
 
 export default function Home() {
   return (
@@ -14,9 +15,10 @@ export default function Home() {
         <div className="wrap" style={{ position: 'relative', zIndex: 1 }}>
           <div className="split hero-split">
             <div>
+              <div className="eyebrow">Private credit · one cargo at a time</div>
               <h1 className="h-display">Where cargo <em>clears.</em></h1>
               <p className="lede" style={{ marginTop: 24 }}>
-                The power of trade finance meets the real value of a signed document. Cargo Credit lets a trader issue a Swiss-franc note against one identified cargo, subscribed in ZCHF, priced by what independent parties have signed rather than by the trader's name.
+                Senior secured notes against a single identified cargo, issued in Swiss francs and subscribed in ZCHF, underwritten by what independent parties have signed rather than by the borrower's name. Institutional structure, published record, no redemption window.
               </p>
               <div className="btn-row" style={{ marginTop: 32 }}>
                 <Link to="/desk" className="btn primary">Issue a cargo note</Link>
@@ -32,7 +34,12 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <Reveal delay={1}><div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)', background: '#1b1b1b' }}><ArtHero /></div></Reveal>
+            <Reveal delay={1}>
+              <div className="hero-art">
+                <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)', background: 'var(--bg-2)' }}><ArtHero /></div>
+                <div className="hero-tomb"><Tombstone compact /></div>
+              </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -143,6 +150,35 @@ export default function Home() {
         </div>
       </section>
 
+      {/* GOVERNANCE */}
+      <section className="section">
+        <div className="wrap">
+          <Reveal><div className="eyebrow muted">Structure and governance</div>
+            <h2 className="h2">Who does what, and under which law.</h2></Reveal>
+          <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 32 }}>
+            <table className="table">
+              <thead><tr><th>Role</th><th>Party</th><th>Jurisdiction · law</th><th>Status</th></tr></thead>
+              <tbody>
+                {[
+                  ['Issuer and lender of record', 'Zero 1 Labs Cargo Credit Pte. Ltd.', 'Singapore · SFA, facility under Singapore law', 'Incorporation in progress'],
+                  ['Borrower', 'Interasia (Hong Kong)', 'Hong Kong · charge under Cap. 622', 'Anchor borrower, series 001'],
+                  ['Form of the note', 'Ledger-based security, ERC-3643', 'Switzerland · CO art. 973d, FinSA art. 36', 'Counsel to confirm'],
+                  ['Inspection and assay', 'SGS or Intertek, Tianjin', 'PRC bonded zone · signed survey report', 'To be appointed'],
+                  ['Title and location', 'Bonded terminal · ocean carrier (MLETR eBL)', 'PRC · UK ETDA / SG ETA', 'To be appointed'],
+                  ['Payment instrument', 'Korean offtaker bank', 'Korea · UCP 600', 'Per cargo'],
+                  ['KYC / AML and custody', 'Licensed provider', 'Switzerland or Singapore', 'To be appointed'],
+                  ['Lien registry', 'Protocol registrar; commitments mirrored to MonetaGo', 'On-chain · Singapore TFR', 'Built; MonetaGo access requested'],
+                  ['Sanctions and securities counsel', 'CH · SG · HK · US', 'Three jurisdictions', 'Engagement before cargo one'],
+                ].map((r) => (
+                  <tr key={r[0]}>{r.map((c, j) => <td key={j} style={j === 0 ? { fontWeight: 600, color: 'var(--ink)' } : j === 3 ? { color: /appointed|progress|confirm|before/.test(c) ? 'var(--amber)' : 'var(--ink-2)' } : { color: 'var(--ink-2)' }}>{c}</td>)}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div></Reveal>
+          <Reveal delay={2}><p className="small muted" style={{ marginTop: 14 }}>Published so that nothing on this site implies a counterparty that has not yet signed. Statuses update as engagements close.</p></Reveal>
+        </div>
+      </section>
+
       {/* CLOSE */}
       <section className="section">
         <div className="wrap">
@@ -167,6 +203,9 @@ export default function Home() {
         </div>
         <style>{`
           .hero-split{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+          .hero-art{position:relative}
+          .hero-tomb{position:absolute;right:-8px;bottom:-28px;width:min(420px,88%)}
+          @media(max-width:960px){.hero-tomb{position:static;width:auto;margin-top:16px}}
           .cta-card{padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:32px;align-items:center}
           .cta-btns{justify-content:flex-end}
           @media(max-width:960px){.hero-split{grid-template-columns:1fr}.cta-card{grid-template-columns:1fr}.cta-btns{justify-content:flex-start}}
