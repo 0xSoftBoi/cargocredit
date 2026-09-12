@@ -21,12 +21,12 @@ export default function Waterfall() {
         let x0: number, x1: number
         if (s.t === 'total') { x0 = x(0); x1 = x(s.v) } else { x0 = x(run); run += s.v; x1 = x(run) }
         const a = Math.min(x0, x1), w = Math.abs(x1 - x0)
-        const col = s.t === 'add' ? 'var(--ok)' : s.t === 'sub' ? 'var(--bad)' : 'var(--ink)'
+        const col = s.t === 'add' ? 'var(--lime)' : s.t === 'sub' ? 'var(--bad)' : 'var(--ink)'
         return (
           <g key={s.l}>
             <text x="0" y={y + 18} className="lbl-strong" fontSize="13" fontWeight={s.t === 'total' ? 700 : 500}>{s.l}</text>
             {s.d && <text x="0" y={y + 33} className="lbl" fontSize="11">{s.d}</text>}
-            <rect className="wf-bar" x={a} y={y + 4} width={w} height="24" rx="5" fill={col} opacity={s.t === 'total' ? 1 : 0.85} />
+            <rect className="wf-bar" x={a} y={y + 4} width={w} height="24" rx="3" fill={s.t === 'total' ? col : 'none'} stroke={col} strokeOpacity="0.9" strokeWidth="1" opacity={s.t === 'total' ? 0.95 : 1} />
             {i > 0 && i < steps.length - 1 && <line x1={x0} y1={y - 14} x2={x0} y2={y + 4} stroke="var(--line-2)" strokeDasharray="2 3" />}
             <text x={Math.max(x0, x1) + 8} y={y + 21} className="mono" fill={col} fontSize="12.5">{s.v > 0 ? '+' : ''}{s.v.toFixed(1)}k</text>
           </g>

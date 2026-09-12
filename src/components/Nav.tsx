@@ -15,6 +15,7 @@ export function Mark({ size = 28 }: { size?: number }) {
 
 const links = [
   { to: '/', label: 'Overview' },
+  { to: '/protocol', label: 'Protocol' },
   { to: '/desk', label: 'Issuance desk' },
   { to: '/frankencoin', label: 'Frankencoin' },
   { to: '/investors', label: 'First issuance' },

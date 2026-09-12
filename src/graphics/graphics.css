@@ -44,3 +44,11 @@
 
 /* waterfall bars */
 .wf-bar { transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* line-art draw-in and drift */
+@keyframes drawIn { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes drift { 0% { transform: translateX(0); } 50% { transform: translateX(-14px); } 100% { transform: translateX(0); } }
+.draw path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawIn 2.4s cubic-bezier(.2,.7,.2,1) forwards; }
+.draw path:nth-child(3n) { animation-delay: .15s } .draw path:nth-child(3n+1) { animation-delay: .35s } .draw path:nth-child(3n+2) { animation-delay: .55s }
+.drift { animation: drift 14s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .draw path { animation: none; stroke-dashoffset: 0; } .drift { animation: none; } }

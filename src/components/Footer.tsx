@@ -16,7 +16,7 @@ export default function Footer() {
             <li><Link to="/desk">Issuance desk</Link></li>
             <li><Link to="/frankencoin">Frankencoin integration</Link></li>
             <li><Link to="/investors">First issuance</Link></li>
-            <li><Link to="/docs/09-competition">Competition</Link></li>
+            <li><Link to="/protocol">Protocol</Link></li>
           </ul>
         </div>
         <div>

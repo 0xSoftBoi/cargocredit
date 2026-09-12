@@ -4,40 +4,45 @@ export default function TrancheStack() {
   const water = [
     ['1', 'Costs and fees'],
     ['2', 'Senior principal, in ZCHF'],
-    ['3', 'Senior coupon, 10–11% p.a.'],
+    ['3', 'Senior coupon, lead rate + 9–10%'],
     ['4', 'Junior principal'],
     ['5', 'Residual: 85% junior / 15% manager'],
   ]
   return (
-    <svg className="gfx" viewBox="0 0 640 370" role="img" aria-label="Series one capital stack: CHF senior notes above founder-funded junior first-loss; waterfall at maturity.">
+    <svg className="gfx" viewBox="0 0 640 370" role="img" aria-label="Capital stack: CHF senior notes above founder-funded junior first-loss; waterfall at maturity.">
       <g transform="translate(20 20)">
-        <text x="0" y="0" className="lbl-mono" fill="var(--faint)">CAPITAL STACK · SERIES ONE</text>
-        <rect x="0" y="16" width="260" height="150" rx="12" fill="rgba(255,77,109,0.10)" stroke="var(--chf)" />
-        <text x="18" y="46" className="lbl-strong" fontSize="15">Senior secured notes</text>
-        <text x="18" y="66" className="lbl">CHF 2–3m · 90 days · subscribed in ZCHF</text>
+        <text x="0" y="0" className="lbl-mono" fill="var(--faint)">CAPITAL STACK · EVERY NOTE</text>
+        {/* senior plate, stacked receding outlines */}
+        {[2, 1, 0].map((i) => (
+          <path key={i} d={`M${i * 8} ${16 - i * 8} l 260 0 l 0 150 l -260 0 z`} fill="none" stroke={i === 0 ? 'var(--chf)' : '#fff'} strokeOpacity={i === 0 ? 0.9 : 0.15} strokeWidth="1" />
+        ))}
+        <text x="18" y="46" className="lbl-strong" fontSize="15">Senior notes</text>
+        <text x="18" y="66" className="lbl">75–80% · subscribed in ZCHF</text>
         <text x="18" y="84" className="lbl">ERC-3643 · KYC-verified holders only</text>
-        <text x="18" y="140" fontFamily="var(--serif)" fontSize="40" fill="var(--chf)">75–80%</text>
-        <rect x="0" y="176" width="260" height="96" rx="12" fill="rgba(242,184,75,0.12)" stroke="var(--amber)" />
+        <text x="18" y="140" fontFamily="var(--display)" fontSize="40" fill="var(--chf)">75–80%</text>
+        {[1, 0].map((i) => (
+          <path key={i} d={`M${i * 8} ${176 - i * 8} l 260 0 l 0 96 l -260 0 z`} fill="none" stroke={i === 0 ? 'var(--amber)' : '#fff'} strokeOpacity={i === 0 ? 0.9 : 0.15} strokeWidth="1" />
+        ))}
         <text x="18" y="204" className="lbl-strong" fontSize="15">Junior first-loss</text>
-        <text x="18" y="224" className="lbl">CHF 0.5–0.75m · founder-funded</text>
-        <text x="18" y="258" fontFamily="var(--serif)" fontSize="30" fill="var(--amber)">20–25%</text>
-        <text x="0" y="300" className="lbl" fontSize="12.5">Repaid from the Korean offtaker's LC into</text>
-        <text x="0" y="318" className="lbl" fontSize="12.5">the SPV, converted to ZCHF. No redemption</text>
-        <text x="0" y="336" className="lbl" fontSize="12.5">window. Nobody is promised liquidity.</text>
+        <text x="18" y="224" className="lbl">≥ 20% · founder, trader or sponsor</text>
+        <text x="18" y="258" fontFamily="var(--display)" fontSize="30" fill="var(--amber)">20–25%</text>
+        <text x="0" y="300" className="lbl" fontSize="12.5">Repaid from the offtaker's LC into the SPV,</text>
+        <text x="0" y="318" className="lbl" fontSize="12.5">converted to ZCHF. No redemption window.</text>
+        <text x="0" y="336" className="lbl" fontSize="12.5">Nobody is promised liquidity.</text>
       </g>
       <g transform="translate(330 20)">
         <text x="0" y="0" className="lbl-mono" fill="var(--faint)">WATERFALL AT MATURITY</text>
         {water.map(([n, t], i) => (
           <g key={n} transform={`translate(0 ${20 + i * 46})`}>
-            <line x1="14" y1={i === 0 ? 14 : -18} x2="14" y2="14" stroke="var(--line-2)" />
-            <circle cx="14" cy="14" r="13" fill="#1b1b1b" stroke={i < 3 ? 'var(--chf)' : 'var(--amber)'} />
+            <line x1="14" y1={i === 0 ? 14 : -18} x2="14" y2="14" stroke="#fff" strokeOpacity="0.2" />
+            <circle cx="14" cy="14" r="13" fill="none" stroke={i < 3 ? 'var(--chf)' : 'var(--amber)'} strokeOpacity="0.9" />
             <text x="14" y="18" textAnchor="middle" className="mono" fontSize="12" fill="var(--ink)">{n}</text>
             <text x="38" y="18" className="lbl-strong" fontSize="14" fontWeight={500}>{t}</text>
           </g>
         ))}
         <text x="0" y="280" className="lbl" fontSize="12.5">One 30-day extension if a cargo is in</text>
         <text x="0" y="298" className="lbl" fontSize="12.5">enforcement, disclosed on-chain. Loss, delay</text>
-        <text x="0" y="316" className="lbl" fontSize="12.5">and FX data published at series close.</text>
+        <text x="0" y="316" className="lbl" fontSize="12.5">and FX data published at close.</text>
       </g>
     </svg>
   )

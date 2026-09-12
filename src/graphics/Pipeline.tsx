@@ -1,10 +1,10 @@
 import './graphics.css'
 
 const nodes = [
-  { x: 40, title: 'Trader', sub: 'registers a cargo', col: 'var(--amber)', tag: 'KYC · HK / SG entity', lines: ['salted cargo commitment', 'requests terms in CHF', 'signs nothing about the cargo'] },
-  { x: 275, title: 'Attestors', sub: 'sign the documents', col: 'var(--ok)', tag: 'EIP-712 · registered roles', lines: ['inspector · terminal · carrier · bank', 'hash + signature per document', 'one cargo, one lien (registrar)'] },
-  { x: 510, title: 'Protocol', sub: 'prices and issues', col: 'var(--ink)', tag: 'ETHEREUM · ERC-3643', lines: ['advance from attestations only', 'note minted to verified holders', 'waterfall enforced in code'] },
-  { x: 745, title: 'ZCHF holders', sub: 'subscribe and are repaid', col: 'var(--chf)', tag: 'FRANKENCOIN · CHF', lines: ['subscribe in ZCHF at par', 'coupon over the lead rate', 'repaid from the offtaker\'s LC'] },
+  { x: 40, title: 'Trader', sub: 'registers a cargo', tag: 'KYC · HK / SG ENTITY', lines: ['salted cargo commitment', 'requests terms in CHF', 'signs nothing about the cargo'] },
+  { x: 275, title: 'Attestors', sub: 'sign the documents', tag: 'EIP-712 · REGISTERED ROLES', lines: ['inspector · terminal · carrier · bank', 'hash + signature per document', 'one cargo, one lien (registrar)'], hot: true },
+  { x: 510, title: 'Protocol', sub: 'prices and issues', tag: 'ETHEREUM · ERC-3643', lines: ['advance from attestations only', 'note minted to verified holders', 'waterfall enforced in code'] },
+  { x: 745, title: 'ZCHF holders', sub: 'subscribe and are repaid', tag: 'FRANKENCOIN · CHF', lines: ['subscribe in ZCHF at par', 'coupon over the lead rate', 'repaid from the offtaker\'s LC'] },
 ]
 
 export default function Pipeline() {
@@ -14,19 +14,20 @@ export default function Pipeline() {
         <g key={n.title}>
           {i < nodes.length - 1 && (
             <>
-              <line className="pipe-line" x1={n.x + 175} y1="80" x2={nodes[i + 1].x} y2="80" stroke="var(--line-2)" strokeWidth="2" />
-              <circle r="4" fill={n.col}>
-                <animateMotion dur="2.2s" repeatCount="indefinite" begin={`${i * 0.4}s`} path={`M${n.x + 175} 80 L${nodes[i + 1].x} 80`} />
+              <line x1={n.x + 175} y1="80" x2={nodes[i + 1].x} y2="80" stroke="#fff" strokeOpacity="0.25" strokeWidth="1" />
+              <circle r="3" fill="var(--lime)">
+                <animateMotion dur="2.4s" repeatCount="indefinite" begin={`${i * 0.5}s`} path={`M${n.x + 175} 80 L${nodes[i + 1].x} 80`} />
               </circle>
             </>
           )}
-          <rect x={n.x} y="30" width="175" height="100" rx="14" fill="#1b1b1b" stroke="var(--line-2)" />
-          <rect x={n.x} y="30" width="175" height="4" rx="2" fill={n.col} />
-          <text x={n.x + 16} y="62" className="lbl-strong">{n.title}</text>
-          <text x={n.x + 16} y="80" className="lbl">{n.sub}</text>
-          <text x={n.x + 16} y="108" className="lbl-mono" fill="var(--faint)">{n.tag}</text>
+          {/* isometric-ish plate */}
+          <path d={`M${n.x} 40 l 175 0 l 0 84 l -175 0 z`} fill="none" stroke={n.hot ? 'var(--lime)' : '#fff'} strokeOpacity={n.hot ? 0.9 : 0.35} strokeWidth="1" />
+          <path d={`M${n.x + 8} 32 l 175 0 l 0 84`} fill="none" stroke="#fff" strokeOpacity="0.12" strokeWidth="1" />
+          <text x={n.x + 16} y="66" className="lbl-strong" fontSize="15" fontWeight={500}>{n.title}</text>
+          <text x={n.x + 16} y="86" className="lbl">{n.sub}</text>
+          <text x={n.x + 16} y="110" className="lbl-mono" fill={n.hot ? 'var(--lime)' : 'var(--faint)'}>{n.tag}</text>
           {n.lines.map((l, j) => (
-            <text key={l} x={n.x + 4} y={165 + j * 18} className="lbl" fontSize="12.5">{l}</text>
+            <text key={l} x={n.x + 2} y={160 + j * 18} className="lbl" fontSize="12.5">{l}</text>
           ))}
         </g>
       ))}
