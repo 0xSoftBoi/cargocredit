@@ -27,7 +27,7 @@ export default function Home() {
                 <div className="btn-row">
                   <Link to="/desk" className="btn sm">Issue</Link>
                   <Link to="/desk#attest" className="btn sm">Attest</Link>
-                  <Link to="/frankencoin" className="btn sm">Subscribe in ZCHF</Link>
+                  <Link to="/investors" className="btn sm">Investor access</Link>
                   <Link to="/protocol" className="btn sm">Understand the protocol</Link>
                 </div>
               </div>
@@ -99,7 +99,7 @@ export default function Home() {
             {[
               ['issue', 'Issue', 'Register a cargo, collect five signed attestations, and issue a CHF note to verified ZCHF holders. Advance up to 80% of assay-adjusted value, set by the signatures and where the cargo sits.', '/desk', 'Open the issuance desk'],
               ['attest', 'Attest', 'Inspectors, terminals, carriers and banks sign the documents they already issue, from a registered key, and are paid per signature in ZCHF. No integration beyond a wallet.', '/desk#attest', 'See the attestor registry'],
-              ['subscribe', 'Subscribe', 'KYC-verified wallets subscribe in ZCHF at par, earn a spread over the Frankencoin lead rate, and are repaid from the offtaker\'s letter of credit. Closed-end, and we say so first.', '/investors', 'Read Cargo Note 001'],
+              ['invest', 'Invest', 'Professional and accredited investors subscribe in ZCHF at par, earn a spread over the Frankencoin lead rate, and are repaid from the offtaker\'s letter of credit. Closed-end, private, and we say so first.', '/investors', 'Investor access'],
             ].map(([k, t, d, to, cta]) => (
               <Reveal key={k} delay={1}><Link to={to} className="action"><span className="k">{k}</span><div><h3>{t}</h3><p style={{ marginTop: 10 }}>{d}</p></div><span className="btn sm noarrow" style={{ justifySelf: 'start' }}>{cta} →</span></Link></Reveal>
             ))}
@@ -137,8 +137,8 @@ export default function Home() {
             <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Hong Kong for the trader and the security. Switzerland for the note and the currency. Singapore for the lender, the documents and enforcement. Indicative; counsel in each place signs off before the first cargo.</p></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 36 }}><Jurisdictions /></div></Reveal>
           <Reveal delay={2}><div className="btn-row" style={{ marginTop: 28 }}>
-            <Link to="/protocol" className="btn">The corridor, the economics, the roadmap</Link>
-            <Link to="/docs" className="btn ghost">All documents</Link>
+            <Link to="/legal" className="btn">The full legal framework</Link>
+            <Link to="/protocol" className="btn ghost">The corridor, the economics, the roadmap</Link>
           </div></Reveal>
         </div>
       </section>
@@ -154,7 +154,7 @@ export default function Home() {
                 <ul style={{ margin: '14px 0 0', paddingLeft: 18, color: 'var(--ink-2)', display: 'grid', gap: 8 }}>
                   <li>Register a cargo and collect attestations</li>
                   <li>Sign as an inspector, terminal, carrier or bank</li>
-                  <li>Subscribe to Cargo Note 001 in ZCHF</li>
+                  <li>Access Cargo Note 001 as a professional investor</li>
                   <li>Bring a corridor of your own</li>
                 </ul>
               </div>

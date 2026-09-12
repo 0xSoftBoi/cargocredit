@@ -1,4 +1,5 @@
 import './graphics.css'
+import { Link } from 'react-router-dom'
 
 const J = [
   {
@@ -47,6 +48,7 @@ export default function Jurisdictions() {
               </div>
             ))}
           </dl>
+          <Link to="/legal" className="small" style={{ display: 'inline-block', marginTop: 14, color: j.col }}>Full framework →</Link>
         </div>
       ))}
     </div>

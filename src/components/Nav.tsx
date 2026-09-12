@@ -19,6 +19,7 @@ const links = [
   { to: '/desk', label: 'Issuance desk' },
   { to: '/frankencoin', label: 'Frankencoin' },
   { to: '/investors', label: 'First issuance' },
+  { to: '/legal', label: 'Legal' },
   { to: '/docs', label: 'Docs' },
 ]
 

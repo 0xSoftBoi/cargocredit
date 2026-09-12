@@ -20,7 +20,7 @@ export default function FrankencoinFlow() {
   )
   return (
     <svg className="gfx" viewBox="0 0 960 440" role="img" aria-label="ZCHF noteholders subscribe to a CHF note issued by the SPV; the SPV lends dollars to the trader against attested cargo; the Korean offtaker pays the SPV; the SPV repays the note in ZCHF.">
-      {plate(20, 48, 220, 112, 'ZCHF noteholders', ['KYC-verified wallets', 'FinSA / SFA / Reg S exemptions', 'subscribe in ZCHF, repaid in ZCHF'], 'ERC-3643 · CARGO NOTE 001')}
+      {plate(20, 48, 220, 112, 'ZCHF noteholders', ['professional investors, KYC', 'FinSA / SFA / SFO / Reg S exemptions', 'subscribe and repaid in ZCHF'], 'ERC-3643 · CARGO NOTE 001')}
       {plate(20, 288, 220, 112, 'Frankencoin', ['Swiss-franc stablecoin', 'unit of account for every note', 'lead rate = the benchmark'], 'ZCHF · 0xB58E…21cB')}
       {plate(370, 158, 220, 132, 'SPV · lender of record', ['issues the cargo note in CHF', 'lends USD to the trader', 'holds security, enforces', 'converts collections to ZCHF'], 'SINGAPORE · ZERO 1 LABS', true)}
       {plate(720, 48, 220, 112, 'Interasia (HK)', ['borrower, biofuel trader', 'buys in Mongolia, sells to Korea', 'HK-law charge: cargo + receivable'], 'FIRST TRADER · US$100k BIOFUEL')}

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import FrankencoinFlow from '../graphics/FrankencoinFlow'
 import { ArtFlow } from '../graphics/art'
+import InvestorGate from '../components/InvestorGate'
 import { ADDR, RPC, connectWallet, fmt, fmtM, readStats, type Stats, type Wallet } from '../lib/frankencoin'
 
 export default function Frankencoin() {
@@ -91,14 +92,14 @@ export default function Frankencoin() {
             <h2 className="h2">ZCHF in from noteholders. Dollars out to the trader. Won in from Korea. ZCHF back at maturity.</h2></Reveal>
           <Reveal delay={1}><div className="card ink" style={{ marginTop: 32, padding: 'clamp(10px, 2vw, 24px)' }}><FrankencoinFlow /></div></Reveal>
           <div className="grid cols-3" style={{ marginTop: 24 }}>
-            <Reveal delay={1}><div className="card"><h3>1 · Subscribe</h3><p>Verified wallets subscribe to the cargo note in ZCHF at par. Accreditation is attested on-chain (SEC CDI 260.40, July 2026) for US holders; non-US holders come in under Reg S. The issuer never touches a key shard: custody sits with a licensed platform.</p></div></Reveal>
+            <Reveal delay={1}><div className="card"><h3>1 · Subscribe</h3><p>Professional, accredited and institutional investors subscribe in ZCHF at par after KYC, under FinSA art. 36 (CH), SFA s.274/275 or s.272B (SG), the professional-investor exemption (HK), and Reg D 506(c) or Reg S elsewhere. The issuer never touches a key shard: custody sits with a licensed platform.</p></div></Reveal>
             <Reveal delay={2}><div className="card"><h3>2 · Lend</h3><p>The SPV converts ZCHF to dollars and advances up to 80% of assay-adjusted value to the trader against the attested cargo. The advance is a function of which registered attestors have signed and where the cargo sits; nothing else.</p></div></Reveal>
             <Reveal delay={3}><div className="card"><h3>3 · Repay</h3><p>The Korean offtaker's LC pays the SPV on delivery. Collections are converted to ZCHF and held until series close; principal and coupon are paid in ZCHF through the waterfall. Loss, delay and FX data are published on-chain at close.</p></div></Reveal>
           </div>
         </div>
       </section>
 
-      <Calculator leadRate={stats?.leadRatePct ?? 1} supply={stats?.totalSupply ?? 31_000_000} />
+      <InvestorGate compact><Calculator leadRate={stats?.leadRatePct ?? 1} supply={stats?.totalSupply ?? 31_000_000} /></InvestorGate>
 
       {/* WHY + OPEN QUESTIONS */}
       <section className="section">
@@ -171,7 +172,7 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
       <div className="wrap">
         <Reveal><div className="eyebrow chf">Cargo note calculator</div>
           <h2 className="h2">Size a note, move the franc, see who absorbs it.</h2>
-          <p className="muted" style={{ marginTop: 12, maxWidth: '64ch' }}>Illustrative, not a quote. The base rate is the live Frankencoin lead rate read above. Junior first-loss is posted by the founder for the first cargo and by the trader or a sponsor once the protocol opens. The loan is in dollars at the borrower rate; the note is in francs.</p></Reveal>
+          <p className="muted" style={{ marginTop: 12, maxWidth: '64ch' }}>Illustrative, not a quote and not a forecast; a note can lose all of its value. The base rate is the live Frankencoin lead rate read above. Junior first-loss is posted by the founder for the first cargo and by the trader or a sponsor once the protocol opens. The loan is in dollars at the borrower rate; the note is in francs.</p></Reveal>
         <div className="sim-grid" style={{ marginTop: 30 }}>
           <div className="card" style={{ display: 'grid', gap: 14 }}>
             <label className="field">Cargo value (USD) · try 100,000 then 2,000,000<input type="number" step={10000} value={cargoUsd} onChange={(e) => setCargoUsd(+e.target.value || 0)} /></label>

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import TrancheStack from '../graphics/TrancheStack'
 import { ArtPlanes } from '../graphics/art'
+import InvestorGate from '../components/InvestorGate'
 
 const terms: [string, string][] = [
   ['Instrument', 'Cargo Note 001, a CHF-denominated ledger-based security under the Swiss DLT Act (CO art. 973d ff.), issued as an ERC-3643 token on Ethereum'],
@@ -35,6 +36,7 @@ const risks: [string, string, string][] = [
 export default function Investors() {
   return (
     <main>
+      <InvestorGate>
       <section className="section" style={{ paddingBottom: 40 }}>
         <div className="bg-grid" />
         <div className="wrap split" style={{ position: 'relative' }}>
@@ -127,16 +129,17 @@ export default function Investors() {
       <section className="section" style={{ background: 'linear-gradient(180deg, transparent, rgba(61,220,151,0.06))' }}>
         <div className="wrap" style={{ textAlign: 'center' }}>
           <Reveal>
-            <h2 className="h2" style={{ margin: '0 auto' }}>Subscribe to Cargo Note 001 in ZCHF.</h2>
-            <p className="lede" style={{ margin: '18px auto 0', maxWidth: '54ch' }}>CHF 51,200 senior, 90 days, lead rate + 9.5%, founder first-loss beneath, five strangers' signatures on the cargo. No liquidity, and we say so first.</p>
+            <h2 className="h2" style={{ margin: '0 auto' }}>Register interest in Cargo Note 001.</h2>
+            <p className="lede" style={{ margin: '18px auto 0', maxWidth: '54ch' }}>CHF 51,200 senior, 90 days, lead rate + 9.5%, founder first-loss beneath, five strangers' signatures on the cargo. Professional and accredited investors only; definitive documents and KYC before any subscription. No liquidity, and we say so first.</p>
             <div className="btn-row" style={{ justifyContent: 'center', marginTop: 26 }}>
               <a className="btn primary" href="https://github.com/0xSoftBoi" target="_blank" rel="noreferrer">Talk to Toma</a>
               <Link to="/frankencoin" className="btn chf">How ZCHF subscription works</Link>
             </div>
-            <p className="small" style={{ marginTop: 22, color: 'var(--faint)', maxWidth: '70ch', marginInline: 'auto' }}>This page is not an offer to sell or a solicitation of an offer to buy any security. Any offering will be made only to eligible investors under the applicable Swiss, Singapore, Hong Kong or US exemptions, by definitive documents.</p>
+            <p className="small" style={{ marginTop: 22, color: 'var(--faint)', maxWidth: '70ch', marginInline: 'auto' }}>This page is not an offer to sell or a solicitation of an offer to buy any security. Any offering will be made only to eligible investors under the applicable Swiss, Singapore, Hong Kong or US exemptions, by definitive documents. <Link to="/legal#important" style={{ textDecoration: 'underline' }}>Important information</Link>.</p>
           </Reveal>
         </div>
       </section>
+      </InvestorGate>
     </main>
   )
 }
