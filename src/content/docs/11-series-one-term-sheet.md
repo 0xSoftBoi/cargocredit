@@ -1,0 +1,26 @@
+# Series one — indicative term sheet (for counsel, not for distribution)
+
+Issuer: [Series 1 of Delaware Series LLC / Cayman SPC sub-fund / Singapore VCC sub-fund], wholly owned by Zero 1 Labs Capital [SG].
+Lender of record: Zero 1 Labs Cargo Credit Pte. Ltd. (Singapore SPV). Loans to borrowers under Singapore-law facility agreements; pledges under local law (KZ/UZ), English or Singapore law on sale contracts.
+
+Instrument: Senior Secured Notes, Series 1 (CIP-56 on Canton; ERC-3643 wrapper optional later).
+Size: US$2.0–3.0m senior. Junior (first-loss) US$0.5–0.75m subscribed by founder entity; minimum 20% of total.
+Tenor: 90 days from closing. Extension: one 30-day extension by issuer if a cargo is in enforcement; disclosed on-chain.
+Coupon: 10–11% p.a., paid at maturity from collections. No interim redemptions. No secondary liquidity promised.
+Use of proceeds: cargo-backed loans meeting the Eligibility Criteria only.
+
+Eligibility Criteria (per cargo):
+1. Registered pledge in a Tier-1 jurisdiction (KZ, UZ, SG, English-law BL) — Tier-2 (MN) attestation-only, 0% advance.
+2. Transport document hash bound to commitment (BL or eCIM/SMGS).
+3. Independent assay (SGS/Intertek) within 14 days.
+4. Device attestation: sealed, in-geofence, mass within tolerance; no open BREACH/SUBSTITUTION; GAP caps advance at 40%.
+5. Offtaker LC or bank guarantee payable to the SPV; MonetaGo duplicate-financing check clear.
+Advance: ≤ 80% of assay-adjusted value in-zone; ≤ 60% in transit with satellite link; 0% otherwise.
+Concentration: no single cargo > 40% of series; single borrower permitted in Series 1 (disclosed).
+
+Waterfall at maturity: (1) costs and fees, (2) senior principal, (3) senior coupon, (4) junior principal, (5) residual: 85% junior / 15% manager.
+Reporting: per-attestation digest and event relayed to noteholders (NoteReport); monthly written report; full loss/delay dataset published at series close.
+Investor eligibility: US accredited (Reg D 506(c), on-chain attestation permitted under SEC CDI 260.40) or non-US (Reg S). KYC/AML on every holder; transfer restricted to verified holders.
+Sanctions: no cargo of Russian, Iranian or DPRK origin or transit; origin attestation reviewed by sanctions counsel; OFAC/EU/UK screening on all counterparties.
+Governing law: Singapore (notes), with issuer-domicile law for the vehicle. Disputes: SIAC.
+Key risks (summary): enforcement delay, border dwell, offtaker non-payment, sanctions, device tampering, FX (CNY/USD), single-borrower concentration.

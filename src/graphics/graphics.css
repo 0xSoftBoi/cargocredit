@@ -1,0 +1,46 @@
+.gfx { width: 100%; height: auto; display: block; }
+.gfx text { font-family: var(--font); }
+.gfx .mono { font-family: var(--mono); }
+.gfx .lbl { fill: var(--muted); font-size: 12px; }
+.gfx .lbl-strong { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.gfx .lbl-mono { fill: var(--muted); font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; }
+
+/* hero chain */
+@keyframes signPop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes linkDraw { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+@keyframes pulseRing { 0% { r: 14; opacity: 0.8; } 100% { r: 34; opacity: 0; } }
+@keyframes wagonRock { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes railFlow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -48; } }
+@keyframes beacon { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.hero-block { transform-box: fill-box; transform-origin: center; animation: signPop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hero-link { stroke-dasharray: 60; stroke-dashoffset: 60; animation: linkDraw 0.5s ease both; }
+.hero-ring { animation: pulseRing 2.4s ease-out infinite; }
+.hero-wagon { animation: wagonRock 2.2s ease-in-out infinite; }
+.hero-rail { stroke-dasharray: 24 24; animation: railFlow 1.6s linear infinite; }
+.hero-beacon { animation: beacon 1.6s ease-in-out infinite; }
+.hero-caption { animation: fadeUp 0.6s ease both; }
+
+/* pipeline */
+@keyframes dashMove { to { stroke-dashoffset: -40; } }
+.pipe-line { stroke-dasharray: 6 8; animation: dashMove 1.4s linear infinite; }
+
+/* gauge */
+.gauge-arc { transition: stroke-dashoffset 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), stroke 0.4s ease; }
+
+/* matrix */
+.mx-cell { transition: opacity 0.25s ease, fill 0.25s ease; }
+.mx-col { cursor: pointer; }
+.mx-col:hover rect, .mx-col.active rect { fill: rgba(255,255,255,0.06); }
+
+/* map */
+@keyframes mapPulse { 0% { r: 6; opacity: 0.9; } 100% { r: 22; opacity: 0; } }
+.map-pulse { animation: mapPulse 2.6s ease-out infinite; }
+.map-rail { stroke-dasharray: 4 6; }
+
+/* franken flow */
+@keyframes chfGlow { 0%, 100% { filter: drop-shadow(0 0 4px rgba(255,77,109,0.4)); } 50% { filter: drop-shadow(0 0 14px rgba(255,77,109,0.9)); } }
+.chf-node { animation: chfGlow 2.6s ease-in-out infinite; }
+
+/* waterfall bars */
+.wf-bar { transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }

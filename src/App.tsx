@@ -1,0 +1,47 @@
+import { Suspense, lazy, useEffect } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import Nav from './components/Nav'
+import Footer from './components/Footer'
+import Home from './pages/Home'
+
+const Desk = lazy(() => import('./pages/Desk'))
+const Frankencoin = lazy(() => import('./pages/Frankencoin'))
+const Docs = lazy(() => import('./pages/Docs'))
+const Investors = lazy(() => import('./pages/Investors'))
+
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (hash) {
+      const el = document.querySelector(hash)
+      if (el) { el.scrollIntoView({ behavior: 'smooth' }); return }
+    }
+    window.scrollTo({ top: 0 })
+  }, [pathname, hash])
+  return null
+}
+
+function Loading() {
+  return <main className="section"><div className="wrap muted mono small">loading…</div></main>
+}
+
+export default function App() {
+  return (
+    <>
+      <ScrollToTop />
+      <Nav />
+      <Suspense fallback={<Loading />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/desk" element={<Desk />} />
+          <Route path="/frankencoin" element={<Frankencoin />} />
+          <Route path="/investors" element={<Investors />} />
+          <Route path="/docs" element={<Docs />} />
+          <Route path="/docs/:slug" element={<Docs />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+      </Suspense>
+      <Footer />
+    </>
+  )
+}
