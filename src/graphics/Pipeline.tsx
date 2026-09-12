@@ -20,7 +20,7 @@ export default function Pipeline() {
               </circle>
             </>
           )}
-          <rect x={n.x} y="30" width="175" height="100" rx="14" fill="#0f161e" stroke="var(--line-2)" />
+          <rect x={n.x} y="30" width="175" height="100" rx="14" fill="#1b1b1b" stroke="var(--line-2)" />
           <rect x={n.x} y="30" width="175" height="4" rx="2" fill={n.col} />
           <text x={n.x + 16} y="62" className="lbl-strong">{n.title}</text>
           <text x={n.x + 16} y="80" className="lbl">{n.sub}</text>

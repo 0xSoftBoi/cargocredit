@@ -7,7 +7,7 @@ import './graphics.css'
 export default function FrankencoinFlow() {
   const box = (x: number, y: number, w: number, h: number, title: string, sub: string[], col: string, extra?: string) => (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx="14" fill="#0f161e" stroke="var(--line-2)" />
+      <rect x={x} y={y} width={w} height={h} rx="14" fill="#1b1b1b" stroke="var(--line-2)" />
       <rect x={x} y={y} width="4" height={h} rx="2" fill={col} />
       <text x={x + 18} y={y + 28} className="lbl-strong" fontSize="14">{title}</text>
       {sub.map((s, i) => <text key={s} x={x + 18} y={y + 50 + i * 17} className="lbl" fontSize="12">{s}</text>)}

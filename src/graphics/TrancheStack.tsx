@@ -30,7 +30,7 @@ export default function TrancheStack() {
         {water.map(([n, t], i) => (
           <g key={n} transform={`translate(0 ${20 + i * 46})`}>
             <line x1="14" y1={i === 0 ? 14 : -18} x2="14" y2="14" stroke="var(--line-2)" />
-            <circle cx="14" cy="14" r="13" fill="#0f161e" stroke={i < 3 ? 'var(--chf)' : 'var(--amber)'} />
+            <circle cx="14" cy="14" r="13" fill="#1b1b1b" stroke={i < 3 ? 'var(--chf)' : 'var(--amber)'} />
             <text x="14" y="18" textAnchor="middle" className="mono" fontSize="12" fill="var(--ink)">{n}</text>
             <text x="38" y="18" className="lbl-strong" fontSize="14" fontWeight={500}>{t}</text>
           </g>

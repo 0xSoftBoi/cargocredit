@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
-import HeroChain from '../graphics/HeroChain'
 import Pipeline from '../graphics/Pipeline'
 import AttestationGauge from '../graphics/AttestationGauge'
 import CorridorMap from '../graphics/CorridorMap'
@@ -8,35 +7,104 @@ import Waterfall from '../graphics/Waterfall'
 import FrankencoinFlow from '../graphics/FrankencoinFlow'
 import Roadmap from '../graphics/Roadmap'
 import Jurisdictions from '../graphics/Jurisdictions'
+import { ArtFlow, ArtGrid, ArtHero, ArtPlanes } from '../graphics/art'
 
 export default function Home() {
   return (
     <main>
       {/* HERO */}
-      <section className="section hero" style={{ paddingTop: 'clamp(56px, 8vw, 96px)', overflow: 'hidden' }}>
+      <section className="section hero" style={{ paddingTop: 'clamp(64px, 9vw, 120px)', paddingBottom: 'clamp(40px, 6vw, 80px)', overflow: 'hidden' }}>
         <div className="bg-grid" />
-        <div className="glow" style={{ width: 620, height: 420, background: '#1f7a5c', top: -160, left: '50%', transform: 'translateX(-50%)' }} />
         <div className="wrap" style={{ position: 'relative', zIndex: 1 }}>
-          <div className="split" style={{ alignItems: 'center' }}>
+          <div className="split hero-split">
             <div>
-              <div className="eyebrow">A protocol for traders · first cargo US$100k</div>
-              <h1 className="h-display">Issue a note against <em>a cargo.</em></h1>
-              <p className="lede" style={{ marginTop: 22 }}>
-                Cargo Credit lets a trader turn one identified cargo into a Swiss-franc note, subscribed in ZCHF, priced by what independent parties have signed about that cargo rather than by the trader's name.
-                First issuance: Interasia (Hong Kong), biofuel, Ulaanbaatar to Busan via Tianjin. Then any verified trader, same rules.
+              <h1 className="h-display">Where cargo <em>clears.</em></h1>
+              <p className="lede" style={{ marginTop: 24 }}>
+                The power of trade finance meets the real value of a signed document. Cargo Credit lets a trader issue a Swiss-franc note against one identified cargo, subscribed in ZCHF, priced by what independent parties have signed rather than by the trader's name.
               </p>
-              <div className="btn-row" style={{ marginTop: 30 }}>
-                <Link to="/desk" className="btn primary">Issue a cargo note (demo)</Link>
-                <Link to="/frankencoin" className="btn chf">Subscribed in ZCHF</Link>
-                <Link to="/investors" className="btn ghost">First issuance</Link>
+              <div className="btn-row" style={{ marginTop: 32 }}>
+                <Link to="/desk" className="btn primary">Issue a cargo note</Link>
+                <a href="https://github.com/0xSoftBoi" target="_blank" rel="noreferrer" className="btn">Speak to Toma</a>
               </div>
-              <div className="btn-row" style={{ marginTop: 26 }}>
-                <span className="pill"><span className="dot" />pure software · EIP-712 attestations</span>
-                <span className="pill amber"><span className="dot" />HK · Swiss · Singapore law</span>
-                <span className="pill chf"><span className="dot" />ZCHF · live mainnet reads</span>
+              <div style={{ marginTop: 40 }}>
+                <div className="mono" style={{ fontSize: 12, letterSpacing: '.14em', color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 10 }}>I want to</div>
+                <div className="btn-row">
+                  <Link to="/desk" className="btn sm">Issue</Link>
+                  <Link to="/desk#attest" className="btn sm">Attest</Link>
+                  <Link to="/frankencoin" className="btn sm">Subscribe in ZCHF</Link>
+                  <Link to="/investors" className="btn sm">Read the first issuance</Link>
+                </div>
               </div>
             </div>
-            <Reveal delay={1}><HeroChain /></Reveal>
+            <Reveal delay={1}><div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)', background: '#1b1b1b' }}><ArtHero /></div></Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* LATEST */}
+      <section className="section tight" style={{ borderTop: '1px solid var(--line)' }}>
+        <div className="wrap">
+          <div className="latest">
+            <Link to="/investors"><span className="tag">First issuance · Cargo Note 001</span><b>US$100,000 of biofuel, Mongolia to Korea, as a CHF 64,000 note subscribed in ZCHF</b><span className="muted small">Read the indicative terms →</span></Link>
+            <Link to="/frankencoin"><span className="tag">Frankencoin · live</span><b>ZCHF supply, equity, reserve and the savings lead rate, read from mainnet on every load</b><span className="muted small">See the live reads →</span></Link>
+            <Link to="/desk?check=forge"><span className="tag">Protocol · demo</span><b>Forge one character of a bill of lading and watch the EIP-712 signature fail in your browser</b><span className="muted small">Run the check →</span></Link>
+          </div>
+        </div>
+      </section>
+
+      {/* FEATURES */}
+      <section className="section" style={{ paddingTop: 'clamp(40px, 6vw, 80px)' }}>
+        <div className="wrap">
+          <Reveal>
+            <h2 className="h2" style={{ maxWidth: '18ch' }}>Underwriting without the <em>trade-offs</em></h2>
+            <p className="lede" style={{ marginTop: 16 }}>Cargo Credit binds the documents a cargo already generates to one lien, one note and one repayment, creating credit for traders the banks abandoned, without giving the lender the trader's book or the trader the lender's trust.</p>
+          </Reveal>
+          <Reveal delay={1}>
+            <div className="feature" style={{ marginTop: 40 }}>
+              <div className="art"><ArtGrid /></div>
+              <div>
+                <h3>Attestations fit for a registered lender</h3>
+                <p>Every document is hashed and signed as EIP-712 typed data by the party that issued it: the inspector, the terminal, the carrier, the bank. A signature from the wrong role is rejected by the protocol before it reaches pricing. The trader signs nothing about its own cargo.</p>
+                <div className="btn-row" style={{ marginTop: 20 }}><Link to="/desk" className="btn sm">Sign five documents</Link></div>
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={1}>
+            <div className="feature rev">
+              <div className="art"><ArtPlanes /></div>
+              <div>
+                <h3>One cargo, one lien, one note</h3>
+                <p>A salted commitment goes on-chain; the cargo description does not. A registrar rejects a second lien on a live commitment with "already pledged" and nothing else. Each note is closed-end and term-matched to its cargo, so there is no redemption window to break.</p>
+                <div className="btn-row" style={{ marginTop: 20 }}><Link to="/desk#lien" className="btn sm">Try the double pledge</Link></div>
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={1}>
+            <div className="feature">
+              <div className="art"><ArtFlow /></div>
+              <div>
+                <h3>Issued in francs, subscribed in ZCHF</h3>
+                <p>Every note is a Swiss ledger-based security, denominated in CHF and subscribed, serviced and repaid in ZCHF at a spread over the Frankencoin lead rate. Dollars go out to the trader against the cargo; the Korean offtaker's letter of credit pays the SPV; francs come back at maturity.</p>
+                <div className="btn-row" style={{ marginTop: 20 }}><Link to="/frankencoin" className="btn sm chf">Size a note</Link></div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ACTIONS */}
+      <section className="section">
+        <div className="wrap">
+          <Reveal><h2 className="h2">The same rules for <em>every trader</em></h2>
+            <p className="lede" style={{ marginTop: 14 }}>Interasia's first US$100,000 cargo and a stranger's twentieth are underwritten by the same function. That is what makes it a protocol rather than a fund.</p></Reveal>
+          <div className="actions" style={{ marginTop: 40 }}>
+            {[
+              ['issue', 'Issue', 'Register a cargo, collect five signed attestations, and issue a CHF note to verified ZCHF holders. Advance up to 80% of assay-adjusted value, set by the signatures and where the cargo sits.', '/desk', 'Open the issuance desk'],
+              ['attest', 'Attest', 'Inspectors, terminals, carriers and banks sign the documents they already issue, from a registered key, and are paid per signature in ZCHF. No integration beyond a wallet.', '/desk#attest', 'See the attestor registry'],
+              ['subscribe', 'Subscribe', 'KYC-verified wallets subscribe in ZCHF at par, earn a spread over the Frankencoin lead rate, and are repaid from the offtaker\'s letter of credit. Closed-end, and we say so first.', '/investors', 'Read Cargo Note 001'],
+            ].map(([k, t, d, to, cta]) => (
+              <Reveal key={k} delay={1}><Link to={to} className="action"><span className="k">{k}</span><div><h3>{t}</h3><p style={{ marginTop: 10 }}>{d}</p></div><span className="btn sm noarrow" style={{ justifySelf: 'start' }}>{cta} →</span></Link></Reveal>
+            ))}
           </div>
         </div>
       </section>
@@ -44,7 +112,7 @@ export default function Home() {
       {/* THE GAP */}
       <section className="section">
         <div className="wrap">
-          <Reveal><div className="eyebrow bad" style={{ color: 'var(--bad)' }}>The gap</div>
+          <Reveal><div className="eyebrow bad">The gap</div>
             <h2 className="h2">Mid-tier traders lost their bank lines in 2020 and never got them back.</h2></Reveal>
           <div className="grid cols-3" style={{ marginTop: 40 }}>
             <Reveal delay={1}><div className="card ink pad-lg"><div className="num bad">$5bn+</div><h3>Two Singapore frauds</h3><p>Combined bank exposure to Hin Leong and Agritrade. Forged bills of lading, invoices and bank statements; cargo pledged twice or not there at all.</p></div></Reveal>
@@ -52,52 +120,9 @@ export default function Home() {
             <Reveal delay={3}><div className="card ink pad-lg"><div className="num amber">Aug 2026</div><h3>Still happening</h3><p>Vitol and Cargill halted Radiant World over falsified invoices. Document-hash registries exist. Nothing binds the documents to a specific cargo, a specific lien and a specific repayment.</p></div></Reveal>
           </div>
           <Reveal delay={2}><p className="lede" style={{ marginTop: 36 }}>
-            A bank cannot afford to underwrite a US$100k cargo, so it lends only to names that need no underwriting. A protocol whose underwriting cost is a handful of signatures can serve the entire tier the banks abandoned, one cargo at a time.
+            A bank cannot afford to underwrite a US$100k cargo, so it lends only to names that need no underwriting. A protocol whose underwriting cost is a handful of signatures can serve the entire tier the banks abandoned, one cargo at a time. Every on-chain credit protocol before it lent against a borrower's word: Goldfinch wound down on US$18m of defaults, Centrifuge's trade-finance pools defaulted while promising liquidity the assets could not support.
           </p></Reveal>
         </div>
-      </section>
-
-      {/* WHY ON-CHAIN FAILED */}
-      <section className="section">
-        <div className="wrap">
-          <Reveal><div className="eyebrow amber">Prior on-chain attempts</div>
-            <h2 className="h2">Every on-chain credit protocol lent against a borrower's word.</h2></Reveal>
-          <div className="grid cols-3" style={{ marginTop: 40 }}>
-            <Reveal delay={1}><div className="card"><span className="idx">01</span><h3>Goldfinch</h3><p>Over US$100m originated, about US$18m in defaults. One borrower diverted US$1.9m of a US$5m loan to its parent. Governance voted to wind down, June 2026.</p></div></Reveal>
-            <Reveal delay={2}><div className="card"><span className="idx">02</span><h3>Centrifuge trade finance</h3><p>Harbor Trade Credit 2: every remaining asset in default since April 2023. Maker had been funding redemptions by letting the issuer draw new debt.</p></div></Reveal>
-            <Reveal delay={3}><div className="card"><span className="idx">03</span><h3>The pattern</h3><p>Pools of receivables reported by the borrower. Nothing signed by anyone else. Liquidity promised that the assets could not support.</p></div></Reveal>
-          </div>
-          <Reveal delay={2}><p className="serif" style={{ marginTop: 36, fontSize: 'clamp(22px, 2.6vw, 30px)', color: 'var(--ink-2)', maxWidth: '40ch' }}>
-            Receivables are what Hin Leong forged. Liquidity promises are what broke Centrifuge. Both are design choices, not bad luck.
-          </p></Reveal>
-        </div>
-      </section>
-
-      {/* THESIS */}
-      <section className="section">
-        <div className="wrap split top">
-          <Reveal>
-            <div className="eyebrow">Thesis</div>
-            <h2 className="h2">One cargo, one note. Priced by signatures the trader cannot produce.</h2>
-            <p className="muted" style={{ marginTop: 18, maxWidth: '48ch' }}>Each row answers one prior failure: Hin Leong (collateral), Goldfinch (repayment routing), Centrifuge (liquidity), and the trader's fear of exposure (privacy).</p>
-          </Reveal>
-          <Reveal delay={1}>
-            <dl className="thesis">
-              {[
-                ['Collateral', 'A specific, identified cargo with a salted commitment on-chain. Never a receivable, never a pool.'],
-                ['Attestation', 'Inspector, terminal, carrier and bank each sign the document they issued. The trader signs nothing about the cargo.'],
-                ['Advance rate', 'A function of those signatures and where the cargo sits. The trader\'s credit does not set it, for Interasia or for anyone after.'],
-                ['Repayment', 'Routed from the Korean offtaker\'s LC to the SPV. Never through the borrower.'],
-                ['Currency', 'Notes issued in CHF as Swiss ledger-based securities and subscribed in ZCHF. The loan is in dollars; the FX leg is hedged or buffered, and disclosed.'],
-                ['Liquidity', 'Closed-end, term-matched notes. No redemption window, by design.'],
-                ['Privacy', 'On-chain: commitments, hashes, the note, the waterfall. Off-chain, encrypted to the lender: the documents, the route, the counterparties.'],
-              ].map(([k, v]) => (
-                <div key={k} className="thesis-row"><dt>{k}</dt><dd>{v}</dd></div>
-              ))}
-            </dl>
-          </Reveal>
-        </div>
-        <style>{`.thesis{margin:0;display:grid;gap:0}.thesis-row{display:grid;grid-template-columns:140px 1fr;gap:16px;padding:18px 0;border-top:1px solid var(--line)}.thesis-row:last-child{border-bottom:1px solid var(--line)}.thesis dt{font-weight:600;color:var(--ok)}.thesis dd{margin:0;color:var(--ink-2)}@media(max-width:520px){.thesis-row{grid-template-columns:1fr;gap:4px}}`}</style>
       </section>
 
       {/* PIPELINE */}
@@ -106,11 +131,6 @@ export default function Home() {
           <Reveal><div className="eyebrow">The protocol</div>
             <h2 className="h2">The trader registers. Attestors sign. The protocol prices, issues and repays.</h2></Reveal>
           <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 'clamp(14px, 3vw, 32px)' }}><Pipeline /></div></Reveal>
-          <div className="grid cols-3" style={{ marginTop: 24 }}>
-            <Reveal delay={1}><div className="card"><h3>Attestations are signatures</h3><p>Each document is hashed and signed as EIP-712 typed data by the party that issued it, from a key registered to that role. A signature from the wrong role is rejected: the trader cannot attest to its own cargo.</p></div></Reveal>
-            <Reveal delay={2}><div className="card"><h3>One cargo, one lien</h3><p>A registrar keeps salted commitments. A second lien request on a live commitment is rejected with "already pledged" and nothing else. Commitments are also registered into MonetaGo's duplicate-financing check.</p></div></Reveal>
-            <Reveal delay={3}><div className="card"><h3>Same rules for everyone</h3><p>Advance function, eligibility, waterfall and fees live in code. Interasia's first US$100k cargo and a stranger's twentieth are underwritten identically. That is what makes it a protocol rather than a fund.</p></div></Reveal>
-          </div>
         </div>
       </section>
 
@@ -127,7 +147,7 @@ export default function Home() {
       {/* THREE CHECKS */}
       <section className="section">
         <div className="wrap">
-          <Reveal><div className="eyebrow bad" style={{ color: 'var(--bad)' }}>Live demo</div>
+          <Reveal><div className="eyebrow bad">Live demo</div>
             <h2 className="h2">Three frauds that cost the industry billions, rejected in one browser tab.</h2></Reveal>
           <div className="grid cols-3" style={{ marginTop: 40 }}>
             {[
@@ -137,17 +157,16 @@ export default function Home() {
             ].map(([a, b, c, s], i) => (
               <Reveal key={a} delay={(i + 1) as 1 | 2 | 3}>
                 <Link to={`/desk?check=${s}`} className="card fraud-card">
-                  <div className="lbl-mono" style={{ fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--bad)', letterSpacing: '.08em' }}>{a.toUpperCase()}</div>
+                  <div className="mono" style={{ fontSize: 12, color: 'var(--bad)', letterSpacing: '.08em' }}>{a.toUpperCase()}</div>
                   <h3 style={{ marginTop: 8 }}>{b}</h3>
                   <p>{c}</p>
-                  <span className="muted small" style={{ display: 'inline-block', marginTop: 14, color: 'var(--ok)' }}>Run it →</span>
+                  <span className="small" style={{ display: 'inline-block', marginTop: 14, color: 'var(--lime)' }}>Run it →</span>
                 </Link>
               </Reveal>
             ))}
           </div>
-          <Reveal delay={2}><p className="serif muted" style={{ marginTop: 30, fontSize: 22 }}>Closer: anyone in the room verifies the signatures on their own phone. Nobody is trusting us.</p></Reveal>
         </div>
-        <style>{`.fraud-card{display:block;transition:transform .2s ease,border-color .2s ease}.fraud-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.25)}`}</style>
+        <style>{`.fraud-card{display:block;transition:transform .2s ease,border-color .2s ease}.fraud-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.3)}`}</style>
       </section>
 
       {/* LAW */}
@@ -171,24 +190,21 @@ export default function Home() {
             <Reveal delay={2}><div className="stat"><div className="num" style={{ color: 'var(--amber)' }}>≤ 80%</div><div className="lbl">in the Tianjin bonded zone under a warehouse receipt, and at sea once an English-law eBL is issued to the SPV's order</div></div></Reveal>
             <Reveal delay={3}><div className="stat"><div className="num" style={{ color: 'var(--chf)' }}>LC</div><div className="lbl">from the Korean offtaker, payable to the SPV. Collections converted to ZCHF to repay the note</div></div></Reveal>
           </div>
-          <Reveal delay={2}><p className="lede" style={{ marginTop: 32 }}>
-            Two legs, two kinds of law. On rail through China the consignment note proves carriage, not title, so the collateral is Interasia's registered HK charge plus the terminal's signed warehouse receipt. Once loaded at Tianjin, an electronic bill of lading issued on an MLETR platform is a document of title under the UK Electronic Trade Documents Act and Singapore's Electronic Transactions Act, and the cargo is financed at sea like any seaborne commodity. The bonded port is where all five signatures line up.
-          </p></Reveal>
         </div>
       </section>
 
       {/* FRANKENCOIN */}
-      <section className="section" style={{ background: 'linear-gradient(180deg, transparent, rgba(255,77,109,0.05), transparent)' }}>
+      <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow chf">Frankencoin</div>
-            <h2 className="h2">Issued in Swiss francs. Subscribed in ZCHF.</h2>
+            <h2 className="h2">Issued in Swiss francs. Subscribed in <em style={{ color: 'var(--chf)' }}>ZCHF.</em></h2>
             <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>
-              The unit of account for commodity trade finance in Geneva and Zug is the franc. Frankencoin puts the franc on-chain as an over-collateralised, oracle-free stablecoin with a governed savings rate. Every note on the protocol is a CHF ledger-based security under the Swiss DLT Act, subscribed and repaid in ZCHF, priced as a spread over the Frankencoin lead rate.
+              The unit of account for commodity trade finance in Geneva and Zug is the franc. Frankencoin puts the franc on-chain as an over-collateralised, oracle-free stablecoin with a governed savings rate. Every note on the protocol is a CHF ledger-based security under the Swiss DLT Act, priced as a spread over the Frankencoin lead rate.
             </p></Reveal>
           <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 'clamp(10px, 2vw, 24px)' }}><FrankencoinFlow /></div></Reveal>
           <Reveal delay={2}><div className="btn-row" style={{ marginTop: 24 }}>
             <Link to="/frankencoin" className="btn chf">Live ZCHF reads and the note calculator</Link>
-            <a className="btn ghost" href="https://docs.frankencoin.com" target="_blank" rel="noreferrer">Frankencoin docs ↗</a>
+            <a className="btn ghost" href="https://docs.frankencoin.com" target="_blank" rel="noreferrer">Frankencoin docs</a>
           </div></Reveal>
         </div>
       </section>
@@ -199,7 +215,7 @@ export default function Home() {
           <Reveal>
             <div className="eyebrow">Unit economics</div>
             <h2 className="h2">The edge is underwriting for the price of five signatures.</h2>
-            <p className="muted" style={{ marginTop: 16, maxWidth: '50ch' }}>Assumptions, not quotes, shown for a US$2m cargo at series scale. At US$100k the same structure runs at a loss and is meant to: the first issuance buys a published record, not a return. Real dwell times at Tianjin, assay pricing per lot and the Korean buyer's bank terms come from Interasia.</p>
+            <p className="muted" style={{ marginTop: 16, maxWidth: '50ch' }}>Assumptions, not quotes, shown for a US$2m cargo at series scale. At US$100k the same structure runs at a loss and is meant to: the first issuance buys a published record, not a return.</p>
             <div className="card ink" style={{ marginTop: 24 }}>
               <h3>Protocol economics at scale</h3>
               <ul style={{ margin: '10px 0 0', paddingLeft: 18, color: 'var(--muted)', fontSize: 15, display: 'grid', gap: 6 }}>
@@ -222,7 +238,7 @@ export default function Home() {
             <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>MonetaGo runs Singapore's Trade Finance Registry and a duplicate-financing check over SWIFT. Komgo has 200-plus banks and traders. We register our commitments into MonetaGo and treat Komgo as a sales channel. What neither does is bind signed documents to one lien, one note and one repayment, for a trader a bank will not touch.</p></Reveal>
           <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 32 }}>
             <table className="table">
-              <thead><tr><th></th><th>MonetaGo</th><th>Komgo / Trakk</th><th>Centrifuge / Maple</th><th style={{ color: 'var(--ok)' }}>Cargo Credit</th></tr></thead>
+              <thead><tr><th></th><th>MonetaGo</th><th>Komgo / Trakk</th><th>Centrifuge / Maple</th><th style={{ color: 'var(--lime)' }}>Cargo Credit</th></tr></thead>
               <tbody>
                 {[
                   ['Not financed twice', 'yes', 'partial', 'no', 'yes, salted commitment'],
@@ -267,18 +283,28 @@ export default function Home() {
       </section>
 
       {/* CLOSE */}
-      <section className="section" style={{ background: 'linear-gradient(180deg, transparent, rgba(61,220,151,0.06))' }}>
-        <div className="wrap" style={{ textAlign: 'center' }}>
+      <section className="section">
+        <div className="wrap">
           <Reveal>
-            <h2 className="h-display" style={{ fontSize: 'clamp(34px, 5.4vw, 64px)', maxWidth: '18ch', margin: '0 auto' }}>A trader's word can be forged. Five strangers' signatures <em>cannot.</em></h2>
-            <p className="lede" style={{ margin: '24px auto 0', maxWidth: '52ch' }}>What we are asking for: an inspector, a terminal and a bank willing to sign from a registered key, and ZCHF subscribers for the first US$100,000 cargo.</p>
-            <div className="btn-row" style={{ justifyContent: 'center', marginTop: 30 }}>
-              <Link to="/investors" className="btn primary">First issuance</Link>
-              <Link to="/desk" className="btn">Issue a cargo note</Link>
-              <Link to="/docs" className="btn ghost">Read everything</Link>
+            <div className="card ink" style={{ padding: 'clamp(28px, 5vw, 64px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(0, 0.8fr)', gap: 32, alignItems: 'center' }}>
+              <div>
+                <h2 className="h2" style={{ maxWidth: '22ch' }}>Want to issue on <em>Cargo Credit?</em></h2>
+                <p className="lede" style={{ marginTop: 16 }}>Connect with us to learn how to:</p>
+                <ul style={{ margin: '14px 0 0', paddingLeft: 18, color: 'var(--ink-2)', display: 'grid', gap: 8 }}>
+                  <li>Register a cargo and collect attestations</li>
+                  <li>Sign as an inspector, terminal, carrier or bank</li>
+                  <li>Subscribe to Cargo Note 001 in ZCHF</li>
+                  <li>Bring a corridor of your own</li>
+                </ul>
+              </div>
+              <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
+                <a className="btn primary" href="https://github.com/0xSoftBoi" target="_blank" rel="noreferrer">Speak to Toma</a>
+                <Link to="/docs" className="btn">Read everything</Link>
+              </div>
             </div>
           </Reveal>
         </div>
+        <style>{`.hero-split{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}@media(max-width:960px){.hero-split{grid-template-columns:1fr}}@media(max-width:900px){.card.ink[style*="grid-template-columns"]{grid-template-columns:1fr!important}.card.ink .btn-row{justify-content:flex-start!important}}`}</style>
       </section>
     </main>
   )
