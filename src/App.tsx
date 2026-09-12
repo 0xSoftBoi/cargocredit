@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router-dom'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -27,9 +27,12 @@ function Loading() {
   return <main className="section"><div className="wrap muted mono small">loading…</div></main>
 }
 
+/** Static hosts without a rewrite rule (VITE_ROUTER=hash at build time) get hash routes; everything else gets clean URLs. */
+const Router = import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter
+
 export default function App() {
   return (
-    <>
+    <Router>
       <ScrollToTop />
       <Nav />
       <Suspense fallback={<Loading />}>
@@ -46,6 +49,6 @@ export default function App() {
         </Routes>
       </Suspense>
       <Footer />
-    </>
+    </Router>
   )
 }
