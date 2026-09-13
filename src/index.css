@@ -307,3 +307,33 @@ html, body, .section { overflow-x: clip; }
   .stat .num { font-size: clamp(32px, 9vw, 44px); }
   .section { padding-block: clamp(56px, 12vw, 80px); }
 }
+
+/* ---------- mobile, second pass ---------- */
+.wrap { padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right)); }
+body.menu-open { overflow: hidden; }
+.nav-panel-foot { display: none; }
+.fold { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; font-weight: 600; font-size: 15.5px; color: var(--ink); -webkit-tap-highlight-color: transparent; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: "+"; font-family: var(--display); font-size: 26px; line-height: 1; color: var(--lime); flex: none; transition: transform .2s ease; }
+.fold[open] > summary::after { transform: rotate(45deg); }
+.fold > summary small { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.fold > summary > span { display: grid; }
+.fold-body { padding: 0 6px 8px; }
+.fold-body > .table-wrap { border: 0; background: transparent; }
+.fold-body > .perf { border: 0; background: transparent; padding-top: 4px; }
+.viz-toggle button { min-height: 34px; }
+@media (max-width: 860px) {
+  .nav-panel-foot { display: grid; gap: 10px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .nav-panel-foot .btn { justify-content: center; }
+}
+@media (max-width: 700px) {
+  .feature .art { aspect-ratio: 16 / 10; }
+  .feature .art svg { width: 100%; height: 100%; }
+  .diagram { mask-image: linear-gradient(90deg, #000 calc(100% - 36px), rgba(0,0,0,.15)); }
+  .diagram:has(.diagram-min:hover) { mask-image: none; }
+}
+@media (max-width: 480px) {
+  .hero .btn-row > .btn:not(.sm) { width: 100%; justify-content: center; }
+  .section .btn-row > .btn.primary { width: 100%; justify-content: center; }
+}

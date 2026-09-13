@@ -225,7 +225,7 @@ export default function Desk() {
         .doc-text{width:100%;background:var(--bg-2);color:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:12.5px var(--mono);resize:vertical}
         .doc-foot{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--faint);margin-top:8px;align-items:center}
         .signer{background:var(--bg-2);color:var(--ink);border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:12.5px var(--font)}
-        .sig{font-size:11.5px;padding:2px 8px;border-radius:5px;border:1px solid var(--line-2);white-space:nowrap;color:var(--muted)}
+        .sig{font-size:12px;padding:2px 8px;border-radius:5px;border:1px solid var(--line-2);white-space:nowrap;color:var(--muted)}
         .sig.good{color:var(--ok);border-color:rgba(61,220,151,.5)}.sig.badsig{color:var(--bad);border-color:rgba(255,92,92,.5)}
         .bar{height:22px;background:var(--bg-2);border:1px solid var(--line);border-radius:6px;overflow:hidden}
         .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .6s ease,background .3s ease}

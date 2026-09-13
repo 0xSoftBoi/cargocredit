@@ -7,6 +7,7 @@ import { ArtFlow, ArtGrid, ArtHero, ArtPlanes } from '../graphics/art'
 import Tombstone from '../components/Tombstone'
 import TrackRecord from '../components/TrackRecord'
 import Disclaimer from '../components/Disclaimer'
+import Fold from '../components/Fold'
 
 export default function Home() {
   return (
@@ -142,7 +143,7 @@ export default function Home() {
 
       {/* TRACK RECORD */}
       <section className="section tight">
-        <div className="wrap"><Reveal><TrackRecord /></Reveal></div>
+        <div className="wrap"><Reveal><Fold summary="Track record" hint="no notes issued yet · twelve figures we will publish"><TrackRecord /></Fold></Reveal></div>
       </section>
 
       {/* TRY IT */}
@@ -174,7 +175,7 @@ export default function Home() {
         <div className="wrap">
           <Reveal><div className="eyebrow muted">Structure and governance</div>
             <h2 className="h2">Who does what, and under which law.</h2></Reveal>
-          <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 32 }}>
+          <Reveal delay={1}><div style={{ marginTop: 32 }}><Fold summary="Nine roles, three jurisdictions" hint="tap to expand"><div className="table-wrap">
             <table className="table stack">
               <thead><tr><th>Role</th><th>Party</th><th>Jurisdiction · law</th><th>Status</th></tr></thead>
               <tbody>
@@ -193,7 +194,7 @@ export default function Home() {
                 ))}
               </tbody>
             </table>
-          </div></Reveal>
+          </div></Fold></div></Reveal>
           <Reveal delay={2}><p className="small muted" style={{ marginTop: 14 }}>Published so that nothing on this site implies a counterparty that has not yet signed. Statuses update as engagements close.</p></Reveal>
         </div>
       </section>

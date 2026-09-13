@@ -79,7 +79,7 @@ export default function Frankencoin() {
               <div key={k} className="card">
                 <div className="small muted">{k}</div>
                 <div className="stat-val" style={{ fontFamily: 'var(--serif)', fontSize: 34, lineHeight: 1.1, margin: '6px 0 8px', color: stats ? 'var(--ink)' : 'var(--faint)', overflowWrap: 'anywhere' }}>{v}</div>
-                <div className="mono" style={{ fontSize: 11, color: 'var(--faint)' }}>{s}</div>
+                <div className="mono" style={{ fontSize: 12, color: 'var(--faint)' }}>{s}</div>
               </div>
             ))}
           </div>
@@ -185,7 +185,7 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
             <label className="field">Credit loss on principal · {loss.toFixed(1)}%<input type="range" min={0} max={15} step={0.5} value={loss} onChange={(e) => setLoss(+e.target.value)} /></label>
           </div>
           <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
-            <div className="grid cols-2">
+            <div className="grid cols-2 stats-m">
               {[
                 ['Note size', `CHF ${fmtM(m.total)}`, `${fmtM(m.senior)} senior + ${fmtM(m.junior)} junior`],
                 ['Share of ZCHF supply', `${m.shareOfSupply.toFixed(1)}%`, `of ${fmtM(supply)} ZCHF outstanding`],
@@ -194,7 +194,7 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
                 ['Collected, in CHF', `${fmtM(m.collectedChf)}`, `at USD/CHF ${m.usdchf1.toFixed(3)} after ${loss}% loss`],
                 ['Junior residual', `${fmtM(m.juniorBack)} ZCHF`, `${m.juniorReturn >= 0 ? '+' : ''}${m.juniorReturn.toFixed(1)}% on junior`],
               ].map(([k, v, s]) => (
-                <div key={k} className="card"><div className="small muted">{k}</div><div className="stat-val" style={{ fontFamily: 'var(--serif)', fontSize: 30, lineHeight: 1.1, margin: '6px 0 4px', overflowWrap: 'anywhere' }}>{v}</div><div className="mono" style={{ fontSize: 11, color: 'var(--faint)' }}>{s}</div></div>
+                <div key={k} className="card"><div className="small muted">{k}</div><div className="stat-val" style={{ fontFamily: 'var(--serif)', fontSize: 30, lineHeight: 1.1, margin: '6px 0 4px', overflowWrap: 'anywhere' }}>{v}</div><div className="mono" style={{ fontSize: 12, color: 'var(--faint)' }}>{s}</div></div>
               ))}
             </div>
             <div className="card ink" style={{ borderColor: ok ? 'rgba(61,220,151,0.4)' : 'rgba(255,92,92,0.5)' }}>

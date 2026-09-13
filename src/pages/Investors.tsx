@@ -11,7 +11,8 @@ import Disclaimer from '../components/Disclaimer'
 import CashFlows from '../viz/charts/CashFlows'
 import Diagram from '../components/Diagram'
 import { useEffect, useState } from 'react'
-import { readStats } from '../lib/frankencoin'
+import { readStatsLazy as readStats } from '../lib/stats-lazy'
+import Fold from '../components/Fold'
 
 const terms: [string, string][] = [
   ['Instrument', 'Cargo Note 001, a CHF-denominated ledger-based security under the Swiss DLT Act (CO art. 973d ff.), issued as an ERC-3643 token on Ethereum'],
@@ -161,11 +162,11 @@ export default function Investors() {
         <div className="wrap">
           <Reveal><div className="eyebrow muted">Indicative terms · long form</div>
             <h2 className="h2">For counsel, not for distribution.</h2></Reveal>
-          <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 28 }}>
+          <Reveal delay={1}><div style={{ marginTop: 28 }}><Fold summary="Thirteen terms, long form" hint="tap to expand"><div className="table-wrap">
             <table className="table stack"><tbody>
               {terms.map(([k, v]) => <tr key={k}><td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{k}</td><td style={{ color: 'var(--ink-2)' }}>{v}</td></tr>)}
             </tbody></table>
-          </div></Reveal>
+          </div></Fold></div></Reveal>
         </div>
       </section>
 
@@ -173,14 +174,14 @@ export default function Investors() {
         <div className="wrap">
           <Reveal><div className="eyebrow bad" style={{ color: 'var(--bad)' }}>Risk register, abridged</div>
             <h2 className="h2">What can go wrong, and what we do about it.</h2></Reveal>
-          <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 28 }}>
+          <Reveal delay={1}><div style={{ marginTop: 28 }}><Fold summary="Ten risks and their mitigations" hint="tap to expand"><div className="table-wrap">
             <table className="table stack">
               <thead><tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr></thead>
               <tbody>
                 {risks.map(([r, i, m]) => <tr key={r}><td style={{ fontWeight: 600 }}>{r}</td><td data-label="Impact" className={i === 'fatal' ? 'bad' : i === 'high' ? 'amber' : ''}>{i}</td><td data-label="Mitigation" style={{ color: 'var(--ink-2)' }}>{m}</td></tr>)}
               </tbody>
             </table>
-          </div></Reveal>
+          </div></Fold></div></Reveal>
           <Reveal delay={2}><p className="small muted" style={{ marginTop: 16 }}>Sanctions counsel is engaged before any cargo is touched; Swiss counsel confirms the ledger-based security and FinSA exemption; HK counsel drafts the Interasia security package; Singapore counsel drafts the facility and the notes.</p></Reveal>
         </div>
       </section>

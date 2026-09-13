@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { fmtM, readStats, type Stats } from '../lib/frankencoin'
+import { fmtM } from '../lib/format'
+import { readStatsLazy as readStats, type Stats } from '../lib/stats-lazy'
 
 const base = [
   ['SIGNED', 'SGS Tianjin · assay TJ-26-0912 · 74.48 t · NCV 17.2 MJ/kg'],

@@ -12,7 +12,7 @@ export function ArtPlanes({ accent = 'var(--lime)' }: { accent?: string }) {
   const planes = Array.from({ length: 9 }, (_, i) => i)
   const fan = Array.from({ length: 60 }, (_, i) => i)
   return (
-    <svg className="gfx" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Stacked wireframe planes receding into a dense fan of lines">
+    <svg className="gfx" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Stacked wireframe planes receding into a dense fan of lines">
       <rect width={W} height={H} fill="#171716" />
       <g className="draw">
       {planes.map((i) => {
@@ -37,7 +37,7 @@ export function ArtGrid({ accent = 'var(--lime)' }: { accent?: string }) {
     cells.push({ x: 60 + c * 150 + r * 34, y: 130 + r * 52 - z * 38 - c * 10, z, hi: (r === 1 && c === 1 && z === 2) || (r === 2 && c === 2 && z === 1) })
   }
   return (
-    <svg className="gfx" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Isometric grid of wireframe squares with two highlighted">
+    <svg className="gfx" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Isometric grid of wireframe squares with two highlighted">
       <rect width={W} height={H} fill="#171716" />
       <g className="draw">
       {cells.map((c, i) => (
@@ -61,7 +61,7 @@ export function ArtFlow({ accent = 'var(--violet)' }: { accent?: string }) {
       return <path key={`${cy}-${i}`} d={`M${x1} ${y0} C ${x1 + 90} ${y0}, ${reach - 140} ${yEnd}, ${reach} ${yEnd}`} fill="none" stroke="#fff" strokeOpacity={o} strokeWidth={bright ? 1 : 0.8} pathLength={1} />
     })
   return (
-    <svg className="gfx" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Three bands of bundled curves; the bright middle band meets a single accent wave">
+    <svg className="gfx" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Three bands of bundled curves; the bright middle band meets a single accent wave">
       <rect width={W} height={H} fill="#171716" />
       <g className="draw">
       {band(120, 26, false, 380)}
