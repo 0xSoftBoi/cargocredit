@@ -188,6 +188,7 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
             <label className="field" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><input type="checkbox" checked={i.hedge} onChange={(e) => set('hedge')(e.target.checked)} style={{ width: 'auto' }} />Sell the expected repayment forward · {m.forward.toFixed(4)} · cost {chf(m.hedgeCost)}</label>
             {range('USD money-market rate (SOFR)', 'usdRate', 0, 6, 0.1, pct(i.usdRate))}
             {range('CHF money-market rate (SARON)', 'chfRate', -1, 3, 0.1, pct(i.chfRate))}
+            {range('Cross-currency basis, CHF leg', 'basisBps', -100, 20, 5, `${i.basisBps} bp · covered interest parity does not hold; wider at quarter-ends`)}
             {range('Dollar vs franc move by redemption', 'fxMove', -15, 10, 1, `${i.fxMove > 0 ? '+' : ''}${i.fxMove}%${i.hedge ? ' · hedged, no effect on the note' : ''}`)}
             <div className="eyebrow muted" style={{ margin: '6px 0 0' }}>What goes wrong</div>
             {range('Shortfall on LC collections', 'loss', 0, 40, 0.5, `${pct(i.loss)} of contract value · junior absorbs up to ${pct(m.lossBreakeven)}`)}

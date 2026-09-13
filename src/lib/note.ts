@@ -114,6 +114,12 @@ export interface DealInputs {
   /** USD and CHF money-market rates, % p.a.; they price the forward. */
   usdRate: number
   chfRate: number
+  /**
+   * Cross-currency basis on the CHF leg, basis points p.a. Covered interest parity has not held since 2008 (Du, Tepper
+   * and Verdelhan 2018; Borio et al. 2016): market forwards sit off the rate-differential forward by the basis, which
+   * for CHF against USD is usually negative (dollars are dear in the swap market) and widens at quarter-ends.
+   */
+  basisBps: number
   /** Move of USD against CHF by redemption, % (affects unhedged exposure only). */
   fxMove: number
   /** Shortfall on LC collections, % of contract value (quality claim, short delivery, non-payment). */
@@ -133,7 +139,7 @@ const BASE_LANDED_PCT = (() => {
 /** Cargo Note 001, base case. SOFR ≈ 3.6% and SARON ≈ 0% in September 2026 (FRED, SNB). */
 export const CN001: DealInputs = {
   cargoUsd: 100_000, landedPct: BASE_LANDED_PCT, advanceCap: 80, rate: 14, feePct: 0.75, minDays: 30, juniorPct: 20, spread: 9.5,
-  usdchf0: 0.8, hedge: true, usdRate: 3.6, chfRate: 0, fxMove: 0, loss: 0, lcDay: 33, costsBorneBy: 'issuer',
+  usdchf0: 0.8, hedge: true, usdRate: 3.6, chfRate: 0, basisBps: -25, fxMove: 0, loss: 0, lcDay: 33, costsBorneBy: 'issuer',
 }
 
 /** A series-scale cargo: same structure, US$2m, costs for the borrower's account. */
@@ -210,9 +216,9 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK) 
   const seniorInterest = senior * (coupon / 100) * (redeemDay / 365)
   const seniorDue = senior + seniorInterest
 
-  // --- FX: forward priced off the two money-market rates; hedge the expected USD repayment
+  // --- FX: forward priced off the two money-market rates plus the cross-currency basis; hedge the expected USD repayment
   const T = redeemDay / 360
-  const forward = i.usdchf0 * (1 + (i.chfRate / 100) * T) / (1 + (i.usdRate / 100) * T)
+  const forward = i.usdchf0 * (1 + (i.chfRate / 100 + i.basisBps / 10_000) * T) / (1 + (i.usdRate / 100) * T)
   const spot1 = i.usdchf0 * (1 + i.fxMove / 100)
   const hedgeNotional = i.hedge ? loan + interest + fee : 0
   const hedgeCost = hedgeNotional * (i.usdchf0 - forward)

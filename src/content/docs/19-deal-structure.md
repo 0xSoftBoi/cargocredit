@@ -83,6 +83,8 @@ The loan is dollars, the note is francs. The professional answer is not a "buffe
 
 With SOFR about 3.6% and SARON about 0% in September 2026, a 40-day forward on USD/CHF 0.80 is about 0.7968: the hedge costs about CHF 260 (0.4%) on CN-001, and that cost is a line in the cash flows. Unhedged, a 14.6% fall in the dollar would impair the senior; hedged, the note sits on the forward and the dollar can do what it likes. The junior carries any residue (for example if the LC pays less than the hedged notional and the forward is closed out at spot).
 
+One correction from the literature: covered interest parity has not held since 2008, so the market forward sits off the rate-differential forward by the *cross-currency basis*, which for CHF against the dollar is usually negative and widens sharply over quarter-ends (see [20-academic-evidence](/docs/20-academic-evidence), section 5). The model carries the basis as an input (−25 bp by default) and the rule is: book the forward at close, on a date that does not straddle a quarter-end.
+
 ## 6. The waterfall
 
 At redemption the SPV has converted what it received. It pays, in order: (1) expenses, (2) senior coupon, (3) senior principal, (4) junior principal, (5) the residual 85% to the junior and 15% to the manager as carry. Interest before principal is the securitisation convention; for a single bullet note the order within the senior does not change who gets paid, but it is the order counsel will draft.
@@ -143,4 +145,4 @@ The model's inputs, in the order they change the answer: the sale price and LC t
 - Horizon Capital, Asian Trade Finance fund: 7–9% p.a. target on secured, self-liquidating commodity loans (the investor-side benchmark for the senior).
 - Mongolia rail: Logistics Cluster Mongolia railway assessment; forwarder quotes for Tianjin ↔ Ulaanbaatar containers (US$3,000 / 20′ northbound; southbound bulk assumed at US$35/t including transloading). Ocean: Drewry WCI April 2026 US$2,309/FEU global; intra-Asia short lanes well below that.
 
-Prices and freight above are reference points, not quotes; the trade table in section 1 is the assumption set the model runs on.
+Prices and freight above are reference points, not quotes; the trade table in section 1 is the assumption set the model runs on. The peer-reviewed literature behind each element is in [20-academic-evidence](/docs/20-academic-evidence).
