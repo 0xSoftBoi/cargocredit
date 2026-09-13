@@ -35,7 +35,7 @@ export default function Documents() {
         .dlist-s.draft{color:var(--amber);border-color:rgba(242,184,75,.4)}
         .dlist-s.counsel-review{color:var(--chf);border-color:rgba(169,187,220,.4)}
         .dlist-s.published,.dlist-s.built{color:var(--lime);border-color:rgba(227,199,124,.4)}
-        @media(max-width:520px){.dlist-row{grid-template-columns:auto minmax(0,1fr)}.dlist-s{grid-column:2}}
+        @media(max-width:520px){.dlist-row{grid-template-columns:auto minmax(0,1fr)}.dlist-s{grid-column:2;justify-self:start}}
       `}</style>
     </div>
   )

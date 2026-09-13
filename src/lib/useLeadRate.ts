@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { readStats } from './frankencoin'
+import { readStatsLazy as readStats } from './stats-lazy'
 import { LEAD_RATE_FALLBACK, SUPPLY_FALLBACK } from './note'
 
 /** Live Frankencoin lead rate and ZCHF supply, with the documented fallbacks until the RPC answers. */

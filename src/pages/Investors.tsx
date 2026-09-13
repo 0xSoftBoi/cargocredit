@@ -9,6 +9,8 @@ import TrackRecord from '../components/TrackRecord'
 import Documents from '../components/Documents'
 import Disclaimer from '../components/Disclaimer'
 import CashFlows from '../viz/charts/CashFlows'
+import Diagram from '../components/Diagram'
+import Fold from '../components/Fold'
 import { useLeadRate } from '../lib/useLeadRate'
 import { BASE, MARKET, deal, type Deal } from '../lib/note'
 import { DEAL, P } from '../deals'
@@ -111,7 +113,7 @@ export default function Investors() {
               {steps.map(([t, d], i) => <li key={t}><span className="steps-n">0{i + 1}</span><div><b>{t}</b><p>{d}</p></div></li>)}
             </ol>
           </Reveal>
-          <Reveal delay={1}><div className="card ink" style={{ padding: 'clamp(12px, 2vw, 24px)' }}><TrancheStack /></div></Reveal>
+          <Reveal delay={1}><div className="card ink" style={{ padding: 'clamp(12px, 2vw, 24px)' }}><Diagram min={620}><TrancheStack /></Diagram></div></Reveal>
         </div>
       </section>
 
@@ -167,11 +169,11 @@ export default function Investors() {
         <div className="wrap">
           <Reveal><div className="eyebrow muted">Indicative terms · long form</div>
             <h2 className="h2">For counsel, not for distribution.</h2></Reveal>
-          <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 28 }}>
-            <table className="table"><tbody>
+          <Reveal delay={1}><div style={{ marginTop: 28 }}><Fold summary={`${rows.length} terms, long form`} hint="tap to expand"><div className="table-wrap">
+            <table className="table stack"><tbody>
               {rows.map(([k, v]) => <tr key={k}><td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{k}</td><td style={{ color: 'var(--ink-2)' }}>{v}</td></tr>)}
             </tbody></table>
-          </div></Reveal>
+          </div></Fold></div></Reveal>
         </div>
       </section>
 
@@ -179,14 +181,14 @@ export default function Investors() {
         <div className="wrap">
           <Reveal><div className="eyebrow bad" style={{ color: 'var(--bad)' }}>Risk register, abridged</div>
             <h2 className="h2">What can go wrong, and what we do about it.</h2></Reveal>
-          <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 28 }}>
-            <table className="table">
+          <Reveal delay={1}><div style={{ marginTop: 28 }}><Fold summary={`${risks.length} risks and their mitigations`} hint="tap to expand"><div className="table-wrap">
+            <table className="table stack">
               <thead><tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr></thead>
               <tbody>
-                {risks.map(([r, i, m]) => <tr key={r}><td style={{ fontWeight: 600 }}>{r}</td><td className={i === 'fatal' ? 'bad' : i === 'high' ? 'amber' : ''}>{i}</td><td style={{ color: 'var(--ink-2)' }}>{m}</td></tr>)}
+                {risks.map(([r, i, m]) => <tr key={r}><td style={{ fontWeight: 600 }}>{r}</td><td data-label="Impact" className={i === 'fatal' ? 'bad' : i === 'high' ? 'amber' : ''}>{i}</td><td data-label="Mitigation" style={{ color: 'var(--ink-2)' }}>{m}</td></tr>)}
               </tbody>
             </table>
-          </div></Reveal>
+          </div></Fold></div></Reveal>
           <Reveal delay={2}><p className="small muted" style={{ marginTop: 16 }}>Sanctions counsel is engaged before any cargo is touched; Swiss counsel confirms the ledger-based security and FinSA exemption; HK counsel drafts the trader's security package; Singapore counsel drafts the facility and the notes.</p></Reveal>
         </div>
       </section>
