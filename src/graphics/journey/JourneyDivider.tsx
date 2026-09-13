@@ -17,7 +17,7 @@ export default function JourneyDivider({ mode = 'both' }: { mode?: 'rail' | 'sea
         .jdiv{height:24px;overflow:hidden;opacity:.9}
         .jdiv svg{display:block;width:100%;height:24px}
         .jdiv-rail{stroke:var(--line-2);stroke-width:1;stroke-dasharray:10 8}
-        .jdiv-dot{fill:var(--accent)}
+        .jdiv-dot{fill:var(--chop)}
         @media(prefers-reduced-motion:reduce){.jdiv-dot{display:none}}
       `}</style>
     </div>

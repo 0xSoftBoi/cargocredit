@@ -111,7 +111,7 @@ export default function Desk() {
         <div className="wrap split" style={{ position: 'relative', gap: 'clamp(24px, 4vw, 56px)' }}>
           <div>
             <div className="eyebrow">Issuance desk</div>
-            <h1 className="h1">Issue a note against <em style={{ fontStyle: 'italic', color: 'var(--lime)' }}>one cargo.</em></h1>
+            <h1 className="h1">Issue a note against <em>one cargo.</em></h1>
             <p className="lede" style={{ marginTop: 14 }}>
               Every party that issues a document signs its hash as EIP-712 typed data. The protocol verifies the signature, checks the signer is registered for that role, and only then lets the document count toward the advance. Keys here are generated in your browser and labelled SIMULATED; nothing leaves this page.
             </p>

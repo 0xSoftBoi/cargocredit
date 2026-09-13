@@ -1,6 +1,6 @@
 # Design benchmark: private credit, trade finance and the cargo journey
 
-How the incumbents present themselves on the web, where the trade-finance and tokenised players diverge, and what this site does about it. Collected September 2026 from live homepages and their stylesheets; hex values and font names are from CSS where a site could be fetched, and are flagged where they could not. The choices this research produced are on the [design lab](/design).
+How the incumbents present themselves on the web, where the trade-finance and tokenised players diverge, and what this site does about it. Collected September 2026 from live homepages and their stylesheets; hex values and font names are from CSS where a site could be fetched, and are flagged where they could not. The choices this research produced are on the [brand page](/brand).
 
 ## 1. The institutional register (Blackstone, Blue Owl, Ares, Apollo, HPS, Golub, Oaktree, KKR, Carlyle, Sixth Street)
 
@@ -30,12 +30,13 @@ Technique findings that shaped the build: animate only `transform` and `opacity`
 
 ## 4. What the site does with this
 
-1. **Five themes, one token vocabulary.** *Bonded* (the house register: near-black, champagne gold, blue franc), *Manifest* (ivory ledger paper, navy ink, an oxblood seal: the institutional register with a serif the incumbents lack), *Harbour* (marine blue at dusk, brass, signal cyan), *Slate* (cool steel and container orange: the logistics register), *Ledger* (warm bill-of-lading paper, verdigris for the go states, Swiss red kept strictly for francs and risk). Every component, chart and illustration reads its colour from the theme; nothing is hardcoded. The choice persists in the browser and is applied before first paint.
-2. **The cargo journey as the global motif.** One 20′ ISO tank container travels from the renderer's gate in Ulaanbaatar across the border at Zamyn-Üüd into the Tianjin bonded tank terminal, is lifted by a gantry crane onto a ship, and sails to Busan, where the LC pays and the note is repaid. The five documents stamp themselves where they are signed: SMGS note at the gate, assay and tank receipt at the terminal, eBL when the ship sails, LC at the buyer. Three drawings (line art, flat poster, blueprint), two drives (a 28-second loop, or scrubbed by scroll), one frozen frame under reduced motion. Every actor moves on transform and opacity only; the whole scene is under 20 KB of SVG and CSS with no animation library.
-3. **The same journey compressed to a line under the navigation.** A tiny container moves as the page scrolls and five ticks light as the documents are signed. It is the page's progress indicator and the product's argument at once.
-4. **Dividers carry the rail-to-wave motif** between sections; the brand mark is a corrugated container with a seal at the door end.
-5. **The conventions worth keeping from the incumbents stay**: serif display over grotesk body, a monospace for every number and identifier, a deal tombstone above the fold, stats with an as-of date, disclosures in the same type system rather than a footer apology, and the *For traders / For investors* split.
-6. **The [design lab](/design)** puts every theme and every drawing on one page so the choice is made by looking, not by describing.
+The first answer to this research was five switchable themes and three drawings of the cargo journey. That was a set of options, not an identity, and it was replaced. The decision is written up in the [brand identity](/docs/23-brand-identity) and shown on the [brand page](/brand). In short:
+
+1. **The brand is the paperwork.** Ruled boxes with numbered corners, typed fields, caps labels, a red chop on anything signed. Nobody in the category draws the documents or the physical trade, so both are ownable.
+2. **One typeface with a width axis (Bricolage Grotesque) and one monospace.** No serif, no italics, no Inter: the serif-plus-Inter pairing is the default register of generated sites.
+3. **Paper, ink, one red, one blue**, in two copies of the same document (original and carbon). Red is reserved for signatures and the mark; blue for the franc.
+4. **The cargo journey as the only illustration**, drawn in ink with red chops where the documents are signed, as the overview hero and as the strip under the navigation.
+5. **The conventions worth keeping from the incumbents stay**: a deal tombstone above the fold, stats with an as-of date, disclosures in the same type system, the *For traders / For investors* split, a monospace for every number.
 
 ## 5. Opportunities not yet taken
 

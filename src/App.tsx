@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -11,7 +11,7 @@ const Docs = lazy(() => import('./pages/Docs'))
 const Investors = lazy(() => import('./pages/Investors'))
 const Protocol = lazy(() => import('./pages/Protocol'))
 const Legal = lazy(() => import('./pages/Legal'))
-const Design = lazy(() => import('./pages/Design'))
+const Brand = lazy(() => import('./pages/Brand'))
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -47,7 +47,8 @@ export default function App() {
           <Route path="/frankencoin" element={<Frankencoin />} />
           <Route path="/investors" element={<Investors />} />
           <Route path="/legal" element={<Legal />} />
-          <Route path="/design" element={<Design />} />
+          <Route path="/brand" element={<Brand />} />
+          <Route path="/design" element={<Navigate to="/brand" replace />} />
           <Route path="/docs" element={<Docs />} />
           <Route path="/docs/:slug" element={<Docs />} />
           <Route path="*" element={<Home />} />

@@ -6,14 +6,12 @@ import Jurisdictions from '../graphics/Jurisdictions'
 import { ArtFlow, ArtGrid, ArtPlanes } from '../graphics/art'
 import CargoJourney from '../graphics/journey/CargoJourney'
 import JourneyDivider from '../graphics/journey/JourneyDivider'
-import { useTheme } from '../theme/ThemeContext'
 import Tombstone from '../components/Tombstone'
 import TrackRecord from '../components/TrackRecord'
 import Disclaimer from '../components/Disclaimer'
 import { DEAL, P } from '../deals'
 
 export default function Home() {
-  const { scene } = useTheme()
   return (
     <main>
       {/* HERO */}
@@ -22,7 +20,7 @@ export default function Home() {
         <div className="wrap" style={{ position: 'relative', zIndex: 1 }}>
           <div className="split hero-split">
             <div>
-              <div className="eyebrow">Private credit · one cargo at a time</div>
+              <div className="eyebrow">01 · Private credit · one cargo at a time</div>
               <h1 className="h-display">Where cargo <em>clears.</em></h1>
               <p className="lede" style={{ marginTop: 24 }}>
                 Senior secured notes against a single identified cargo, issued in Swiss francs and subscribed in ZCHF, underwritten by what independent parties have signed rather than by the borrower's name. Institutional structure, published record, no redemption window.
@@ -37,7 +35,7 @@ export default function Home() {
         </div>
         {/* the journey: full-bleed, the container goes from the renderer's gate to Busan while the stamps land */}
         <div className="hero-journey" style={{ marginTop: 'clamp(22px, 3vw, 40px)' }}>
-          <CargoJourney style={scene} drive="loop" />
+          <CargoJourney drive="loop" />
           <div className="wrap hero-journey-cap">
             <span className="hero-want">
               <span className="mono">I want to</span>
@@ -46,7 +44,7 @@ export default function Home() {
               <Link to="/investors" className="btn sm">Investor access</Link>
               <Link to="/protocol" className="btn sm">Understand the protocol</Link>
             </span>
-            <Link to="/design" className="mono hero-change">Change the drawing →</Link>
+            <Link to="/brand" className="mono hero-change">Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan · the brand →</Link>
           </div>
         </div>
       </section>
@@ -124,7 +122,7 @@ export default function Home() {
       {/* OFFERINGS */}
       <section className="section">
         <div className="wrap">
-          <Reveal><div className="eyebrow">Offerings</div>
+          <Reveal><div className="eyebrow">04 · Offerings</div>
             <h2 className="h2">One note now. A series next. Then anyone's cargo.</h2></Reveal>
           <div className="offers" style={{ marginTop: 36 }}>
             {[
@@ -155,7 +153,7 @@ export default function Home() {
       {/* TRY IT */}
       <section className="section">
         <div className="wrap">
-          <Reveal><div className="eyebrow">Try the underwriting</div>
+          <Reveal><div className="eyebrow">06 · The underwriting</div>
             <h2 className="h2">Five attestations set the advance rate. <em>Remove one.</em></h2>
             <p className="muted" style={{ marginTop: 14, maxWidth: '60ch' }}>The trader's credit does not appear anywhere in this function. All five, in the Tianjin bonded zone or at sea under an eBL: advance up to 80%. Under a rail consignment note only: 40%. At the plant gate in Mongolia with no assay: nothing.</p></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 36 }}><AttestationGauge /></div></Reveal>
@@ -165,7 +163,7 @@ export default function Home() {
       {/* LAW */}
       <section className="section">
         <div className="wrap">
-          <Reveal><div className="eyebrow amber">Legal spine</div>
+          <Reveal><div className="eyebrow">07 · Legal spine</div>
             <h2 className="h2">Three jurisdictions, one note. Each does the job it is best at.</h2>
             <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Hong Kong for the trader and the security. Switzerland for the note and the currency. Singapore for the lender, the documents and enforcement. Indicative; counsel in each place signs off before the first cargo.</p></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 36 }}><Jurisdictions /></div></Reveal>
@@ -179,7 +177,7 @@ export default function Home() {
       {/* GOVERNANCE */}
       <section className="section">
         <div className="wrap">
-          <Reveal><div className="eyebrow muted">Structure and governance</div>
+          <Reveal><div className="eyebrow">08 · Structure and governance</div>
             <h2 className="h2">Who does what, and under which law.</h2></Reveal>
           <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 32 }}>
             <table className="table">
@@ -243,12 +241,13 @@ export default function Home() {
           @media(max-width:900px){.offers{grid-template-columns:1fr}}
           .hero-split{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:end}
           .hero-tomb{justify-self:end;width:min(440px,100%)}
-          .hero-journey{position:relative;border-top:1px solid var(--line);background:var(--art-bg)}
+          .hero-journey{position:relative;border-top:1px solid var(--rule);background:var(--art-bg)}
           .hero-journey .jy{height:clamp(210px,23vw,350px)}
-          .hero-journey-cap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:12px;border-top:1px solid var(--line)}
+          .hero-journey-cap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:12px;border-top:1px solid var(--rule)}
           .hero-want{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
-          .hero-want .mono{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:6px}
-          .hero-change{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+          .hero-want .mono{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--pencil);margin-right:6px}
+          .hero-change{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--pencil)}
+          .hero-change:hover{color:var(--ink)}
           @media(max-width:960px){.hero-tomb{justify-self:stretch;width:auto;margin-top:8px}}
           .cta-card{padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:32px;align-items:center}
           .cta-btns{justify-content:flex-end}

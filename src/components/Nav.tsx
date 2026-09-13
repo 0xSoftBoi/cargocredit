@@ -2,17 +2,27 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import ThemeSwitcher from '../theme/ThemeSwitcher'
 
-/** Brand mark: one container, corrugated, with a seal at the door end. Reads at 16 px; takes the theme's accent. */
-export function Mark({ size = 28 }: { size?: number }) {
+/**
+ * The mark is a chop: a red seal with the initials, the double rule of a rubber stamp. It is the same object that appears
+ * on every signed document on the site, which is the point: the brand is the signature.
+ */
+export function Mark({ size = 28, className = 'mark' }: { size?: number; className?: string }) {
   return (
-    <svg className="mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="14" fill="var(--bg-3)" stroke="var(--line-2)" />
-      <g fill="none" stroke="var(--accent)" strokeWidth="2.6" strokeLinejoin="round">
-        <rect x="11" y="21" width="42" height="22" rx="2.5" />
-        <path d="M19 21v22M26 21v22M33 21v22M40 21v22" strokeOpacity="0.55" strokeWidth="2" />
-      </g>
-      <circle cx="47.5" cy="32" r="3.2" fill="var(--accent)" />
+    <svg className={className} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="2" y="2" width="60" height="60" rx="4" fill="var(--chop)" />
+      <rect x="7.5" y="7.5" width="49" height="49" rx="2" fill="none" stroke="#fff" strokeWidth="2" />
+      <text x="32" y="44" textAnchor="middle" fill="#fff" fontFamily="var(--display)" fontWeight="800" fontSize="32" fontStretch="75%" letterSpacing="-1.5">CC</text>
     </svg>
+  )
+}
+
+/** The wordmark: mark, then the name set condensed and tight. */
+export function Wordmark({ size = 22 }: { size?: number }) {
+  return (
+    <span className="brand" style={{ fontSize: size }}>
+      <Mark size={Math.round(size * 1.27)} />
+      <span>Cargo Credit</span>
+    </span>
   )
 }
 
@@ -31,7 +41,7 @@ export default function Nav() {
   return (
     <header className="nav">
       <div className="wrap">
-        <Link to="/" className="brand" onClick={() => setOpen(false)}>
+        <Link to="/" className="brand" onClick={() => setOpen(false)} aria-label="Cargo Credit, overview">
           <Mark />
           <span>Cargo Credit</span>
         </Link>
@@ -44,7 +54,7 @@ export default function Nav() {
         </nav>
         <div className="nav-cta">
           <ThemeSwitcher />
-          <Link to="/desk" className="btn sm hide-sm">Issue a cargo note</Link>
+          <Link to="/desk" className="btn sm primary hide-sm">Issue a cargo note</Link>
           <button className="nav-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
             <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 1h16M1 7h16M1 13h16" /></svg>
           </button>

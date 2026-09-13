@@ -13,13 +13,13 @@ The deal maths in `src/lib/note.ts` is structured as transactional commodity tra
 | `/frankencoin` | Live reads from Frankencoin on Ethereum mainnet (ZCHF supply, equity, minter reserve, FPS price, savings lead rate) over a public RPC; injected-wallet connect; money flow; cargo note calculator (trade, borrowing base, borrower rate and fee, LC timing, hedge, shortfall → LTV, collateral coverage, all-in cost, trader margin, senior coverage, junior result, break-evens); why the franc; open questions. |
 | `/investors` | First issuance: Cargo Note 001 terms, tranche stack, eligibility, abridged risk register, path to series one and the open protocol. |
 | `/docs/:slug` | The research-phase document set rendered from markdown in `src/content/docs`, with a banner noting which sections predate the current plan. |
-| `/design` | Design lab: the five themes and the three drawings of the cargo journey side by side, with the specimens. Whatever is chosen there applies site-wide and persists in the browser. |
+| `/brand` | The brand: mark and wordmark, the seven colours in both copies, type, the form system, the drawing, voice, rules. The original/carbon choice made there persists in the browser. |
 
-## Theme and the cargo journey
+## Brand
 
-The site is themed through one token vocabulary in `src/theme/themes.css` (`--bg`, `--ink`, `--accent`, `--franc`, `--sea`, `--hull` …) selected by `data-theme` on `<html>`: **bonded** (near-black, champagne gold; default), **manifest** (ivory ledger paper, navy, oxblood), **harbour** (marine blue, brass, cyan), **slate** (steel grey, container orange) and **ledger** (bill-of-lading paper, verdigris, Swiss red for francs and risk). `ThemeProvider` persists the choice; an inline script in `index.html` applies it before first paint. Charts read `--viz-*` from the same file. Nothing hardcodes a colour.
+The site is set like the paperwork it replaces: ruled boxes with numbered corners, typed fields in a monospace, caps labels, and a red chop on anything signed. One typeface (Bricolage Grotesque, condensed for display, self-hosted) and one monospace (JetBrains Mono). Seven colours in `src/theme/themes.css`, in two copies of the same document: **original** (paper, default) and **carbon** (dark), selected by `data-theme` on `<html>`, persisted by `ThemeProvider` and applied before first paint by an inline script in `index.html`. Charts read `--viz-*` from the same file; nothing hardcodes a colour. The form system (`.box`, `.chop`, the ruled buttons and tables) is in `src/index.css`. The identity is written up in `src/content/docs/23-brand-identity.md`; the research it answers is `22-design-benchmark.md`.
 
-The global motif is the cargo journey in `src/graphics/journey/`: `CargoJourney` (a 1600 × 440 SVG scene, train → border → bonded terminal → gantry crane → ship → Busan, with the five documents stamped where they are signed; styles `line | flat | blueprint`, drives `loop | scroll | still`; transform-and-opacity only, reduced-motion safe), `JourneyStrip` (the same journey as a one-line scroll-progress strip under the nav) and `JourneyDivider`. The research behind the choices is `src/content/docs/22-design-benchmark.md`.
+The only illustration is the cargo journey in `src/graphics/journey/`: `CargoJourney` (a 1600 × 440 SVG scene in ink, train → border → bonded terminal → gantry crane → ship → Busan, with the five documents chopped where they are signed; drives `loop | scroll | still`; transform-and-opacity only, reduced-motion safe), `JourneyStrip` (the same journey as a one-line scroll-progress strip under the nav) and `JourneyDivider`.
 
 ## Run
 
@@ -51,8 +51,8 @@ src/
   lib/        issuance.ts (EIP-712 attestations, advance) · note.ts (deal model) · lien.ts (blind lien book) · frankencoin.ts (viem reads, wallet) · docs.ts
   graphics/   art (line-art heroes) · Pipeline · AttestationGauge · Jurisdictions · CorridorMap · Waterfall · TrancheStack · FrankencoinFlow · Roadmap
               journey/ CargoJourney · JourneyStrip · JourneyDivider
-  theme/      themes.css (five token sets) · ThemeContext · ThemeSwitcher
-  pages/      Home · Protocol · Desk · Frankencoin · Investors · Legal · Docs · Design
+  theme/      themes.css (brand tokens, original and carbon) · ThemeContext · ThemeSwitcher
+  pages/      Home · Protocol · Desk · Frankencoin · Investors · Legal · Docs · Brand
   content/    docs/*.md
 ```
 

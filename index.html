@@ -3,21 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#121212" />
+    <meta name="theme-color" content="#f2eee6" />
     <meta name="description" content="Cargo Credit — a protocol for traders to issue Swiss-franc notes, subscribed in ZCHF, against a single cargo, priced by EIP-712 attestations signed by inspectors, terminals, carriers and banks. First cargo: US$100,000 of biofuel feedstock, Mongolia to Korea, for a Hong Kong trader." />
     <meta property="og:title" content="Cargo Credit — the cargo proves itself" />
     <meta property="og:description" content="Issue a CHF note against one cargo. Pure software, HK · Swiss · Singapore law, subscribed in ZCHF on Frankencoin." />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/bricolage-grotesque-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin />
     <title>Cargo Credit — issue a note against a cargo</title>
     <script>
-      // Apply the saved theme before first paint so there is no flash. Mirrors src/theme/ThemeContext.tsx.
+      // Apply the saved copy (original = paper, carbon = dark) before first paint so there is no flash. Mirrors src/theme/ThemeContext.tsx.
       (function () {
         try {
-          var t = localStorage.getItem('cc.theme.v1');
-          if (t === 'bonded' || t === 'manifest' || t === 'harbour' || t === 'slate' || t === 'ledger') document.documentElement.setAttribute('data-theme', t);
+          var t = localStorage.getItem('cc.copy.v2');
+          if (t === 'carbon') { document.documentElement.setAttribute('data-theme', 'carbon'); document.querySelector('meta[name="theme-color"]').setAttribute('content', '#161615'); }
         } catch (e) {}
       })();
     </script>

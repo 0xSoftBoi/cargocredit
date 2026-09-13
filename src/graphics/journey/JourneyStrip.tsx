@@ -49,20 +49,19 @@ export default function JourneyStrip() {
       <span className="jstrip-lbl jstrip-l"><b>{DEAL.corridor.origin}</b></span>
       <span className="jstrip-lbl jstrip-r"><b>{DEAL.corridor.destination}</b></span>
       <style>{`
-        .jstrip{position:sticky;top:68px;z-index:49;height:22px;background:var(--nav-bg);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding-inline:var(--gutter)}
+        .jstrip{position:sticky;top:64px;z-index:49;height:22px;background:var(--paper);border-bottom:1px solid var(--rule);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding-inline:var(--gutter)}
         .jstrip-track{position:relative;height:22px;grid-column:2}
         .jstrip-rail{position:absolute;left:0;width:60%;top:11px;height:0;border-top:1px dashed var(--line-2)}
-        .jstrip-sea{position:absolute;left:60%;right:0;top:9px;height:4px;background:repeating-linear-gradient(90deg,transparent 0 6px,var(--line-2) 6px 7px);opacity:.9;mask-image:linear-gradient(90deg,#000 80%,transparent)}
-        [data-theme="manifest"] .jstrip-sea,[data-theme="slate"] .jstrip-sea,[data-theme="ledger"] .jstrip-sea{background:radial-gradient(circle at 3px 3px,var(--line-2) 1px,transparent 1.5px) 0 0/8px 4px}
-        .jstrip-tick{position:absolute;top:7px;width:8px;height:8px;margin-left:-4px;border-radius:50%;border:1px solid var(--line-2);background:var(--bg);transition:background .3s ease,border-color .3s ease}
+        .jstrip-sea{position:absolute;left:60%;right:0;top:9px;height:4px;background:radial-gradient(circle at 3px 3px,var(--line-2) 1px,transparent 1.5px) 0 0/8px 4px}
+                .jstrip-tick{position:absolute;top:7px;width:8px;height:8px;margin-left:-4px;border-radius:1px;border:1px solid var(--rule);background:var(--paper);transition:background .3s ease,border-color .3s ease}
         .jstrip-tick i{position:absolute;top:10px;left:50%;transform:translateX(-50%);font:10px var(--mono);letter-spacing:.08em;color:var(--faint);font-style:normal;opacity:0;transition:opacity .2s ease}
         .jstrip:hover .jstrip-tick i{opacity:1}
         .jstrip[data-signed="1"] .jstrip-tick:nth-of-type(3),.jstrip[data-signed="2"] .jstrip-tick:nth-of-type(-n+4),.jstrip[data-signed="3"] .jstrip-tick:nth-of-type(-n+5),.jstrip[data-signed="4"] .jstrip-tick:nth-of-type(-n+6),.jstrip[data-signed="5"] .jstrip-tick{background:var(--accent);border-color:var(--accent)}
         .jstrip-box{position:absolute;top:5px;left:calc(var(--sp,0) * 100%);margin-left:-14px;width:28px;height:12px;will-change:left}
         .jstrip-box svg{display:block}
-        .jstrip-box rect:first-child{fill:var(--accent);stroke:none}
-        .jstrip-box rect:last-child{fill:none;stroke:var(--accent-ink);stroke-opacity:.6;stroke-width:1}
-        .jstrip-lbl{font:10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+        .jstrip-box rect:first-child{fill:var(--chop);stroke:none}
+        .jstrip-box rect:last-child{fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:1}
+        .jstrip-lbl{font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--pencil);white-space:nowrap}
         .jstrip-l{grid-column:1}.jstrip-r{grid-column:3}
         @media(max-width:600px){.jstrip-lbl{display:none}.jstrip{grid-template-columns:1fr}.jstrip-track{grid-column:1}}
         @media(prefers-reduced-motion:reduce){.jstrip-box{transition:none}}

@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, type CSSProperties } from 'react'
 import './journey.css'
-import type { SceneStyle } from '../../theme/ThemeContext'
 import { DEAL } from '../../deals'
 
 /**
@@ -63,8 +62,8 @@ function Wheel({ cx, cy, r = 5 }: { cx: number; cy: number; r?: number }) {
   )
 }
 
-export default function CargoJourney({ style = 'line', drive = 'loop', at = 0.43, className = '', caption = true }: {
-  style?: SceneStyle; drive?: JourneyDrive; at?: number; className?: string; caption?: boolean
+export default function CargoJourney({ drive = 'loop', at = 0.43, className = '', caption = true }: {
+  drive?: JourneyDrive; at?: number; className?: string; caption?: boolean
 }) {
   const uid = useId().replace(/:/g, '')
   const ref = useRef<SVGSVGElement>(null)
@@ -95,15 +94,13 @@ export default function CargoJourney({ style = 'line', drive = 'loop', at = 0.43
 
   const sleepers = Array.from({ length: 74 }, (_, i) => -440 + i * 20)
   const wavePath = (y: number) => `M-120 ${y} ${'q 30 -6 60 0 t 60 0 '.repeat(16)}`
-  const cls = `jy jy-${style} jy-${drive} ${className}`.trim()
+  const cls = `jy jy-${drive} ${className}`.trim()
   const svgStyle = drive === 'still' ? ({ '--jy-p': at } as CSSProperties) : undefined
 
   return (
     <svg ref={ref} className={cls} style={svgStyle} viewBox="0 0 1600 440" preserveAspectRatio="xMidYMax slice" role="img"
       aria-label="A tank container of biofuel feedstock travels by rail from Mongolia across the border to the Tianjin bonded terminal, is lifted by a gantry crane onto a ship, and sails to Busan where the letter of credit pays and the note is repaid. Stamps mark where each document is signed.">
       <defs>
-        <linearGradient id="jy-sky-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--sky-2)" /><stop offset="1" stopColor="var(--sky)" /></linearGradient>
-        <pattern id="jy-grid-pat" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--franc)" strokeOpacity=".14" strokeWidth=".8" /></pattern>
         <clipPath id={`${uid}-below-beam`}><rect x="860" y="146" width="380" height="300" /></clipPath>
         <clipPath id={`${uid}-sea`}><rect x="1000" y="300" width="600" height="140" /></clipPath>
         <style>{stampKeyframes(uid)}</style>
@@ -111,7 +108,6 @@ export default function CargoJourney({ style = 'line', drive = 'loop', at = 0.43
 
       {/* ---- background ---- */}
       <rect className="jy-sky" width="1600" height="440" />
-      <rect className="jy-grid" width="1600" height="440" />
       <circle className="jy-sun" cx="1340" cy="118" r="24" />
       {/* mountains, Mongolia */}
       <path className="jy-mtn jy-mtn-2" d="M0 330 L40 290 L110 250 L170 288 L230 240 L300 300 L360 262 L430 306 L500 330 Z" />
@@ -163,7 +159,7 @@ export default function CargoJourney({ style = 'line', drive = 'loop', at = 0.43
         <path className="jy-crane-2" d="M934 330 V150 M1074 330 V150 M934 150 H1210" />
         <path className="jy-crane" d="M920 330 V140 M1060 330 V140 M880 140 H1200 M920 140 L960 200 M1060 140 L1020 200 M920 200 H1060" />
         <path className="jy-crane-2" d="M1200 140 L1180 160 M880 140 L900 160 M1060 140 L1100 90 L1030 90" />
-        <path className="jy-beacon" d="M1100 90 v-8" style={{ stroke: 'var(--bad)', strokeWidth: 2 } as CSSProperties} />
+        <path className="jy-beacon" d="M1100 90 v-8" style={{ strokeWidth: 2 } as CSSProperties} />
         {/* trolley + hoist */}
         <g clipPath={`url(#${uid}-below-beam)`}>
           <g className="jy-trolley">
@@ -184,16 +180,6 @@ export default function CargoJourney({ style = 'line', drive = 'loop', at = 0.43
         <rect className="jy-bldg jy-bldg-2" x="1536" y="230" width="64" height="88" />
         <path className="jy-crane-2" d="M1548 244 V318 M1560 244 V318 M1572 244 V318 M1584 244 V318 M1536 244 H1600" />
         <rect className="jy-tank" x="1520" y="262" width="0" height="0" />
-      </g>
-
-      {/* ---- blueprint dimensions ---- */}
-      <g className="jy-dim">
-        <line x1="150" y1="412" x2="830" y2="412" /><line x1="150" y1="406" x2="150" y2="418" /><line x1="830" y1="406" x2="830" y2="418" />
-        <text x="490" y="408" textAnchor="middle">rail · 9 days · consignment note · ≤ 40 %</text>
-        <line x1="1000" y1="412" x2="1560" y2="412" /><line x1="1000" y1="406" x2="1000" y2="418" /><line x1="1560" y1="406" x2="1560" y2="418" />
-        <text x="1280" y="408" textAnchor="middle">sea · 4 days · eBL to the SPV's order · ≤ 80 %</text>
-        <line x1="1230" y1="120" x2="1230" y2="240" /><text x="1236" y="180" transform="rotate(90 1236 180)" textAnchor="middle">lift · 20′ ISO tank · 21 t</text>
-        <line x1="60" y1="60" x2="1580" y2="60" /><text x="820" y="56" textAnchor="middle">expected redemption day 40 · legal final day 90</text>
       </g>
 
       {/* ---- actors ---- */}
@@ -231,16 +217,18 @@ export default function CargoJourney({ style = 'line', drive = 'loop', at = 0.43
         return (
           <g key={s.key} className="jy-stamp" style={{ animationName: `${uid}-${s.key}` }}>
             <line className="jy-stamp-line" x1={s.x} y1={s.y + 16} x2={s.x} y2={s.anchorY} />
-            <circle className="jy-stamp-ring" cx={s.x} cy={s.y} r="14" />
-            <path className="jy-stamp-tick" d={`M${s.x - 6} ${s.y} l4 4 l8 -8`} />
+            <circle className="jy-stamp-ring" cx={s.x} cy={s.y} r="15" />
+            <circle className="jy-stamp-ring-2" cx={s.x} cy={s.y} r="11.5" />
+            <path className="jy-stamp-tick" d={`M${s.x - 5.5} ${s.y} l3.5 3.5 l7.5 -7.5`} />
             <text className="jy-lbl-strong" x={s.x} y={s.y - 22} textAnchor="middle">{s.short}</text>
             <text className="jy-tiny" x={s.x} y={s.y - 36} textAnchor="middle">day {s.day} · {doc?.role ?? ''}</text>
           </g>
         )
       })}
       <g className="jy-repaid">
-        <rect className="jy-repaid-ring" x="1408" y="96" width="150" height="34" rx="17" />
-        <text className="jy-lbl-strong" x="1483" y="118" textAnchor="middle" style={{ letterSpacing: '.12em' }}>Repaid · day 40</text>
+        <rect className="jy-repaid-ring" x="1400" y="94" width="166" height="36" rx="3" />
+        <rect className="jy-repaid-ring-2" x="1405" y="99" width="156" height="26" rx="2" />
+        <text className="jy-lbl-strong" x="1483" y="116" textAnchor="middle" style={{ letterSpacing: '.16em', fontWeight: 700 }}>Repaid · day 40</text>
       </g>
 
       {/* ---- place labels ---- */}

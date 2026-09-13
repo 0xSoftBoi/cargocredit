@@ -35,12 +35,12 @@ export default function Ticker() {
         ))}
       </div>
       <style>{`
-        .ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-2);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+        .ticker{overflow:hidden;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--field)}
         .ticker-track{display:flex;gap:44px;width:max-content;padding:12px 0;animation:tick 70s linear infinite}
         .ticker:hover .ticker-track{animation-play-state:paused}
-        .ticker-item{display:inline-flex;gap:12px;align-items:baseline;font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
-        .ticker-item b{font-weight:500;letter-spacing:.12em;color:var(--ink-2)}
-        .ticker-item b.lime{color:var(--lime)}.ticker-item b.bad{color:var(--bad)}
+        .ticker-item{display:inline-flex;gap:12px;align-items:baseline;font-family:var(--mono);font-size:11.5px;color:var(--pencil);white-space:nowrap}
+        .ticker-item b{font-weight:700;letter-spacing:.14em;color:var(--ink)}
+        .ticker-item b.lime{color:var(--chop)}.ticker-item b.bad{color:var(--ink);text-decoration:line-through;text-decoration-color:var(--chop)}
         @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
         @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}}
       `}</style>
