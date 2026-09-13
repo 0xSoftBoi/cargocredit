@@ -4,17 +4,18 @@ import type { Address, Hex } from 'viem'
 import { DOCS, DOMAIN, advance, attest, cargoId, makeAttestor, short, verify, type Attestation, type Attestor, type Role } from '../lib/issuance'
 import { LienBook, commitment, randomSalt } from '../lib/lien'
 import { fmt, fmtM } from '../lib/frankencoin'
-import { CN001, deal } from '../lib/note'
+import { BASE, deal } from '../lib/note'
+import { DEAL, P } from '../deals'
 import { useLeadRate } from '../lib/useLeadRate'
 import { ArtGrid } from '../graphics/art'
 
 const ROLES: { role: Role; label: string }[] = [
-  { role: 'inspector', label: 'SGS Tianjin' },
-  { role: 'terminal', label: 'Tianjin bonded terminal' },
-  { role: 'carrier', label: 'Carrier / eBL platform' },
-  { role: 'bank', label: 'KEB Hana (LC issuer)' },
-  { role: 'registrar', label: 'Lien registrar' },
-  { role: 'trader', label: 'Interasia (HK)' },
+  { role: 'inspector', label: P.inspector.name },
+  { role: 'terminal', label: P.terminal.name },
+  { role: 'carrier', label: `${P.carrier.name} / eBL platform` },
+  { role: 'bank', label: `${P.bank.name} (LC issuer)` },
+  { role: 'registrar', label: P.registrar.name },
+  { role: 'trader', label: `${P.trader.name} (${P.trader.where})` },
 ]
 
 function download(name: string, text: string) {
@@ -27,12 +28,12 @@ export default function Desk() {
   const [params] = useSearchParams()
   const check = params.get('check')
   const [attestors, setAttestors] = useState<Attestor[] | null>(null)
-  const [trader, setTrader] = useState('Interasia (HK) Ltd')
-  const [commodity, setCommodity] = useState('Rendered animal fat (tallow), biofuel feedstock')
-  const [quantity, setQuantity] = useState('100 t · 5 ISO tanks')
-  const [route, setRoute] = useState('Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan')
+  const [trader, setTrader] = useState(`${P.trader.name} (${P.trader.where})`)
+  const [commodity, setCommodity] = useState(DEAL.trade.commodityShort)
+  const [quantity, setQuantity] = useState(`${DEAL.trade.tonnes} t · ${Math.ceil(DEAL.trade.tonnes / DEAL.trade.tonnesPerUnit)} ${DEAL.trade.unit}s`)
+  const [route, setRoute] = useState(DEAL.corridor.route)
   const [salt] = useState(randomSalt())
-  const [cargoUsd, setCargoUsd] = useState(100_000)
+  const [cargoUsd, setCargoUsd] = useState(DEAL.contractUsd)
   const [texts, setTexts] = useState<Record<string, string>>(() => Object.fromEntries(DOCS.map((d) => [d.key, d.sample])))
   const [atts, setAtts] = useState<Record<string, Attestation>>({})
   const [busy, setBusy] = useState<string | null>(null)
@@ -81,7 +82,7 @@ export default function Desk() {
         setNarr('The eBL now says 199.6 t instead of 99.6 t. Press “Re-verify all” and watch the signature fail.')
       } else if (check === 'self') {
         setSignerOverride({ assay: 'trader' })
-        setNarr('Interasia is about to sign the assay with its own key. Press “Sign” on the inspection row.')
+        setNarr(`${P.trader.name} is about to sign the assay with its own key. Press “Sign” on the inspection row.`)
       } else if (check === 'lien') {
         setNarr('Scroll to the lien registry: request the same commitment twice.')
       }
@@ -92,7 +93,7 @@ export default function Desk() {
   const valid = Object.fromEntries(Object.entries(atts).map(([k, a]) => [k, a.valid === true && !a.tampered]))
   const adv = advance(valid)
   const { leadRate, live } = useLeadRate()
-  const terms = deal({ ...CN001, cargoUsd, advanceCap: adv.pct }, leadRate)
+  const terms = deal({ ...BASE, cargoUsd, advanceCap: adv.pct }, leadRate)
   const drawnNow = adv.pct === 0 ? 0 : Math.min(terms.loan, cargoUsd * (adv.pct / 100))
 
   const pkg = () => JSON.stringify({
@@ -100,7 +101,7 @@ export default function Desk() {
     attestors: attestors?.map((a) => ({ role: a.role, label: a.label, address: a.account.address, provenance: a.provenance })),
     attestations: Object.values(atts).map(({ text, ...a }) => ({ ...a, document: text })),
     advancePct: adv.pct,
-    note: { limitUsd: terms.limit, drawnUsd: drawnNow, totalChf: terms.total, seniorChf: terms.senior, juniorChf: terms.junior, couponPct: terms.coupon, leadRatePct: leadRate, expectedRedemptionDay: terms.redeemDay, legalFinalDay: terms.legalFinal, seniorDueChf: terms.seniorDue, borrowerRatePct: CN001.rate, dayCount: 'ACT/360', arrangementFeePct: CN001.feePct, fxForward: terms.forward },
+    note: { limitUsd: terms.limit, drawnUsd: drawnNow, totalChf: terms.total, seniorChf: terms.senior, juniorChf: terms.junior, couponPct: terms.coupon, leadRatePct: leadRate, expectedRedemptionDay: terms.redeemDay, legalFinalDay: terms.legalFinal, seniorDueChf: terms.seniorDue, borrowerRatePct: BASE.rate, dayCount: 'ACT/360', arrangementFeePct: BASE.feePct, fxForward: terms.forward },
   }, null, 2)
 
   return (
@@ -195,13 +196,13 @@ export default function Desk() {
               <dl className="kv">
                 <dt>Facility limit</dt><dd>US${fmt(terms.limit)} <span className="muted small">{adv.pct}% of the LC value</span></dd>
                 <dt>Drawable now</dt><dd>US${fmt(drawnNow)} <span className="muted small">never more than the trader has paid out</span></dd>
-                <dt>Note, total</dt><dd>CHF {fmt(terms.total)} <span className="muted small">at USD/CHF {CN001.usdchf0.toFixed(2)}</span></dd>
+                <dt>Note, total</dt><dd>CHF {fmt(terms.total)} <span className="muted small">at USD/CHF {BASE.usdchf0.toFixed(2)}</span></dd>
                 <dt>Senior in ZCHF</dt><dd>{fmt(terms.senior)}</dd>
-                <dt>Junior first-loss</dt><dd>{fmt(terms.junior)} <span className="muted small">{CN001.juniorPct}%, trader or sponsor</span></dd>
-                <dt>Coupon</dt><dd>{terms.coupon.toFixed(2)}% p.a. <span className="muted small">lead rate {leadRate.toFixed(2)}%{live ? ' live' : ''} + {CN001.spread}% · ACT/365</span></dd>
-                <dt>Borrower pays</dt><dd>{CN001.rate}% p.a. ACT/360 <span className="muted small">+ {CN001.feePct}% fee once · {CN001.minDays}-day minimum</span></dd>
+                <dt>Junior first-loss</dt><dd>{fmt(terms.junior)} <span className="muted small">{BASE.juniorPct}%, trader or sponsor</span></dd>
+                <dt>Coupon</dt><dd>{terms.coupon.toFixed(2)}% p.a. <span className="muted small">lead rate {leadRate.toFixed(2)}%{live ? ' live' : ''} + {BASE.spread}% · ACT/365</span></dd>
+                <dt>Borrower pays</dt><dd>{BASE.rate}% p.a. ACT/360 <span className="muted small">+ {BASE.feePct}% fee once · {BASE.minDays}-day minimum</span></dd>
                 <dt>Senior due, day {terms.redeemDay}</dt><dd>{fmtM(terms.seniorDue)} ZCHF <span className="muted small">legal final day {terms.legalFinal}</span></dd>
-                <dt>Repaid by</dt><dd>Korean offtaker LC → SPV → ZCHF at the forward {terms.forward.toFixed(4)}</dd>
+                <dt>Repaid by</dt><dd>{P.offtaker.short} LC → SPV → ZCHF at the forward {terms.forward.toFixed(4)}</dd>
               </dl>
               <div className="btn-row" style={{ marginTop: 14 }}>
                 <button className="btn sm chf" disabled={adv.pct === 0} onClick={() => setNarr(adv.pct ? `Subscription opened: ${fmt(terms.senior)} ZCHF senior at ${terms.coupon.toFixed(2)}%, expected ${terms.redeemDay} days, legal final ${terms.legalFinal}, verified holders only. In production this mints ccNOTE and escrows ZCHF until the facility is drawn.` : '')}>Open subscription</button>

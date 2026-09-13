@@ -1,7 +1,7 @@
 # 90-day plan
 
 ## Weeks 1–2 — Discovery
-- Trader conversation (Interasia). Get the real financing path, dwell times, and one corridor.
+- Trader conversation (the trader). Get the real financing path, dwell times, and one corridor.
 - Sanctions counsel engaged on the brief in 14. Securities counsel shortlisted.
 - Prototype: SE050 provisioning on hardware; MQTT bridge live; QR handoff to phone.
 

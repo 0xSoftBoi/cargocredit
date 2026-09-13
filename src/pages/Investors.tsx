@@ -10,22 +10,23 @@ import Documents from '../components/Documents'
 import Disclaimer from '../components/Disclaimer'
 import CashFlows from '../viz/charts/CashFlows'
 import { useLeadRate } from '../lib/useLeadRate'
-import { CN001, MARKET, deal, type Deal } from '../lib/note'
+import { BASE, MARKET, deal, type Deal } from '../lib/note'
+import { DEAL, P } from '../deals'
 
 const n = (v: number) => Math.round(v).toLocaleString('en-CH')
 const terms = (m: Deal, leadRate: number): [string, string][] => [
   ['Instrument', 'Cargo Note 001, a CHF-denominated ledger-based security under the Swiss DLT Act (CO art. 973d ff.), issued as an ERC-3643 token on Ethereum'],
-  ['The trade', `${n(m.tonnes)} t of rendered animal fat (tallow), a biofuel feedstock, bought at the renderer's gate in Mongolia, railed to Tianjin in ${m.units} ISO tank containers, shipped to Busan and sold to a Korean offtaker at US$${n(CN001.salePerT)}/t CFR under a sight LC for US$${n(CN001.cargoUsd)}. That price is ${Math.abs(m.vsMarker).toFixed(0)}% ${m.vsMarker < 0 ? 'below' : 'above'} the ${MARKET.marker.commodity} marker of US$${n(MARKET.marker.value)}/t (${MARKET.marker.asOf}) and is evidenced by the LC. Landed cost about US$${n(m.landed)} on the public container rail quote and an assumed purchase price; Interasia funds at least 10% of it from its own cash`],
-  ['Size', `Note CHF ${n(m.total)}, of which senior CHF ${n(m.senior)} subscribed in ZCHF and junior CHF ${n(m.junior)} (${CN001.juniorPct}%) posted by the founder. At the ${MARKET.usdchf.asOf} ECB reference rate of ${CN001.usdchf0} it funds a facility limit of US$${n(m.limit)} (${(m.ltv * 100).toFixed(0)}% of the LC contract value, capped at 80% and at 90% of landed cost)`],
-  ['Facility', `USD, to Interasia, self-liquidating. Drawn per attestation: ${m.draws.map((d) => `US$${n(d.amount)} on ${d.stage === 'smgs' ? 'the rail consignment note' : 'the warehouse receipt and assay'} (day ${d.day})`).join(', ')}. Interest ${CN001.rate}% p.a. ACT/360 on drawn balances with a ${CN001.minDays}-day minimum interest period; arrangement fee ${CN001.feePct}% of contract value, once. All-in US$${n(m.allIn)}, ${m.allInPct.toFixed(1)}% of the loan for ${m.loanDays} days`],
+  ['The trade', `${n(m.tonnes)} t of ${DEAL.trade.commodity}, bought at ${P.producer.name}'s gate in ${P.producer.where}, railed to ${DEAL.corridor.port} in ${m.units} ${DEAL.trade.unit} containers, shipped to ${DEAL.corridor.destination} and sold to ${P.offtaker.note} at US$${n(BASE.salePerT)}/t CFR under a sight LC for US$${n(BASE.cargoUsd)}. That price is ${Math.abs(m.vsMarker).toFixed(0)}% ${m.vsMarker < 0 ? 'below' : 'above'} the ${DEAL.marker.commodity} marker of US$${n(DEAL.marker.value)}/t (${DEAL.marker.asOf}) and is evidenced by the LC. Landed cost about US$${n(m.landed)} on the public container rail quote and an assumed purchase price; ${P.trader.name} funds at least 10% of it from its own cash`],
+  ['Size', `Note CHF ${n(m.total)}, of which senior CHF ${n(m.senior)} subscribed in ZCHF and junior CHF ${n(m.junior)} (${BASE.juniorPct}%) posted by ${P.founder.name}. At the ${MARKET.usdchf.asOf} ECB reference rate of ${BASE.usdchf0} it funds a facility limit of US$${n(m.limit)} (${(m.ltv * 100).toFixed(0)}% of the LC contract value, capped at 80% and at 90% of landed cost)`],
+  ['Facility', `USD, to ${P.trader.name}, self-liquidating. Drawn per attestation: ${m.draws.map((d) => `US$${n(d.amount)} on ${d.stage === 'smgs' ? 'the rail consignment note' : 'the warehouse receipt and assay'} (day ${d.day})`).join(', ')}. Interest ${BASE.rate}% p.a. ACT/360 on drawn balances with a ${BASE.minDays}-day minimum interest period; arrangement fee ${BASE.feePct}% of contract value, once. All-in US$${n(m.allIn)}, ${m.allInPct.toFixed(1)}% of the loan for ${m.loanDays} days`],
   ['Tenor', `Expected redemption day ${m.redeemDay}: the LC pays on day ${m.lcDay} and the note settles a week later. Legal final maturity day ${m.legalFinal}. One 30-day extension if the cargo is in enforcement, disclosed on-chain`],
-  ['Coupon', `Frankencoin lead rate + ${CN001.spread}% (${m.coupon.toFixed(2)}% p.a. at the ${leadRate.toFixed(2)}% lead rate), ACT/365, accruing from closing to the redemption date and paid in ZCHF from collections. No interim redemptions, no secondary liquidity promised`],
-  ['Borrower', 'Interasia (Hong Kong), biofuel trader: buys in Mongolia, sells to a Korean offtaker under an LC'],
-  ['Lender of record', 'Zero 1 Labs Cargo Credit Pte. Ltd. (Singapore SPV). USD facility to Interasia under Singapore law; fixed and floating charge over cargo and receivable registered at the HK Companies Registry'],
-  ['Attestors', 'SGS Tianjin (inspection and assay), Tianjin bonded terminal (warehouse receipt), the ocean carrier via an MLETR eBL platform (title), KEB Hana or equivalent (LC). Each signs from a registered key; each paid per document in ZCHF'],
+  ['Coupon', `Frankencoin lead rate + ${BASE.spread}% (${m.coupon.toFixed(2)}% p.a. at the ${leadRate.toFixed(2)}% lead rate), ACT/365, accruing from closing to the redemption date and paid in ZCHF from collections. No interim redemptions, no secondary liquidity promised`],
+  ['Borrower', `${P.trader.name}: ${P.trader.note}. Buys in ${P.producer.where}, sells to ${P.offtaker.note} under an LC`],
+  ['Lender of record', `${P.issuer.name} (${P.issuer.where}). USD facility to ${P.trader.name} under Singapore law; fixed and floating charge over cargo and receivable registered at the HK Companies Registry`],
+  ['Attestors', `${P.inspector.name} (${P.inspector.note}; inspection and assay), ${P.terminal.name} (tank receipt), ${P.carrier.name} via an MLETR eBL platform (title), ${P.bank.name} (LC). Each signs from a registered key; each paid per document in ZCHF`],
   ['Borrowing base', '≤ 80% of contract value in the Tianjin bonded zone or at sea under an eBL to the SPV\'s order; ≤ 40% on rail under a consignment note; 0% at the plant gate. Never more than the trader has actually paid out; never more than 90% of landed cost'],
-  ['Repayment', `Korean offtaker LC payable to the SPV, never through the borrower. The SPV retains principal, interest and fee (US$${n(m.repayDue)} in the base case, covered ${m.collateralCover.toFixed(2)}× by the LC) and releases the remainder to Interasia. Collections converted to ZCHF via a licensed Swiss on-ramp`],
-  ['FX', `Loan in USD, note in CHF. At close the SPV sells the expected USD repayment forward for CHF. The forward (${m.forward.toFixed(4)} against spot ${CN001.usdchf0}) is priced off SOFR ${MARKET.sofr.value}%, SARON ${MARKET.saron.value}% and a cross-currency basis of ${MARKET.basisBps.value} bp calibrated to market forward points of ${MARKET.fwdPoints.asOf}; it costs CHF ${n(m.hedgeCost)} and is a stated line. Booked on a date that does not straddle a quarter-end. Any unhedged residue is carried by the junior`],
+  ['Repayment', `Korean offtaker LC payable to the SPV, never through the borrower. The SPV retains principal, interest and fee (US$${n(m.repayDue)} in the base case, covered ${m.collateralCover.toFixed(2)}× by the LC) and releases the remainder to ${P.trader.name}. Collections converted to ZCHF via a licensed Swiss on-ramp`],
+  ['FX', `Loan in USD, note in CHF. At close the SPV sells the expected USD repayment forward for CHF. The forward (${m.forward.toFixed(4)} against spot ${BASE.usdchf0}) is priced off SOFR ${MARKET.sofr.value}%, SARON ${MARKET.saron.value}% and a cross-currency basis of ${MARKET.basisBps.value} bp calibrated to market forward points of ${MARKET.fwdPoints.asOf}; it costs CHF ${n(m.hedgeCost)} and is a stated line. Booked on a date that does not straddle a quarter-end. Any unhedged residue is carried by the junior`],
   ['Waterfall', 'Expenses · senior coupon · senior principal · junior principal · residual 85% junior, 15% manager. Transaction costs (about US$5,000) borne by the issuer for CN-001, for the borrower\'s account from series one'],
   ['Investor eligibility', 'Switzerland: FinSA art. 36 exemption (offer under CHF 8m). Singapore: SFA s.272A/272B. Hong Kong: professional investors only. US: Reg D 506(c) with on-chain accreditation attestation, or excluded. KYC on every wallet'],
   ['Sanctions', 'Origin attestation on every lot; no Russian, Iranian or DPRK origin or transit; OFAC/EU/UK/KR screening on all counterparties including Chinese transit parties'],
@@ -33,7 +34,7 @@ const terms = (m: Deal, leadRate: number): [string, string][] => [
 ]
 
 const risks: [string, string, string][] = [
-  ['Sanctions exposure', 'fatal', 'counsel before cargo one; origin attestation at the plant gate; screening of Chinese transit and Korean offtake counterparties'],
+  ['Sanctions exposure', 'fatal', 'counsel before cargo one; origin attestation at the producer\'s gate; screening of Chinese transit and Korean offtake counterparties'],
   ['Attestor collusion with the trader', 'high', 'attestors independent of the borrower; registered keys; two-inspector rule above US$1m; audit rights; published record'],
   ['FX: USD loan vs CHF note', 'high', 'expected repayment sold forward at close, cost stated; unhedged residue in the junior; break-even shown in the calculator'],
   ['Late LC payment', 'med', 'coupon keeps accruing to redemption; borrower pays interest to the day it repays; legal final day 90 plus one 30-day extension'],
@@ -56,7 +57,7 @@ const steps: [string, string][] = [
 
 export default function Investors() {
   const { leadRate } = useLeadRate()
-  const m = deal(CN001, leadRate)
+  const m = deal(BASE, leadRate)
   const rows = terms(m, leadRate)
   return (
     <main>
@@ -68,10 +69,10 @@ export default function Investors() {
             <div className="eyebrow">For investors · first issuance</div>
             <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Small on purpose. The point is a <em>clean record.</em></h1>
             <p className="lede" style={{ marginTop: 22 }}>
-              One Interasia cargo of biofuel feedstock, 100 t of rendered animal fat at US$1,000/t, Ulaanbaatar to Busan via Tianjin. A CHF 64,000 note subscribed in ZCHF funds a facility of about US${n(m.limit)} against a US$100,000 letter of credit, founder junior beneath, five signed attestations before drawdown, repaid the day the LC pays. Every signature, every payment and the waterfall published.
+              One cargo of biofuel feedstock for {P.trader.note?.split(';')[0]}: {n(m.tonnes)} t of {DEAL.trade.commodityShort.split(',')[0]} at US${n(BASE.salePerT)}/t, {DEAL.corridor.origin} to {DEAL.corridor.destination} via {DEAL.corridor.port}. A CHF {n(m.total)} note subscribed in ZCHF funds a facility of about US${n(m.limit)} against a US$100,000 letter of credit, founder junior beneath, five signed attestations before drawdown, repaid the day the LC pays. Every signature, every payment and the waterfall published.
             </p>
             <div className="btn-row" style={{ marginTop: 28 }}>
-              <a className="btn primary" href="https://github.com/0xSoftBoi" target="_blank" rel="noreferrer">Register interest</a>
+              <Link className="btn primary" to={DEAL.contactHref}>Register interest</Link>
               <a href="#facts" className="btn ghost">Note facts</a>
               <a href="#documents" className="btn ghost">Documents</a>
             </div>
@@ -137,9 +138,9 @@ export default function Investors() {
             {[
               ['Registered security', 'HK-law charge from the trader over the cargo and the receivable, registered at the Companies Registry; SPV named on the warehouse receipt and eBL.'],
               ['Transport document', 'Electronic SMGS/CIM note on rail; English-law eBL from an MLETR platform once loaded at Tianjin. Signed by the carrier.'],
-              ['Independent inspection', 'SGS or Intertek survey and assay on every lot, signed by the inspector: quantity, calorific value, moisture, contamination.'],
+              ['Independent inspection', `Survey and assay on every lot by ${P.inspector.note}, signed by the inspector: quantity and the parameters the buyer's specification names.`],
               ['Location attestation', 'Bonded warehouse receipt signed by the terminal, or the carrier\'s eBL at sea. Never the trader.'],
-              ['Payment instrument', 'Korean offtaker LC or bank guarantee payable to the SPV, confirmed by the issuing bank. MonetaGo duplicate-financing check clear.'],
+              ['Payment instrument', `${P.offtaker.name}'s LC or bank guarantee payable to the SPV, confirmed by ${P.bank.name}. MonetaGo duplicate-financing check clear.`],
             ].map(([t, d], i) => (
               <Reveal key={t} delay={((i % 4) + 1) as 1 | 2 | 3 | 4}><div className="card" style={{ height: '100%' }}><div style={{ fontFamily: 'var(--serif)', fontSize: 34, color: 'var(--ok)', lineHeight: 1 }}>{i + 1}</div><h3 style={{ marginTop: 8 }}>{t}</h3><p>{d}</p></div></Reveal>
             ))}
@@ -186,17 +187,17 @@ export default function Investors() {
               </tbody>
             </table>
           </div></Reveal>
-          <Reveal delay={2}><p className="small muted" style={{ marginTop: 16 }}>Sanctions counsel is engaged before any cargo is touched; Swiss counsel confirms the ledger-based security and FinSA exemption; HK counsel drafts the Interasia security package; Singapore counsel drafts the facility and the notes.</p></Reveal>
+          <Reveal delay={2}><p className="small muted" style={{ marginTop: 16 }}>Sanctions counsel is engaged before any cargo is touched; Swiss counsel confirms the ledger-based security and FinSA exemption; HK counsel drafts the trader's security package; Singapore counsel drafts the facility and the notes.</p></Reveal>
         </div>
       </section>
 
       <section className="section" style={{ background: 'linear-gradient(180deg, transparent, rgba(227,199,124,0.05))' }}>
         <div className="wrap" style={{ textAlign: 'center' }}>
           <Reveal>
-            <h2 className="h2" style={{ margin: '0 auto' }}>Register interest in Cargo Note 001.</h2>
+            <h2 className="h2" style={{ margin: '0 auto' }}>Register interest in {DEAL.name}.</h2>
             <p className="lede" style={{ margin: '18px auto 0', maxWidth: '54ch' }}>CHF 51,200 senior, lead rate + 9.5%, expected 40 days with a 90-day legal final, founder first-loss beneath, an LC that covers the loan {m.collateralCover.toFixed(2)} times, five strangers' signatures on the cargo. Professional and accredited investors only; definitive documents and KYC before any subscription. No liquidity, and we say so first.</p>
             <div className="btn-row" style={{ justifyContent: 'center', marginTop: 26 }}>
-              <a className="btn primary" href="https://github.com/0xSoftBoi" target="_blank" rel="noreferrer">Talk to Toma</a>
+              <Link className="btn primary" to={DEAL.contactHref}>{DEAL.contactLabel}</Link>
               <Link to="/frankencoin" className="btn chf">How ZCHF subscription works</Link>
             </div>
             <div style={{ marginTop: 26, display: 'grid', justifyItems: 'center' }}><Disclaimer /></div>

@@ -1,6 +1,6 @@
 # Outreach kit — the four conversations that come next
 
-## 1. Design-partner trader (start with Interasia via your brother)
+## 1. Design-partner trader (start with the design-partner trader via a personal introduction)
 Not a pitch. A discovery conversation. Ask, in this order:
 1. Walk me through how you finance one cargo today, mine gate to Chinese payment. Who lends, at what advance rate, against which document?
 2. Where does the cargo sit longest, and who carries it while it sits?
@@ -28,7 +28,7 @@ Angle: you already lend into this corridor blind; here is the attestation stream
 Targets: Halyk, Bank CenterCredit (KZ); Hamkorbank, Ipak Yuli (UZ, EBRD partners); Baiterek (KZ ECA); the Chinese border banks via the buyer; TradeQraft-class funds.
 1. What evidence would move your advance rate on a rail cargo?
 2. What did the last fraud in this corridor look like from your side?
-3. Would you consume a device-signed attestation feed if it came from SGS, not from the borrower?
+3. Would you consume a device-signed attestation feed if it came from the inspector, not from the borrower?
 Ask: a data-consumer pilot, price per attestation, and a letter of intent that we can show to note investors.
 
 ## 4. Senior note investors (only after 1–3 are in motion)

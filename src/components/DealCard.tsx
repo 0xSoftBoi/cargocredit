@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { CN001, deal } from '../lib/note'
+import { BASE, deal } from '../lib/note'
+import { DEAL, P } from '../deals'
 import { useLeadRate } from '../lib/useLeadRate'
 
 /**
@@ -8,39 +9,39 @@ import { useLeadRate } from '../lib/useLeadRate'
  */
 export default function DealCard({ link = true }: { link?: boolean }) {
   const { leadRate } = useLeadRate()
-  const m = deal(CN001, leadRate)
+  const m = deal(BASE, leadRate)
   const funded = 0
   const pct = Math.round((funded / m.senior) * 100)
-  const chf = (v: number) => `CHF ${Math.round(v).toLocaleString('en-CH')}`
+  const n = (v: number) => Math.round(v).toLocaleString('en-CH')
   return (
     <div className="deal">
       <div className="deal-top">
         <span className="pill amber"><span className="dot" />Pre-launch · soft-circling</span>
-        <span className="deal-id">CN-001</span>
+        <span className="deal-id">{DEAL.id}</span>
       </div>
-      <div className="deal-title">Cargo Note 001</div>
+      <div className="deal-title">{DEAL.name}</div>
       <div className="deal-sub">Trade finance · cargo-backed · senior secured · CHF</div>
       <div className="deal-hero">
-        <div><div className="deal-big">Lead + {CN001.spread.toFixed(2)}%</div><div className="deal-cap">Target coupon, senior, p.a.</div></div>
+        <div><div className="deal-big">Lead + {BASE.spread.toFixed(2)}%</div><div className="deal-cap">Target coupon, senior, p.a.</div></div>
         <div><div className="deal-big">{m.redeemDay} / {m.legalFinal} d</div><div className="deal-cap">Expected / legal final</div></div>
         <div><div className="deal-big">CHF {Math.round(m.total / 1000)}k</div><div className="deal-cap">Note size</div></div>
       </div>
       <dl className="deal-grid">
-        <div><dt>Senior tranche</dt><dd>{chf(m.senior)} in ZCHF</dd></div>
-        <div><dt>Junior (first loss)</dt><dd>{chf(m.junior)} · {CN001.juniorPct}% · founder</dd></div>
-        <div><dt>Borrower</dt><dd>Interasia · Hong Kong</dd></div>
-        <div><dt>Collateral</dt><dd>{Math.round(m.tonnes)} t tallow · US${CN001.salePerT.toLocaleString('en-CH')}/t · LC US${CN001.cargoUsd.toLocaleString('en-CH')}</dd></div>
-        <div><dt>Advance / LTV</dt><dd>US${m.loan.toLocaleString('en-CH')} · {Math.round(m.ltv * 100)}% · {m.collateralCover.toFixed(2)}× covered</dd></div>
-        <div><dt>Repayment</dt><dd>Korean offtaker LC → SPV, day {m.lcDay}</dd></div>
-        <div><dt>Minimum</dt><dd>CHF 5,000 in ZCHF · indicative</dd></div>
+        <div><dt>Senior tranche</dt><dd>CHF {n(m.senior)} in ZCHF</dd></div>
+        <div><dt>Junior (first loss)</dt><dd>CHF {n(m.junior)} · {BASE.juniorPct}% · {P.founder.short}</dd></div>
+        <div><dt>Borrower</dt><dd>{P.trader.short} · {P.trader.where}</dd></div>
+        <div><dt>Collateral</dt><dd>{Math.round(m.tonnes)} t {DEAL.trade.commodityShort.split(',')[0]} · US${n(BASE.salePerT)}/t · LC US${n(BASE.cargoUsd)}</dd></div>
+        <div><dt>Advance / LTV</dt><dd>US${n(m.loan)} · {Math.round(m.ltv * 100)}% · {m.collateralCover.toFixed(2)}× covered</dd></div>
+        <div><dt>Repayment</dt><dd>{P.offtaker.short} LC → SPV, day {m.lcDay}</dd></div>
+        <div><dt>Minimum</dt><dd>{DEAL.terms.minimumSubscription} · indicative</dd></div>
         <div><dt>Distributions</dt><dd>At redemption, in ZCHF · USD leg hedged</dd></div>
       </dl>
       <div className="deal-fund">
-        <div className="deal-fund-row"><span>Funded</span><span className="mono">CHF {funded.toLocaleString('en-CH')} of {Math.round(m.senior).toLocaleString('en-CH')} · {pct}%</span></div>
+        <div className="deal-fund-row"><span>Funded</span><span className="mono">CHF {funded.toLocaleString('en-CH')} of {n(m.senior)} · {pct}%</span></div>
         <div className="deal-bar"><span style={{ width: `${Math.max(pct, 0)}%` }} /></div>
       </div>
       <div className="deal-foot">
-        <span>Issuer: Zero 1 Labs Cargo Credit Pte. Ltd. · Singapore</span>
+        <span>Issuer: {P.issuer.name} · {P.issuer.where}</span>
         {link && <Link to="/investors#facts" className="deal-link">Note facts →</Link>}
       </div>
       <style>{`

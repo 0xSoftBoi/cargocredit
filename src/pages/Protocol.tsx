@@ -10,6 +10,7 @@ import Jurisdictions from '../graphics/Jurisdictions'
 import { ArtGrid } from '../graphics/art'
 import CorridorTimeline from '../viz/charts/CorridorTimeline'
 import UnitEconomics from '../viz/charts/UnitEconomics'
+import { DEAL } from '../deals'
 
 export default function Protocol() {
   return (
@@ -40,7 +41,7 @@ export default function Protocol() {
           <div className="grid cols-3" style={{ marginTop: 24 }}>
             <Reveal delay={1}><div className="card"><h3>Attestations are signatures</h3><p>Each document is hashed and signed as EIP-712 typed data by the party that issued it, from a key registered to that role. A signature from the wrong role is rejected: the trader cannot attest to its own cargo.</p></div></Reveal>
             <Reveal delay={2}><div className="card"><h3>One cargo, one lien</h3><p>A registrar keeps salted commitments. A second lien request on a live commitment is rejected with "already pledged" and nothing else. Commitments are also registered into MonetaGo's duplicate-financing check.</p></div></Reveal>
-            <Reveal delay={3}><div className="card"><h3>Same rules for everyone</h3><p>Advance function, eligibility, waterfall and fees live in code. Interasia's first US$100k cargo and a stranger's twentieth are underwritten identically. That is what makes it a protocol rather than a fund.</p></div></Reveal>
+            <Reveal delay={3}><div className="card"><h3>Same rules for everyone</h3><p>Advance function, eligibility, waterfall and fees live in code. The first trader's US$100k cargo and a stranger's twentieth are underwritten identically. That is what makes it a protocol rather than a fund.</p></div></Reveal>
           </div>
         </div>
       </section>
@@ -176,7 +177,7 @@ export default function Protocol() {
           <Reveal>
             <div className="eyebrow">Sequence</div>
             <h2 className="h2">One cargo. Then a series. Then anyone.</h2>
-            <p className="muted" style={{ marginTop: 16, maxWidth: '48ch' }}>Counsel in three jurisdictions before a franc is lent. The first issuance is deliberately small: 100 t of biofuel feedstock under a US$100,000 LC, one trader, one corridor, every signature and every payment published. The protocol opens only on that record.</p>
+            <p className="muted" style={{ marginTop: 16, maxWidth: '48ch' }}>Counsel in three jurisdictions before a franc is lent. The first issuance is deliberately small: {DEAL.trade.tonnes} t of biofuel feedstock under a US${DEAL.contractUsd.toLocaleString('en-CH')} LC, one trader, one corridor, every signature and every payment published. The protocol opens only on that record.</p>
             <div className="card" style={{ marginTop: 24 }}>
               <h3>Kill criteria, said now</h3>
               <ul style={{ margin: '8px 0 0', paddingLeft: 18, color: 'var(--muted)', fontSize: 14.5, display: 'grid', gap: 6 }}>

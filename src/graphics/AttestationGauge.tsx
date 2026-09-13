@@ -4,8 +4,8 @@ import './graphics.css'
 const ATT = [
   { k: 'security', t: 'Registered security', d: 'HK-law charge from the trader over cargo and receivable, registered at the HK Companies Registry within one month; SPV named on the warehouse receipt and eBL' },
   { k: 'transport', t: 'Transport document', d: 'Electronic SMGS/CIM note on rail; English-law eBL once loaded at Tianjin, issued on an MLETR platform to the SPV\'s order' },
-  { k: 'assay', t: 'Independent inspection', d: 'SGS or Intertek survey and assay on the lot, signed by the inspector: quantity, calorific value, moisture, contamination' },
-  { k: 'location', t: 'Location attestation', d: 'Bonded warehouse receipt at Tianjin, or the carrier\'s signed eBL at sea. Signed by the terminal or carrier, never the trader' },
+  { k: 'assay', t: 'Independent inspection', d: 'Survey and assay on the lot by an independent inspection firm (SGS or Intertek class), signed by the inspector: quantity and the parameters the buyer\'s specification names' },
+  { k: 'location', t: 'Location attestation', d: 'Bonded terminal receipt at Tianjin, or the carrier\'s signed eBL at sea. Signed by the terminal or carrier, never the trader' },
   { k: 'payment', t: 'Payment instrument', d: 'Korean offtaker LC or bank guarantee payable to the SPV, confirmed by the issuing bank; MonetaGo duplicate check clear' },
 ] as const
 
@@ -40,7 +40,7 @@ export default function AttestationGauge() {
         <div className="gauge-selects">
           <label className="field">Where the cargo sits
             <select value={loc} onChange={(e) => setLoc(e.target.value as Loc)}>
-              <option value="zone">Tianjin bonded port, warehouse receipt</option>
+              <option value="zone">Tianjin bonded port, terminal receipt</option>
               <option value="sea">At sea under eBL, Tianjin → Busan</option>
               <option value="transit">On rail through China, SMGS note only</option>
               <option value="other">Plant gate, Mongolia</option>

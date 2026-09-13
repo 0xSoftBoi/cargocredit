@@ -1,5 +1,6 @@
 import './graphics.css'
-import { COSTS, SERIES_CARGO, unitEconomics } from '../lib/note'
+import { SERIES, unitEconomics } from '../lib/note'
+import { DEAL } from '../deals'
 import { useLeadRate } from '../lib/useLeadRate'
 
 /** One cargo at series scale: gross revenue to the note → net before losses, from the deal model. Assumptions, not quotes. */
@@ -7,12 +8,13 @@ export default function Waterfall() {
   const { leadRate } = useLeadRate()
   const { series: s } = unitEconomics(leadRate)
   const k = (v: number) => v / 1000
+  const c = DEAL.costs
   const steps = [
-    { l: 'Interest', v: k(s.m.interest), t: 'add', d: `${s.m.draws.map((d) => `$${k(d.amount).toFixed(0)}k × ${d.chargedDays} d`).join(' + ')} at ${SERIES_CARGO.rate}%` },
-    { l: 'Arrangement fee', v: k(s.m.fee), t: 'add', d: `${SERIES_CARGO.feePct}% of contract value, once` },
-    { l: 'Attestation cost', v: -k(COSTS.attestation), t: 'sub', d: 'SGS assay, terminal, carrier and bank signing fees' },
-    { l: 'Legal, registry, filing', v: -k(COSTS.legal), t: 'sub', d: 'HK charge filing, docs, MonetaGo check' },
-    { l: 'Servicing + monitoring', v: -k(COSTS.servicing), t: 'sub', d: '' },
+    { l: 'Interest', v: k(s.m.interest), t: 'add', d: `${s.m.draws.map((d) => `$${k(d.amount).toFixed(0)}k × ${d.chargedDays} d`).join(' + ')} at ${SERIES.rate}%` },
+    { l: 'Arrangement fee', v: k(s.m.fee), t: 'add', d: `${SERIES.feePct}% of contract value, once` },
+    { l: 'Attestation cost', v: -k(c.attestation.usd), t: 'sub', d: 'inspector, terminal, carrier and bank signing fees' },
+    { l: 'Legal, registry, filing', v: -k(c.legal.usd), t: 'sub', d: 'HK charge filing, docs, MonetaGo check' },
+    { l: 'Servicing + monitoring', v: -k(c.servicing.usd), t: 'sub', d: '' },
     { l: 'Net before losses', v: k(s.net), t: 'total', d: `≈ ${(s.net / s.m.loan * 100).toFixed(1)}% of the peak loan, ${s.m.loanDays} days out` },
   ]
   const max = Math.max(36, Math.ceil(k(s.m.interest + s.m.fee) / 5) * 5), W = 620, left = 210, barW = W - left - 90
@@ -36,7 +38,7 @@ export default function Waterfall() {
           </g>
         )
       })}
-      <text x="0" y="292" className="lbl-mono" fill="var(--faint)" fontSize="10">US$2.0m CARGO · 80% ADVANCE · ACT/360 · LC PAYS DAY {s.m.lcDay} · EDGE: COSTS UNDER US$5k A CARGO</text>
+      <text x="0" y="292" className="lbl-mono" fill="var(--faint)" fontSize="10">US${(SERIES.cargoUsd / 1e6).toFixed(1)}m CARGO · {SERIES.advanceCap}% ADVANCE · ACT/360 · LC PAYS DAY {s.m.lcDay} · EDGE: COSTS UNDER US$5k A CARGO</text>
     </svg>
   )
 }

@@ -1,11 +1,12 @@
 import './graphics.css'
 import { Link } from 'react-router-dom'
+import { P } from '../deals'
 
 const J = [
   {
     flag: 'HK', name: 'Hong Kong', role: 'The trader', col: 'var(--amber)',
     points: [
-      ['Borrower', 'Interasia (HK) borrows under a Singapore-law facility; security is a fixed and floating charge over the cargo, the warehouse receipt and the Korean receivable.'],
+      ['Borrower', `${P.trader.name} (${P.trader.where}) borrows under a Singapore-law facility; security is a fixed and floating charge over the cargo, the terminal receipt and the Korean receivable.`],
       ['Perfection', 'Charge registered at the Companies Registry under the Companies Ordinance (Cap. 622) within one month of creation, or it is void against a liquidator.'],
       ['Securities', 'Notes are not offered to the HK public. Any HK holders are professional investors under the SFO; SFC treats tokenised securities as securities with a technology wrapper (Nov 2023 circulars).'],
       ['Stablecoin', 'ZCHF is not an HK-licensed fiat-referenced stablecoin under the 2025 Stablecoins Ordinance, so the note is never marketed to HK retail.'],
@@ -23,7 +24,7 @@ const J = [
   {
     flag: 'SG', name: 'Singapore', role: 'The lender', col: 'var(--ok)',
     points: [
-      ['SPV', 'Zero 1 Labs Cargo Credit Pte. Ltd. is lender of record, holds the security and the eBL, and is the LC beneficiary. Enforcement party.'],
+      ['SPV', `${P.issuer.name} is lender of record, holds the security and the eBL, and is the LC beneficiary. Enforcement party.`],
       ['Offers', 'SFA s.272A small-offer (≤ S$5m in twelve months) and s.272B private-placement (≤ 50 persons) exemptions for any Singapore holders; MAS tokenisation guide observed, no key shards held.'],
       ['Documents', 'Electronic Transactions Act (2021 amendments, MLETR): an eBL issued on a compliant platform is a document of title. Sale contracts under English or Singapore law; disputes at SIAC.'],
       ['Sanctions', 'Origin attestation on every lot; OFAC, EU, UK and Korean screening on all counterparties including Chinese transit parties. Counsel signs off before cargo one.'],

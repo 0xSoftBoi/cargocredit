@@ -1,7 +1,7 @@
 # Series one — indicative term sheet (for counsel, not for distribution)
 
-Issuer: [Series 1 of Delaware Series LLC / Cayman SPC sub-fund / Singapore VCC sub-fund], wholly owned by Zero 1 Labs Capital [SG].
-Lender of record: Zero 1 Labs Cargo Credit Pte. Ltd. (Singapore SPV). Loans to borrowers under Singapore-law facility agreements; pledges under local law (KZ/UZ), English or Singapore law on sale contracts.
+Issuer: [Series 1 of Delaware Series LLC / Cayman SPC sub-fund / Singapore VCC sub-fund], wholly owned by the manager (Singapore).
+Lender of record: the issuer SPV (Singapore). Loans to borrowers under Singapore-law facility agreements; pledges under local law (KZ/UZ), English or Singapore law on sale contracts.
 
 Instrument: Senior Secured Notes, Series 1 (CIP-56 on Canton; ERC-3643 wrapper optional later).
 Size: US$2.0–3.0m senior. Junior (first-loss) US$0.5–0.75m subscribed by founder entity; minimum 20% of total.

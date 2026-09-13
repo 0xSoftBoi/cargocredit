@@ -9,7 +9,7 @@
 ## Entity stack
 - Singapore SPV: lender of record; signs loan agreements and holds pledges; enforcement party.
 - Issuer: Delaware Series LLC (US-heavy investors), Cayman SPC (offshore), or Singapore VCC (on-chain member register; Franklin Templeton precedent via InvestaX). One series/sub-fund per 90-day series.
-- Zero 1 Labs management entity: fee and first-loss; separate from issuer.
+- the manager entity: fee and first-loss; separate from issuer.
 
 ## Securities path
 - US: Reg D 506(c); accredited verification via on-chain attestations (SEC CDI 260.40, 21 July 2026). Non-US: Reg S. KYC on every wallet; transfer restrictions at token level (ERC-3643 on Ethereum; CIP-56 on Canton).

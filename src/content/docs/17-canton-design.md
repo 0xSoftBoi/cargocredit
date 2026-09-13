@@ -9,7 +9,7 @@ no ZK layer to build for v1.
 | party      | who                                   | runs a participant node? |
 |------------|---------------------------------------|--------------------------|
 | Operator   | inspection firm (SGS/Intertek) that installs devices and runs the verifier | yes |
-| Registrar  | neutral lien registry (Zero 1 Labs at first; later the operator or a consortium) | yes |
+| Registrar  | neutral lien registry (the manager at first; later the operator or a consortium) | yes |
 | Lender     | the SPV lender of record               | yes |
 | Borrower   | the trader                             | yes, or hosted by operator |
 | SPV        | note issuer                            | same node as Lender |

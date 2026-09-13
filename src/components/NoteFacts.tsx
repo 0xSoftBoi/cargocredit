@@ -1,34 +1,37 @@
-import { CN001, COSTS, MARKET, deal } from '../lib/note'
+import { BASE, MARKET, costsUsd, deal } from '../lib/note'
+import { DEAL, P } from '../deals'
 import { useLeadRate } from '../lib/useLeadRate'
 
 /**
  * "Note facts" in the fund-facts register managers use on product pages (structure, share class, minimum, distributions,
  * liquidity, valuation, fees, eligibility, benchmark), set on paper so it reads like the first page of a term sheet.
+ * Every value comes from the deal spec and the model.
  */
 export default function NoteFacts() {
   const { leadRate, live } = useLeadRate()
-  const m = deal(CN001, leadRate)
+  const m = deal(BASE, leadRate)
   const n = (v: number) => Math.round(v).toLocaleString('en-CH')
-  const costs = COSTS.attestation + COSTS.legal + COSTS.servicing
+  const t = DEAL.terms
   const facts: [string, string][] = [
     ['Instrument', 'Senior secured cargo note, ledger-based security (CO art. 973d), ERC-3643'],
     ['Structure', 'Closed-end, single-cargo, self-liquidating SPV note. No fund, no pool'],
     ['Asset class', 'Trade finance · commodity cargo · transactional'],
     ['Denomination', 'CHF · subscribed, serviced and repaid in ZCHF'],
-    ['Note size', `CHF ${n(m.total)}, fixed at issue. Buys a US$${n(m.limit)} facility at the ${MARKET.usdchf.asOf} reference rate of ${CN001.usdchf0} (${Math.round(m.ltv * 100)}% of the US$${n(CN001.cargoUsd)} LC; cap 80%, and 90% of landed cost)`],
-    ['Senior / junior', `CHF ${n(m.senior)} / CHF ${n(m.junior)} · junior is first loss, held by the founder`],
-    ['Collateral', `${n(m.tonnes)} t rendered animal fat (biofuel feedstock) in ${m.units} ISO tanks, sold to a Korean offtaker at US$${n(CN001.salePerT)}/t CFR Busan under a sight LC (${m.vsMarker.toFixed(0)}% against the ${MARKET.marker.commodity} marker of US$${n(MARKET.marker.value)}/t, ${MARKET.marker.asOf}). Landed cost US$${n(m.landed)} on the public container rail quote and an assumed purchase price; trader funds US$${n(m.traderEquity)} of it`],
-    ['Facility', `USD, to Interasia, drawn per attestation: ${m.draws.map((d) => `US$${n(d.amount)} on day ${d.day}`).join(', ')}. ${CN001.rate}% p.a. ACT/360 on drawn balances, ${CN001.minDays}-day minimum interest period, ${CN001.feePct}% arrangement fee once. LTV ${Math.round(m.ltv * 100)}%, LC covers ${m.collateralCover.toFixed(2)}× what is owed`],
-    ['Target coupon', `Frankencoin lead rate + ${CN001.spread.toFixed(2)}% p.a., senior · ${m.coupon.toFixed(2)}% at the ${live ? 'live' : 'assumed'} lead rate of ${leadRate.toFixed(2)}%`],
+    ['Note size', `CHF ${n(m.total)}, fixed at issue. Buys a US$${n(m.limit)} facility at the ${MARKET.usdchf.asOf} reference rate of ${BASE.usdchf0} (${Math.round(m.ltv * 100)}% of the US$${n(BASE.cargoUsd)} LC; cap ${t.advanceCap}%, and ${Math.round((1 - t.minTraderEquity) * 100)}% of landed cost)`],
+    ['Senior / junior', `CHF ${n(m.senior)} / CHF ${n(m.junior)} · junior is first loss, held by ${P.founder.name}`],
+    ['Collateral', `${n(m.tonnes)} t of ${DEAL.trade.commodityShort} in ${m.units} ${DEAL.trade.unit}s, sold to ${P.offtaker.note} at US$${n(BASE.salePerT)}/t CFR ${DEAL.corridor.destination} under a sight LC (${Math.abs(m.vsMarker).toFixed(0)}% ${m.vsMarker < 0 ? 'below' : 'above'} the ${DEAL.marker.commodity} marker of US$${n(DEAL.marker.value)}/t, ${DEAL.marker.asOf}). Landed cost US$${n(m.landed)}; ${P.trader.name} funds US$${n(m.traderEquity)} of it`],
+    ['Borrower', `${P.trader.name}: ${P.trader.note}`],
+    ['Facility', `USD, to ${P.trader.name}, drawn per attestation: ${m.draws.map((d) => `US$${n(d.amount)} on day ${d.day}`).join(', ')}. ${t.rate}% p.a. ACT/360 on drawn balances, ${t.minDays}-day minimum interest period, ${t.feePct}% arrangement fee once. LTV ${Math.round(m.ltv * 100)}%, LC covers ${m.collateralCover.toFixed(2)}× what is owed`],
+    ['Target coupon', `Frankencoin lead rate + ${t.spread.toFixed(2)}% p.a., senior · ${m.coupon.toFixed(2)}% at the ${live ? 'live' : 'assumed'} lead rate of ${leadRate.toFixed(2)}%`],
     ['Benchmark', 'Frankencoin savings lead rate, read from mainnet · coupon accrues ACT/365'],
-    ['Term', `Expected redemption day ${m.redeemDay} (LC paid day ${m.lcDay} plus settlement) · legal final day ${m.legalFinal} · one 30-day extension in enforcement, disclosed on-chain`],
+    ['Term', `Expected redemption day ${m.redeemDay} (LC paid day ${m.lcDay} plus settlement) · legal final day ${m.legalFinal} · one ${t.extension}-day extension in enforcement, disclosed on-chain`],
     ['Distributions', 'Principal and coupon at redemption, from the LC collections, converted at the forward booked at close'],
-    ['FX', `USD leg sold forward for CHF at close, priced off SOFR ${MARKET.sofr.value}%, SARON ${MARKET.saron.value}% and a ${MARKET.basisBps.value} bp basis calibrated to market forward points (forward ${m.forward.toFixed(4)} vs spot ${CN001.usdchf0}, cost CHF ${n(m.hedgeCost)}); any unhedged residue sits in the junior`],
+    ['FX', `USD leg sold forward for CHF at close, priced off SOFR ${MARKET.sofr.value}%, SARON ${MARKET.saron.value}% and a ${MARKET.basisBps.value} bp basis calibrated to market forward points (forward ${m.forward.toFixed(4)} vs spot ${BASE.usdchf0}, cost CHF ${n(m.hedgeCost)}); any unhedged residue sits in the junior`],
     ['Liquidity', 'None. No redemption window, no secondary market promised'],
     ['Valuation', 'Par until redemption; collateral marked by signed assay and location attestations'],
-    ['Minimum subscription', 'CHF 5,000 equivalent in ZCHF · indicative, subject to counsel'],
-    ['Fees', `No management fee. Manager carry 15% of any junior residual. Transaction costs (US$${n(costs)}: attestation, legal and registry, servicing) borne by the issuer for CN-001; for the borrower's account from series one`],
-    ['Waterfall', 'Expenses · senior coupon · senior principal · junior principal · residual 85% junior, 15% manager'],
+    ['Minimum subscription', `${t.minimumSubscription} · indicative, subject to counsel`],
+    ['Fees', `No management fee. ${P.manager.name} takes ${Math.round(t.carry * 100)}% of any junior residual. Transaction costs (US$${n(costsUsd(DEAL))}: attestation, legal and registry, servicing) borne by ${t.costsBorneBy === 'issuer' ? 'the issuer' : 'the borrower'} for ${DEAL.id}; for the borrower's account from series one`],
+    ['Waterfall', `Expenses · senior coupon · senior principal · junior principal · residual ${Math.round((1 - t.carry) * 100)}% junior, ${Math.round(t.carry * 100)}% manager`],
     ['Eligibility', 'Professional / accredited investors: FinSA art. 36 (CH), SFA s.272A/272B (SG), professional investors (HK), Reg D 506(c) (US)'],
     ['Subscription', 'KYC on the wallet, then subscribe in ZCHF at par through the issuance desk'],
     ['Documents', 'Term sheet, information memorandum, subscription agreement, facility agreement, security package: drafts below'],
@@ -38,15 +41,15 @@ export default function NoteFacts() {
       <div className="paper-head">
         <div>
           <div className="paper-eyebrow">Note facts · indicative</div>
-          <h3>Cargo Note 001</h3>
+          <h3>{DEAL.name}</h3>
         </div>
-        <div className="paper-meta">Zero 1 Labs Cargo Credit Pte. Ltd.<br />Singapore · September 2026 · Draft 0.4</div>
+        <div className="paper-meta">{P.issuer.name}<br />{P.issuer.where} · September 2026 · {DEAL.draft}</div>
       </div>
       <dl className="paper-grid">
         {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
       <p className="paper-foot">
-        Indicative and subject to definitive documents, counsel review and KYC. Prices, freight and dwell times are assumptions until Interasia's contracts replace them. Not an offer or solicitation; for informational purposes only. An investment in a cargo note involves a high degree of risk and may be considered speculative.
+        Indicative and subject to definitive documents, counsel review and KYC. Counterparties are described by role and named only once they have signed. Prices, freight and dwell times are assumptions until the trader's contracts replace them. Not an offer or solicitation; for informational purposes only. An investment in a cargo note involves a high degree of risk and may be considered speculative.
       </p>
       <style>{`
         .paper{background:#f4f0e7;color:#151310;border-radius:var(--radius);padding:clamp(22px,3.4vw,40px);border:1px solid rgba(0,0,0,.08);box-shadow:0 30px 80px rgba(0,0,0,.35)}

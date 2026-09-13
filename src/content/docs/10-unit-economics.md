@@ -14,7 +14,7 @@ All figures come from the deal model in `src/lib/note.ts` (run `npm run check:no
 | Interest 14% p.a. ACT/360 | US$18,971 | 800k × 31 d + 799k × 30 d (minimum) |
 | Arrangement fee 0.75% | US$15,000 | once |
 | Gross revenue to the note | US$33,971 | |
-| Attestation cost | US$2,500 | SGS assay, terminal, carrier and bank signing fees |
+| Attestation cost | US$2,500 | inspector's assay, terminal, carrier and bank signing fees |
 | Legal / registry / filing | US$1,500 | HK charge filing, docs, MonetaGo check |
 | Servicing + monitoring | US$1,000 | |
 | Cost per cargo | US$5,000 | for the borrower's account; the edge condition |
@@ -46,4 +46,4 @@ Same structure at US$100,000: CHF 64,000 buys US$78,499 at the 11 September 2026
 
 ## What we still don't know
 
-Real border-dwell distributions at Zamyn-Üüd, the actual SGS lot fee at Tianjin, Interasia's purchase and payment terms with the producer, and how many days KEB Hana took to pay its last three LCs. These come from the design-partner trader; section 9 of the deal-structure note lists them in the order they change the answer.
+Real border-dwell distributions at Zamyn-Üüd, the inspector's actual lot fee at Tianjin, the trader's purchase and payment terms with the producer, and how many days the offtaker's bank took to pay its last three LCs. These come from the design-partner trader; section 9 of the deal-structure note lists them in the order they change the answer.

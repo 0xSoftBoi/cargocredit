@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import Jurisdictions from '../graphics/Jurisdictions'
 import { ArtPlanes } from '../graphics/art'
+import { P } from '../deals'
 
 const rows: { topic: string; ch: string; sg: string; hk: string }[] = [
   { topic: 'What the note is', ch: 'A ledger-based security (Registerwertrecht) under CO art. 973d ff. (DLT Act, in force 1 Feb 2021). An asset token in FINMA\'s classification, so a security.', sg: 'A debenture and therefore a security under the SFA. MAS\'s Guide to Digital Token Offerings applies: a token that is a capital-markets product is regulated as one.', hk: 'A debenture and therefore a security under the SFO. SFC circulars of 2 Nov 2023: tokenised securities are securities with a technology wrapper, regulated as the underlying.' },
@@ -73,8 +74,8 @@ export default function Legal() {
               <li>Sanctions counsel has signed off an origin evidence standard for Mongolian biofuel transiting China to Korea, and every counterparty is screened.</li>
               <li>Swiss counsel has confirmed the note as a ledger-based security and the FinSA art. 36 exemption, and the site's advertising labelling.</li>
               <li>Singapore counsel has drafted the facility, the note conditions and the SPV's offer memorandum under s.274/275 or s.272B, with no public solicitation.</li>
-              <li>Hong Kong counsel has drafted the Interasia security package and confirmed registration mechanics under Cap. 622 Part 8 and the professional-investor perimeter.</li>
-              <li>A licensed KYC/AML provider and a licensed fiat-to-ZCHF on-ramp are contracted. Zero 1 Labs holds no investor key shards.</li>
+              <li>Hong Kong counsel has drafted the trader's security package and confirmed registration mechanics under Cap. 622 Part 8 and the professional-investor perimeter.</li>
+              <li>A licensed KYC/AML provider and a licensed fiat-to-ZCHF on-ramp are contracted. {P.manager.name} holds no investor key shards.</li>
               <li>Every noteholder has passed KYC and holds an ERC-3643 identity claim; transfer restrictions are live on the token before minting.</li>
             </ol>
           </Reveal>
@@ -109,13 +110,13 @@ export default function Legal() {
               ['Hong Kong', 'The contents of this site have not been reviewed by any regulatory authority in Hong Kong. Cargo notes may not be offered or sold in Hong Kong by means of any document other than to professional investors as defined in the Securities and Futures Ordinance and its subsidiary rules, or in circumstances that do not constitute an offer to the public. Investors are advised to exercise caution and, if in doubt, obtain independent professional advice.'],
               ['United States', 'Cargo notes have not been and will not be registered under the US Securities Act of 1933 and may not be offered or sold in the United States or to US persons except to verified accredited investors under Rule 506(c) of Regulation D, or outside the United States under Regulation S.'],
               ['Risk', 'An investment in a cargo note is illiquid, closed-end and can lose all of its value. There is no redemption window and no secondary market is promised. Repayment depends on a single trader\'s cargo, a single offtaker\'s letter of credit, foreign-exchange movements between the dollar and the franc, and enforcement in Hong Kong and China. Past or illustrative economics are not a guide to future returns. Numbers on this site are assumptions, not quotes.'],
-              ['Not advice', 'Nothing on this site is legal, tax or investment advice. Statutory references are provided for counsel to verify and may be superseded. Zero 1 Labs is not a licensed financial institution, intermediary or adviser in any jurisdiction.'],
+              ['Not advice', 'Nothing on this site is legal, tax or investment advice. Statutory references are provided for counsel to verify and may be superseded. Neither the issuer nor the manager is a licensed financial institution, intermediary or adviser in any jurisdiction.'],
               ['Privacy', 'This site sets no cookies and runs no analytics. The investor-access confirmation is stored only in your browser. Live blockchain reads are made from your browser directly to a public RPC endpoint. If you connect a wallet, only its address is read; nothing is signed or sent.'],
             ].map(([t, d]) => (
               <Reveal key={t} delay={1}><div className="card" style={{ height: '100%' }}><h3>{t}</h3><p style={{ fontSize: 14.5, lineHeight: 1.6 }}>{d}</p></div></Reveal>
             ))}
           </div>
-          <p className="small muted" style={{ marginTop: 22 }}>Zero 1 Labs Cargo Credit Pte. Ltd. (Singapore). Questions about this notice: via the founder, linked in the footer. Last reviewed September 2026.</p>
+          <p className="small muted" id="contact" style={{ marginTop: 22 }}>{P.issuer.name} ({P.issuer.where}). Counterparties on this site are described by role and are named only once they have signed. Questions about this notice or the desk: through the investor-access form on the Investors page, or the channel given in the definitive documents. Last reviewed September 2026.</p>
         </div>
       </section>
     </main>

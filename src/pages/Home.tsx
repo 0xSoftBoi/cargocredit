@@ -7,6 +7,7 @@ import { ArtFlow, ArtGrid, ArtHero, ArtPlanes } from '../graphics/art'
 import Tombstone from '../components/Tombstone'
 import TrackRecord from '../components/TrackRecord'
 import Disclaimer from '../components/Disclaimer'
+import { DEAL, P } from '../deals'
 
 export default function Home() {
   return (
@@ -24,7 +25,7 @@ export default function Home() {
               </p>
               <div className="btn-row" style={{ marginTop: 32 }}>
                 <Link to="/desk" className="btn primary">Issue a cargo note</Link>
-                <a href="https://github.com/0xSoftBoi" target="_blank" rel="noreferrer" className="btn">Speak to Toma</a>
+                <Link to={DEAL.contactHref} className="btn">{DEAL.contactLabel}</Link>
               </div>
               <div style={{ marginTop: 40 }}>
                 <div className="mono" style={{ fontSize: 12, letterSpacing: '.14em', color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 10 }}>I want to</div>
@@ -52,7 +53,7 @@ export default function Home() {
       <section className="section tight">
         <div className="wrap">
           <div className="latest">
-            <Link to="/investors"><span className="tag">First issuance · Cargo Note 001</span><b>100 t of biofuel feedstock at US$1,000/t, Mongolia to Korea under a US$100,000 LC, funded by a CHF 64,000 note subscribed in ZCHF</b><span className="muted small">Read the indicative terms →</span></Link>
+            <Link to="/investors"><span className="tag">First issuance · Cargo Note 001</span><b>{DEAL.trade.tonnes} t of biofuel feedstock at US${DEAL.trade.salePerT.toLocaleString('en-CH')}/t, {P.producer.where} to {P.offtaker.where} under a US${DEAL.contractUsd.toLocaleString('en-CH')} LC, funded by a CHF {DEAL.terms.noteChf.toLocaleString('en-CH')} note subscribed in ZCHF</b><span className="muted small">Read the indicative terms →</span></Link>
             <Link to="/frankencoin"><span className="tag">Frankencoin · live</span><b>ZCHF supply, equity, reserve and the savings lead rate, read from mainnet on every load</b><span className="muted small">See the live reads →</span></Link>
             <Link to="/desk?check=forge"><span className="tag">Protocol · demo</span><b>Forge one character of a bill of lading and watch the EIP-712 signature fail in your browser</b><span className="muted small">Run the check →</span></Link>
           </div>
@@ -103,7 +104,7 @@ export default function Home() {
       <section className="section">
         <div className="wrap">
           <Reveal><h2 className="h2">The same rules for <em>every trader</em></h2>
-            <p className="lede" style={{ marginTop: 14 }}>Interasia's first US$100,000 cargo and a stranger's twentieth are underwritten by the same function. That is what makes it a protocol rather than a fund.</p></Reveal>
+            <p className="lede" style={{ marginTop: 14 }}>The first trader's US$100,000 cargo and a stranger's twentieth are underwritten by the same function. That is what makes it a protocol rather than a fund.</p></Reveal>
           <div className="actions" style={{ marginTop: 40 }}>
             {[
               ['issue', 'Issue', 'Register a cargo, collect five signed attestations, and issue a CHF note to verified ZCHF holders. Advance up to 80% of assay-adjusted value, set by the signatures and where the cargo sits.', '/desk', 'Open the issuance desk'],
@@ -123,8 +124,8 @@ export default function Home() {
             <h2 className="h2">One note now. A series next. Then anyone's cargo.</h2></Reveal>
           <div className="offers" style={{ marginTop: 36 }}>
             {[
-              { k: 'CN-001', t: 'Cargo Note 001', s: 'Single-cargo senior secured note · CHF', o: 'Seeks to return principal and a coupon of lead rate + 9.50% from one Interasia biofuel-feedstock cargo, Mongolia to Korea, repaid the day the offtaker\'s LC pays.', f: [['Size', 'CHF 64,000'], ['Term', '40 d expected · 90 d final'], ['Junior', '20% · founder'], ['Status', 'Pre-launch']], to: '/investors', cta: 'For investors', st: 'amber' },
-              { k: 'Series 1', t: 'Cargo Notes 002–005', s: 'Programme of single-cargo notes · CHF', o: 'Seeks to repeat the first note three to four times on the same corridor with the same attestors, raising CHF 2–3m in ZCHF against Interasia cargoes.', f: [['Size', 'CHF 2–3m'], ['Term', '90-day series · cargo-matched'], ['Junior', '≥ 20% · sponsor'], ['Status', 'After CN-001 repays']], to: '/protocol#roadmap', cta: 'Roadmap', st: '' },
+              { k: 'CN-001', t: 'Cargo Note 001', s: 'Single-cargo senior secured note · CHF', o: 'Seeks to return principal and a coupon of lead rate + 9.50% from one biofuel-feedstock cargo, Mongolia to Korea, repaid the day the offtaker\'s LC pays.', f: [['Size', 'CHF 64,000'], ['Term', '40 d expected · 90 d final'], ['Junior', '20% · founder'], ['Status', 'Pre-launch']], to: '/investors', cta: 'For investors', st: 'amber' },
+              { k: 'Series 1', t: 'Cargo Notes 002–005', s: 'Programme of single-cargo notes · CHF', o: 'Seeks to repeat the first note three to four times on the same corridor with the same attestors, raising CHF 2–3m in ZCHF against the same trader\'s cargoes.', f: [['Size', 'CHF 2–3m'], ['Term', '90-day series · cargo-matched'], ['Junior', '≥ 20% · sponsor'], ['Status', 'After CN-001 repays']], to: '/protocol#roadmap', cta: 'Roadmap', st: '' },
               { k: 'Protocol', t: 'Open issuance', s: 'Any KYC-verified trader · any registered attestor', o: 'Seeks to let a trader anywhere register a cargo, collect signed attestations and issue under the same advance function and waterfall, once the venue is licensed.', f: [['Size', 'Per cargo'], ['Term', 'Cargo-matched'], ['Junior', '≥ 20% · issuer'], ['Status', 'Licence-gated']], to: '/desk', cta: 'For traders', st: 'chf' },
             ].map((c) => (
               <Reveal key={c.k} delay={1}><Link to={c.to} className="offer">
@@ -179,12 +180,12 @@ export default function Home() {
               <thead><tr><th>Role</th><th>Party</th><th>Jurisdiction · law</th><th>Status</th></tr></thead>
               <tbody>
                 {[
-                  ['Issuer and lender of record', 'Zero 1 Labs Cargo Credit Pte. Ltd.', 'Singapore · SFA, facility under Singapore law', 'Incorporation in progress'],
-                  ['Borrower', 'Interasia (Hong Kong)', 'Hong Kong · charge under Cap. 622', 'Anchor borrower, series 001'],
+                  ['Issuer and lender of record', `${P.issuer.name}`, 'Singapore · SFA, facility under Singapore law', 'Incorporation in progress'],
+                  ['Borrower', `${P.trader.name}: ${P.trader.note}`, 'Hong Kong · charge under Cap. 622', 'Anchor borrower, series 001'],
                   ['Form of the note', 'Ledger-based security, ERC-3643', 'Switzerland · CO art. 973d, FinSA art. 36', 'Counsel to confirm'],
-                  ['Inspection and assay', 'SGS or Intertek, Tianjin', 'PRC bonded zone · signed survey report', 'To be appointed'],
+                  ['Inspection and assay', `${P.inspector.name}: ${P.inspector.note}`, 'PRC bonded zone · signed survey report', 'To be appointed'],
                   ['Title and location', 'Bonded terminal · ocean carrier (MLETR eBL)', 'PRC · UK ETDA / SG ETA', 'To be appointed'],
-                  ['Payment instrument', 'Korean offtaker bank', 'Korea · UCP 600', 'Per cargo'],
+                  ['Payment instrument', `${P.bank.name}`, 'Korea · UCP 600', 'Per cargo'],
                   ['KYC / AML and custody', 'Licensed provider', 'Switzerland or Singapore', 'To be appointed'],
                   ['Lien registry', 'Protocol registrar; commitments mirrored to MonetaGo', 'On-chain · Singapore TFR', 'Built; MonetaGo access requested'],
                   ['Sanctions and securities counsel', 'CH · SG · HK · US', 'Three jurisdictions', 'Engagement before cargo one'],
@@ -209,12 +210,12 @@ export default function Home() {
                 <ul style={{ margin: '14px 0 0', paddingLeft: 18, color: 'var(--ink-2)', display: 'grid', gap: 8 }}>
                   <li>Register a cargo and collect attestations</li>
                   <li>Sign as an inspector, terminal, carrier or bank</li>
-                  <li>Access Cargo Note 001 as a professional investor</li>
+                  <li>Access {DEAL.name} as a professional investor</li>
                   <li>Bring a corridor of your own</li>
                 </ul>
               </div>
               <div className="btn-row cta-btns">
-                <a className="btn primary" href="https://github.com/0xSoftBoi" target="_blank" rel="noreferrer">Speak to Toma</a>
+                <Link className="btn primary" to={DEAL.contactHref}>{DEAL.contactLabel}</Link>
                 <Link to="/docs" className="btn">Read everything</Link>
               </div>
             </div>

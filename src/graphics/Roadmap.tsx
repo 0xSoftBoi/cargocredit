@@ -1,9 +1,10 @@
 import './graphics.css'
+import { DEAL, P } from '../deals'
 
 const steps = [
-  { t: 'Counsel in three jurisdictions', d: 'Singapore: SPV, facility, small-offer exemption. Hong Kong: Interasia security package, charge registration, professional-investor perimeter. Switzerland: ledger-based security under the DLT Act, FinSA exemption, ZCHF mechanics.', c: 'var(--muted)', w: 'Weeks 1–4' },
-  { t: 'Attestor onboarding', d: 'SGS Tianjin, the bonded terminal, an MLETR eBL platform and the offtaker\'s bank each get a registered signing key. Fee per signed document.', c: 'var(--amber)', w: 'Weeks 3–6' },
-  { t: 'First issuance: US$100,000 of biofuel', d: 'One Interasia cargo, Ulaanbaatar → Tianjin → Busan. CHF note subscribed in ZCHF, founder junior beneath, repaid from the Korean LC. Every attestation and the waterfall published.', c: 'var(--chf)', w: 'Weeks 7–10' },
+  { t: 'Counsel in three jurisdictions', d: 'Singapore: SPV, facility, small-offer exemption. Hong Kong: the trader\'s security package, charge registration, professional-investor perimeter. Switzerland: ledger-based security under the DLT Act, FinSA exemption, ZCHF mechanics.', c: 'var(--muted)', w: 'Weeks 1–4' },
+  { t: 'Attestor onboarding', d: `${P.inspector.name}, ${P.terminal.name}, an MLETR eBL platform and ${P.bank.name} each get a registered signing key. Fee per signed document.`, c: 'var(--amber)', w: 'Weeks 3–6' },
+  { t: `First issuance: US$${DEAL.contractUsd.toLocaleString('en-CH')} of biofuel feedstock`, d: `One cargo for ${P.trader.name}, ${DEAL.corridor.route}. CHF note subscribed in ZCHF, ${P.founder.name}'s junior beneath, repaid from the Korean LC. Every attestation and the waterfall published.`, c: 'var(--chf)', w: 'Weeks 7–10' },
   { t: 'Series one', d: 'CHF 2–3m across 3–4 cargoes, same borrower, same corridor, same attestors. Loss, delay and FX record published at close.', c: 'var(--ok)', w: 'Months 4–6' },
   { t: 'Open the protocol', d: 'Gated on licensing: arranging issuance for other traders is regulated activity in HK (SFO Type 1), Singapore (SFA CMS / RMO) and Switzerland (FinMIA DLT trading facility). With a licensed partner or licence in place, any KYC-verified trader issues under the same advance function and waterfall.', c: 'var(--ok)', w: 'Month 7+ · licence-gated' },
   { t: 'Scale', d: 'More corridors, more attestors, larger tickets. The attestation dataset bound to loan outcomes is the moat; nobody else has it.', c: 'var(--ink)', w: '' },

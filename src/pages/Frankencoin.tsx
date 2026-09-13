@@ -5,7 +5,8 @@ import FrankencoinFlow from '../graphics/FrankencoinFlow'
 import { ArtFlow } from '../graphics/art'
 import InvestorGate from '../components/InvestorGate'
 import { ADDR, RPC, connectWallet, fmt, fmtM, readStats, type Stats, type Wallet } from '../lib/frankencoin'
-import { CN001, MARKET, MIN_MARGIN_PCT, MIN_TRADER_EQUITY, deal, defaultNote, type DealInputs } from '../lib/note'
+import { BASE, MARKET, TERMS, deal, defaultNote, type DealInputs } from '../lib/note'
+import { DEAL } from '../deals'
 import SupplyHistory from '../viz/charts/SupplyHistory'
 import CoverageSensitivity from '../viz/charts/CoverageSensitivity'
 
@@ -37,7 +38,7 @@ export default function Frankencoin() {
             <div className="eyebrow chf">Cargo notes on Frankencoin</div>
             <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Issued in francs. Subscribed in <em style={{ color: 'var(--chf)' }}>ZCHF.</em></h1>
             <p className="lede" style={{ marginTop: 22 }}>
-              Every cargo note is a CHF ledger-based security under the Swiss DLT Act, subscribed, serviced and repaid in ZCHF, Frankencoin's over-collateralised, oracle-free franc. The first is CHF 64,000 against US$100,000 of Interasia's biofuel, priced as a spread over the Frankencoin savings lead rate. Holders are KYC-verified wallets; the note is ERC-3643 with transfers restricted to verified holders.
+              Every cargo note is a CHF ledger-based security under the Swiss DLT Act, subscribed, serviced and repaid in ZCHF, Frankencoin's over-collateralised, oracle-free franc. The first is CHF 64,000 against a US$100,000 cargo of biofuel feedstock for a Hong Kong trader, priced as a spread over the Frankencoin savings lead rate. Holders are KYC-verified wallets; the note is ERC-3643 with transfers restricted to verified holders.
             </p>
             <div className="btn-row" style={{ marginTop: 26 }}>
               <a href="#calculator" className="btn chf">Note calculator</a>
@@ -151,7 +152,7 @@ export default function Frankencoin() {
 }
 
 function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) {
-  const [i, setI] = useState<DealInputs>(CN001)
+  const [i, setI] = useState<DealInputs>(BASE)
   const set = <K extends keyof DealInputs>(k: K) => (v: DealInputs[K]) => setI((s) => ({ ...s, [k]: v }))
   const m = useMemo(() => deal(i, leadRate, supply), [i, leadRate, supply])
 
@@ -171,10 +172,10 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
         <div className="sim-grid" style={{ marginTop: 30 }}>
           <div className="card" style={{ display: 'grid', gap: 14 }}>
             <div className="eyebrow muted" style={{ margin: 0 }}>The trade</div>
-            <label className="field">Sale contract value under the LC (USD) · try 100,000 then 2,000,000<input type="number" step={10000} value={i.cargoUsd} onChange={(e) => { const v = +e.target.value || 0; setI((s) => ({ ...s, cargoUsd: v, noteChf: v === CN001.cargoUsd ? CN001.noteChf : defaultNote(v, s.advanceCap, s.usdchf0) })) }} /></label>
+            <label className="field">Sale contract value under the LC (USD) · try 100,000 then 2,000,000<input type="number" step={10000} value={i.cargoUsd} onChange={(e) => { const v = +e.target.value || 0; setI((s) => ({ ...s, cargoUsd: v, noteChf: v === BASE.cargoUsd ? BASE.noteChf : defaultNote(v, s.advanceCap, s.usdchf0) })) }} /></label>
             <label className="field">Note size (CHF) · fixed at issue; buys US${fmt(i.usdchf0 > 0 ? i.noteChf / i.usdchf0 : 0)} at spot<input type="number" step={1000} value={i.noteChf} onChange={(e) => set('noteChf')(+e.target.value || 0)} /></label>
-            {range('Sale price under the LC, CFR Busan', 'salePerT', 600, 1600, 10, `US$${fmt(i.salePerT)}/t · ${fmt(m.tonnes)} t in ${m.units} ISO tanks · ${m.vsMarker >= 0 ? '+' : ''}${pct(m.vsMarker, 0)} vs ${MARKET.marker.commodity} US$${fmt(MARKET.marker.value)}/t (${MARKET.marker.asOf})`)}
-            {range('Landed cost to Busan, renderer + rail + tank handling + ocean', 'landedPerT', 500, 1400, 5, `US$${fmt(i.landedPerT)}/t · trader margin ${pct(m.grossMarginPct)}${m.marginOk ? '' : ' · below the ' + MIN_MARGIN_PCT + '% gate'}`)}
+            {range('Sale price under the LC, CFR Busan', 'salePerT', 600, 1600, 10, `US$${fmt(i.salePerT)}/t · ${fmt(m.tonnes)} t in ${m.units} ISO tanks · ${m.vsMarker >= 0 ? '+' : ''}${pct(m.vsMarker, 0)} vs ${DEAL.marker.commodity} US$${fmt(DEAL.marker.value)}/t (${DEAL.marker.asOf})`)}
+            {range('Landed cost to Busan, renderer + rail + tank handling + ocean', 'landedPerT', 500, 1400, 5, `US$${fmt(i.landedPerT)}/t · trader margin ${pct(m.grossMarginPct)}${m.marginOk ? '' : ' · below the ' + TERMS.minMarginPct + '% gate'}`)}
             {range('Day the LC pays', 'lcDay', 26, 110, 1, `day ${i.lcDay} · note redeems day ${m.redeemDay}${m.extended ? ' · extension' : ''}`)}
             <div className="eyebrow muted" style={{ margin: '6px 0 0' }}>The facility</div>
             {range('Advance cap, bonded or at sea', 'advanceCap', 50, 80, 5, `${i.advanceCap}% of contract value · LTV ${pct(m.ltv * 100, 0)}`)}
@@ -228,11 +229,11 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
               <div className="eyebrow muted" style={{ marginBottom: 8 }}>Eligibility checklist</div>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8, fontSize: 14.5 }}>
                 {[
-                  [m.marginOk, `Trader gross margin ≥ ${MIN_MARGIN_PCT}% at documented prices (sale price evidenced by the LC, costs by the freight and purchase contracts)`],
+                  [m.marginOk, `Trader gross margin ≥ ${TERMS.minMarginPct}% at documented prices (sale price evidenced by the LC, costs by the freight and purchase contracts)`],
                   [i.juniorPct >= 20, 'Junior first-loss ≥ 20% of the note'],
                   [m.shareOfSupply <= 10, 'Note ≤ 10% of ZCHF supply, soft-circled before close'],
                   [i.advanceCap <= 80, 'Advance ≤ 80% of contract value, bonded or at sea; ≤ 40% on rail; 0% at the plant gate'],
-                  [m.traderEquityPct >= MIN_TRADER_EQUITY - 1e-9, `Trader funds ≥ ${MIN_TRADER_EQUITY * 100}% of landed cost from its own cash (the facility limit is capped to enforce it)`],
+                  [m.traderEquityPct >= TERMS.minTraderEquity - 1e-9, `Trader funds ≥ ${TERMS.minTraderEquity * 100}% of landed cost from its own cash (the facility limit is capped to enforce it)`],
                   [m.collateralCover >= 1.15, 'LC covers ≥ 1.15× everything the borrower owes the SPV'],
                   [m.seniorCover >= 1.05, 'Senior coverage ≥ 105% after costs'],
                   [!m.extended, 'LC pays before legal final maturity (day 90); one 30-day extension in enforcement'],

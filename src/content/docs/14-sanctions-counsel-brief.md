@@ -1,6 +1,6 @@
 # Brief for sanctions counsel (scope for a fixed-fee engagement)
 
-Client: Zero 1 Labs (US founder, Virginia). Proposed activity: financing commodity cargoes (coal, copper concentrate, other metals; later oil products) at bonded zones on the Kazakhstan–China and Mongolia–China borders via a Singapore SPV, repaid by Chinese offtakers; senior notes sold to US accredited (Reg D 506(c)) and non-US (Reg S) investors on a permissioned ledger (Canton).
+Client: the manager (US-person founder). Proposed activity: financing commodity cargoes (coal, copper concentrate, other metals; later oil products) at bonded zones on the Kazakhstan–China and Mongolia–China borders via a Singapore SPV, repaid by Chinese offtakers; senior notes sold to US accredited (Reg D 506(c)) and non-US (Reg S) investors on a permissioned ledger (Canton).
 
 Questions (answers wanted in writing):
 1. US-person exposure: what OFAC, EAR and secondary-sanctions risks attach to a US person controlling a Singapore lender financing Central Asian flows into China? Which programs (Russia, Belarus, Iran, DPRK, Xinjiang/UFLPA, Chinese military-industrial lists) are live for these commodities and routes?

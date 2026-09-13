@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react'
 import { fmtM, readStats, type Stats } from '../lib/frankencoin'
+import { BASE, deal } from '../lib/note'
+import { DEAL, P } from '../deals'
+
+const m = deal(BASE, 1)
+const n = (v: number) => Math.round(v).toLocaleString('en-CH')
+const doc = (k: string) => DEAL.documents.find((d) => d.key === k)?.sample.split(' · ')[0] ?? k
 
 const base = [
-  ['SIGNED', 'SGS Tianjin · assay TJ-26-0912 · 99.6 t tallow · FFA 4.8% · MIU 1.1%'],
-  ['SIGNED', 'Tianjin bonded tank terminal · tank receipt TJ-BT-5521'],
+  ['SIGNED', `${P.inspector.name} · ${doc('assay')} · ${DEAL.trade.assay}`],
+  ['SIGNED', `${P.terminal.name} · ${doc('receipt')}`],
   ['LIEN', 'commitment 0x22e3…8abf · registered · 90 days'],
-  ['SIGNED', 'carrier · eBL TJBU-88112 · to order of the SPV'],
-  ['SIGNED', 'KEB Hana · LC KEB-2026-3391 · USD 100,000 · sight'],
-  ['ADVANCE', 'Tianjin bonded zone · US$78,499 drawn · CHF 64,000 note at USD/CHF 0.8153'],
-  ['MARKET', 'China UCO ~US$1,080/t · NE Asia biodiesel US$1,280/t Aug 2026 · cargo at US$1,000/t'],
-  ['REPAID', 'LC KEB-2026-3391 paid day 33 · note redeemed day 40'],
+  ['SIGNED', `${P.carrier.name} · ${doc('ebl')} · to order of the SPV`],
+  ['SIGNED', `${P.bank.name} · ${doc('lc')} · USD ${n(BASE.cargoUsd)} · sight`],
+  ['ADVANCE', `${DEAL.corridor.port} bonded zone · US$${n(m.loan)} drawn · CHF ${n(m.total)} note at USD/CHF ${BASE.usdchf0}`],
+  ['REPAID', `${doc('lc')} paid day ${m.lcDay} · note redeemed day ${m.redeemDay}`],
+  ['MARKET', `${DEAL.marker.commodity} ~US$${n(DEAL.marker.value)}/t · cargo at US$${n(BASE.salePerT)}/t`],
   ['REJECTED', 'assay signed by trader key · not a registered inspector'],
   ['REJECTED', 'second lien on live commitment · already pledged'],
 ]

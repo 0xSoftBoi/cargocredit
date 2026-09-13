@@ -1,30 +1,31 @@
 import { Link } from 'react-router-dom'
-import { CN001, deal } from '../lib/note'
+import { BASE, deal } from '../lib/note'
+import { DEAL, P } from '../deals'
 import { useLeadRate } from '../lib/useLeadRate'
 
-/** A classic deal tombstone for Cargo Note 001. */
+/** A classic deal tombstone, from the deal spec. */
 export default function Tombstone({ compact = false }: { compact?: boolean }) {
   const { leadRate } = useLeadRate()
-  const m = deal(CN001, leadRate)
+  const m = deal(BASE, leadRate)
   const n = (v: number) => Math.round(v).toLocaleString('en-CH')
   return (
     <div className={'tomb' + (compact ? ' compact' : '')}>
       <div className="tomb-top">
-        <span className="tomb-k">Cargo Note 001</span>
+        <span className="tomb-k">{DEAL.name}</span>
         <span className="tomb-k">Indicative · Private placement</span>
       </div>
       <div className="tomb-amt">CHF {n(m.total)}</div>
-      <div className="tomb-sub">Senior Secured Cargo Note · Series 001</div>
+      <div className="tomb-sub">Senior Secured Cargo Note · {DEAL.series}</div>
       <dl className="tomb-grid">
-        <div><dt>Collateral</dt><dd>{n(m.tonnes)} t tallow, biofuel feedstock · Ulaanbaatar → Busan</dd></div>
-        <div><dt>Borrower</dt><dd>Interasia (Hong Kong)</dd></div>
+        <div><dt>Collateral</dt><dd>{n(m.tonnes)} t {DEAL.trade.commodityShort} · {DEAL.corridor.origin} → {DEAL.corridor.destination}</dd></div>
+        <div><dt>Borrower</dt><dd>{P.trader.name} ({P.trader.where})</dd></div>
         <div><dt>Tenor</dt><dd>{m.redeemDay} d expected · {m.legalFinal} d legal final</dd></div>
-        <div><dt>Coupon</dt><dd>Lead rate + {CN001.spread.toFixed(2)}%</dd></div>
+        <div><dt>Coupon</dt><dd>Lead rate + {BASE.spread.toFixed(2)}%</dd></div>
         <div><dt>Senior / Junior</dt><dd>CHF {n(m.senior)} / CHF {n(m.junior)}</dd></div>
-        <div><dt>Repayment</dt><dd>US${n(CN001.cargoUsd)} LC → SPV → ZCHF · {m.collateralCover.toFixed(2)}× covered</dd></div>
+        <div><dt>Repayment</dt><dd>US${n(BASE.cargoUsd)} LC → SPV → ZCHF · {m.collateralCover.toFixed(2)}× covered</dd></div>
       </dl>
       <div className="tomb-foot">
-        <span>Issuer: Zero 1 Labs Cargo Credit Pte. Ltd. · Singapore</span>
+        <span>Issuer: {P.issuer.name} · {P.issuer.where}</span>
         {!compact && <Link to="/investors" className="tomb-link">Terms →</Link>}
       </div>
       <style>{`

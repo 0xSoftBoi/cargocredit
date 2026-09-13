@@ -6,7 +6,7 @@
 - Gashuunsukhait handles >50% of Mongolia's coal exports and 57% of copper-concentrate exports. Coal still moves mostly by truck. Ganqimaodu storage near maxed (~4.4 Mt), stockpiles at Khangi and Mandula.
 
 ## Why the border is the product
-Cargo sits at the border for days to weeks: goods exist, are inspectable, are inside a customs-controlled zone, and are days from a Chinese payment. That dwell is the financing window and the point where all five attestations line up (customs entry, warehouse receipt, SGS assay, device seal/location, buyer LC or guarantee).
+Cargo sits at the border for days to weeks: goods exist, are inspectable, are inside a customs-controlled zone, and are days from a Chinese payment. That dwell is the financing window and the point where all five attestations line up (customs entry, warehouse receipt, inspector's assay, device seal/location, buyer LC or guarantee).
 
 ## Structure of a border-dwell loan
 - Advance against certified cargo in a bonded zone (Alashankou, Khorgos, Ganqimaodu), repaid from the Chinese buyer's payment to the SPV.

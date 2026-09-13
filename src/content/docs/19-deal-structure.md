@@ -1,6 +1,6 @@
 # Deal structure: how a cargo loan is built, and how Cargo Note 001 follows it
 
-Research notes, September 2026. This is the structure behind `src/lib/note.ts`, the calculator, the cash-flow chart and the note facts. It replaces the earlier note maths, which had six errors listed at the end. Every number is an assumption until Interasia's contract prices replace it; the sources are at the bottom.
+Research notes, September 2026. This is the structure behind `src/lib/note.ts`, the calculator, the cash-flow chart and the note facts. It replaces the earlier note maths, which had six errors listed at the end. Every number is an assumption until the trader's contract prices replace it; the sources are at the bottom.
 
 ## 1. The shape professional traders use: transactional, self-liquidating
 
@@ -13,12 +13,12 @@ Cargo Note 001 follows this exactly:
 | Purchase | 100 t of rendered animal fat (tallow), a biofuel feedstock, at the renderer's gate in Mongolia, US$730/t (assumed) |
 | Movement | 5 × 20′ ISO tank containers by rail Ulaanbaatar → Zamyn-Üüd → Tianjin (US$150/t: the public container quote over a 21 t tank), bonded heated tank storage and handling (US$15/t, assumed), short-sea Tianjin → Busan (US$10/t), insurance 0.3% |
 | Landed cost | US$90,800 |
-| Sale | fixed price US$1,000/t CFR Busan to a Korean offtaker, sight LC for US$100,000 issued by KEB Hana to the SPV; 7% below the Chinese UCO marker of about US$1,080/t and well below Northeast Asian biodiesel at US$1,280/t (August 2026) |
+| Sale | fixed price US$1,000/t CFR Busan to a Korean offtaker, sight LC for US$100,000 issued by the offtaker's bank to the SPV; 7% below the Chinese UCO marker of about US$1,080/t and well below Northeast Asian biodiesel at US$1,280/t (August 2026) |
 | Trader's gross margin | US$9,200 (9.2%) before finance; 15.9% at the marker price ([21-market-data](/docs/21-market-data)) |
-| Lender | Zero 1 Labs Cargo Credit Pte. Ltd., Singapore SPV |
-| Repayment | the LC pays the SPV; the SPV keeps what it is owed and releases the remainder to Interasia |
+| Lender | the issuer SPV, Singapore |
+| Repayment | the LC pays the SPV; the SPV keeps what it is owed and releases the remainder to the trader |
 
-The unit value matters. The sponsor's number is US$1,000/t, which puts the cargo in the biofuel-feedstock class (used cooking oil, tallow, other animal fats) that Korean refiners buy for biodiesel, renewable diesel and sustainable aviation fuel, and not in the wood-pellet class the earlier drafts assumed from the assay. At US$1,000/t a US$100,000 LC is 100 t, five ISO tanks, and the only public rail quote on the lane (US$3,162 per box) is 15% of the cargo's value rather than 90%. Mongolia's herds make it a plausible origin: grass-fed animal fat from Mongolian herder networks is already marketed as a traceable feedstock, and SK Energy is procuring tallow and UCO.
+The unit value matters. The sponsor's number is US$1,000/t, which puts the cargo in the biofuel-feedstock class (used cooking oil, tallow, other animal fats) that Korean refiners buy for biodiesel, renewable diesel and sustainable aviation fuel, and not in the wood-pellet class the earlier drafts assumed from the assay. At US$1,000/t a US$100,000 LC is 100 t, five ISO tanks, and the only public rail quote on the lane (US$3,162 per box) is 15% of the cargo's value rather than 90%. Mongolia's herds make it a plausible origin: grass-fed animal fat from Mongolian herder networks is already marketed as a traceable feedstock, and a major Korean refiner is procuring tallow and UCO.
 
 ## 2. The borrowing base: advance by stage, never more than the need
 
@@ -30,14 +30,14 @@ CN-001's stages, each unlocked by a registered attestor's signature:
 |---|---|---|---|
 | Renderer's gate, Mongolia | none the lender can rely on | 0% | Mongolian enforcement is judicial-only, 18–36 months |
 | On rail | SMGS consignment note (carrier) + HK charge | 40% | proves carriage, not title |
-| Tianjin bonded zone | tank-farm receipt to the SPV's order (terminal) + assay (SGS: FFA, MIU, titre, sulphur) | 80% | goods identified, graded, in a customs-controlled zone, held to the lender's order |
+| Tianjin bonded zone | tank-farm receipt to the SPV's order (terminal) + assay (inspector: FFA, MIU, titre, sulphur) | 80% | goods identified, graded, in a customs-controlled zone, held to the lender's order |
 | At sea | eBL to the SPV's order (carrier, MLETR platform) | 80% | a document of title under UK ETDA 2023 / SG ETA 2021 |
 | Documents presented, LC paid | bank payment | repayment | the receivable has become cash |
 
 Two further rules, both standard:
 
 - **Never more than the trader has paid out.** The advance funds real disbursements (supplier at loading, rail and handling at Tianjin, ocean freight and insurance at the eBL). The model draws up to the stage cap or the cumulative funding need, whichever is lower. On CN-001: US$40,000 on day 2 against the consignment note, US$40,000 on day 11 against the receipt and assay. Nothing is drawn at the eBL because the cap is already reached.
-- **Trader equity.** The facility is capped at 80% of contract value and at 90% of landed cost, so Interasia funds at least 10% of the cargo from its own cash (US$12,300, 13.5% of landed cost, in the base case). A trader with no money in the cargo has no reason to deliver it.
+- **Trader equity.** The facility is capped at 80% of contract value and at 90% of landed cost, so the trader funds at least 10% of the cargo from its own cash (US$12,300, 13.5% of landed cost, in the base case). A trader with no money in the cargo has no reason to deliver it.
 - **The note is the fixed quantity.** CHF 64,000 is what is issued; what it buys in dollars depends on the spot rate at close (US$78,499 at the 11 September 2026 reference rate of 0.8153). The facility limit is the lowest of that, the advance cap and the equity cap. Anything the limit does not need stays in escrow and comes back at redemption.
 
 Metrics that come out of this, in the register lenders use:
@@ -131,16 +131,16 @@ Utilisation is the number to watch: the notes pay 10.5% for 90 days while each l
 7. **Three different fee schedules** on three pages (1% issuer fee, 0.5% + 10%, 1% + 15%). Now one: no management fee, 15% carry on the junior residual, transaction costs borne by the issuer for CN-001 and by the borrower thereafter.
 8. **Capital and deployments that did not fit** in series one. Now four cargoes, two at a time, with utilisation shown.
 
-## 9. What Interasia needs to give us
+## 9. What the trader needs to give us
 
-The model's inputs, in the order they change the answer: the sale contract and LC terms (sight or usance, confirmed or not, and the specification the price is tied to: FFA, MIU, sulphur, and any sustainability certification such as ISCC the Korean buyer needs for biofuel credits); the purchase price and payment terms with the Mongolian renderer (how much is paid at loading); the ISO-tank rail rate and transloading cost and dwell at Zamyn-Üüd; Tianjin bonded tank-farm charges (heated storage) and the terminal's willingness to issue receipts to the SPV's order; ocean freight Tianjin → Busan for tanks; the SGS lot fee; and the days between discharge at Busan and KEB Hana's payment on its last three LCs.
+The model's inputs, in the order they change the answer: the sale contract and LC terms (sight or usance, confirmed or not, and the specification the price is tied to: FFA, MIU, sulphur, and any sustainability certification such as ISCC the Korean buyer needs for biofuel credits); the purchase price and payment terms with the Mongolian renderer (how much is paid at loading); the ISO-tank rail rate and transloading cost and dwell at Zamyn-Üüd; Tianjin bonded tank-farm charges (heated storage) and the terminal's willingness to issue receipts to the SPV's order; ocean freight Tianjin → Busan for tanks; the SGS lot fee; and the days between discharge at Busan and the offtaker's bank's payment on its last three LCs.
 
 ## Sources
 
 - Federated Hermes, "Why invest in trade finance?" (trade finance strategy page): short-term, self-liquidating, secured, priced over SOFR.
 - ICC Trade Register 2024 (2023 data) via Trade Finance Global and GTR: default rates by product.
 - ICC Academy, "A comprehensive introduction to commodity trade finance"; Erste Group, "Structured trade finance"; Reed Smith, "Unlocking capital in transit": borrowing-base mechanics and advance-rate ranges (60–85% of eligible value, receivables under LC at the top, goods in transit under non-title documents at the bottom).
-- Biofuel feedstock markers: Chinese UCO about US$1,080/t (Q4 2025 to Q1 2026, market reports; Argus publishes UCO RED bulk China fob assessments); Northeast Asia biodiesel US$1.28/kg (August 2026, procurementresource.com); US tallow US$1,467/t (March 2026, IMARC). RBC Capital Markets, "Fuel without the fossils: monetising yak fat from Mongolia" (2020); Greengrass Land, Mongolian grass-fed animal-fat feedstock; SK Energy tallow and UCO procurement (2026 market commentary).
+- Biofuel feedstock markers: Chinese UCO about US$1,080/t (Q4 2025 to Q1 2026, market reports; Argus publishes UCO RED bulk China fob assessments); Northeast Asia biodiesel US$1.28/kg (August 2026, procurementresource.com); US tallow US$1,467/t (March 2026, IMARC). RBC Capital Markets, "Fuel without the fossils: monetising yak fat from Mongolia" (2020); Greengrass Land, Mongolian grass-fed animal-fat feedstock; a major Korean refiner's tallow and UCO procurement (2026 market commentary).
 - For the record, the pellet reading the earlier drafts used: Bioenergy Insight, "Wood pellet import prices rise 7% in South Korea in June" (2025), US$122/t CIF; Argus, cfr Gwangyang US$140.45/t (June 2026).
 - FRED / New York Fed, SOFR 3.62% (10 September 2026); SNB, policy rate 0.00% and SARON −0.04% (September 2026).
 - Frankencoin savings module, `currentRatePPM()` read from mainnet: 1.00% p.a. (13 September 2026); ZCHF supply 31.1m.

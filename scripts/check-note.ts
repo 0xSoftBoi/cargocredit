@@ -2,7 +2,9 @@
  * Runs the deal model and checks its accounting identities. `npm run check:note`.
  * Prints the base-case figures the site quotes, so copy and model can be compared by eye.
  */
-import { CN001, CN001_AT_MARKER, MARKET, SERIES_CARGO, LEAD_RATE_FALLBACK, cashFlows, deal, forwardRate, seriesOne, unitEconomics, coverageCurve } from '../src/lib/note.ts'
+import { BASE as CN001, AT_MARKER as CN001_AT_MARKER, MARKET, SERIES as SERIES_CARGO, LEAD_RATE_FALLBACK, cashFlows, deal, forwardRate, seriesOne, unitEconomics, coverageCurve } from '../src/lib/note.ts'
+import { DEAL } from '../src/deals/index.ts'
+const MK = DEAL.marker
 
 let failures = 0
 const check = (name: string, ok: boolean, detail = '') => { if (!ok) { failures++; console.error(`✗ ${name} ${detail}`) } else console.log(`✓ ${name}`) }
@@ -13,7 +15,7 @@ const lead = LEAD_RATE_FALLBACK
 const m = deal(CN001, lead)
 
 console.log('\nCargo Note 001 · base case')
-console.log(`  trade      ${f(m.tonnes)} t in ${m.units} tanks · sale US$${f(CN001.cargoUsd)} at US$${f(CN001.salePerT)}/t (${f(m.vsMarker, 0)}% vs ${MARKET.marker.commodity} US$${f(MARKET.marker.value)}) · landed US$${f(m.landed)} · gross margin US$${f(m.grossMargin)} (${f(m.grossMarginPct, 1)}%)`)
+console.log(`  trade      ${f(m.tonnes)} t in ${m.units} tanks · sale US$${f(CN001.cargoUsd)} at US$${f(CN001.salePerT)}/t (${f(m.vsMarker, 0)}% vs ${MK.commodity} US$${f(MK.value)}) · landed US$${f(m.landed)} · gross margin US$${f(m.grossMargin)} (${f(m.grossMarginPct, 1)}%)`)
 console.log(`  costs      purchase ${f(m.cost.purchase)} · rail ${f(m.cost.rail)} · handling ${f(m.cost.handling)} · ocean ${f(m.cost.ocean)} · insurance ${f(m.cost.insurance)}`)
 for (const d of m.draws) console.log(`  draw       day ${d.day} · US$${f(d.amount)} · ${d.stage} · ${d.days} days out, ${d.chargedDays} charged · interest US$${f(d.interest, 2)}`)
 console.log(`  facility   note CHF ${f(m.total)} buys US$${f(m.total / CN001.usdchf0)} · limit US$${f(m.limit)} · loan US$${f(m.loan)} · unlent CHF ${f(m.unlent)} · LTV ${f(m.ltv * 100, 1)}% · trader equity US$${f(m.traderEquity)} (${f(m.traderEquityPct * 100, 1)}% of landed)`)
@@ -50,7 +52,7 @@ console.log(`  forward    model 1M ${f(pips(30), 1)} pips vs market ${MARKET.fwd
 check('model forward reproduces the 1-month market points within 3 pips', Math.abs(pips(30) - MARKET.fwdPoints.m1) <= 3)
 check('model forward reproduces the 3-month market points within 5 pips', Math.abs(pips(90) - MARKET.fwdPoints.m3) <= 5)
 const mk = deal(CN001_AT_MARKER, lead)
-console.log(`  at marker  US$${f(MARKET.marker.value)}/t → ${f(mk.tonnes)} t · landed US$${f(mk.landed)} · margin ${f(mk.grossMarginPct, 1)}% · gate ${mk.marginOk ? 'passes' : 'FAILS'}`)
+console.log(`  at marker  US$${f(MK.value)}/t → ${f(mk.tonnes)} t · landed US$${f(mk.landed)} · margin ${f(mk.grossMarginPct, 1)}% · gate ${mk.marginOk ? 'passes' : 'FAILS'}`)
 check('the sponsor price passes the margin gate', m.marginOk)
 check('the sponsor price sits at or below the feedstock marker', m.vsMarker <= 0)
 check('at the marker price the trade still passes the gate', mk.marginOk)
