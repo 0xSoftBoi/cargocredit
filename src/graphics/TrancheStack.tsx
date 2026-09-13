@@ -2,9 +2,9 @@ import './graphics.css'
 
 export default function TrancheStack() {
   const water = [
-    ['1', 'Costs and fees'],
-    ['2', 'Senior principal, in ZCHF'],
-    ['3', 'Senior coupon, lead rate + 9–10%'],
+    ['1', 'Expenses (issuer-borne on CN-001)'],
+    ['2', 'Senior coupon, lead rate + 9.5%, to redemption'],
+    ['3', 'Senior principal, in ZCHF'],
     ['4', 'Junior principal'],
     ['5', 'Residual: 85% junior / 15% manager'],
   ]
@@ -27,8 +27,8 @@ export default function TrancheStack() {
         <text x="18" y="224" className="lbl">≥ 20% · founder, trader or sponsor</text>
         <text x="18" y="258" fontFamily="var(--display)" fontSize="30" fill="var(--amber)">20–25%</text>
         <text x="0" y="300" className="lbl" fontSize="12.5">Repaid from the offtaker's LC into the SPV,</text>
-        <text x="0" y="318" className="lbl" fontSize="12.5">converted to ZCHF. No redemption window.</text>
-        <text x="0" y="336" className="lbl" fontSize="12.5">Nobody is promised liquidity.</text>
+        <text x="0" y="318" className="lbl" fontSize="12.5">converted at the forward booked at close.</text>
+        <text x="0" y="336" className="lbl" fontSize="12.5">No redemption window. Nobody is promised liquidity.</text>
       </g>
       <g transform="translate(330 20)">
         <text x="0" y="0" className="lbl-mono" fill="var(--faint)">WATERFALL AT MATURITY</text>
@@ -40,9 +40,9 @@ export default function TrancheStack() {
             <text x="38" y="18" className="lbl-strong" fontSize="14" fontWeight={500}>{t}</text>
           </g>
         ))}
-        <text x="0" y="280" className="lbl" fontSize="12.5">One 30-day extension if a cargo is in</text>
-        <text x="0" y="298" className="lbl" fontSize="12.5">enforcement, disclosed on-chain. Loss, delay</text>
-        <text x="0" y="316" className="lbl" fontSize="12.5">and FX data published at close.</text>
+        <text x="0" y="280" className="lbl" fontSize="12.5">Redeems when the LC pays (expected day 40);</text>
+        <text x="0" y="298" className="lbl" fontSize="12.5">legal final day 90, one 30-day extension in</text>
+        <text x="0" y="316" className="lbl" fontSize="12.5">enforcement. Loss, delay and FX data published.</text>
       </g>
     </svg>
   )

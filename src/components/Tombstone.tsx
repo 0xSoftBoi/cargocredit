@@ -11,12 +11,12 @@ export default function Tombstone({ compact = false }: { compact?: boolean }) {
       <div className="tomb-amt">CHF 64,000</div>
       <div className="tomb-sub">Senior Secured Cargo Note · Series 001</div>
       <dl className="tomb-grid">
-        <div><dt>Collateral</dt><dd>74.48 t biofuel · Ulaanbaatar → Busan</dd></div>
+        <div><dt>Collateral</dt><dd>625 t wood pellets · Ulaanbaatar → Busan</dd></div>
         <div><dt>Borrower</dt><dd>Interasia (Hong Kong)</dd></div>
-        <div><dt>Tenor</dt><dd>90 days</dd></div>
+        <div><dt>Tenor</dt><dd>40 d expected · 90 d legal final</dd></div>
         <div><dt>Coupon</dt><dd>Lead rate + 9.50%</dd></div>
         <div><dt>Senior / Junior</dt><dd>CHF 51,200 / CHF 12,800</dd></div>
-        <div><dt>Repayment</dt><dd>Offtaker LC → SPV → ZCHF</dd></div>
+        <div><dt>Repayment</dt><dd>US$100,000 LC → SPV → ZCHF · 1.22× covered</dd></div>
       </dl>
       <div className="tomb-foot">
         <span>Issuer: Zero 1 Labs Cargo Credit Pte. Ltd. · Singapore</span>

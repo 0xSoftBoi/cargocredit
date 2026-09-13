@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Address, Hex } from 'viem'
-import { DOCS, DOMAIN, advance, attest, cargoId, makeAttestor, noteMath, short, verify, type Attestation, type Attestor, type Role } from '../lib/issuance'
+import { DOCS, DOMAIN, advance, attest, cargoId, makeAttestor, short, verify, type Attestation, type Attestor, type Role } from '../lib/issuance'
 import { LienBook, commitment, randomSalt } from '../lib/lien'
 import { fmt, fmtM } from '../lib/frankencoin'
+import { CN001, deal } from '../lib/note'
+import { useLeadRate } from '../lib/useLeadRate'
 import { ArtGrid } from '../graphics/art'
 
 const ROLES: { role: Role; label: string }[] = [
@@ -26,8 +28,8 @@ export default function Desk() {
   const check = params.get('check')
   const [attestors, setAttestors] = useState<Attestor[] | null>(null)
   const [trader, setTrader] = useState('Interasia (HK) Ltd')
-  const [commodity, setCommodity] = useState('Biofuel pellets, ENplus A1')
-  const [quantity, setQuantity] = useState('74.48 t · 3 wagons')
+  const [commodity, setCommodity] = useState('Wood pellets (biofuel), ENplus A1')
+  const [quantity, setQuantity] = useState('625 t · 10 wagons')
   const [route, setRoute] = useState('Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan')
   const [salt] = useState(randomSalt())
   const [cargoUsd, setCargoUsd] = useState(100_000)
@@ -74,9 +76,9 @@ export default function Desk() {
     ;(async () => {
       if (check === 'forge') {
         await signAll()
-        setTexts((s) => ({ ...s, ebl: s.ebl.replace('74.48 t', '84.48 t') }))
-        setAtts((s) => ({ ...s, ebl: { ...s.ebl, text: s.ebl.text.replace('74.48 t', '84.48 t'), tampered: true } }))
-        setNarr('The eBL now says 84.48 t instead of 74.48 t. Press “Re-verify all” and watch the signature fail.')
+        setTexts((s) => ({ ...s, ebl: s.ebl.replace('624.6 t', '724.6 t') }))
+        setAtts((s) => ({ ...s, ebl: { ...s.ebl, text: s.ebl.text.replace('624.6 t', '724.6 t'), tampered: true } }))
+        setNarr('The eBL now says 724.6 t instead of 624.6 t. Press “Re-verify all” and watch the signature fail.')
       } else if (check === 'self') {
         setSignerOverride({ assay: 'trader' })
         setNarr('Interasia is about to sign the assay with its own key. Press “Sign” on the inspection row.')
@@ -89,9 +91,17 @@ export default function Desk() {
 
   const valid = Object.fromEntries(Object.entries(atts).map(([k, a]) => [k, a.valid === true && !a.tampered]))
   const adv = advance(valid)
-  const terms = noteMath({ cargoUsd, advancePct: adv.pct, usdchf: 0.8, juniorPct: 20, spread: 9.5, leadRate: 1, days: 90 })
+  const { leadRate, live } = useLeadRate()
+  const terms = deal({ ...CN001, cargoUsd, advanceCap: adv.pct }, leadRate)
+  const drawnNow = adv.pct === 0 ? 0 : Math.min(terms.loan, cargoUsd * (adv.pct / 100))
 
-  const pkg = () => JSON.stringify({ protocol: 'CargoCredit', domain: DOMAIN, cargo, trader, commodity, quantity, route, salt, cargoUsd, attestors: attestors?.map((a) => ({ role: a.role, label: a.label, address: a.account.address, provenance: a.provenance })), attestations: Object.values(atts).map(({ text, ...a }) => ({ ...a, document: text })), advancePct: adv.pct, note: terms }, null, 2)
+  const pkg = () => JSON.stringify({
+    protocol: 'CargoCredit', domain: DOMAIN, cargo, trader, commodity, quantity, route, salt, cargoUsd,
+    attestors: attestors?.map((a) => ({ role: a.role, label: a.label, address: a.account.address, provenance: a.provenance })),
+    attestations: Object.values(atts).map(({ text, ...a }) => ({ ...a, document: text })),
+    advancePct: adv.pct,
+    note: { limitUsd: terms.limit, drawnUsd: drawnNow, totalChf: terms.total, seniorChf: terms.senior, juniorChf: terms.junior, couponPct: terms.coupon, leadRatePct: leadRate, expectedRedemptionDay: terms.redeemDay, legalFinalDay: terms.legalFinal, seniorDueChf: terms.seniorDue, borrowerRatePct: CN001.rate, dayCount: 'ACT/360', arrangementFeePct: CN001.feePct, fxForward: terms.forward },
+  }, null, 2)
 
   return (
     <main>
@@ -121,7 +131,7 @@ export default function Desk() {
               <div className="eyebrow muted" style={{ marginBottom: 10 }}>1 · The trader registers a cargo</div>
               <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <label className="field">Trader (KYC-verified)<input value={trader} onChange={(e) => setTrader(e.target.value)} /></label>
-                <label className="field">Cargo value (USD)<input type="number" step={10000} value={cargoUsd} onChange={(e) => setCargoUsd(+e.target.value || 0)} /></label>
+                <label className="field">Sale contract value under the LC (USD)<input type="number" step={10000} value={cargoUsd} onChange={(e) => setCargoUsd(+e.target.value || 0)} /></label>
                 <label className="field">Commodity<input value={commodity} onChange={(e) => setCommodity(e.target.value)} /></label>
                 <label className="field">Quantity<input value={quantity} onChange={(e) => setQuantity(e.target.value)} /></label>
                 <label className="field" style={{ gridColumn: '1/-1' }}>Route<input value={route} onChange={(e) => setRoute(e.target.value)} /></label>
@@ -183,16 +193,18 @@ export default function Desk() {
             <div className="card ink">
               <div className="eyebrow chf" style={{ marginBottom: 8 }}>4 · Note terms</div>
               <dl className="kv">
-                <dt>Loan to trader</dt><dd>US${fmt(terms.loanUsd)}</dd>
-                <dt>Note, total</dt><dd>CHF {fmt(terms.totalChf)} <span className="muted small">at USD/CHF 0.80</span></dd>
-                <dt>Senior in ZCHF</dt><dd>{fmt(terms.seniorChf)}</dd>
-                <dt>Junior first-loss</dt><dd>{fmt(terms.juniorChf)} <span className="muted small">20%, trader or sponsor</span></dd>
-                <dt>Coupon</dt><dd>{terms.coupon.toFixed(2)}% p.a. <span className="muted small">lead rate 1.00% + 9.5%</span></dd>
-                <dt>Senior due, 90 d</dt><dd>{fmtM(terms.seniorDue)} ZCHF</dd>
-                <dt>Repaid by</dt><dd>Korean offtaker LC → SPV → ZCHF</dd>
+                <dt>Facility limit</dt><dd>US${fmt(terms.limit)} <span className="muted small">{adv.pct}% of the LC value</span></dd>
+                <dt>Drawable now</dt><dd>US${fmt(drawnNow)} <span className="muted small">never more than the trader has paid out</span></dd>
+                <dt>Note, total</dt><dd>CHF {fmt(terms.total)} <span className="muted small">at USD/CHF {CN001.usdchf0.toFixed(2)}</span></dd>
+                <dt>Senior in ZCHF</dt><dd>{fmt(terms.senior)}</dd>
+                <dt>Junior first-loss</dt><dd>{fmt(terms.junior)} <span className="muted small">{CN001.juniorPct}%, trader or sponsor</span></dd>
+                <dt>Coupon</dt><dd>{terms.coupon.toFixed(2)}% p.a. <span className="muted small">lead rate {leadRate.toFixed(2)}%{live ? ' live' : ''} + {CN001.spread}% · ACT/365</span></dd>
+                <dt>Borrower pays</dt><dd>{CN001.rate}% p.a. ACT/360 <span className="muted small">+ {CN001.feePct}% fee once · {CN001.minDays}-day minimum</span></dd>
+                <dt>Senior due, day {terms.redeemDay}</dt><dd>{fmtM(terms.seniorDue)} ZCHF <span className="muted small">legal final day {terms.legalFinal}</span></dd>
+                <dt>Repaid by</dt><dd>Korean offtaker LC → SPV → ZCHF at the forward {terms.forward.toFixed(4)}</dd>
               </dl>
               <div className="btn-row" style={{ marginTop: 14 }}>
-                <button className="btn sm chf" disabled={adv.pct === 0} onClick={() => setNarr(adv.pct ? `Subscription opened: ${fmt(terms.seniorChf)} ZCHF senior at ${terms.coupon.toFixed(2)}%, 90 days, verified holders only. In production this mints ccNOTE and escrows ZCHF until the loan is drawn.` : '')}>Open subscription</button>
+                <button className="btn sm chf" disabled={adv.pct === 0} onClick={() => setNarr(adv.pct ? `Subscription opened: ${fmt(terms.senior)} ZCHF senior at ${terms.coupon.toFixed(2)}%, expected ${terms.redeemDay} days, legal final ${terms.legalFinal}, verified holders only. In production this mints ccNOTE and escrows ZCHF until the facility is drawn.` : '')}>Open subscription</button>
                 <Link to="/frankencoin#calculator" className="btn sm ghost">Full calculator</Link>
               </div>
             </div>
@@ -238,7 +250,7 @@ export default function Desk() {
 
 function LienDemo() {
   const [docNo, setDocNo] = useState('eBL TJBU-88112')
-  const [ids, setIds] = useState('74021118, 74021119, 74021120')
+  const [ids, setIds] = useState('74021118–74021127')
   const [date, setDate] = useState('2026-09-14')
   const [salt, setSalt] = useState(randomSalt())
   const [book] = useState(() => new LienBook())

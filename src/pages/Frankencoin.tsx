@@ -5,7 +5,7 @@ import FrankencoinFlow from '../graphics/FrankencoinFlow'
 import { ArtFlow } from '../graphics/art'
 import InvestorGate from '../components/InvestorGate'
 import { ADDR, RPC, connectWallet, fmt, fmtM, readStats, type Stats, type Wallet } from '../lib/frankencoin'
-import { noteMath, type NoteInputs } from '../lib/note'
+import { CN001, deal, type DealInputs } from '../lib/note'
 import SupplyHistory from '../viz/charts/SupplyHistory'
 import CoverageSensitivity from '../viz/charts/CoverageSensitivity'
 
@@ -151,74 +151,88 @@ export default function Frankencoin() {
 }
 
 function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) {
-  const [cargoUsd, setCargoUsd] = useState(100_000)
-  const [juniorPct, setJuniorPct] = useState(20)
-  const [spread, setSpread] = useState(9.5)
-  const [days, setDays] = useState(90)
-  const [usdchf0, setUsdchf0] = useState(0.8)
-  const [fxMove, setFxMove] = useState(0)
-  const [loss, setLoss] = useState(1)
-  const [advance, setAdvance] = useState(75)
-  const [rate, setRate] = useState(14)
-
-  const inputs: NoteInputs = useMemo(() => ({ cargoUsd, advance, juniorPct, spread, days, usdchf0, fxMove, loss, rate }), [cargoUsd, juniorPct, spread, days, usdchf0, fxMove, loss, advance, rate])
-  const m = useMemo(() => noteMath(inputs, leadRate, supply), [inputs, leadRate, supply])
+  const [i, setI] = useState<DealInputs>(CN001)
+  const set = <K extends keyof DealInputs>(k: K) => (v: DealInputs[K]) => setI((s) => ({ ...s, [k]: v }))
+  const m = useMemo(() => deal(i, leadRate, supply), [i, leadRate, supply])
 
   const ok = m.seniorCover >= 1
+  const usd = (v: number) => `US$${fmt(v)}`
+  const chf = (v: number) => `CHF ${fmt(v)}`
+  const pct = (v: number, d = 1) => `${v.toFixed(d)}%`
+  const range = (label: string, k: keyof DealInputs, min: number, max: number, step: number, show: string) => (
+    <label className="field">{label} · {show}<input type="range" min={min} max={max} step={step} value={i[k] as number} onChange={(e) => setI((s) => ({ ...s, [k]: +e.target.value }))} /></label>
+  )
   return (
     <section className="section" id="calculator" style={{ background: 'linear-gradient(180deg, transparent, rgba(255,77,109,0.05), transparent)' }}>
       <div className="wrap">
         <Reveal><div className="eyebrow chf">Cargo note calculator</div>
-          <h2 className="h2">Size a note, move the franc, see who absorbs it.</h2>
-          <p className="muted" style={{ marginTop: 12, maxWidth: '64ch' }}>Illustrative, not a quote and not a forecast; a note can lose all of its value. The base rate is the live Frankencoin lead rate read above. Junior first-loss is posted by the founder for the first cargo and by the trader or a sponsor once the protocol opens. The loan is in dollars at the borrower rate; the note is in francs.</p></Reveal>
+          <h2 className="h2">One cargo, priced the way a trade-finance desk prices it.</h2>
+          <p className="muted" style={{ marginTop: 12, maxWidth: '68ch' }}>Illustrative, not a quote and not a forecast; a note can lose all of its value. The loan funds the purchase and is repaid from the LC; interest runs on what is drawn, for the days it is out, ACT/360; the note redeems when the LC pays, with a legal final at day 90; the dollar leg is sold forward at close. The base rate is the live Frankencoin lead rate read above. <Link to="/docs/19-deal-structure" style={{ textDecoration: 'underline' }}>How the structure works</Link>.</p></Reveal>
         <div className="sim-grid" style={{ marginTop: 30 }}>
           <div className="card" style={{ display: 'grid', gap: 14 }}>
-            <label className="field">Cargo value (USD) · try 100,000 then 2,000,000<input type="number" step={10000} value={cargoUsd} onChange={(e) => setCargoUsd(+e.target.value || 0)} /></label>
-            <label className="field">Junior first-loss · {juniorPct}% of total<input type="range" min={10} max={40} value={juniorPct} onChange={(e) => setJuniorPct(+e.target.value)} /></label>
-            <label className="field">Senior spread over lead rate · {spread.toFixed(1)}% (coupon {(leadRate + spread).toFixed(2)}%)<input type="range" min={4} max={14} step={0.5} value={spread} onChange={(e) => setSpread(+e.target.value)} /></label>
-            <label className="field">Series tenor · {days} days<input type="range" min={60} max={180} step={15} value={days} onChange={(e) => setDays(+e.target.value)} /></label>
-            <label className="field">Borrower rate to the trader · {rate}% p.a. + 0.75% fee per turn<input type="range" min={10} max={20} step={0.5} value={rate} onChange={(e) => setRate(+e.target.value)} /></label>
-            <label className="field">Blended advance rate · {advance}%<input type="range" min={50} max={80} step={5} value={advance} onChange={(e) => setAdvance(+e.target.value)} /></label>
-            <label className="field">USD → CHF at close<input type="number" step={0.01} value={usdchf0} onChange={(e) => setUsdchf0(+e.target.value || 0)} /></label>
-            <label className="field">Dollar vs franc move by maturity · {fxMove > 0 ? '+' : ''}{fxMove}%<input type="range" min={-15} max={10} step={1} value={fxMove} onChange={(e) => setFxMove(+e.target.value)} /></label>
-            <label className="field">Credit loss on principal · {loss.toFixed(1)}%<input type="range" min={0} max={15} step={0.5} value={loss} onChange={(e) => setLoss(+e.target.value)} /></label>
+            <div className="eyebrow muted" style={{ margin: 0 }}>The trade</div>
+            <label className="field">Sale contract value under the LC (USD) · try 100,000 then 2,000,000<input type="number" step={10000} value={i.cargoUsd} onChange={(e) => set('cargoUsd')(+e.target.value || 0)} /></label>
+            {range('Landed cost, purchase to Busan', 'landedPct', 80, 98, 0.5, `${pct(i.landedPct)} of sale · trader margin ${pct(m.grossMarginPct)}`)}
+            {range('Day the LC pays', 'lcDay', 26, 110, 1, `day ${i.lcDay} · note redeems day ${m.redeemDay}${m.extended ? ' · extension' : ''}`)}
+            <div className="eyebrow muted" style={{ margin: '6px 0 0' }}>The facility</div>
+            {range('Advance cap, bonded or at sea', 'advanceCap', 50, 80, 5, `${i.advanceCap}% of contract value · LTV ${pct(m.ltv * 100, 0)}`)}
+            {range('Borrower rate, ACT/360', 'rate', 8, 20, 0.5, `${i.rate}% p.a.`)}
+            {range('Arrangement fee, once per cargo', 'feePct', 0, 1.5, 0.25, pct(i.feePct, 2))}
+            {range('Minimum interest period per drawing', 'minDays', 0, 45, 15, `${i.minDays} days`)}
+            <label className="field">Transaction costs (US${fmt(m.costsUsd)}) borne by<select className="signer" value={i.costsBorneBy} onChange={(e) => set('costsBorneBy')(e.target.value as DealInputs['costsBorneBy'])}><option value="issuer">the issuer (CN-001)</option><option value="borrower">the borrower (series one on)</option></select></label>
+            <div className="eyebrow muted" style={{ margin: '6px 0 0' }}>The note</div>
+            {range('Junior first-loss', 'juniorPct', 10, 40, 1, `${i.juniorPct}% of the note`)}
+            {range('Senior spread over the lead rate', 'spread', 4, 14, 0.5, `${pct(i.spread)} · coupon ${pct(m.coupon, 2)}`)}
+            <div className="eyebrow muted" style={{ margin: '6px 0 0' }}>The franc</div>
+            <label className="field">USD/CHF spot at close<input type="number" step={0.01} value={i.usdchf0} onChange={(e) => set('usdchf0')(+e.target.value || 0)} /></label>
+            <label className="field" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><input type="checkbox" checked={i.hedge} onChange={(e) => set('hedge')(e.target.checked)} style={{ width: 'auto' }} />Sell the expected repayment forward · {m.forward.toFixed(4)} · cost {chf(m.hedgeCost)}</label>
+            {range('USD money-market rate (SOFR)', 'usdRate', 0, 6, 0.1, pct(i.usdRate))}
+            {range('CHF money-market rate (SARON)', 'chfRate', -1, 3, 0.1, pct(i.chfRate))}
+            {range('Dollar vs franc move by redemption', 'fxMove', -15, 10, 1, `${i.fxMove > 0 ? '+' : ''}${i.fxMove}%${i.hedge ? ' · hedged, no effect on the note' : ''}`)}
+            <div className="eyebrow muted" style={{ margin: '6px 0 0' }}>What goes wrong</div>
+            {range('Shortfall on LC collections', 'loss', 0, 40, 0.5, `${pct(i.loss)} of contract value · junior absorbs up to ${pct(m.lossBreakeven)}`)}
           </div>
           <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
             <div className="grid cols-2">
               {[
-                ['Note size', `CHF ${fmtM(m.total)}`, `${fmtM(m.senior)} senior + ${fmtM(m.junior)} junior`],
-                ['Share of ZCHF supply', `${m.shareOfSupply.toFixed(1)}%`, `of ${fmtM(supply)} ZCHF outstanding`],
-                ['Lent to the trader', `US$${fmtM(m.usdLent)}`, `${advance}% of US$${fmtM(cargoUsd)} of cargo`],
-                ['Senior due at maturity', `${fmtM(m.seniorDue)} ZCHF`, `${m.coupon.toFixed(2)}% p.a. × ${days}/365`],
-                ['Collected, in CHF', `${fmtM(m.collectedChf)}`, `at USD/CHF ${m.usdchf1.toFixed(3)} after ${loss}% loss`],
-                ['Junior residual', `${fmtM(m.juniorBack)} ZCHF`, `${m.juniorReturn >= 0 ? '+' : ''}${m.juniorReturn.toFixed(1)}% on junior`],
+                ['Note size', chf(m.total), `${fmtM(m.senior)} senior + ${fmtM(m.junior)} junior · ${pct(m.shareOfSupply, 2)} of ${fmtM(supply)} ZCHF`],
+                ['Facility and LTV', `${usd(m.loan)} · ${pct(m.ltv * 100, 0)}`, `${m.draws.map((d) => `${usd(d.amount)} day ${d.day}`).join(' + ')} · ${m.loanDays} days out`],
+                ['Collateral coverage', `${m.collateralCover.toFixed(2)}×`, `LC ${usd(i.cargoUsd)} over ${usd(m.repayDue)} owed · trader equity ${pct(m.traderEquityPct * 100, 0)} of landed cost`],
+                ['All-in cost to the borrower', usd(m.allIn), `interest ${usd(m.interest)} + fee ${usd(m.fee)}${m.borrowerCosts ? ` + costs ${usd(m.borrowerCosts)}` : ''} · ${pct(m.allInPa)} p.a. equivalent`],
+                ['Trader keeps', usd(m.borrowerRemainder), `after repaying the SPV · net ${usd(m.traderNet)} (${pct(m.traderNetPct)}) on ${usd(m.traderEquity)} of own cash`],
+                ['Senior due at redemption', chf(m.seniorDue), `${pct(m.coupon, 2)} p.a. × ${m.redeemDay}/365 · coupon ${chf(m.seniorInterest)}`],
+                ['Received, in CHF', chf(m.chfIn), `${usd(m.usdToNote)} at ${m.usdchf1.toFixed(4)}${m.expensesPaid ? ` · less ${chf(m.expensesPaid)} costs` : ''}`],
+                ['Junior gets back', chf(m.juniorBack), `${m.juniorReturn >= 0 ? '+' : ''}${pct(m.juniorReturn)} on ${chf(m.junior)}${m.juniorReturn > 0 ? ` · ${pct(m.juniorReturnPa, 0)} p.a.` : ''}${m.managerCarry > 0 ? ` · carry ${chf(m.managerCarry)}` : ''}`],
               ].map(([k, v, s]) => (
-                <div key={k} className="card"><div className="small muted">{k}</div><div style={{ fontFamily: 'var(--serif)', fontSize: 30, lineHeight: 1.1, margin: '6px 0 4px' }}>{v}</div><div className="mono" style={{ fontSize: 11, color: 'var(--faint)' }}>{s}</div></div>
+                <div key={k} className="card"><div className="small muted">{k}</div><div style={{ fontFamily: 'var(--serif)', fontSize: 28, lineHeight: 1.1, margin: '6px 0 4px' }}>{v}</div><div className="mono" style={{ fontSize: 11, color: 'var(--faint)' }}>{s}</div></div>
               ))}
             </div>
             <div className="card ink" style={{ borderColor: ok ? 'rgba(61,220,151,0.4)' : 'rgba(255,92,92,0.5)' }}>
               <div className="eyebrow" style={{ color: ok ? 'var(--ok)' : 'var(--bad)', marginBottom: 8 }}>{ok ? 'Senior paid in full' : 'Senior impaired'}</div>
               <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap', alignItems: 'baseline' }}>
-                <div><div style={{ fontFamily: 'var(--serif)', fontSize: 40, lineHeight: 1 }}>{(m.seniorCover * 100).toFixed(0)}%</div><div className="small muted">senior coverage from collections</div></div>
-                <div><div style={{ fontFamily: 'var(--serif)', fontSize: 40, lineHeight: 1 }}>{juniorPct}%</div><div className="small muted">junior beneath, absorbs FX and credit first</div></div>
+                <div><div style={{ fontFamily: 'var(--serif)', fontSize: 40, lineHeight: 1 }}>{(m.seniorCover * 100).toFixed(0)}%</div><div className="small muted">senior coverage: CHF received after costs, over senior principal and coupon</div></div>
+                <div><div style={{ fontFamily: 'var(--serif)', fontSize: 40, lineHeight: 1 }}>{pct(m.lossBreakeven, 0)}</div><div className="small muted">of the LC can go unpaid before the senior loses a franc</div></div>
+                <div><div style={{ fontFamily: 'var(--serif)', fontSize: 40, lineHeight: 1 }}>{m.fxBreakeven.toFixed(0)}%</div><div className="small muted">dollar move that impairs the senior with the hedge off</div></div>
               </div>
               <p className="small" style={{ marginTop: 12, color: 'var(--ink-2)' }}>
                 {ok
-                  ? 'Collections cover senior principal and coupon in francs; the junior takes the residual. Move the franc or the loss slider to find where the founder tranche is exhausted.'
-                  : 'Collections converted at maturity fall short of senior principal and coupon. The junior tranche is gone and senior holders take the remainder. This is the case the FX buffer and hedge line exist for.'}
+                  ? 'The LC repays the facility, the SPV converts at the forward, the senior is paid principal and coupon, the junior takes what is left. Raise the shortfall slider past the junior, or switch the hedge off and move the dollar, to find the point where senior holders lose.'
+                  : 'What the SPV receives, converted, falls short of senior principal and coupon. The junior is gone and senior holders take the remainder. This is the case the junior tranche, the hedge and the LC exist to prevent.'}
               </p>
             </div>
-            <CoverageSensitivity inputs={inputs} leadRate={leadRate} supply={supply} />
+            <CoverageSensitivity inputs={i} leadRate={leadRate} />
             <div className="card">
-              <div className="eyebrow muted" style={{ marginBottom: 8 }}>Note checklist</div>
+              <div className="eyebrow muted" style={{ marginBottom: 8 }}>Eligibility checklist</div>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8, fontSize: 14.5 }}>
                 {[
-                  [juniorPct >= 20, 'Junior first-loss ≥ 20% of total'],
+                  [i.juniorPct >= 20, 'Junior first-loss ≥ 20% of the note'],
                   [m.shareOfSupply <= 10, 'Note ≤ 10% of ZCHF supply, soft-circled before close'],
-                  [days <= 120, 'Tenor within 90 days + one 30-day extension'],
-                  [advance <= 80, 'Blended advance ≤ 80% of assay-adjusted value'],
-                  [m.seniorCover >= 1.05 || !ok, 'Senior coverage ≥ 105% in the base case'],
-                  [true, 'Coupon quoted as a spread over the Frankencoin lead rate'],
+                  [i.advanceCap <= 80, 'Advance ≤ 80% of contract value, bonded or at sea; ≤ 40% on rail; 0% at the plant gate'],
+                  [m.traderEquityPct >= 0.1, 'Trader funds ≥ 10% of landed cost from its own cash'],
+                  [m.collateralCover >= 1.15, 'LC covers ≥ 1.15× everything the borrower owes the SPV'],
+                  [m.seniorCover >= 1.05, 'Senior coverage ≥ 105% after costs'],
+                  [!m.extended, 'LC pays before legal final maturity (day 90); one 30-day extension in enforcement'],
+                  [i.hedge || m.fxBreakeven <= -10, 'Dollar leg hedged, or the junior absorbs at least a 10% move'],
                 ].map(([okk, t]) => (
                   <li key={t as string} style={{ display: 'flex', gap: 10 }}><span style={{ color: okk ? 'var(--ok)' : 'var(--bad)' }}>{okk ? '✓' : '✕'}</span><span style={{ color: 'var(--ink-2)' }}>{t}</span></li>
                 ))}
@@ -227,7 +241,7 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
           </div>
         </div>
       </div>
-      <style>{`.sim-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.3fr);gap:18px;align-items:start}@media(max-width:900px){.sim-grid{grid-template-columns:1fr}}`}</style>
+      <style>{`.sim-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.3fr);gap:18px;align-items:start}@media(max-width:900px){.sim-grid{grid-template-columns:1fr}}.signer{background:var(--bg-2);color:var(--ink);border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;font:14px var(--font)}`}</style>
     </section>
   )
 }

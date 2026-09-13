@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { fmtM, readStats, type Stats } from '../lib/frankencoin'
 
 const base = [
-  ['SIGNED', 'SGS Tianjin · assay TJ-26-0912 · 74.48 t · NCV 17.2 MJ/kg'],
+  ['SIGNED', 'SGS Tianjin · assay TJ-26-0912 · 624.6 t · NCV 17.2 MJ/kg'],
   ['SIGNED', 'Tianjin bonded terminal · warehouse receipt TJ-BW-5521'],
   ['LIEN', 'commitment 0x22e3…8abf · registered · 90 days'],
   ['SIGNED', 'carrier · eBL TJBU-88112 · to order of the SPV'],
   ['SIGNED', 'KEB Hana · LC KEB-2026-3391 · USD 100,000 · sight'],
-  ['ADVANCE', '80% · Tianjin bonded zone · CHF 64,000 note'],
+  ['ADVANCE', '80% · Tianjin bonded zone · US$80,000 drawn · CHF 64,000 note'],
+  ['REPAID', 'LC KEB-2026-3391 paid day 33 · note redeemed day 40'],
   ['REJECTED', 'assay signed by trader key · not a registered inspector'],
   ['REJECTED', 'second lien on live commitment · already pledged'],
 ]
@@ -23,7 +24,7 @@ export default function Ticker() {
     <div className="ticker" aria-hidden="true">
       <div className="ticker-track">
         {row.map(([k, v], i) => (
-          <span key={i} className="ticker-item"><b className={k === 'REJECTED' ? 'bad' : k === 'ADVANCE' || k === 'LIEN' ? 'lime' : ''}>{k}</b><span>{v}</span></span>
+          <span key={i} className="ticker-item"><b className={k === 'REJECTED' ? 'bad' : k === 'ADVANCE' || k === 'LIEN' || k === 'REPAID' ? 'lime' : ''}>{k}</b><span>{v}</span></span>
         ))}
       </div>
       <style>{`

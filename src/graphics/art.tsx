@@ -108,7 +108,7 @@ export function ArtHero() {
         <path d="M300 400 l 240 -60" strokeOpacity="0.9" pathLength={1} />
         <path d="M190 360 l 110 40" strokeOpacity="0.6" pathLength={1} />
       </g>
-      <text x="300" y="440" className="lbl-mono" fill="#9a9a9a" fontSize="10.5">ONE CARGO · 74.48 t BIOFUEL · ULAANBAATAR → TIANJIN → BUSAN</text>
+      <text x="300" y="440" className="lbl-mono" fill="#9a9a9a" fontSize="10.5">ONE CARGO · 625 t WOOD PELLETS · ULAANBAATAR → TIANJIN → BUSAN</text>
       <text x="560" y="290" className="lbl-mono" fill="#9a9a9a" fontSize="10.5">FIVE SIGNED DOCUMENTS · ONE LIEN · ONE NOTE</text>
     </svg>
   )

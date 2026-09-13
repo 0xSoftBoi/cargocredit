@@ -93,7 +93,7 @@ export default function Protocol() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow amber">First corridor</div>
-            <h2 className="h2">Mongolia to Korea: rail to Tianjin, bonded, then by sea under a bill of lading.</h2></Reveal>
+            <h2 className="h2">Mongolia to Korea: rail to Tianjin, bonded, then by sea under a bill of lading. Repaid the day the LC pays.</h2></Reveal>
           <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 8 }}><CorridorMap /></div></Reveal>
           <div className="grid cols-3" style={{ marginTop: 28 }}>
             <Reveal delay={1}><div className="stat"><div className="num">0%</div><div className="lbl">at the plant gate in Mongolia. Judicial-only enforcement, 18–36 months: attestation only, never relied on</div></div></Reveal>
@@ -123,14 +123,14 @@ export default function Protocol() {
           <Reveal>
             <div className="eyebrow">Unit economics</div>
             <h2 className="h2">The edge is underwriting for the price of five signatures.</h2>
-            <p className="muted" style={{ marginTop: 16, maxWidth: '50ch' }}>Assumptions, not quotes, shown for a US$2m cargo at series scale. At US$100k the same structure runs at a loss and is meant to: the first issuance buys a published record, not a return.</p>
+            <p className="muted" style={{ marginTop: 16, maxWidth: '50ch' }}>Assumptions, not quotes, shown for a US$2m cargo at series scale and priced the way a trade-finance desk prices it: interest on what is drawn for the days it is out, one arrangement fee per cargo, costs for the borrower's account. At US$100k the same structure runs at a loss to the junior and is meant to: the first issuance buys a published record, not a return. <Link to="/docs/19-deal-structure" style={{ textDecoration: 'underline' }}>The structure, line by line</Link>.</p>
             <div className="card ink" style={{ marginTop: 24 }}>
               <h3>Protocol economics at scale</h3>
               <ul style={{ margin: '10px 0 0', paddingLeft: 18, color: 'var(--muted)', fontSize: 15, display: 'grid', gap: 6 }}>
-                <li>Attestors paid per signed document, in ZCHF, by the issuance</li>
-                <li>Protocol fee 0.5% of each note at issuance + 10% of junior residual</li>
-                <li>Senior coupon lead rate + 9–10% · junior 20% minimum, posted by the trader or a sponsor</li>
-                <li>No protocol token. Fees, coupons and repayments are all ZCHF</li>
+                <li>Attestors paid per signed document, in ZCHF, out of the transaction costs the borrower bears</li>
+                <li>Borrower pays 14% p.a. ACT/360 on drawn balances plus a 0.75% arrangement fee per cargo; all of it flows into the note's waterfall</li>
+                <li>Senior coupon lead rate + 9.5%, ACT/365 to redemption · junior 20% minimum, posted by the trader or a sponsor</li>
+                <li>Manager takes 15% of the junior residual and nothing from the senior. No protocol token. Fees, coupons and repayments are all ZCHF</li>
               </ul>
             </div>
           </Reveal>
@@ -176,7 +176,7 @@ export default function Protocol() {
           <Reveal>
             <div className="eyebrow">Sequence</div>
             <h2 className="h2">One cargo. Then a series. Then anyone.</h2>
-            <p className="muted" style={{ marginTop: 16, maxWidth: '48ch' }}>Counsel in three jurisdictions before a franc is lent. The first issuance is deliberately small: US$100,000 of biofuel, one trader, one corridor, every signature and every payment published. The protocol opens only on that record.</p>
+            <p className="muted" style={{ marginTop: 16, maxWidth: '48ch' }}>Counsel in three jurisdictions before a franc is lent. The first issuance is deliberately small: 625 t of wood pellets under a US$100,000 LC, one trader, one corridor, every signature and every payment published. The protocol opens only on that record.</p>
             <div className="card" style={{ marginTop: 24 }}>
               <h3>Kill criteria, said now</h3>
               <ul style={{ margin: '8px 0 0', paddingLeft: 18, color: 'var(--muted)', fontSize: 14.5, display: 'grid', gap: 6 }}>

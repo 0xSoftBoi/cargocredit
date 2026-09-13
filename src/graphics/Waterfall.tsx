@@ -1,17 +1,21 @@
 import './graphics.css'
+import { COSTS, SERIES_CARGO, unitEconomics } from '../lib/note'
+import { useLeadRate } from '../lib/useLeadRate'
 
-/** One cargo at series scale (US$2m): US$34.7k gross → US$29.7k net before losses. Assumptions, not quotes. */
-const steps = [
-  { l: 'Gross interest', v: 24.2, t: 'add', d: '$1.4m × 14% × 45/365' },
-  { l: 'Origination fee', v: 10.5, t: 'add', d: '0.75% of cargo value' },
-  { l: 'Attestation cost', v: -2.5, t: 'sub', d: 'SGS assay + attestor signing fees' },
-  { l: 'Legal, registry, filing', v: -1.5, t: 'sub', d: 'HK charge filing, docs, MonetaGo check' },
-  { l: 'Servicing + monitoring', v: -1.0, t: 'sub', d: '' },
-  { l: 'Net before losses', v: 29.7, t: 'total', d: '≈ 2.1% of loan per 45 days' },
-]
-
+/** One cargo at series scale: gross revenue to the note → net before losses, from the deal model. Assumptions, not quotes. */
 export default function Waterfall() {
-  const max = 36, W = 620, left = 210, barW = W - left - 90
+  const { leadRate } = useLeadRate()
+  const { series: s } = unitEconomics(leadRate)
+  const k = (v: number) => v / 1000
+  const steps = [
+    { l: 'Interest', v: k(s.m.interest), t: 'add', d: `${s.m.draws.map((d) => `$${k(d.amount).toFixed(0)}k × ${d.chargedDays} d`).join(' + ')} at ${SERIES_CARGO.rate}%` },
+    { l: 'Arrangement fee', v: k(s.m.fee), t: 'add', d: `${SERIES_CARGO.feePct}% of contract value, once` },
+    { l: 'Attestation cost', v: -k(COSTS.attestation), t: 'sub', d: 'SGS assay, terminal, carrier and bank signing fees' },
+    { l: 'Legal, registry, filing', v: -k(COSTS.legal), t: 'sub', d: 'HK charge filing, docs, MonetaGo check' },
+    { l: 'Servicing + monitoring', v: -k(COSTS.servicing), t: 'sub', d: '' },
+    { l: 'Net before losses', v: k(s.net), t: 'total', d: `≈ ${(s.net / s.m.loan * 100).toFixed(1)}% of the peak loan, ${s.m.loanDays} days out` },
+  ]
+  const max = Math.max(36, Math.ceil(k(s.m.interest + s.m.fee) / 5) * 5), W = 620, left = 210, barW = W - left - 90
   const x = (v: number) => left + (v / max) * barW
   let run = 0
   return (
@@ -32,7 +36,7 @@ export default function Waterfall() {
           </g>
         )
       })}
-      <text x="0" y="292" className="lbl-mono" fill="var(--faint)" fontSize="10">US$2.0m CARGO · 70% BLENDED ADVANCE · 45 DAYS · EDGE: COST PER CARGO UNDER US$5k</text>
+      <text x="0" y="292" className="lbl-mono" fill="var(--faint)" fontSize="10">US$2.0m CARGO · 80% ADVANCE · ACT/360 · LC PAYS DAY {s.m.lcDay} · EDGE: COSTS UNDER US$5k A CARGO</text>
     </svg>
   )
 }

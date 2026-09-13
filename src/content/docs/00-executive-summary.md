@@ -16,4 +16,4 @@
 
 **Moat.** Not the registry — MonetaGo has that and we interoperate with it. The moat is the attestation dataset: cargo-level physical evidence (seal, mass, location) bound to liens and loan outcomes, accumulating across corridors. Nobody has loss data tied to sensor evidence.
 
-**Unit economics (illustrative).** $2.0m cargo, 70% blended advance, 45 days, 14% + 0.75% fee → $34.7k gross, $5k cost, $29.7k net before losses (~2.1% of loan per turn). Edge condition: verification cost under $5k per cargo. See 10-unit-economics.md.
+**Unit economics (illustrative).** Structured as transactional trade finance: the facility funds one purchase, is drawn per attestation up to 80% of the LC contract value, charges 14% p.a. ACT/360 on drawn balances plus a 0.75% arrangement fee once, and is repaid the day the LC pays. A $2.0m cargo: $1.6m drawn for 31 days → $34.0k gross, $5k cost for the borrower's account, $29.0k net before losses (1.8% of the peak loan). Edge condition: verification cost under $5k per cargo. See 10-unit-economics.md and 19-deal-structure.md.

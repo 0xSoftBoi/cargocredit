@@ -1,6 +1,8 @@
 # Cargo Credit — MVP website
 
-A protocol for traders to issue Swiss-franc notes, subscribed in ZCHF, against a single identified cargo. The advance rate is a function of EIP-712 attestations signed by the parties that issued each document (inspector, terminal, carrier, bank), never by the trader. First cargo: US$100,000 of biofuel, Mongolia → Tianjin → Korea, Interasia (Hong Kong). Pure software. Hong Kong, Swiss and Singapore law.
+A protocol for traders to issue Swiss-franc notes, subscribed in ZCHF, against a single identified cargo. The advance rate is a function of EIP-712 attestations signed by the parties that issued each document (inspector, terminal, carrier, bank), never by the trader. First cargo: 625 t of wood pellets under a US$100,000 LC, Mongolia → Tianjin → Korea, Interasia (Hong Kong). Pure software. Hong Kong, Swiss and Singapore law.
+
+The deal maths in `src/lib/note.ts` is structured as transactional commodity trade finance: a self-liquidating facility drawn per attestation against a borrowing base, interest ACT/360 on drawn balances with a minimum interest period, one arrangement fee, a note with expected and legal final maturities, a USD/CHF forward priced off SOFR and SARON, and a waterfall. `npm run check:note` prints the base case and checks the accounting identities. The structure is written up in `src/content/docs/19-deal-structure.md`.
 
 ## What is here
 
@@ -8,7 +10,7 @@ A protocol for traders to issue Swiss-franc notes, subscribed in ZCHF, against a
 |---|---|
 | `/` | Landing page: the gap, why on-chain credit failed, thesis, the protocol pipeline, interactive five-attestation advance gauge, three-jurisdiction legal spine, corridor map, money flow, unit economics, competition, roadmap. |
 | `/desk` | Issuance desk. Register a cargo, have simulated attestors (SGS, terminal, carrier, bank) sign each document as EIP-712 typed data with viem, verify signatures and roles against a registry, watch the advance rate move, size the note, check the one-cargo-one-lien registry, export the issuance package. Three fraud checks: forged document, double pledge, self-attestation. |
-| `/frankencoin` | Live reads from Frankencoin on Ethereum mainnet (ZCHF supply, equity, minter reserve, FPS price, savings lead rate) over a public RPC; injected-wallet connect; money flow; cargo note calculator (size, spread over lead rate, FX move, credit loss → senior coverage and junior residual); why the franc; open questions. |
+| `/frankencoin` | Live reads from Frankencoin on Ethereum mainnet (ZCHF supply, equity, minter reserve, FPS price, savings lead rate) over a public RPC; injected-wallet connect; money flow; cargo note calculator (trade, borrowing base, borrower rate and fee, LC timing, hedge, shortfall → LTV, collateral coverage, all-in cost, trader margin, senior coverage, junior result, break-evens); why the franc; open questions. |
 | `/investors` | First issuance: Cargo Note 001 terms, tranche stack, eligibility, abridged risk register, path to series one and the open protocol. |
 | `/docs/:slug` | The research-phase document set rendered from markdown in `src/content/docs`, with a banner noting which sections predate the current plan. |
 
@@ -31,15 +33,15 @@ Static single-page app. `vercel.json` and `public/_redirects` route every path t
 
 1. Attestations are EIP-712 signatures over `keccak256(document)` with a domain of `CargoCredit / 1`. Any wallet can verify them.
 2. A signature counts only if the signer is registered for the document's role. The trader is never an attestor.
-3. Advance: assay and payment instrument are required; eBL or bonded warehouse receipt → 80%; consignment note only → 40%; otherwise 0.
+3. Advance: assay and payment instrument are required; eBL or bonded warehouse receipt → 80%; consignment note only → 40%; otherwise 0. Never more than the trader has paid out, never more than 90% of landed cost.
 4. One cargo, one lien: a salted commitment registry rejects a second live lien with "already pledged" and nothing else.
-5. Closed-end notes. There is no redemption path.
+5. Closed-end notes that redeem when the LC pays; legal final at day 90. There is no redemption path before that.
 
 ## Layout
 
 ```
 src/
-  lib/        issuance.ts (EIP-712 attestations, advance, note math) · lien.ts (blind lien book) · frankencoin.ts (viem reads, wallet) · docs.ts
+  lib/        issuance.ts (EIP-712 attestations, advance) · note.ts (deal model) · lien.ts (blind lien book) · frankencoin.ts (viem reads, wallet) · docs.ts
   graphics/   HeroChain · Pipeline · AttestationGauge · Jurisdictions · CorridorMap · Waterfall · TrancheStack · FrankencoinFlow · Roadmap
   pages/      Home · Desk · Frankencoin · Investors · Docs
   content/    docs/*.md

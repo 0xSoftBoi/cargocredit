@@ -22,11 +22,11 @@ export type Role = 'inspector' | 'terminal' | 'carrier' | 'bank' | 'registrar' |
 export interface DocSpec { key: string; title: string; role: Role; who: string; law: string; sample: string; gate: string }
 
 export const DOCS: DocSpec[] = [
-  { key: 'smgs', title: 'Rail consignment note (SMGS)', role: 'carrier', who: 'Ulaanbaatar Railway / CR forwarder', law: 'OSJD SMGS · proves carriage, not title', gate: 'route', sample: 'SMGS 00417 · 3 wagons 74021118-20 · biofuel pellets 74.5 t · Ulaanbaatar → Tianjin via Zamyn-Üüd · consignor Interasia (HK) · loaded 2026-09-14' },
-  { key: 'assay', title: 'Independent inspection and assay', role: 'inspector', who: 'SGS Tianjin', law: 'signed survey report on the lot', gate: 'quality', sample: 'SGS report TJ-26-0912 · 74.48 t net · NCV 17.2 MJ/kg · moisture 8.1% · ash 1.4% · sampled at Tianjin bonded warehouse 2026-09-19' },
-  { key: 'receipt', title: 'Bonded warehouse receipt', role: 'terminal', who: 'Tianjin Port bonded logistics', law: 'goods in a customs-controlled zone · to the SPV\'s order', gate: 'location', sample: 'Warehouse receipt TJ-BW-5521 · lot 74.48 t biofuel pellets · Tianjin comprehensive bonded zone, shed 7 · held to the order of Zero 1 Labs Cargo Credit Pte. Ltd. · 2026-09-18' },
-  { key: 'ebl', title: 'Electronic bill of lading', role: 'carrier', who: 'Ocean carrier via MLETR platform', law: 'UK ETDA 2023 / SG ETA 2021 · document of title', gate: 'title', sample: 'eBL TJBU-88112 · MV Sinokor Busan · Tianjin → Busan · 74.48 t biofuel pellets · to order of Zero 1 Labs Cargo Credit Pte. Ltd. · 2026-09-24' },
-  { key: 'lc', title: 'Offtaker letter of credit', role: 'bank', who: 'Korean buyer\'s bank', law: 'UCP 600 · beneficiary: the SPV', gate: 'payment', sample: 'LC KEB-2026-3391 · issuing bank KEB Hana · applicant Daesung Bio · beneficiary Zero 1 Labs Cargo Credit Pte. Ltd. · USD 100,000 · sight · 2026-09-10' },
+  { key: 'smgs', title: 'Rail consignment note (SMGS)', role: 'carrier', who: 'Ulaanbaatar Railway / CR forwarder', law: 'OSJD SMGS · proves carriage, not title', gate: 'route', sample: 'SMGS 00417 · 10 covered wagons 74021118-27 · wood pellets 625.0 t · Ulaanbaatar → Tianjin via Zamyn-Üüd · consignor Interasia (HK) · loaded 2026-09-14' },
+  { key: 'assay', title: 'Independent inspection and assay', role: 'inspector', who: 'SGS Tianjin', law: 'signed survey report on the lot', gate: 'quality', sample: 'SGS report TJ-26-0912 · 624.6 t net · NCV 17.2 MJ/kg · moisture 8.1% · ash 1.4% · sampled at Tianjin bonded warehouse 2026-09-19' },
+  { key: 'receipt', title: 'Bonded warehouse receipt', role: 'terminal', who: 'Tianjin Port bonded logistics', law: 'goods in a customs-controlled zone · to the SPV\'s order', gate: 'location', sample: 'Warehouse receipt TJ-BW-5521 · lot 624.6 t wood pellets · Tianjin comprehensive bonded zone, shed 7 · held to the order of Zero 1 Labs Cargo Credit Pte. Ltd. · 2026-09-18' },
+  { key: 'ebl', title: 'Electronic bill of lading', role: 'carrier', who: 'Ocean carrier via MLETR platform', law: 'UK ETDA 2023 / SG ETA 2021 · document of title', gate: 'title', sample: 'eBL TJBU-88112 · MV Sinokor Busan · Tianjin → Busan · 25 × 40′ · 624.6 t wood pellets · to order of Zero 1 Labs Cargo Credit Pte. Ltd. · 2026-09-24' },
+  { key: 'lc', title: 'Offtaker letter of credit', role: 'bank', who: 'Korean buyer\'s bank', law: 'UCP 600 · beneficiary: the SPV', gate: 'payment', sample: 'LC KEB-2026-3391 · issuing bank KEB Hana · applicant Daesung Bio · beneficiary Zero 1 Labs Cargo Credit Pte. Ltd. · USD 100,000 · 625 t wood pellets at USD 160/t CFR Busan · sight · 2026-09-10' },
 ]
 
 export interface Attestor { role: Role; label: string; account: PrivateKeyAccount; provenance: 'SIMULATED' }
@@ -68,17 +68,6 @@ export function advance(valid: Record<string, boolean>): { pct: number; why: str
   if (have('receipt')) return { pct: 80, why: 'In the Tianjin bonded zone under a warehouse receipt, assayed, LC in place: advance up to 80%.' }
   if (have('smgs')) return { pct: 40, why: 'On rail under a consignment note only: carriage proven, not title. Advance capped at 40%.' }
   return { pct: 0, why: 'Cargo not yet located by an independent party.' }
-}
-
-export interface Terms { cargoUsd: number; advancePct: number; usdchf: number; juniorPct: number; spread: number; leadRate: number; days: number }
-export function noteMath(t: Terms) {
-  const loanUsd = t.cargoUsd * (t.advancePct / 100)
-  const totalChf = loanUsd * t.usdchf
-  const juniorChf = totalChf * (t.juniorPct / 100)
-  const seniorChf = totalChf - juniorChf
-  const coupon = t.leadRate + t.spread
-  const seniorDue = seniorChf * (1 + (coupon / 100) * (t.days / 365))
-  return { loanUsd, totalChf, juniorChf, seniorChf, coupon, seniorDue }
 }
 
 export const short = (h: string, n = 10) => `${h.slice(0, n)}…${h.slice(-4)}`

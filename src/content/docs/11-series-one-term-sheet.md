@@ -5,9 +5,10 @@ Lender of record: Zero 1 Labs Cargo Credit Pte. Ltd. (Singapore SPV). Loans to b
 
 Instrument: Senior Secured Notes, Series 1 (CIP-56 on Canton; ERC-3643 wrapper optional later).
 Size: US$2.0–3.0m senior. Junior (first-loss) US$0.5–0.75m subscribed by founder entity; minimum 20% of total.
-Tenor: 90 days from closing. Extension: one 30-day extension by issuer if a cargo is in enforcement; disclosed on-chain.
-Coupon: 10–11% p.a., paid at maturity from collections. No interim redemptions. No secondary liquidity promised.
-Use of proceeds: cargo-backed loans meeting the Eligibility Criteria only.
+Tenor: expected maturity on collection of the last cargo's LC plus seven days; legal final maturity 90 days from closing. Extension: one 30-day extension by issuer if a cargo is in enforcement; disclosed on-chain.
+Coupon: Frankencoin lead rate + 9.5% p.a. (10–11% indicatively), ACT/365, accruing from closing to the redemption date and paid at redemption from collections. No interim redemptions. No secondary liquidity promised.
+Use of proceeds: self-liquidating cargo loans meeting the Eligibility Criteria only. Each loan: USD, drawn per attestation up to the stage advance rate and never beyond the borrower's documented disbursements; interest at the borrower rate ACT/360 on drawn balances with a 30-day minimum interest period per drawing; arrangement fee 0.75% of contract value once; transaction costs for the borrower's account, deducted from the advance; repaid by the offtaker's LC paid to the SPV.
+Currency: the SPV sells each loan's expected USD repayment forward for CHF at drawdown; forward cost disclosed per cargo.
 
 Eligibility Criteria (per cargo):
 1. Registered pledge in a Tier-1 jurisdiction (KZ, UZ, SG, English-law BL) — Tier-2 (MN) attestation-only, 0% advance.
@@ -15,12 +16,12 @@ Eligibility Criteria (per cargo):
 3. Independent assay (SGS/Intertek) within 14 days.
 4. Device attestation: sealed, in-geofence, mass within tolerance; no open BREACH/SUBSTITUTION; GAP caps advance at 40%.
 5. Offtaker LC or bank guarantee payable to the SPV; MonetaGo duplicate-financing check clear.
-Advance: ≤ 80% of assay-adjusted value in-zone; ≤ 60% in transit with satellite link; 0% otherwise.
+Advance: ≤ 80% of the lower of LC contract value and assay-adjusted value in a bonded zone or at sea under a title document to the SPV's order; ≤ 40% in transit under a non-title transport document; 0% otherwise. Never more than 90% of landed cost: the borrower funds at least 10% of each cargo. LC must cover ≥ 1.15× everything owed to the SPV on the cargo.
 Concentration: no single cargo > 40% of series; single borrower permitted in Series 1 (disclosed).
 
-Waterfall at maturity: (1) costs and fees, (2) senior principal, (3) senior coupon, (4) junior principal, (5) residual: 85% junior / 15% manager.
+Waterfall at redemption: (1) expenses, (2) senior coupon, (3) senior principal, (4) junior principal, (5) residual: 85% junior / 15% manager.
 Reporting: per-attestation digest and event relayed to noteholders (NoteReport); monthly written report; full loss/delay dataset published at series close.
 Investor eligibility: US accredited (Reg D 506(c), on-chain attestation permitted under SEC CDI 260.40) or non-US (Reg S). KYC/AML on every holder; transfer restricted to verified holders.
 Sanctions: no cargo of Russian, Iranian or DPRK origin or transit; origin attestation reviewed by sanctions counsel; OFAC/EU/UK screening on all counterparties.
 Governing law: Singapore (notes), with issuer-domicile law for the vehicle. Disputes: SIAC.
-Key risks (summary): enforcement delay, border dwell, offtaker non-payment, sanctions, device tampering, FX (CNY/USD), single-borrower concentration.
+Key risks (summary): enforcement delay, border dwell and late LC payment, offtaker non-payment, sanctions, attestor collusion, FX (USD/CHF, hedged per cargo), single-borrower concentration, capital utilisation between cargoes.

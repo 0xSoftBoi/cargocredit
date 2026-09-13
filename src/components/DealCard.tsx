@@ -1,12 +1,17 @@
 import { Link } from 'react-router-dom'
+import { CN001, CN001_TRADE, deal } from '../lib/note'
+import { useLeadRate } from '../lib/useLeadRate'
 
 /**
  * Deal card in the register deal platforms use (Percent: asset class, coupon, term, amount, status; Centrifuge: senior APY,
  * junior APY, NAV). Every value is indicative and pre-launch; the funded bar reads from zero on purpose.
  */
 export default function DealCard({ link = true }: { link?: boolean }) {
-  const senior = 51200, funded = 0
-  const pct = Math.round((funded / senior) * 100)
+  const { leadRate } = useLeadRate()
+  const m = deal(CN001, leadRate)
+  const funded = 0
+  const pct = Math.round((funded / m.senior) * 100)
+  const chf = (v: number) => `CHF ${Math.round(v).toLocaleString('en-CH')}`
   return (
     <div className="deal">
       <div className="deal-top">
@@ -16,22 +21,22 @@ export default function DealCard({ link = true }: { link?: boolean }) {
       <div className="deal-title">Cargo Note 001</div>
       <div className="deal-sub">Trade finance · cargo-backed · senior secured · CHF</div>
       <div className="deal-hero">
-        <div><div className="deal-big">Lead + 9.50%</div><div className="deal-cap">Target coupon, senior, p.a.</div></div>
-        <div><div className="deal-big">90 d</div><div className="deal-cap">Term</div></div>
-        <div><div className="deal-big">CHF 64k</div><div className="deal-cap">Note size</div></div>
+        <div><div className="deal-big">Lead + {CN001.spread.toFixed(2)}%</div><div className="deal-cap">Target coupon, senior, p.a.</div></div>
+        <div><div className="deal-big">{m.redeemDay} / {m.legalFinal} d</div><div className="deal-cap">Expected / legal final</div></div>
+        <div><div className="deal-big">CHF {Math.round(m.total / 1000)}k</div><div className="deal-cap">Note size</div></div>
       </div>
       <dl className="deal-grid">
-        <div><dt>Senior tranche</dt><dd>CHF 51,200 in ZCHF</dd></div>
-        <div><dt>Junior (first loss)</dt><dd>CHF 12,800 · 20% · founder</dd></div>
+        <div><dt>Senior tranche</dt><dd>{chf(m.senior)} in ZCHF</dd></div>
+        <div><dt>Junior (first loss)</dt><dd>{chf(m.junior)} · {CN001.juniorPct}% · founder</dd></div>
         <div><dt>Borrower</dt><dd>Interasia · Hong Kong</dd></div>
-        <div><dt>Collateral</dt><dd>74.48 t biofuel · US$100,000</dd></div>
-        <div><dt>Repayment</dt><dd>Korean offtaker LC → SPV</dd></div>
+        <div><dt>Collateral</dt><dd>{CN001_TRADE.tonnes} t wood pellets · LC US${CN001.cargoUsd.toLocaleString('en-CH')}</dd></div>
+        <div><dt>Advance / LTV</dt><dd>US${m.loan.toLocaleString('en-CH')} · {Math.round(m.ltv * 100)}% · {m.collateralCover.toFixed(2)}× covered</dd></div>
+        <div><dt>Repayment</dt><dd>Korean offtaker LC → SPV, day {m.lcDay}</dd></div>
         <div><dt>Minimum</dt><dd>CHF 5,000 in ZCHF · indicative</dd></div>
-        <div><dt>Distributions</dt><dd>At maturity, in ZCHF</dd></div>
-        <div><dt>Closing</dt><dd>On the fifth attestation</dd></div>
+        <div><dt>Distributions</dt><dd>At redemption, in ZCHF · USD leg hedged</dd></div>
       </dl>
       <div className="deal-fund">
-        <div className="deal-fund-row"><span>Funded</span><span className="mono">CHF {funded.toLocaleString('en-CH')} of {senior.toLocaleString('en-CH')} · {pct}%</span></div>
+        <div className="deal-fund-row"><span>Funded</span><span className="mono">CHF {funded.toLocaleString('en-CH')} of {Math.round(m.senior).toLocaleString('en-CH')} · {pct}%</span></div>
         <div className="deal-bar"><span style={{ width: `${Math.max(pct, 0)}%` }} /></div>
       </div>
       <div className="deal-foot">

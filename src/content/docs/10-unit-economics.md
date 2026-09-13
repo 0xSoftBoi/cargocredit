@@ -1,33 +1,49 @@
 # Unit economics (assumptions, not quotes)
 
-## One cargo, series one (illustrative)
+All figures come from the deal model in `src/lib/note.ts` (run `npm run check:note` to reproduce them) and follow the structure in [19-deal-structure](/docs/19-deal-structure): interest on drawn balances for the days they are out, ACT/360, a 30-day minimum interest period per drawing, one arrangement fee per cargo, costs for the borrower's account from series one, and a note that redeems when the LC pays.
+
+## One cargo, series scale
+
 | item | value | note |
 |---|---|---|
-| Cargo value | US$2.0m | e.g. ~25,000 t coking coal at border, or ~5,000 t Cu concentrate |
-| Advance rate | 70% (blended; 80% max in-zone) | five attestations present |
-| Loan | US$1.4m | |
-| Tenor | 45 days | border dwell + payment |
-| Borrower rate | 14% p.a. | vs bank lines they cannot get; vs 100% prepayment |
-| Gross interest | US$24.2k | 1.4m × 14% × 45/365 |
-| Origination fee | 0.75% | US$10.5k |
-| Gross revenue per cargo | US$34.7k | |
-| Attestation cost | US$2.5k | SGS assay + device ops + operator fee |
-| Legal / registry / filing | US$1.5k | KZ pledge filing, docs, MonetaGo check |
-| Servicing + monitoring | US$1.0k | |
-| Cost per cargo | US$5.0k | target < US$5k (the edge condition) |
-| Net before losses | US$29.7k | ~2.1% of loan per 45 days |
+| LC contract value | US$2.0m | ~12,500 t of pellets at US$160/t, or any cargo the same size |
+| Landed cost | US$1.806m | 90.3% of sale, same cost structure as CN-001 |
+| Facility limit | US$1.6m | 80% of contract value, in the bonded zone or at sea |
+| Drawings | US$800k day 2 · US$800k day 11 | consignment note, then receipt and assay |
+| LC pays | day 33 | five banking days after presentation on day 26 |
+| Interest 14% p.a. ACT/360 | US$18,978 | 800k × 31 d + 800k × 30 d (minimum) |
+| Arrangement fee 0.75% | US$15,000 | once |
+| Gross revenue to the note | US$33,978 | |
+| Attestation cost | US$2,500 | SGS assay, terminal, carrier and bank signing fees |
+| Legal / registry / filing | US$1,500 | HK charge filing, docs, MonetaGo check |
+| Servicing + monitoring | US$1,000 | |
+| Cost per cargo | US$5,000 | for the borrower's account; the edge condition |
+| Net before losses | US$28,978 | 1.8% of the peak loan, 31 days out |
+| All-in to the borrower | 28% p.a. equivalent | interest + fee + costs on US$1.6m for 31 days |
+| Note | CHF 1.28m | senior CHF 1.024m + junior CHF 256k |
+| Senior due, day 40 | CHF 1,035,783 | 10.5% × 40/365 |
+| Senior coverage | 126% | |
+| Junior | +3.4% in 40 days | about 31% p.a., before carry |
 
-## Series one (3–4 cargoes, 90-day series, ~2 turns)
-- Deployed ~US$2.5m senior + US$0.7m junior; ~7 cargo-loans across the series.
-- Gross revenue ≈ US$240k; costs ≈ US$35k; expected loss provision 1.0% of principal ≈ US$32k.
-- Senior coupon 10–11% p.a. (≈ US$65k for 90 days on US$2.5m). Junior absorbs first loss and earns residual.
-- Management fee 1% p.a. + 15% of residual to Zero 1 Labs entity.
+## The first cargo (CN-001)
+
+Same structure at US$100,000: interest US$949, fee US$750, gross US$1,699. The issuer bears the US$5,000 of costs, so the note nets −US$3,301 and the junior (the founder) gets back CHF 9,310 of CHF 12,800. The first cargo buys a published repayment record, not a return, and the page says so.
+
+## Series one (4 cargoes, 90-day series, 2 at a time)
+
+- Notes CHF 2.56m: senior CHF 2.048m, junior CHF 0.512m (20%). Funds two US$1.6m facilities at a time; four US$2m cargoes over two turns.
+- Revenue to the notes US$135,900; servicing US$4,000; expected-loss provision 2% p.a. on average outstanding ≈ US$9,400.
+- Senior coupon 10.5% p.a. × 90/365 on CHF 2.048m ≈ CHF 53,000.
+- To the junior before carry ≈ CHF 45,000; manager carry 15% ≈ CHF 6,700; junior net ≈ CHF 38,200 = 7.5% for 90 days, about 30% p.a.
+- Capital utilisation 59%: each loan is out 31 days of a 45-day cycle while the notes pay for 90. A revolving series is the series-two design question.
 
 ## Sensitivities that matter
-- Cost per cargo above US$5k → edge vs banks disappears. Attestation cost must fall with device reuse.
-- Enforcement delay: a Mongolian-perfected lien at 18–36 months makes advance rate 0 on that leg, by design.
-- Dwell time: every extra week at the border is more interest and more seal-integrity exposure.
-- Loss severity with device evidence should be far below industry: substitution and breach freeze drawdown before loss, not after.
+
+- Cost per cargo above US$5k → the borrower's all-in rises past 30% p.a. and the edge over a bank line disappears. Attestation cost must fall with reuse of the same four attestors.
+- Days to LC payment: every week of delay is a week of interest to the borrower and a week of coupon to the note; past day 90 the extension clause is live.
+- Utilisation: the senior earns for 90 days whether or not a cargo is out. Two cargoes at a time is the minimum that makes the junior work.
+- Loss severity: with the LC paying the SPV and the eBL to its order, loss is a quality claim or a short delivery, not a disappearing cargo. The junior absorbs up to 30% of the LC going unpaid on CN-001 before the senior loses a franc.
 
 ## What we still don't know
-Real border-dwell distributions, actual SGS pricing per lot in Alashankou/Ganqimaodu, and what advance rate the Chinese buyer's bank offers today. These come from a design-partner trader.
+
+Real border-dwell distributions at Zamyn-Üüd, the actual SGS lot fee at Tianjin, Interasia's purchase and payment terms with the producer, and how many days KEB Hana took to pay its last three LCs. These come from the design-partner trader; section 9 of the deal-structure note lists them in the order they change the answer.

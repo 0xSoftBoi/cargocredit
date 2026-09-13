@@ -6,9 +6,9 @@ import { corridor } from '../../lib/note'
 export default function CorridorTimeline() {
   const advAt = (d: number) => { let a = 0; for (const s of corridor.steps) if (s.day <= d) a = s.advance; return a }
   return (
-    <Figure title="Ninety days, one cargo" subtitle="Illustrative schedule for the first cargo. The gold line is the advance outstanding to Interasia as a share of assay-adjusted value; it moves only when a registered attestor signs."
-      table={{ columns: ['Day', 'Leg', 'Event', 'Signed by', 'Advance'], rows: corridor.events.map((e) => [e.day, corridor.legs.find((l) => e.day >= l.from && e.day <= l.to)?.name ?? '', e.label, e.who, `${advAt(e.day)}%`]), numeric: [0, 4] }}
-      note="Dwell times are assumptions until the design-partner trader confirms them. The 45 days between LC payment and maturity is a buffer; a note may be called early once collections are in ZCHF.">
+    <Figure title="Forty days expected, ninety days legal final" subtitle="Illustrative schedule for the first cargo. The gold line is the facility outstanding to Interasia as a share of the LC contract value; it moves only when a registered attestor signs, and falls to zero the day the LC pays."
+      table={{ columns: ['Day', 'Leg', 'Event', 'Signed by', 'Drawn'], rows: corridor.events.map((e) => [e.day, corridor.legs.find((l) => e.day >= l.from && e.day <= l.to)?.name ?? '', e.label, e.who, `${advAt(e.day)}%`]), numeric: [0, 4] }}
+      note="Dwell times are assumptions until the design-partner trader confirms them. A sight LC pays within five banking days of a compliant presentation; the note redeems a week after that. Days 40 to 90 are the extension window: the coupon keeps accruing, but no cash is idle on purpose.">
       <Timeline legs={corridor.legs} steps={corridor.steps} events={corridor.events} end={corridor.end} />
     </Figure>
   )
