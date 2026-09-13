@@ -15,9 +15,10 @@ export function useWidth<T extends HTMLElement>(fallback = 640) {
   return [ref, w] as const
 }
 
-/** Clean tick values: 4–6 round steps covering [lo, hi]. */
+/** Clean tick values: 4–6 round steps covering [lo, hi]. Always finite: a degenerate or non-finite domain yields one tick. */
 export function ticks(lo: number, hi: number, n = 5): number[] {
-  if (!isFinite(lo) || !isFinite(hi) || hi === lo) return [lo]
+  if (!isFinite(lo) || !isFinite(hi)) return [isFinite(lo) ? lo : isFinite(hi) ? hi : 0]
+  if (hi === lo) return [lo]
   const span = hi - lo, raw = span / n, mag = 10 ** Math.floor(Math.log10(raw)), norm = raw / mag
   const step = (norm >= 5 ? 10 : norm >= 2 ? 5 : norm >= 1 ? 2 : 1) * mag
   const out: number[] = []

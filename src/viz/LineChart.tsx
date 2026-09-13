@@ -22,6 +22,7 @@ export default function LineChart({ x, series, height = 240, xFmt, yFmt, yDomain
   const { lo, hi: hiY, yT } = useMemo(() => {
     const all = series.flatMap((s) => s.values.filter((v): v is number => v != null))
     if (baseline) all.push(baseline.y)
+    if (!all.length) all.push(0, 1) // every value unavailable: draw an empty, finite frame rather than NaN coordinates
     let lo = yDomain ? yDomain[0] : Math.min(...all), hi = yDomain ? yDomain[1] : Math.max(...all)
     if (!yDomain) { const pad = (hi - lo || Math.abs(hi) || 1) * 0.08; lo -= pad; hi += pad; if (Math.min(...all) >= 0 && lo < 0) lo = 0 }
     const yT = ticks(lo, hi, 4)
