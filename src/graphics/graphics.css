@@ -31,7 +31,7 @@
 /* matrix */
 .mx-cell { transition: opacity 0.25s ease, fill 0.25s ease; }
 .mx-col { cursor: pointer; }
-.mx-col:hover rect, .mx-col.active rect { fill: rgba(255,255,255,0.06); }
+.mx-col:hover rect, .mx-col.active rect { fill: var(--panel-2); }
 
 /* map */
 @keyframes mapPulse { 0% { r: 6; opacity: 0.9; } 100% { r: 22; opacity: 0; } }

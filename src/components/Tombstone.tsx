@@ -29,7 +29,7 @@ export default function Tombstone({ compact = false }: { compact?: boolean }) {
         {!compact && <Link to="/investors" className="tomb-link">Terms →</Link>}
       </div>
       <style>{`
-        .tomb{background:linear-gradient(160deg,#1c1b18,#141414);border:1px solid rgba(227,199,124,.35);border-radius:var(--radius);padding:26px 28px;box-shadow:0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04)}
+        .tomb{background:linear-gradient(160deg,var(--bg-3),var(--bg-2));border:1px solid var(--accent-line);border-radius:var(--radius);padding:26px 28px;box-shadow:var(--shadow)}
         .tomb.compact{padding:20px 22px}
         .tomb-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         .tomb-k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}

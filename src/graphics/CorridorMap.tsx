@@ -29,7 +29,7 @@ export default function CorridorMap() {
   return (
     <svg className="gfx" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Schematic map: biofuel moves by rail from Mongolia through the Zamyn-Üüd border to Tianjin's bonded port, then by sea to Korea.">
       <defs>
-        <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="rgba(255,255,255,0.08)" /></pattern>
+        <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--line-2)" /></pattern>
       </defs>
       <rect width={W} height={H} fill="url(#dots)" />
       {/* sea wash */}
@@ -69,7 +69,7 @@ export default function CorridorMap() {
       })}
       {/* legend */}
       <g transform={`translate(20 ${H - 90})`}>
-        <rect width="330" height="74" rx="10" fill="rgba(11,16,22,0.85)" stroke="var(--line)" />
+        <rect width="330" height="74" rx="10" fill="var(--bg-2)" fillOpacity="0.9" stroke="var(--line)" />
         <circle cx="16" cy="18" r="5" fill="var(--ok)" /><text x="28" y="22" className="lbl" fontSize="12">plant gate · attestation only, 0%</text>
         <circle cx="16" cy="38" r="5" fill="var(--amber)" /><text x="28" y="42" className="lbl" fontSize="12">border and bonded port · the financing window</text>
         <circle cx="16" cy="58" r="5" fill="var(--chf)" /><text x="28" y="62" className="lbl" fontSize="12">Korean buyer · LC payable to the SPV</text>

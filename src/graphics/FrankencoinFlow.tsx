@@ -5,8 +5,8 @@ import { DEAL, P } from '../deals'
 export default function FrankencoinFlow() {
   const plate = (x: number, y: number, w: number, h: number, title: string, sub: string[], tag: string, hot?: boolean) => (
     <g>
-      <path d={`M${x} ${y} l ${w} 0 l 0 ${h} l -${w} 0 z`} fill="none" stroke={hot ? 'var(--lime)' : '#fff'} strokeOpacity={hot ? 0.9 : 0.35} strokeWidth="1" />
-      <path d={`M${x + 8} ${y - 8} l ${w} 0 l 0 ${h}`} fill="none" stroke="#fff" strokeOpacity="0.12" strokeWidth="1" />
+      <path d={`M${x} ${y} l ${w} 0 l 0 ${h} l -${w} 0 z`} fill="none" stroke={hot ? 'var(--lime)' : 'var(--art-stroke)'} strokeOpacity={hot ? 0.9 : 0.35} strokeWidth="1" />
+      <path d={`M${x + 8} ${y - 8} l ${w} 0 l 0 ${h}`} fill="none" stroke="var(--art-stroke)" strokeOpacity="0.12" strokeWidth="1" />
       <text x={x + 18} y={y + 28} className="lbl-strong" fontSize="14">{title}</text>
       {sub.map((s, i) => <text key={s} x={x + 18} y={y + 50 + i * 17} className="lbl" fontSize="12">{s}</text>)}
       <text x={x + 18} y={y + h - 12} className="lbl-mono" fill={hot ? 'var(--lime)' : 'var(--faint)'} fontSize="10">{tag}</text>
@@ -14,7 +14,7 @@ export default function FrankencoinFlow() {
   )
   const arc = (d: string, label: string, lx: number, ly: number, col: string, delay = 0) => (
     <g>
-      <path d={d} fill="none" stroke="#fff" strokeOpacity="0.25" strokeWidth="1" />
+      <path d={d} fill="none" stroke="var(--art-stroke)" strokeOpacity="0.25" strokeWidth="1" />
       <circle r="3" fill={col}><animateMotion dur="2.8s" begin={`${delay}s`} repeatCount="indefinite" path={d} /></circle>
       <text x={lx} y={ly} className="lbl-mono" fill={col} fontSize="10" textAnchor="middle">{label}</text>
     </g>
@@ -30,7 +30,7 @@ export default function FrankencoinFlow() {
       {arc('M590 190 C 650 190, 660 104, 720 104', 'USD loan · ≤ 80%', 655, 132, 'var(--lime)', 0.8)}
       {arc('M720 344 C 660 344, 650 258, 590 258', 'LC pays the SPV', 655, 324, 'var(--amber)', 1.6)}
       {arc('M370 258 C 310 258, 300 344, 240 344', 'ZCHF back + coupon', 305, 324, 'var(--chf)', 2.2)}
-      <path d="M830 160 L 830 288" fill="none" stroke="#fff" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="3 6" />
+      <path d="M830 160 L 830 288" fill="none" stroke="var(--art-stroke)" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="3 6" />
       <text x="842" y="228" className="lbl-mono" fill="var(--faint)" fontSize="10">SALE CONTRACT</text>
       <text x="20" y="428" className="lbl-mono" fill="var(--faint)" fontSize="10">FIVE ATTESTATIONS, EACH SIGNED BY ITS ISSUER · HASHES AND SIGNATURES PUBLISHED TO NOTEHOLDERS</text>
     </svg>

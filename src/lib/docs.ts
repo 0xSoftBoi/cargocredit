@@ -8,6 +8,7 @@ const groups: Record<string, string> = {
   '02': 'Legal', '14': 'Legal', '03': 'Legal',
   '06': 'Capital', '10': 'Capital', '11': 'Capital', '12': 'Capital', '18': 'Capital', '19': 'Capital', '20': 'Capital', '21': 'Capital',
   '08': 'Operating', '13': 'Operating', '15': 'Operating',
+  '22': 'Design',
 }
 
 export const DOCS: Doc[] = Object.entries(raw)
@@ -18,4 +19,4 @@ export const DOCS: Doc[] = Object.entries(raw)
   })
   .sort((a, b) => a.slug.localeCompare(b.slug))
 
-export const GROUP_ORDER = ['Start here', 'Technical', 'Legal', 'Capital', 'Operating', 'Other']
+export const GROUP_ORDER = ['Start here', 'Technical', 'Legal', 'Capital', 'Operating', 'Design', 'Other']

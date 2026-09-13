@@ -3,17 +3,21 @@ import Reveal from '../components/Reveal'
 import Ticker from '../components/Ticker'
 import AttestationGauge from '../graphics/AttestationGauge'
 import Jurisdictions from '../graphics/Jurisdictions'
-import { ArtFlow, ArtGrid, ArtHero, ArtPlanes } from '../graphics/art'
+import { ArtFlow, ArtGrid, ArtPlanes } from '../graphics/art'
+import CargoJourney from '../graphics/journey/CargoJourney'
+import JourneyDivider from '../graphics/journey/JourneyDivider'
+import { useTheme } from '../theme/ThemeContext'
 import Tombstone from '../components/Tombstone'
 import TrackRecord from '../components/TrackRecord'
 import Disclaimer from '../components/Disclaimer'
 import { DEAL, P } from '../deals'
 
 export default function Home() {
+  const { scene } = useTheme()
   return (
     <main>
       {/* HERO */}
-      <section className="section hero" style={{ paddingTop: 'clamp(64px, 9vw, 120px)', paddingBottom: 'clamp(40px, 6vw, 80px)', overflow: 'hidden' }}>
+      <section className="section hero" style={{ paddingTop: 'clamp(40px, 6vw, 72px)', paddingBottom: 0, overflow: 'hidden' }}>
         <div className="bg-grid" />
         <div className="wrap" style={{ position: 'relative', zIndex: 1 }}>
           <div className="split hero-split">
@@ -23,26 +27,26 @@ export default function Home() {
               <p className="lede" style={{ marginTop: 24 }}>
                 Senior secured notes against a single identified cargo, issued in Swiss francs and subscribed in ZCHF, underwritten by what independent parties have signed rather than by the borrower's name. Institutional structure, published record, no redemption window.
               </p>
-              <div className="btn-row" style={{ marginTop: 32 }}>
+              <div className="btn-row" style={{ marginTop: 28 }}>
                 <Link to="/desk" className="btn primary">Issue a cargo note</Link>
                 <Link to={DEAL.contactHref} className="btn">{DEAL.contactLabel}</Link>
               </div>
-              <div style={{ marginTop: 40 }}>
-                <div className="mono" style={{ fontSize: 12, letterSpacing: '.14em', color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 10 }}>I want to</div>
-                <div className="btn-row">
-                  <Link to="/desk" className="btn sm">Issue</Link>
-                  <Link to="/desk#attest" className="btn sm">Attest</Link>
-                  <Link to="/investors" className="btn sm">Investor access</Link>
-                  <Link to="/protocol" className="btn sm">Understand the protocol</Link>
-                </div>
-              </div>
             </div>
-            <Reveal delay={1}>
-              <div className="hero-art">
-                <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)', background: 'var(--bg-2)' }}><ArtHero /></div>
-                <div className="hero-tomb"><Tombstone compact /></div>
-              </div>
-            </Reveal>
+            <Reveal delay={1}><div className="hero-tomb"><Tombstone compact /></div></Reveal>
+          </div>
+        </div>
+        {/* the journey: full-bleed, the container goes from the renderer's gate to Busan while the stamps land */}
+        <div className="hero-journey" style={{ marginTop: 'clamp(22px, 3vw, 40px)' }}>
+          <CargoJourney style={scene} drive="loop" />
+          <div className="wrap hero-journey-cap">
+            <span className="hero-want">
+              <span className="mono">I want to</span>
+              <Link to="/desk" className="btn sm">Issue</Link>
+              <Link to="/desk#attest" className="btn sm">Attest</Link>
+              <Link to="/investors" className="btn sm">Investor access</Link>
+              <Link to="/protocol" className="btn sm">Understand the protocol</Link>
+            </span>
+            <Link to="/design" className="mono hero-change">Change the drawing →</Link>
           </div>
         </div>
       </section>
@@ -141,8 +145,10 @@ export default function Home() {
         </div>
       </section>
 
+      <JourneyDivider mode="both" />
+
       {/* TRACK RECORD */}
-      <section className="section tight">
+      <section className="section tight" style={{ borderTop: 0 }}>
         <div className="wrap"><Reveal><TrackRecord /></Reveal></div>
       </section>
 
@@ -235,10 +241,15 @@ export default function Home() {
           .offer dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
           .offer dd{margin:3px 0 0;font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
           @media(max-width:900px){.offers{grid-template-columns:1fr}}
-          .hero-split{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
-          .hero-art{position:relative;padding-bottom:300px}
-          .hero-tomb{position:absolute;right:-12px;bottom:0;width:min(420px,80%)}
-          @media(max-width:960px){.hero-art{padding-bottom:0}.hero-tomb{position:static;width:auto;margin-top:16px}}
+          .hero-split{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:end}
+          .hero-tomb{justify-self:end;width:min(440px,100%)}
+          .hero-journey{position:relative;border-top:1px solid var(--line);background:var(--art-bg)}
+          .hero-journey .jy{height:clamp(210px,23vw,350px)}
+          .hero-journey-cap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:12px;border-top:1px solid var(--line)}
+          .hero-want{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+          .hero-want .mono{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+          .hero-change{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+          @media(max-width:960px){.hero-tomb{justify-self:stretch;width:auto;margin-top:8px}}
           .cta-card{padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:32px;align-items:center}
           .cta-btns{justify-content:flex-end}
           @media(max-width:960px){.hero-split{grid-template-columns:1fr}.cta-card{grid-template-columns:1fr}.cta-btns{justify-content:flex-start}}

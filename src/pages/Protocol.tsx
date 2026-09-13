@@ -79,7 +79,7 @@ export default function Protocol() {
             Every on-chain credit protocol before this lent against a borrower's word: Goldfinch wound down on US$18m of defaults; Centrifuge's trade-finance pools defaulted while promising liquidity the assets could not support. Receivables are what Hin Leong forged. Liquidity promises are what broke Centrifuge. Both are design choices, not bad luck.
           </p></Reveal>
         </div>
-        <style>{`.fraud-card{display:block;transition:transform .2s ease,border-color .2s ease}.fraud-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.3)}`}</style>
+        <style>{`.fraud-card{display:block;transition:transform .2s ease,border-color .2s ease}.fraud-card:hover{transform:translateY(-3px);border-color:var(--line-2)}`}</style>
       </section>
 
       <section className="section">

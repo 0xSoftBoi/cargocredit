@@ -45,7 +45,7 @@ export default function DealCard({ link = true }: { link?: boolean }) {
         {link && <Link to="/investors#facts" className="deal-link">Note facts →</Link>}
       </div>
       <style>{`
-        .deal{background:linear-gradient(160deg,#1c1b18,#141414);border:1px solid rgba(227,199,124,.35);border-radius:var(--radius);padding:24px 26px;box-shadow:0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04)}
+        .deal{background:linear-gradient(160deg,var(--bg-3),var(--bg-2));border:1px solid var(--accent-line);border-radius:var(--radius);padding:24px 26px;box-shadow:var(--shadow)}
         .deal-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
         .deal-id{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--faint)}
         .deal-title{font-family:var(--display);font-size:clamp(30px,3.2vw,40px);line-height:1;margin-top:16px}
@@ -58,7 +58,7 @@ export default function DealCard({ link = true }: { link?: boolean }) {
         .deal-grid dd{margin:3px 0 0;font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
         .deal-fund{margin-top:18px}
         .deal-fund-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:8px}
-        .deal-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+        .deal-bar{height:6px;border-radius:999px;background:var(--panel-2);overflow:hidden}
         .deal-bar span{display:block;height:100%;min-width:2px;background:var(--lime);border-radius:999px}
         .deal-foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--faint)}
         .deal-link{color:var(--lime)}

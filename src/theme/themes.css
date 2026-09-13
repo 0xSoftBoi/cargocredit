@@ -1,0 +1,137 @@
+/*
+ * Cargo Credit theme system. Five variations share one token vocabulary; components never hardcode a colour.
+ * Set data-theme on <html>. Legacy names (--lime, --ok, --chf, --violet) are kept as aliases of the new tokens.
+ * --print is the blueprint drawing colour (kept separate from --franc so Ledger's Swiss red stays for francs and risk).
+ *
+ *   bonded    dark near-black, champagne gold accent, blue franc. The house register (default).
+ *   manifest  light ivory ledger paper, navy ink, oxblood accent. The institutional-manager register.
+ *   harbour   deep marine blue at dusk, brass and signal cyan. The port register.
+ *   slate     cool light steel, near-black ink, signal orange. The logistics register.
+ *   ledger    warm bill-of-lading paper, verdigris go states, Swiss red for francs and risk. The bank-paper register.
+ */
+
+:root, [data-theme="bonded"] {
+  --print: #a9bbdc; --print-dim: rgba(169, 187, 220, 0.12);
+  --bg: #121212; --bg-2: #171716; --bg-3: #1f1e1c;
+  --panel: rgba(255, 255, 255, 0.03); --panel-2: rgba(255, 255, 255, 0.06);
+  --line: rgba(255, 255, 255, 0.1); --line-2: rgba(255, 255, 255, 0.2);
+  --ink: #ffffff; --ink-2: #d6d6d6; --muted: #9a9a9a; --faint: #6a6a6a;
+  --accent: #e3c77c; --accent-ink: #151310; --accent-hover: #edd79a; --accent-dim: rgba(227, 199, 124, 0.08); --accent-line: rgba(227, 199, 124, 0.45);
+  --franc: #a9bbdc; --franc-dim: rgba(143, 163, 199, 0.16); --franc-2: #8fa3c7;
+  --amber: #f2b84b; --amber-dim: rgba(242, 184, 75, 0.14);
+  --bad: #ff5c5c; --bad-dim: rgba(255, 92, 92, 0.14);
+  --cyan: #00d1ff; --steel: #4a4a4a;
+  --art-bg: #171716; --art-stroke: #ffffff; --art-stroke-2: rgba(255,255,255,0.5);
+  --sea: #1d4f8a; --sea-2: #123561; --sky: #16181c; --sky-2: #0f1113; --land: #1f1e1c; --land-2: #26251f;
+  --hull: #2a2a2a; --hull-2: #3a3936; --steel-2: #8a8a86; --box: #e3c77c; --box-2: #b8983f;
+  --shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  --nav-bg: rgba(22, 22, 22, 0.78); --grid-line: rgba(255, 255, 255, 0.035);
+  --viz-surface: #171716; --viz-ink: #ffffff; --viz-ink-2: #c3c2b7; --viz-muted: #898781; --viz-grid: #2c2c2a; --viz-axis: #383835;
+  --viz-s1: #c98500; --viz-s2: #3987e5; --viz-s3: #e66767; --viz-s4: #199e70; --viz-pos: #3987e5; --viz-neg: #e66767; --viz-neutral: #383835; --viz-other: #6b6a64;
+  --viz-tip-bg: #1f1e1c;
+  --selection: rgba(227, 199, 124, 0.3);
+  color-scheme: dark;
+}
+
+[data-theme="manifest"] {
+  --print: #1f3a6b; --print-dim: rgba(31, 58, 107, 0.09);
+  --bg: #f6f2e9; --bg-2: #fbf8f1; --bg-3: #efe9dc;
+  --panel: rgba(20, 24, 38, 0.03); --panel-2: rgba(20, 24, 38, 0.06);
+  --line: rgba(20, 24, 38, 0.12); --line-2: rgba(20, 24, 38, 0.24);
+  --ink: #141826; --ink-2: #2e3245; --muted: #5f6474; --faint: #8b8f9c;
+  --accent: #8a1c2b; --accent-ink: #ffffff; --accent-hover: #a3243a; --accent-dim: rgba(138, 28, 43, 0.07); --accent-line: rgba(138, 28, 43, 0.4);
+  --franc: #1f3a6b; --franc-dim: rgba(31, 58, 107, 0.09); --franc-2: #2e4f86;
+  --amber: #b5731a; --amber-dim: rgba(181, 115, 26, 0.12);
+  --bad: #b8232f; --bad-dim: rgba(184, 35, 47, 0.1);
+  --cyan: #0b7a99; --steel: #b9b4a7;
+  --art-bg: #fbf8f1; --art-stroke: #141826; --art-stroke-2: rgba(20, 24, 38, 0.5);
+  --sea: #c9d9ea; --sea-2: #a9c3dc; --sky: #f6f2e9; --sky-2: #ebe4d3; --land: #e6dfcd; --land-2: #d8cfb8;
+  --hull: #2e3245; --hull-2: #141826; --steel-2: #6d7280; --box: #8a1c2b; --box-2: #5f1220;
+  --shadow: 0 30px 70px rgba(20, 24, 38, 0.12);
+  --nav-bg: rgba(246, 242, 233, 0.82); --grid-line: rgba(20, 24, 38, 0.06);
+  --viz-surface: #fbf8f1; --viz-ink: #141826; --viz-ink-2: #2e3245; --viz-muted: #6b7080; --viz-grid: #e4ded0; --viz-axis: #cfc8b7;
+  --viz-s1: #9a5b00; --viz-s2: #1f5fb8; --viz-s3: #b8232f; --viz-s4: #0e7a55; --viz-pos: #1f5fb8; --viz-neg: #b8232f; --viz-neutral: #cfc8b7; --viz-other: #9a9689;
+  --viz-tip-bg: #ffffff;
+  --selection: rgba(138, 28, 43, 0.18);
+  color-scheme: light;
+}
+
+[data-theme="harbour"] {
+  --print: #7cc4ff; --print-dim: rgba(124, 196, 255, 0.12);
+  --bg: #0a1420; --bg-2: #0e1a29; --bg-3: #132335;
+  --panel: rgba(180, 210, 240, 0.04); --panel-2: rgba(180, 210, 240, 0.08);
+  --line: rgba(180, 210, 240, 0.12); --line-2: rgba(180, 210, 240, 0.24);
+  --ink: #f2f6fa; --ink-2: #c8d4e0; --muted: #8fa1b5; --faint: #5f7186;
+  --accent: #d9a441; --accent-ink: #0a1420; --accent-hover: #e8b95c; --accent-dim: rgba(217, 164, 65, 0.1); --accent-line: rgba(217, 164, 65, 0.45);
+  --franc: #7cc4ff; --franc-dim: rgba(124, 196, 255, 0.12); --franc-2: #5aa9ea;
+  --amber: #f0a24a; --amber-dim: rgba(240, 162, 74, 0.14);
+  --bad: #ff6b6b; --bad-dim: rgba(255, 107, 107, 0.14);
+  --cyan: #38e1ff; --steel: #3b4c60;
+  --art-bg: #0e1a29; --art-stroke: #d9e6f2; --art-stroke-2: rgba(217, 230, 242, 0.5);
+  --sea: #123a63; --sea-2: #0b2744; --sky: #0e1a29; --sky-2: #0a1420; --land: #132335; --land-2: #1a2e44;
+  --hull: #1a2634; --hull-2: #263748; --steel-2: #7d8fa3; --box: #d9a441; --box-2: #a97a25;
+  --shadow: 0 30px 80px rgba(0, 8, 20, 0.6);
+  --nav-bg: rgba(10, 20, 32, 0.78); --grid-line: rgba(180, 210, 240, 0.05);
+  --viz-surface: #0e1a29; --viz-ink: #f2f6fa; --viz-ink-2: #c8d4e0; --viz-muted: #8fa1b5; --viz-grid: #1c2c3e; --viz-axis: #2a3d52;
+  --viz-s1: #d9a441; --viz-s2: #5aa9ea; --viz-s3: #ff6b6b; --viz-s4: #2fbf8f; --viz-pos: #5aa9ea; --viz-neg: #ff6b6b; --viz-neutral: #2a3d52; --viz-other: #5f7186;
+  --viz-tip-bg: #132335;
+  --selection: rgba(217, 164, 65, 0.3);
+  color-scheme: dark;
+}
+
+[data-theme="slate"] {
+  --print: #1c4e80; --print-dim: rgba(28, 78, 128, 0.1);
+  --bg: #eef0f2; --bg-2: #f7f8f9; --bg-3: #e3e6ea;
+  --panel: rgba(16, 20, 26, 0.03); --panel-2: rgba(16, 20, 26, 0.06);
+  --line: rgba(16, 20, 26, 0.12); --line-2: rgba(16, 20, 26, 0.24);
+  --ink: #10141a; --ink-2: #2b313a; --muted: #5d6572; --faint: #8b929e;
+  --accent: #e2531d; --accent-ink: #ffffff; --accent-hover: #f0642e; --accent-dim: rgba(226, 83, 29, 0.08); --accent-line: rgba(226, 83, 29, 0.45);
+  --franc: #1c4e80; --franc-dim: rgba(28, 78, 128, 0.1); --franc-2: #2d6aa6;
+  --amber: #b9780f; --amber-dim: rgba(185, 120, 15, 0.12);
+  --bad: #c62828; --bad-dim: rgba(198, 40, 40, 0.1);
+  --cyan: #0a7ea4; --steel: #aab2bd;
+  --art-bg: #f7f8f9; --art-stroke: #10141a; --art-stroke-2: rgba(16, 20, 26, 0.5);
+  --sea: #b7cde3; --sea-2: #93b3d3; --sky: #eef0f2; --sky-2: #e3e6ea; --land: #d9dde2; --land-2: #c9ced5;
+  --hull: #2b313a; --hull-2: #10141a; --steel-2: #6b7480; --box: #e2531d; --box-2: #a83a10;
+  --shadow: 0 30px 70px rgba(16, 20, 26, 0.12);
+  --nav-bg: rgba(238, 240, 242, 0.84); --grid-line: rgba(16, 20, 26, 0.06);
+  --viz-surface: #f7f8f9; --viz-ink: #10141a; --viz-ink-2: #2b313a; --viz-muted: #667080; --viz-grid: #dfe3e8; --viz-axis: #c6ccd4;
+  --viz-s1: #b9780f; --viz-s2: #1c5fb0; --viz-s3: #c62828; --viz-s4: #0e7a55; --viz-pos: #1c5fb0; --viz-neg: #c62828; --viz-neutral: #c6ccd4; --viz-other: #98a0ab;
+  --viz-tip-bg: #ffffff;
+  --selection: rgba(226, 83, 29, 0.2);
+  color-scheme: light;
+}
+
+[data-theme="ledger"] {
+  --print: #1f3a6b; --print-dim: rgba(31, 58, 107, 0.08);
+  --bg: #f4f1ea; --bg-2: #ffffff; --bg-3: #ebe6da;
+  --panel: rgba(16, 20, 24, 0.03); --panel-2: rgba(16, 20, 24, 0.06);
+  --line: #d8d2c4; --line-2: #b9b1a0;
+  --ink: #101418; --ink-2: #3a4149; --muted: #626a72; --faint: #8f969d;
+  --accent: #2e6b5e; --accent-ink: #ffffff; --accent-hover: #37806f; --accent-dim: rgba(46, 107, 94, 0.08); --accent-line: rgba(46, 107, 94, 0.45);
+  --franc: #c8102e; --franc-dim: rgba(200, 16, 46, 0.08); --franc-2: #a30d25;
+  --amber: #b5773a; --amber-dim: rgba(181, 119, 58, 0.12);
+  --bad: #c8102e; --bad-dim: rgba(200, 16, 46, 0.1);
+  --cyan: #2e6b5e; --steel: #b9b1a0;
+  --art-bg: #ffffff; --art-stroke: #101418; --art-stroke-2: rgba(16, 20, 24, 0.5);
+  --sea: #d6e4de; --sea-2: #b8d0c6; --sky: #f4f1ea; --sky-2: #ece7db; --land: #e6e0d2; --land-2: #d8d2c4;
+  --hull: #3a4149; --hull-2: #101418; --steel-2: #7a8188; --box: #b5773a; --box-2: #8a5a2a;
+  --shadow: 0 30px 70px rgba(16, 20, 24, 0.1);
+  --nav-bg: rgba(244, 241, 234, 0.85); --grid-line: rgba(16, 20, 24, 0.07);
+  --viz-surface: #ffffff; --viz-ink: #101418; --viz-ink-2: #3a4149; --viz-muted: #6b7278; --viz-grid: #e8e3d8; --viz-axis: #cfc8b9;
+  --viz-s1: #2e6b5e; --viz-s2: #1f5fb8; --viz-s3: #c8102e; --viz-s4: #b5773a; --viz-pos: #2e6b5e; --viz-neg: #c8102e; --viz-neutral: #d8d2c4; --viz-other: #a19a8c;
+  --viz-tip-bg: #ffffff;
+  --selection: rgba(46, 107, 94, 0.2);
+  color-scheme: light;
+}
+
+/* Legacy aliases: the codebase grew up calling the accent "lime" and the franc "chf"/"violet". */
+:root, [data-theme] {
+  --lime: var(--accent); --lime-dim: var(--accent-dim);
+  --ok: var(--accent); --ok-dim: var(--accent-dim);
+  --chf: var(--franc); --chf-dim: var(--franc-dim);
+  --violet: var(--franc-2); --violet-dim: var(--franc-dim);
+}
+
+/* Cross-fade when the theme changes; nothing animates on first paint. */
+html.theme-fade, html.theme-fade * { transition: background-color .35s ease, border-color .35s ease, color .25s ease, fill .35s ease, stroke .35s ease !important; }
