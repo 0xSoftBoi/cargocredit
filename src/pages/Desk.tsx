@@ -130,7 +130,7 @@ export default function Desk() {
             {/* STEP 1 */}
             <div className="card ink">
               <div className="eyebrow muted" style={{ marginBottom: 10 }}>1 · The trader registers a cargo</div>
-              <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div className="grid two-m" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <label className="field">Trader (KYC-verified)<input value={trader} onChange={(e) => setTrader(e.target.value)} /></label>
                 <label className="field">Sale contract value under the LC (USD)<input type="number" step={10000} value={cargoUsd} onChange={(e) => setCargoUsd(+e.target.value || 0)} /></label>
                 <label className="field">Commodity<input value={commodity} onChange={(e) => setCommodity(e.target.value)} /></label>
@@ -231,14 +231,14 @@ export default function Desk() {
 
       <style>{`
         .desk-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:18px;align-items:start}
-        @media(max-width:900px){.desk-grid{grid-template-columns:1fr}}
+        @media(max-width:900px){.desk-grid{grid-template-columns:minmax(0,1fr)}}
         .doc{padding:14px 22px;border-bottom:1px solid var(--line);border-left:3px solid transparent}
         .doc.ok{border-left-color:var(--ok)}.doc.bad{border-left-color:var(--bad)}.doc.tampered{border-left-color:var(--amber)}
         .doc-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
         .doc-text{width:100%;background:var(--bg-2);color:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:12.5px var(--mono);resize:vertical}
         .doc-foot{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--faint);margin-top:8px;align-items:center}
         .signer{background:var(--bg-2);color:var(--ink);border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:12.5px var(--font)}
-        .sig{font-size:11.5px;padding:2px 8px;border-radius:5px;border:1px solid var(--line-2);white-space:nowrap;color:var(--muted)}
+        .sig{font-size:12px;padding:2px 8px;border-radius:5px;border:1px solid var(--line-2);white-space:nowrap;color:var(--muted)}
         .sig.good{color:var(--ok);border-color:rgba(61,220,151,.5)}.sig.badsig{color:var(--bad);border-color:rgba(255,92,92,.5)}
         .bar{height:22px;background:var(--bg-2);border:1px solid var(--line);border-radius:6px;overflow:hidden}
         .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .6s ease,background .3s ease}
@@ -266,7 +266,7 @@ function LienDemo() {
   return (
     <div className="card ink" id="lien">
       <div className="eyebrow muted" style={{ marginBottom: 10 }}>One cargo, one lien · the Agritrade test</div>
-      <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+      <div className="grid two-m" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <label className="field">Transport document no.<input value={docNo} onChange={(e) => setDocNo(e.target.value)} /></label>
         <label className="field">Load date<input value={date} onChange={(e) => setDate(e.target.value)} /></label>
         <label className="field" style={{ gridColumn: '1/-1' }}>Wagon / container ids<input value={ids} onChange={(e) => setIds(e.target.value)} /></label>

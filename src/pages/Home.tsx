@@ -7,6 +7,7 @@ import { ArtFlow, ArtGrid, ArtHero, ArtPlanes } from '../graphics/art'
 import Tombstone from '../components/Tombstone'
 import TrackRecord from '../components/TrackRecord'
 import Disclaimer from '../components/Disclaimer'
+import Fold from '../components/Fold'
 import { DEAL, P } from '../deals'
 
 export default function Home() {
@@ -143,7 +144,7 @@ export default function Home() {
 
       {/* TRACK RECORD */}
       <section className="section tight">
-        <div className="wrap"><Reveal><TrackRecord /></Reveal></div>
+        <div className="wrap"><Reveal><Fold summary="Track record" hint="no notes issued yet · twelve figures we will publish"><TrackRecord /></Fold></Reveal></div>
       </section>
 
       {/* TRY IT */}
@@ -175,8 +176,8 @@ export default function Home() {
         <div className="wrap">
           <Reveal><div className="eyebrow muted">Structure and governance</div>
             <h2 className="h2">Who does what, and under which law.</h2></Reveal>
-          <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 32 }}>
-            <table className="table">
+          <Reveal delay={1}><div style={{ marginTop: 32 }}><Fold summary="Nine roles, three jurisdictions" hint="tap to expand"><div className="table-wrap">
+            <table className="table stack">
               <thead><tr><th>Role</th><th>Party</th><th>Jurisdiction · law</th><th>Status</th></tr></thead>
               <tbody>
                 {[
@@ -190,11 +191,11 @@ export default function Home() {
                   ['Lien registry', 'Protocol registrar; commitments mirrored to MonetaGo', 'On-chain · Singapore TFR', 'Built; MonetaGo access requested'],
                   ['Sanctions and securities counsel', 'CH · SG · HK · US', 'Three jurisdictions', 'Engagement before cargo one'],
                 ].map((r) => (
-                  <tr key={r[0]}>{r.map((c, j) => <td key={j} style={j === 0 ? { fontWeight: 600, color: 'var(--ink)' } : j === 3 ? { color: /appointed|progress|confirm|before/.test(c) ? 'var(--amber)' : 'var(--ink-2)' } : { color: 'var(--ink-2)' }}>{c}</td>)}</tr>
+                  <tr key={r[0]}>{r.map((c, j) => <td key={j} data-label={['', 'Party', 'Jurisdiction · law', 'Status'][j]} style={j === 0 ? { fontWeight: 600, color: 'var(--ink)' } : j === 3 ? { color: /appointed|progress|confirm|before/.test(c) ? 'var(--amber)' : 'var(--ink-2)' } : { color: 'var(--ink-2)' }}>{c}</td>)}</tr>
                 ))}
               </tbody>
             </table>
-          </div></Reveal>
+          </div></Fold></div></Reveal>
           <Reveal delay={2}><p className="small muted" style={{ marginTop: 14 }}>Published so that nothing on this site implies a counterparty that has not yet signed. Statuses update as engagements close.</p></Reveal>
         </div>
       </section>
@@ -241,7 +242,7 @@ export default function Home() {
           @media(max-width:960px){.hero-art{padding-bottom:0}.hero-tomb{position:static;width:auto;margin-top:16px}}
           .cta-card{padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:32px;align-items:center}
           .cta-btns{justify-content:flex-end}
-          @media(max-width:960px){.hero-split{grid-template-columns:1fr}.cta-card{grid-template-columns:1fr}.cta-btns{justify-content:flex-start}}
+          @media(max-width:960px){.hero-split{grid-template-columns:minmax(0,1fr)}.cta-card{grid-template-columns:1fr}.cta-btns{justify-content:flex-start}}
         `}</style>
       </section>
     </main>

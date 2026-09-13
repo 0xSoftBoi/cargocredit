@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { fmtM, readStats, type Stats } from '../lib/frankencoin'
+import { fmtM } from '../lib/format'
+import { readStatsLazy as readStats, type Stats } from '../lib/stats-lazy'
 import { BASE, deal } from '../lib/note'
 import { DEAL, P } from '../deals'
 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
 export function Mark({ size = 28 }: { size?: number }) {
@@ -25,6 +25,14 @@ const links = [
 
 export default function Nav() {
   const [open, setOpen] = useState(false)
+  // Lock page scroll while the phone menu is open; close on Escape.
+  useEffect(() => {
+    document.body.classList.toggle('menu-open', open)
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('keydown', onKey); document.body.classList.remove('menu-open') }
+  }, [open])
   return (
     <header className="nav">
       <div className="wrap">
@@ -32,17 +40,24 @@ export default function Nav() {
           <Mark />
           <span>Cargo Credit</span>
         </Link>
-        <nav className={'nav-links' + (open ? ' open' : '')} aria-label="Primary">
+        <nav id="primary-nav" className={'nav-links' + (open ? ' open' : '')} aria-label="Primary">
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} end={l.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')} onClick={() => setOpen(false)}>
               {l.label}
             </NavLink>
           ))}
+          <div className="nav-panel-foot">
+            <Link to="/desk" className="btn primary" onClick={() => setOpen(false)}>Issue a cargo note</Link>
+            <Link to="/investors" className="btn" onClick={() => setOpen(false)}>Investor access</Link>
+            <p className="small" style={{ color: 'var(--faint)', margin: 0 }}>Zero 1 Labs · Singapore / Hong Kong / Zürich</p>
+          </div>
         </nav>
         <div className="nav-cta">
           <Link to="/desk" className="btn sm hide-sm">Issue a cargo note</Link>
-          <button className="nav-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-            <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 1h16M1 7h16M1 13h16" /></svg>
+          <button className="nav-burger" aria-label={open ? 'Close menu' : 'Menu'} aria-expanded={open} aria-controls="primary-nav" onClick={() => setOpen((o) => !o)}>
+            {open
+              ? <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 2l14 14M16 2L2 16" /></svg>
+              : <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 1h16M1 7h16M1 13h16" /></svg>}
           </button>
         </div>
       </div>
