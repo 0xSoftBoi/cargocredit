@@ -16,7 +16,7 @@ export default function Tombstone({ compact = false }: { compact?: boolean }) {
       <div className="tomb-amt">CHF {n(m.total)}</div>
       <div className="tomb-sub">Senior Secured Cargo Note · Series 001</div>
       <dl className="tomb-grid">
-        <div><dt>Collateral</dt><dd>{n(m.tonnes)} t wood pellets · Ulaanbaatar → Busan</dd></div>
+        <div><dt>Collateral</dt><dd>{n(m.tonnes)} t tallow, biofuel feedstock · Ulaanbaatar → Busan</dd></div>
         <div><dt>Borrower</dt><dd>Interasia (Hong Kong)</dd></div>
         <div><dt>Tenor</dt><dd>{m.redeemDay} d expected · {m.legalFinal} d legal final</dd></div>
         <div><dt>Coupon</dt><dd>Lead rate + {CN001.spread.toFixed(2)}%</dd></div>

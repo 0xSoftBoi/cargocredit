@@ -28,23 +28,25 @@
 export interface Trade {
   commodity: string
   tonnes: number
-  /** Fixed sale price under the offtaker's LC, CFR Busan. Korean industrial pellet imports landed at ~US$122–140/t in mid-2025. */
+  /** Fixed sale price under the offtaker's LC, CFR Busan, USD/t. The sponsor's stated unit value: US$1,000/t. */
   salePerT: number
-  /** Purchase price FCA plant gate, Mongolia. */
+  /** Purchase price FCA renderer's gate, Mongolia. Assumed. */
   purchasePerT: number
-  /** Rail Ulaanbaatar → Zamyn-Üüd → Tianjin, including transloading at the gauge break. */
+  /** Rail Ulaanbaatar → Zamyn-Üüd → Tianjin in ISO tank containers: the public 40HQ quote (US$3,162) spread over a 21 t tank. */
   railPerT: number
-  /** Bonded terminal in/out, storage and container stuffing at Tianjin. */
+  /** Bonded tank storage, heating and handling at Tianjin. Assumed. */
   handlingPerT: number
-  /** Ocean Tianjin → Busan, containerised. */
+  /** Ocean Tianjin → Busan, ISO tanks: short-sea box rate over 21 t. */
   oceanPerT: number
   /** Cargo insurance, % of sale value. */
   insurancePct: number
+  /** Tonnes per ISO tank container. */
+  tonnesPerUnit: number
 }
 
 export const CN001_TRADE: Trade = {
-  commodity: 'industrial wood pellets (biofuel), ash 1.4%, ENplus I2-equivalent',
-  tonnes: 625, salePerT: 160, purchasePerT: 90, railPerT: 35, handlingPerT: 5, oceanPerT: 10, insurancePct: 0.3,
+  commodity: 'rendered animal fat (tallow), biofuel feedstock for biodiesel, HVO and SAF',
+  tonnes: 100, salePerT: 1000, purchasePerT: 730, railPerT: 150, handlingPerT: 15, oceanPerT: 10, insurancePct: 0.3, tonnesPerUnit: 21,
 }
 
 /**
@@ -59,16 +61,16 @@ export const MARKET = {
   /** Market forward points, pips, on spot 0.8162: the CIP forward from SOFR and SARON needs a basis of about −45 bp to reproduce them. */
   fwdPoints: { spot: 0.8162, m1: -27.74, m3: -85.28, asOf: '2026-09-11', source: 'FXEmpire, Investing.com' },
   basisBps: { value: -45, asOf: '2026-09-11', source: 'calibrated to the 1- and 3-month forward points above' },
-  /** Industrial wood pellets delivered to Korea. */
-  cfrGwangyang: { value: 140.45, asOf: '2026-06-04', source: 'Argus Biomass Markets' },
-  cfrGwangyangApril: { value: 131.17, asOf: '2026-04-08', source: 'Argus Biomass Markets' },
-  koreaImportCif: { value: 122, tonnes: 312_000, asOf: '2025-06', source: 'Korea Customs via Bioenergy Insight' },
-  fobVietnamJapanSpec: { value: 150.89, asOf: '2026-04', source: 'Argus fob Vietnam index (Japanese FIT spec)' },
-  pelletProductionCost: { low: 80, high: 120, asOf: '2026', source: 'industry estimate, well-run plants' },
-  /** Rail: only a containerised, northbound quote exists in public. Bulk-wagon tariffs are not published by UBTZ or CR. */
+  /** Biofuel feedstock markers in Asia. The sponsor's cargo is rendered animal fat at US$1,000/t; the nearest published marker is Chinese UCO. */
+  marker: { commodity: 'used cooking oil, China fob', value: 1080, asOf: '2026-Q1', source: 'price-watch.ai / market reports, China UCO ~US$1,080/t' },
+  ucoRange2026: { low: 1000, high: 1400, asOf: '2026', source: 'Argus Asian UCO assessments (UCO RED bulk China fob), market commentary' },
+  biodieselNeAsia: { value: 1280, asOf: '2026-08', source: 'procurementresource.com, biodiesel Northeast Asia US$1.28/kg' },
+  tallowUs: { value: 1467, asOf: '2026-03', source: 'IMARC, tallow oil USA' },
+  /** For the record: the earlier draft treated the cargo as industrial wood pellets; the Korean marker was US$140.45/t cfr Gwangyang (Argus, 4 Jun 2026). */
+  pelletsCfrGwangyang: { value: 140.45, asOf: '2026-06-04', source: 'Argus Biomass Markets' },
+  /** Rail: the only public quote is containerised. Applied to a 21 t ISO tank it is about US$150/t, 15% of a US$1,000/t cargo. */
   railTianjinUbPer40hq: { value: 3162, asOf: '2026', source: 'forwarder quote, Tianjin → Ulaanbaatar, 40HQ' },
   seaQingdaoIncheonPerFeu: { value: 210, asOf: '2026-04', source: 'forwarder rate sheet, China → Korea short sea' },
-  containerPayloadT: 25,
 } as const
 
 export type CostKey = 'purchase' | 'rail' | 'handling' | 'ocean' | 'insurance'
@@ -85,8 +87,8 @@ export interface Milestone { key: string; day: number; label: string; who: strin
 
 export const SCHEDULE: Milestone[] = [
   { key: 'close', day: 0, label: 'Note closes · HK charge registered · LC confirmed', who: 'Companies Registry · KEB Hana', advance: 0 },
-  { key: 'smgs', day: 2, label: 'SMGS consignment note signed · supplier paid', who: 'rail carrier', advance: 40, pays: ['purchase'] },
-  { key: 'bonded', day: 11, label: 'Assay and warehouse receipt signed · rail and handling paid', who: 'SGS Tianjin · bonded terminal', advance: 80, pays: ['rail', 'handling'] },
+  { key: 'smgs', day: 2, label: 'SMGS consignment note signed · renderer paid', who: 'rail carrier', advance: 40, pays: ['purchase'] },
+  { key: 'bonded', day: 11, label: 'Assay and tank-farm receipt signed · rail and handling paid', who: 'SGS Tianjin · bonded tank terminal', advance: 80, pays: ['rail', 'handling'] },
   { key: 'ebl', day: 20, label: 'eBL issued to the SPV’s order · ocean freight and insurance paid', who: 'ocean carrier · MLETR platform', advance: 80, pays: ['ocean', 'insurance'] },
   { key: 'discharge', day: 24, label: 'Discharged at Busan', who: 'terminal' },
   { key: 'present', day: 26, label: 'Documents presented under the LC', who: 'SPV → KEB Hana' },
@@ -98,7 +100,7 @@ export const SCHEDULE: Milestone[] = [
 export const LEGS = [
   { name: 'Plant gate · Mongolia', from: 0, to: 2 },
   { name: 'Rail · Zamyn-Üüd → Tianjin', from: 2, to: 11 },
-  { name: 'Tianjin bonded terminal', from: 11, to: 20 },
+  { name: 'Tianjin bonded tank terminal', from: 11, to: 20 },
   { name: 'At sea · Tianjin → Busan (eBL)', from: 20, to: 24 },
   { name: 'Discharged · LC presentation and payment', from: 24, to: 33 },
   { name: 'Conversion to ZCHF · redemption', from: 33, to: 40 },
@@ -172,8 +174,8 @@ export interface DealInputs {
 const BASE_LANDED_PER_T = CN001_TRADE.purchasePerT + CN001_TRADE.railPerT + CN001_TRADE.handlingPerT + CN001_TRADE.oceanPerT
 
 /**
- * Cargo Note 001, base case. FX and rates are market (MARKET above); the trade is the sponsor's stated deal: 625 t at
- * US$160/t, a premium to the June 2026 industrial marker that the offtaker's contract has to evidence.
+ * Cargo Note 001, base case. FX and rates are market (MARKET above); the trade is the sponsor's stated deal: 100 t of
+ * rendered animal fat at US$1,000/t, a discount to the Chinese UCO marker; purchase price and handling are assumptions.
  */
 export const CN001: DealInputs = {
   cargoUsd: 100_000, salePerT: CN001_TRADE.salePerT, landedPerT: BASE_LANDED_PER_T, noteChf: 64_000, advanceCap: 80, rate: 14, feePct: 0.75, minDays: 30, juniorPct: 20, spread: 9.5,
@@ -181,8 +183,8 @@ export const CN001: DealInputs = {
   fxMove: 0, loss: 0, lcDay: 33, costsBorneBy: 'issuer',
 }
 
-/** The same deal at the Argus industrial marker instead of the sponsor's price. */
-export const CN001_AT_MARKER: DealInputs = { ...CN001, salePerT: MARKET.cfrGwangyang.value }
+/** The same deal at the feedstock marker instead of the sponsor's price. */
+export const CN001_AT_MARKER: DealInputs = { ...CN001, salePerT: MARKET.marker.value }
 
 /** Minimum trader gross margin at documented prices for a cargo to be eligible, %. */
 export const MIN_MARGIN_PCT = 5
@@ -213,7 +215,8 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK) 
   }
   const landed = Object.values(cost).reduce((a, b) => a + b, 0)
   const grossMargin = i.cargoUsd - landed
-  const vsMarker = (i.salePerT / MARKET.cfrGwangyang.value - 1) * 100
+  const vsMarker = (i.salePerT / MARKET.marker.value - 1) * 100
+  const units = Math.ceil(tonnes / t.tonnesPerUnit)
 
   // --- timing
   const lcDay = Math.max(i.lcDay, SCHEDULE.find((m) => m.key === 'present')!.day)
@@ -302,7 +305,7 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK) 
   const lossBreakeven = Math.max(0, (1 - minUsd / i.cargoUsd) * 100)
 
   return {
-    tonnes, cost, landed, grossMargin, grossMarginPct: (grossMargin / i.cargoUsd) * 100, vsMarker, marginOk: grossMargin / i.cargoUsd * 100 >= MIN_MARGIN_PCT,
+    tonnes, units, cost, landed, grossMargin, grossMarginPct: (grossMargin / i.cargoUsd) * 100, vsMarker, marginOk: grossMargin / i.cargoUsd * 100 >= MIN_MARGIN_PCT,
     lcDay, redeemDay, extended, legalFinal: LEGAL_FINAL,
     limit, draws, loan, firstDraw, loanDays, interest, fee, costsUsd, borrowerCosts, repayDue, traderEquity, traderEquityPct,
     collections, repaid, lenderShortfall, borrowerRemainder, traderNet, traderNetPct: (traderNet / i.cargoUsd) * 100, usdToNote,

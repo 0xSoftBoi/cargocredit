@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CN001, CN001_TRADE, deal } from '../lib/note'
+import { CN001, deal } from '../lib/note'
 import { useLeadRate } from '../lib/useLeadRate'
 
 /**
@@ -29,7 +29,7 @@ export default function DealCard({ link = true }: { link?: boolean }) {
         <div><dt>Senior tranche</dt><dd>{chf(m.senior)} in ZCHF</dd></div>
         <div><dt>Junior (first loss)</dt><dd>{chf(m.junior)} · {CN001.juniorPct}% · founder</dd></div>
         <div><dt>Borrower</dt><dd>Interasia · Hong Kong</dd></div>
-        <div><dt>Collateral</dt><dd>{CN001_TRADE.tonnes} t wood pellets · LC US${CN001.cargoUsd.toLocaleString('en-CH')}</dd></div>
+        <div><dt>Collateral</dt><dd>{Math.round(m.tonnes)} t tallow · US${CN001.salePerT.toLocaleString('en-CH')}/t · LC US${CN001.cargoUsd.toLocaleString('en-CH')}</dd></div>
         <div><dt>Advance / LTV</dt><dd>US${m.loan.toLocaleString('en-CH')} · {Math.round(m.ltv * 100)}% · {m.collateralCover.toFixed(2)}× covered</dd></div>
         <div><dt>Repayment</dt><dd>Korean offtaker LC → SPV, day {m.lcDay}</dd></div>
         <div><dt>Minimum</dt><dd>CHF 5,000 in ZCHF · indicative</dd></div>

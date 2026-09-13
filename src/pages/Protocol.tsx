@@ -176,7 +176,7 @@ export default function Protocol() {
           <Reveal>
             <div className="eyebrow">Sequence</div>
             <h2 className="h2">One cargo. Then a series. Then anyone.</h2>
-            <p className="muted" style={{ marginTop: 16, maxWidth: '48ch' }}>Counsel in three jurisdictions before a franc is lent. The first issuance is deliberately small: 625 t of wood pellets under a US$100,000 LC, one trader, one corridor, every signature and every payment published. The protocol opens only on that record.</p>
+            <p className="muted" style={{ marginTop: 16, maxWidth: '48ch' }}>Counsel in three jurisdictions before a franc is lent. The first issuance is deliberately small: 100 t of biofuel feedstock under a US$100,000 LC, one trader, one corridor, every signature and every payment published. The protocol opens only on that record.</p>
             <div className="card" style={{ marginTop: 24 }}>
               <h3>Kill criteria, said now</h3>
               <ul style={{ margin: '8px 0 0', paddingLeft: 18, color: 'var(--muted)', fontSize: 14.5, display: 'grid', gap: 6 }}>

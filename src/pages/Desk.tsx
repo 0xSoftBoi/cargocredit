@@ -28,8 +28,8 @@ export default function Desk() {
   const check = params.get('check')
   const [attestors, setAttestors] = useState<Attestor[] | null>(null)
   const [trader, setTrader] = useState('Interasia (HK) Ltd')
-  const [commodity, setCommodity] = useState('Wood pellets (biofuel), ENplus A1')
-  const [quantity, setQuantity] = useState('625 t · 10 wagons')
+  const [commodity, setCommodity] = useState('Rendered animal fat (tallow), biofuel feedstock')
+  const [quantity, setQuantity] = useState('100 t · 5 ISO tanks')
   const [route, setRoute] = useState('Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan')
   const [salt] = useState(randomSalt())
   const [cargoUsd, setCargoUsd] = useState(100_000)
@@ -76,9 +76,9 @@ export default function Desk() {
     ;(async () => {
       if (check === 'forge') {
         await signAll()
-        setTexts((s) => ({ ...s, ebl: s.ebl.replace('624.6 t', '724.6 t') }))
-        setAtts((s) => ({ ...s, ebl: { ...s.ebl, text: s.ebl.text.replace('624.6 t', '724.6 t'), tampered: true } }))
-        setNarr('The eBL now says 724.6 t instead of 624.6 t. Press “Re-verify all” and watch the signature fail.')
+        setTexts((s) => ({ ...s, ebl: s.ebl.replace('99.6 t', '199.6 t') }))
+        setAtts((s) => ({ ...s, ebl: { ...s.ebl, text: s.ebl.text.replace('99.6 t', '199.6 t'), tampered: true } }))
+        setNarr('The eBL now says 199.6 t instead of 99.6 t. Press “Re-verify all” and watch the signature fail.')
       } else if (check === 'self') {
         setSignerOverride({ assay: 'trader' })
         setNarr('Interasia is about to sign the assay with its own key. Press “Sign” on the inspection row.')
@@ -250,7 +250,7 @@ export default function Desk() {
 
 function LienDemo() {
   const [docNo, setDocNo] = useState('eBL TJBU-88112')
-  const [ids, setIds] = useState('74021118–74021127')
+  const [ids, setIds] = useState('TKLU 740211, 740212, 740213, 740214, 740215')
   const [date, setDate] = useState('2026-09-14')
   const [salt, setSalt] = useState(randomSalt())
   const [book] = useState(() => new LienBook())

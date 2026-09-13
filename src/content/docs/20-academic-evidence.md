@@ -48,11 +48,13 @@ Where a trader cannot borrow from a bank, the supplier lends instead. Yang and B
 
 What it means for CN-001. The Mongolian producer's payment terms are the competing source of finance and the single most important input Interasia has to give us. If the producer already extends 30 days, the facility's first drawing is smaller and later, the trader's equity is higher and the all-in cost falls. That is why section 9 of the structure note asks for the purchase terms second, after the LC.
 
-## 8. The collateral: pellets into Korea
+## 8. The collateral: the pellet reading, kept for the record
+
+This section was written when the cargo was read as wood pellets. The sponsor's unit value is US$1,000/t, which makes the cargo a liquid biofuel feedstock (rendered animal fat), and the pellet demand literature no longer describes the buyer. It is kept because the structural lesson transfers: Korean biofuel demand is policy-driven (the RFS blending mandate for biodiesel, and airline SAF targets), and a policy-driven buyer under a fixed-price LC is exactly the receivable the structure wants. For the feedstock side the relevant evidence is thinner and mostly industry data: Chinese UCO markers, Northeast Asian biodiesel prices and US tallow, summarised in [21-market-data](/docs/21-market-data).
 
 Korean pellet imports are policy-driven and price-inelastic. Oh et al. estimate Korean import demand from Vietnam, Malaysia and Indonesia is inelastic to own price, that a higher renewable-portfolio-standard mandate raises demand for Vietnamese and Indonesian pellets and lowers it from the rest of the world ([Exploring the import allocation of wood pellets](https://consensus.app/papers/details/e2b67657280c54e5924eca453ccaf989/), Forest Policy and Economics 2024). Yang et al. document the RPS-driven fifty-fold rise in biomass-fired generation and the 2018–2020 policy turn toward domestic biomass that shrank imports ([Role of biomass as low-carbon energy source in the era of net zero emissions](https://consensus.app/papers/details/bd5415e7e8c65358a090a24b2689f2c2/), Fuel 2022). Honda finds Japan's imports exceeded six million tonnes in 2024 with a two-tier structure: North American pellets under long-term contracts, Vietnamese pellets as a price-sensitive spot commodity ([Two-Tiered Demand Structure in Japan's Biomass Energy Market](https://consensus.app/papers/details/90c1aa285f525138be3851de7f300c22/), 2026). Roni et al. project the EU, Korea and Japan absorbing most traded industrial pellets to 2030 ([Investigating the future supply distribution of industrial grade wood pellets](https://consensus.app/papers/details/bd714dc6becb5d77b14eea0b07cfb98c/), Biofuels 2020); Proskurina et al. give the trade-flow overview ([Global biomass trade for energy, Part 2](https://consensus.app/papers/details/ebba4246b2a6518ab8105951b9a3041c/), Biofuels 2019).
 
-What it means for CN-001. A Mongolian pellet is a "rest of the world" pellet in Oh et al.'s classification, the category Korean demand shifts away from when the RPS mandate rises, and it competes on price with Vietnamese spot cargoes. So the offtaker's fixed-price LC is doing real work: it converts a price-taking spot cargo into a receivable. It also means the sale price should be checked against the CFR Gwangyang marker on the day the LC is issued, and any LC with a price-adjustment clause is not eligible.
+What it would have meant. A Mongolian pellet is a "rest of the world" pellet in Oh et al.'s classification, the category Korean demand shifts away from when the RPS mandate rises. The rule that survives the change of commodity: the sale price is checked against the published marker for the product on the day the LC is issued, and any LC with a price-adjustment clause is not eligible.
 
 ## 9. Tokenised credit: what went wrong before
 
@@ -64,7 +66,7 @@ What it means for CN-001. None of these designs lends against an identified phys
 
 1. A cross-currency basis input in the forward, and a no-quarter-end rule for booking it (section 5).
 2. The junior controls enforcement; retention is published as a metric per note; the retention rule follows the informed party when the junior is no longer the founder (section 3).
-3. An LC with a price-adjustment clause is not eligible; the sale price is checked against the CFR Gwangyang marker on the issue date (section 8).
+3. An LC with a price-adjustment clause is not eligible; the sale price is checked against the published marker for the product on the issue date (section 8).
 4. The producer's payment terms are asked for second, after the LC (section 7).
 5. Loss data will be published as PD, LGD and days-late per note (section 9).
 

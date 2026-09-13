@@ -52,7 +52,7 @@ export default function Home() {
       <section className="section tight">
         <div className="wrap">
           <div className="latest">
-            <Link to="/investors"><span className="tag">First issuance · Cargo Note 001</span><b>625 t of wood pellets, Mongolia to Korea under a US$100,000 LC, funded by a CHF 64,000 note subscribed in ZCHF</b><span className="muted small">Read the indicative terms →</span></Link>
+            <Link to="/investors"><span className="tag">First issuance · Cargo Note 001</span><b>100 t of biofuel feedstock at US$1,000/t, Mongolia to Korea under a US$100,000 LC, funded by a CHF 64,000 note subscribed in ZCHF</b><span className="muted small">Read the indicative terms →</span></Link>
             <Link to="/frankencoin"><span className="tag">Frankencoin · live</span><b>ZCHF supply, equity, reserve and the savings lead rate, read from mainnet on every load</b><span className="muted small">See the live reads →</span></Link>
             <Link to="/desk?check=forge"><span className="tag">Protocol · demo</span><b>Forge one character of a bill of lading and watch the EIP-712 signature fail in your browser</b><span className="muted small">Run the check →</span></Link>
           </div>
@@ -123,7 +123,7 @@ export default function Home() {
             <h2 className="h2">One note now. A series next. Then anyone's cargo.</h2></Reveal>
           <div className="offers" style={{ marginTop: 36 }}>
             {[
-              { k: 'CN-001', t: 'Cargo Note 001', s: 'Single-cargo senior secured note · CHF', o: 'Seeks to return principal and a coupon of lead rate + 9.50% from one Interasia pellet cargo, Mongolia to Korea, repaid the day the offtaker\'s LC pays.', f: [['Size', 'CHF 64,000'], ['Term', '40 d expected · 90 d final'], ['Junior', '20% · founder'], ['Status', 'Pre-launch']], to: '/investors', cta: 'For investors', st: 'amber' },
+              { k: 'CN-001', t: 'Cargo Note 001', s: 'Single-cargo senior secured note · CHF', o: 'Seeks to return principal and a coupon of lead rate + 9.50% from one Interasia biofuel-feedstock cargo, Mongolia to Korea, repaid the day the offtaker\'s LC pays.', f: [['Size', 'CHF 64,000'], ['Term', '40 d expected · 90 d final'], ['Junior', '20% · founder'], ['Status', 'Pre-launch']], to: '/investors', cta: 'For investors', st: 'amber' },
               { k: 'Series 1', t: 'Cargo Notes 002–005', s: 'Programme of single-cargo notes · CHF', o: 'Seeks to repeat the first note three to four times on the same corridor with the same attestors, raising CHF 2–3m in ZCHF against Interasia cargoes.', f: [['Size', 'CHF 2–3m'], ['Term', '90-day series · cargo-matched'], ['Junior', '≥ 20% · sponsor'], ['Status', 'After CN-001 repays']], to: '/protocol#roadmap', cta: 'Roadmap', st: '' },
               { k: 'Protocol', t: 'Open issuance', s: 'Any KYC-verified trader · any registered attestor', o: 'Seeks to let a trader anywhere register a cargo, collect signed attestations and issue under the same advance function and waterfall, once the venue is licensed.', f: [['Size', 'Per cargo'], ['Term', 'Cargo-matched'], ['Junior', '≥ 20% · issuer'], ['Status', 'Licence-gated']], to: '/desk', cta: 'For traders', st: 'chf' },
             ].map((c) => (
