@@ -10,6 +10,7 @@ import Jurisdictions from '../graphics/Jurisdictions'
 import { ArtGrid } from '../graphics/art'
 import CorridorTimeline from '../viz/charts/CorridorTimeline'
 import UnitEconomics from '../viz/charts/UnitEconomics'
+import Diagram from '../components/Diagram'
 
 export default function Protocol() {
   return (
@@ -36,7 +37,7 @@ export default function Protocol() {
         <div className="wrap">
           <Reveal><div className="eyebrow">Four parties, one function</div>
             <h2 className="h2">The trader registers. Attestors sign. The protocol prices, issues and repays.</h2></Reveal>
-          <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 'clamp(14px, 3vw, 32px)' }}><Pipeline /></div></Reveal>
+          <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 'clamp(14px, 3vw, 32px)' }}><Diagram min={760}><Pipeline /></Diagram></div></Reveal>
           <div className="grid cols-3" style={{ marginTop: 24 }}>
             <Reveal delay={1}><div className="card"><h3>Attestations are signatures</h3><p>Each document is hashed and signed as EIP-712 typed data by the party that issued it, from a key registered to that role. A signature from the wrong role is rejected: the trader cannot attest to its own cargo.</p></div></Reveal>
             <Reveal delay={2}><div className="card"><h3>One cargo, one lien</h3><p>A registrar keeps salted commitments. A second lien request on a live commitment is rejected with "already pledged" and nothing else. Commitments are also registered into MonetaGo's duplicate-financing check.</p></div></Reveal>
@@ -94,7 +95,7 @@ export default function Protocol() {
         <div className="wrap">
           <Reveal><div className="eyebrow amber">First corridor</div>
             <h2 className="h2">Mongolia to Korea: rail to Tianjin, bonded, then by sea under a bill of lading.</h2></Reveal>
-          <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 8 }}><CorridorMap /></div></Reveal>
+          <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 8 }}><Diagram min={720}><CorridorMap /></Diagram></div></Reveal>
           <div className="grid cols-3" style={{ marginTop: 28 }}>
             <Reveal delay={1}><div className="stat"><div className="num">0%</div><div className="lbl">at the plant gate in Mongolia. Judicial-only enforcement, 18–36 months: attestation only, never relied on</div></div></Reveal>
             <Reveal delay={2}><div className="stat"><div className="num" style={{ color: 'var(--amber)' }}>≤ 80%</div><div className="lbl">in the Tianjin bonded zone under a warehouse receipt, and at sea once an English-law eBL is issued to the SPV's order</div></div></Reveal>
@@ -111,7 +112,7 @@ export default function Protocol() {
         <div className="wrap">
           <Reveal><div className="eyebrow chf">Money flow</div>
             <h2 className="h2">ZCHF in from noteholders. Dollars out to the trader. Won in from Korea. ZCHF back at maturity.</h2></Reveal>
-          <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 'clamp(10px, 2vw, 24px)' }}><FrankencoinFlow /></div></Reveal>
+          <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 'clamp(10px, 2vw, 24px)' }}><Diagram min={760}><FrankencoinFlow /></Diagram></div></Reveal>
           <Reveal delay={2}><div className="btn-row" style={{ marginTop: 24 }}>
             <Link to="/frankencoin" className="btn chf">Live ZCHF reads and the note calculator</Link>
           </div></Reveal>
@@ -134,7 +135,7 @@ export default function Protocol() {
               </ul>
             </div>
           </Reveal>
-          <Reveal delay={1}><div className="card" style={{ padding: 'clamp(14px, 3vw, 28px)' }}><Waterfall /></div></Reveal>
+          <Reveal delay={1}><div className="card" style={{ padding: 'clamp(14px, 3vw, 28px)' }}><Diagram min={620}><Waterfall /></Diagram></div></Reveal>
         </div>
         <div className="wrap" style={{ marginTop: 28 }}>
           <Reveal><UnitEconomics /></Reveal>
@@ -147,7 +148,7 @@ export default function Protocol() {
             <h2 className="h2">Document registries exist. Nothing issues against a cargo.</h2>
             <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>MonetaGo runs Singapore's Trade Finance Registry and a duplicate-financing check over SWIFT. Komgo has 200-plus banks and traders. We register our commitments into MonetaGo and treat Komgo as a sales channel. What neither does is bind signed documents to one lien, one note and one repayment, for a trader a bank will not touch.</p></Reveal>
           <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 32 }}>
-            <table className="table">
+            <table className="table stack">
               <thead><tr><th></th><th>MonetaGo</th><th>Komgo / Trakk</th><th>Centrifuge / Maple</th><th style={{ color: 'var(--lime)' }}>Cargo Credit</th></tr></thead>
               <tbody>
                 {[
@@ -160,7 +161,7 @@ export default function Protocol() {
                 ].map((r) => (
                   <tr key={r[0]}>
                     {r.map((c, j) => (
-                      <td key={j} className={j === 0 ? '' : /^yes|CHF/.test(c) ? 'ok' : c === 'no' ? 'bad' : 'amber'} style={j === 0 ? { fontWeight: 600 } : undefined}>{c}</td>
+                      <td key={j} data-label={['', 'MonetaGo', 'Komgo / Trakk', 'Centrifuge / Maple', 'Cargo Credit'][j]} className={j === 0 ? '' : /^yes|CHF/.test(c) ? 'ok' : c === 'no' ? 'bad' : 'amber'} style={j === 0 ? { fontWeight: 600 } : undefined}>{c}</td>
                     ))}
                   </tr>
                 ))}

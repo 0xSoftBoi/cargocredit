@@ -9,6 +9,7 @@ import TrackRecord from '../components/TrackRecord'
 import Documents from '../components/Documents'
 import Disclaimer from '../components/Disclaimer'
 import CashFlows from '../viz/charts/CashFlows'
+import Diagram from '../components/Diagram'
 import { useEffect, useState } from 'react'
 import { readStats } from '../lib/frankencoin'
 
@@ -104,7 +105,7 @@ export default function Investors() {
               {steps.map(([t, d], i) => <li key={t}><span className="steps-n">0{i + 1}</span><div><b>{t}</b><p>{d}</p></div></li>)}
             </ol>
           </Reveal>
-          <Reveal delay={1}><div className="card ink" style={{ padding: 'clamp(12px, 2vw, 24px)' }}><TrancheStack /></div></Reveal>
+          <Reveal delay={1}><div className="card ink" style={{ padding: 'clamp(12px, 2vw, 24px)' }}><Diagram min={620}><TrancheStack /></Diagram></div></Reveal>
         </div>
       </section>
 
@@ -161,7 +162,7 @@ export default function Investors() {
           <Reveal><div className="eyebrow muted">Indicative terms · long form</div>
             <h2 className="h2">For counsel, not for distribution.</h2></Reveal>
           <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 28 }}>
-            <table className="table"><tbody>
+            <table className="table stack"><tbody>
               {terms.map(([k, v]) => <tr key={k}><td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{k}</td><td style={{ color: 'var(--ink-2)' }}>{v}</td></tr>)}
             </tbody></table>
           </div></Reveal>
@@ -173,10 +174,10 @@ export default function Investors() {
           <Reveal><div className="eyebrow bad" style={{ color: 'var(--bad)' }}>Risk register, abridged</div>
             <h2 className="h2">What can go wrong, and what we do about it.</h2></Reveal>
           <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 28 }}>
-            <table className="table">
+            <table className="table stack">
               <thead><tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr></thead>
               <tbody>
-                {risks.map(([r, i, m]) => <tr key={r}><td style={{ fontWeight: 600 }}>{r}</td><td className={i === 'fatal' ? 'bad' : i === 'high' ? 'amber' : ''}>{i}</td><td style={{ color: 'var(--ink-2)' }}>{m}</td></tr>)}
+                {risks.map(([r, i, m]) => <tr key={r}><td style={{ fontWeight: 600 }}>{r}</td><td data-label="Impact" className={i === 'fatal' ? 'bad' : i === 'high' ? 'amber' : ''}>{i}</td><td data-label="Mitigation" style={{ color: 'var(--ink-2)' }}>{m}</td></tr>)}
               </tbody>
             </table>
           </div></Reveal>

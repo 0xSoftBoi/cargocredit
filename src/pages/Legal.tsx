@@ -51,11 +51,11 @@ export default function Legal() {
             <h2 className="h2">Topic by topic, law by law.</h2>
             <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Statutory references are given so counsel can check them. Where a point is a design choice rather than a legal requirement, it is stated as one.</p></Reveal>
           <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 32 }}>
-            <table className="table legal">
+            <table className="table legal stack">
               <thead><tr><th style={{ minWidth: 160 }}>Topic</th><th>Switzerland</th><th>Singapore</th><th>Hong Kong</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.topic}><td style={{ fontWeight: 600, color: 'var(--ink)' }}>{r.topic}</td><td>{r.ch}</td><td>{r.sg}</td><td>{r.hk}</td></tr>
+                  <tr key={r.topic}><td style={{ fontWeight: 600, color: 'var(--ink)' }}>{r.topic}</td><td data-label="Switzerland">{r.ch}</td><td data-label="Singapore">{r.sg}</td><td data-label="Hong Kong">{r.hk}</td></tr>
                 ))}
               </tbody>
             </table>

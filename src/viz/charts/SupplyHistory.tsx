@@ -30,7 +30,7 @@ export default function SupplyHistory() {
           </Figure>
         )
       })}
-      <style>{`.viz-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}@media(max-width:1000px){.viz-grid-3{grid-template-columns:1fr}}`}</style>
+      <style>{`.viz-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}@media(max-width:1000px){.viz-grid-3{grid-template-columns:minmax(0,1fr)}}`}</style>
     </div>
   )
 }

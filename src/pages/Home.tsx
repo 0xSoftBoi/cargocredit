@@ -175,7 +175,7 @@ export default function Home() {
           <Reveal><div className="eyebrow muted">Structure and governance</div>
             <h2 className="h2">Who does what, and under which law.</h2></Reveal>
           <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 32 }}>
-            <table className="table">
+            <table className="table stack">
               <thead><tr><th>Role</th><th>Party</th><th>Jurisdiction · law</th><th>Status</th></tr></thead>
               <tbody>
                 {[
@@ -189,7 +189,7 @@ export default function Home() {
                   ['Lien registry', 'Protocol registrar; commitments mirrored to MonetaGo', 'On-chain · Singapore TFR', 'Built; MonetaGo access requested'],
                   ['Sanctions and securities counsel', 'CH · SG · HK · US', 'Three jurisdictions', 'Engagement before cargo one'],
                 ].map((r) => (
-                  <tr key={r[0]}>{r.map((c, j) => <td key={j} style={j === 0 ? { fontWeight: 600, color: 'var(--ink)' } : j === 3 ? { color: /appointed|progress|confirm|before/.test(c) ? 'var(--amber)' : 'var(--ink-2)' } : { color: 'var(--ink-2)' }}>{c}</td>)}</tr>
+                  <tr key={r[0]}>{r.map((c, j) => <td key={j} data-label={['', 'Party', 'Jurisdiction · law', 'Status'][j]} style={j === 0 ? { fontWeight: 600, color: 'var(--ink)' } : j === 3 ? { color: /appointed|progress|confirm|before/.test(c) ? 'var(--amber)' : 'var(--ink-2)' } : { color: 'var(--ink-2)' }}>{c}</td>)}</tr>
                 ))}
               </tbody>
             </table>
@@ -240,7 +240,7 @@ export default function Home() {
           @media(max-width:960px){.hero-art{padding-bottom:0}.hero-tomb{position:static;width:auto;margin-top:16px}}
           .cta-card{padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:32px;align-items:center}
           .cta-btns{justify-content:flex-end}
-          @media(max-width:960px){.hero-split{grid-template-columns:1fr}.cta-card{grid-template-columns:1fr}.cta-btns{justify-content:flex-start}}
+          @media(max-width:960px){.hero-split{grid-template-columns:minmax(0,1fr)}.cta-card{grid-template-columns:1fr}.cta-btns{justify-content:flex-start}}
         `}</style>
       </section>
     </main>

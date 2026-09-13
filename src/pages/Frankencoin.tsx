@@ -8,6 +8,7 @@ import { ADDR, RPC, connectWallet, fmt, fmtM, readStats, type Stats, type Wallet
 import { noteMath, type NoteInputs } from '../lib/note'
 import SupplyHistory from '../viz/charts/SupplyHistory'
 import CoverageSensitivity from '../viz/charts/CoverageSensitivity'
+import Diagram from '../components/Diagram'
 
 export default function Frankencoin() {
   const [stats, setStats] = useState<Stats | null>(null)
@@ -64,7 +65,7 @@ export default function Frankencoin() {
           </div>
           {werr && <p className="small" style={{ color: 'var(--amber)', marginTop: 10 }}>{werr}</p>}
           {err && <p className="small" style={{ color: 'var(--bad)', marginTop: 10 }}>RPC read failed: {err}. The public endpoint may be rate-limiting; press refresh.</p>}
-          <div className="grid cols-4" style={{ marginTop: 26 }}>
+          <div className="grid cols-4 stats-m" style={{ marginTop: 26 }}>
             {[
               ['ZCHF total supply', stats ? fmtM(stats.totalSupply) : '—', 'Frankencoin.totalSupply()'],
               ['System equity', stats ? fmtM(stats.equity) + ' ZCHF' : '—', 'Frankencoin.equity()'],
@@ -77,7 +78,7 @@ export default function Frankencoin() {
             ].map(([k, v, s]) => (
               <div key={k} className="card">
                 <div className="small muted">{k}</div>
-                <div style={{ fontFamily: 'var(--serif)', fontSize: 34, lineHeight: 1.1, margin: '6px 0 8px', color: stats ? 'var(--ink)' : 'var(--faint)' }}>{v}</div>
+                <div className="stat-val" style={{ fontFamily: 'var(--serif)', fontSize: 34, lineHeight: 1.1, margin: '6px 0 8px', color: stats ? 'var(--ink)' : 'var(--faint)', overflowWrap: 'anywhere' }}>{v}</div>
                 <div className="mono" style={{ fontSize: 11, color: 'var(--faint)' }}>{s}</div>
               </div>
             ))}
@@ -103,7 +104,7 @@ export default function Frankencoin() {
         <div className="wrap">
           <Reveal><div className="eyebrow chf">Money flow</div>
             <h2 className="h2">ZCHF in from noteholders. Dollars out to the trader. Won in from Korea. ZCHF back at maturity.</h2></Reveal>
-          <Reveal delay={1}><div className="card ink" style={{ marginTop: 32, padding: 'clamp(10px, 2vw, 24px)' }}><FrankencoinFlow /></div></Reveal>
+          <Reveal delay={1}><div className="card ink" style={{ marginTop: 32, padding: 'clamp(10px, 2vw, 24px)' }}><Diagram min={760}><FrankencoinFlow /></Diagram></div></Reveal>
           <div className="grid cols-3" style={{ marginTop: 24 }}>
             <Reveal delay={1}><div className="card"><h3>1 · Subscribe</h3><p>Professional, accredited and institutional investors subscribe in ZCHF at par after KYC, under FinSA art. 36 (CH), SFA s.274/275 or s.272B (SG), the professional-investor exemption (HK), and Reg D 506(c) or Reg S elsewhere. The issuer never touches a key shard: custody sits with a licensed platform.</p></div></Reveal>
             <Reveal delay={2}><div className="card"><h3>2 · Lend</h3><p>The SPV converts ZCHF to dollars and advances up to 80% of assay-adjusted value to the trader against the attested cargo. The advance is a function of which registered attestors have signed and where the cargo sits; nothing else.</p></div></Reveal>
@@ -193,7 +194,7 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
                 ['Collected, in CHF', `${fmtM(m.collectedChf)}`, `at USD/CHF ${m.usdchf1.toFixed(3)} after ${loss}% loss`],
                 ['Junior residual', `${fmtM(m.juniorBack)} ZCHF`, `${m.juniorReturn >= 0 ? '+' : ''}${m.juniorReturn.toFixed(1)}% on junior`],
               ].map(([k, v, s]) => (
-                <div key={k} className="card"><div className="small muted">{k}</div><div style={{ fontFamily: 'var(--serif)', fontSize: 30, lineHeight: 1.1, margin: '6px 0 4px' }}>{v}</div><div className="mono" style={{ fontSize: 11, color: 'var(--faint)' }}>{s}</div></div>
+                <div key={k} className="card"><div className="small muted">{k}</div><div className="stat-val" style={{ fontFamily: 'var(--serif)', fontSize: 30, lineHeight: 1.1, margin: '6px 0 4px', overflowWrap: 'anywhere' }}>{v}</div><div className="mono" style={{ fontSize: 11, color: 'var(--faint)' }}>{s}</div></div>
               ))}
             </div>
             <div className="card ink" style={{ borderColor: ok ? 'rgba(61,220,151,0.4)' : 'rgba(255,92,92,0.5)' }}>
@@ -227,7 +228,7 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
           </div>
         </div>
       </div>
-      <style>{`.sim-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.3fr);gap:18px;align-items:start}@media(max-width:900px){.sim-grid{grid-template-columns:1fr}}`}</style>
+      <style>{`.sim-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.3fr);gap:18px;align-items:start}@media(max-width:900px){.sim-grid{grid-template-columns:minmax(0,1fr)}}`}</style>
     </section>
   )
 }
