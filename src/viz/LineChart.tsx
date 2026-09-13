@@ -1,5 +1,6 @@
 import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { Tip, ticks, useWidth } from './Figure'
+import { Tip } from './Figure'
+import { ticks, useWidth } from './util'
 
 export interface Series { name: string; values: (number | null)[]; color: string }
 

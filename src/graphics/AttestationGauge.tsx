@@ -11,7 +11,7 @@ const ATT = [
 
 type Loc = 'zone' | 'sea' | 'transit' | 'other'
 
-export function advanceRate(present: Record<string, boolean>, loc: Loc) {
+function advanceRate(present: Record<string, boolean>, loc: Loc) {
   const missing = ATT.filter((a) => !present[a.k]).map((a) => a.t)
   if (missing.length) return { pct: 0, why: `Not eligible: missing ${missing.join(', ').toLowerCase()}.` }
   const pct = loc === 'zone' || loc === 'sea' ? 80 : loc === 'transit' ? 40 : 0

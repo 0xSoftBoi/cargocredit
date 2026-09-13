@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import Figure, { fmtCompact } from '../Figure'
+import Figure from '../Figure'
+import { fmtCompact } from '../util'
 import LineChart from '../LineChart'
 import { ARCHIVE_RPC, readHistory, type HistoryPoint } from '../../lib/history'
 
