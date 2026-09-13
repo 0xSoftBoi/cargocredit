@@ -8,6 +8,9 @@ import MarketContext from '../components/MarketContext'
 import TrackRecord from '../components/TrackRecord'
 import Documents from '../components/Documents'
 import Disclaimer from '../components/Disclaimer'
+import CashFlows from '../viz/charts/CashFlows'
+import { useEffect, useState } from 'react'
+import { readStats } from '../lib/frankencoin'
 
 const terms: [string, string][] = [
   ['Instrument', 'Cargo Note 001, a CHF-denominated ledger-based security under the Swiss DLT Act (CO art. 973d ff.), issued as an ERC-3643 token on Ethereum'],
@@ -47,6 +50,8 @@ const steps: [string, string][] = [
 ]
 
 export default function Investors() {
+  const [leadRate, setLeadRate] = useState(1)
+  useEffect(() => { readStats().then((s) => setLeadRate(s.leadRatePct)).catch(() => {}) }, [])
   return (
     <main>
       <InvestorGate>
@@ -79,6 +84,14 @@ export default function Investors() {
           <Reveal><div className="eyebrow">Note facts</div>
             <h2 className="h2">The first page of the term sheet, in the labels the industry uses.</h2></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 32 }}><NoteFacts /></div></Reveal>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <Reveal><div className="eyebrow chf">Cash flows</div>
+            <h2 className="h2">Francs in on day zero. Dollars out the same day. Francs back at maturity.</h2></Reveal>
+          <Reveal delay={1}><div style={{ marginTop: 28 }}><CashFlows leadRate={leadRate} /></div></Reveal>
         </div>
       </section>
 

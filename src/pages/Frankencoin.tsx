@@ -5,6 +5,9 @@ import FrankencoinFlow from '../graphics/FrankencoinFlow'
 import { ArtFlow } from '../graphics/art'
 import InvestorGate from '../components/InvestorGate'
 import { ADDR, RPC, connectWallet, fmt, fmtM, readStats, type Stats, type Wallet } from '../lib/frankencoin'
+import { noteMath, type NoteInputs } from '../lib/note'
+import SupplyHistory from '../viz/charts/SupplyHistory'
+import CoverageSensitivity from '../viz/charts/CoverageSensitivity'
 
 export default function Frankencoin() {
   const [stats, setStats] = useState<Stats | null>(null)
@@ -85,6 +88,16 @@ export default function Frankencoin() {
         </div>
       </section>
 
+      {/* HISTORY */}
+      <section className="section">
+        <div className="wrap">
+          <Reveal><div className="eyebrow chf">Twelve months on mainnet</div>
+            <h2 className="h2">The franc we subscribe in, read at twelve block heights.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Supply, the equity buffer beneath it and the minter reserve, read from the contracts at 30-day intervals through a public archive endpoint. A CHF 64,000 note is a rounding error against this; series one at CHF 2–3m is not, which is why we soft-circle in ZCHF before close.</p></Reveal>
+          <Reveal delay={1}><div style={{ marginTop: 28 }}><SupplyHistory /></div></Reveal>
+        </div>
+      </section>
+
       {/* FLOW */}
       <section className="section">
         <div className="wrap">
@@ -148,23 +161,8 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
   const [advance, setAdvance] = useState(75)
   const [rate, setRate] = useState(14)
 
-  const m = useMemo(() => {
-    const usdLent = cargoUsd * (advance / 100)
-    const total = usdLent * usdchf0
-    const junior = total * (juniorPct / 100)
-    const senior = total - junior
-    const coupon = leadRate + spread
-    const seniorDue = senior * (1 + (coupon / 100) * (days / 365))
-    const turns = Math.max(1, Math.round(days / 45))
-    const grossUsd = usdLent * (rate / 100) * (days / 365) + cargoUsd * 0.0075 * turns
-    const lossUsd = usdLent * (loss / 100)
-    const usdchf1 = usdchf0 * (1 + fxMove / 100)
-    const collectedChf = (usdLent + grossUsd - lossUsd) * usdchf1
-    const seniorCover = collectedChf / seniorDue
-    const juniorBack = Math.max(0, collectedChf - seniorDue)
-    const juniorReturn = (juniorBack / junior - 1) * 100
-    return { senior, junior, total, coupon, seniorDue, usdLent, grossUsd, lossUsd, usdchf1, collectedChf, seniorCover, juniorBack, juniorReturn, shareOfSupply: (total / supply) * 100 }
-  }, [cargoUsd, juniorPct, spread, days, usdchf0, fxMove, loss, advance, rate, leadRate, supply])
+  const inputs: NoteInputs = useMemo(() => ({ cargoUsd, advance, juniorPct, spread, days, usdchf0, fxMove, loss, rate }), [cargoUsd, juniorPct, spread, days, usdchf0, fxMove, loss, advance, rate])
+  const m = useMemo(() => noteMath(inputs, leadRate, supply), [inputs, leadRate, supply])
 
   const ok = m.seniorCover >= 1
   return (
@@ -210,6 +208,7 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
                   : 'Collections converted at maturity fall short of senior principal and coupon. The junior tranche is gone and senior holders take the remainder. This is the case the FX buffer and hedge line exist for.'}
               </p>
             </div>
+            <CoverageSensitivity inputs={inputs} leadRate={leadRate} supply={supply} />
             <div className="card">
               <div className="eyebrow muted" style={{ marginBottom: 8 }}>Note checklist</div>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8, fontSize: 14.5 }}>

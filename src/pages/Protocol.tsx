@@ -8,6 +8,8 @@ import FrankencoinFlow from '../graphics/FrankencoinFlow'
 import Roadmap from '../graphics/Roadmap'
 import Jurisdictions from '../graphics/Jurisdictions'
 import { ArtGrid } from '../graphics/art'
+import CorridorTimeline from '../viz/charts/CorridorTimeline'
+import UnitEconomics from '../viz/charts/UnitEconomics'
 
 export default function Protocol() {
   return (
@@ -98,6 +100,7 @@ export default function Protocol() {
             <Reveal delay={2}><div className="stat"><div className="num" style={{ color: 'var(--amber)' }}>≤ 80%</div><div className="lbl">in the Tianjin bonded zone under a warehouse receipt, and at sea once an English-law eBL is issued to the SPV's order</div></div></Reveal>
             <Reveal delay={3}><div className="stat"><div className="num" style={{ color: 'var(--chf)' }}>LC</div><div className="lbl">from the Korean offtaker, payable to the SPV. Collections converted to ZCHF to repay the note</div></div></Reveal>
           </div>
+          <Reveal delay={2}><div style={{ marginTop: 32 }}><CorridorTimeline /></div></Reveal>
           <Reveal delay={2}><p className="lede" style={{ marginTop: 32 }}>
             Two legs, two kinds of law. On rail through China the consignment note proves carriage, not title, so the collateral is the trader's registered HK charge plus the terminal's signed warehouse receipt. Once loaded at Tianjin, an electronic bill of lading issued on an MLETR platform is a document of title under the UK Electronic Trade Documents Act and Singapore's Electronic Transactions Act, and the cargo is financed at sea like any seaborne commodity.
           </p></Reveal>
@@ -132,6 +135,9 @@ export default function Protocol() {
             </div>
           </Reveal>
           <Reveal delay={1}><div className="card" style={{ padding: 'clamp(14px, 3vw, 28px)' }}><Waterfall /></div></Reveal>
+        </div>
+        <div className="wrap" style={{ marginTop: 28 }}>
+          <Reveal><UnitEconomics /></Reveal>
         </div>
       </section>
 
