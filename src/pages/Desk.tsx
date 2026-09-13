@@ -113,7 +113,7 @@ export default function Desk() {
             <div className="eyebrow">Issuance desk</div>
             <h1 className="h1">Issue a note against <em>one cargo.</em></h1>
             <p className="lede" style={{ marginTop: 14 }}>
-              Every party that issues a document signs its hash as EIP-712 typed data. The protocol verifies the signature, checks the signer is registered for that role, and only then lets the document count toward the advance. Keys here are generated in your browser and labelled SIMULATED; nothing leaves this page.
+              Each issuer executes the hash of its own document as EIP-712 typed data. The protocol verifies the signature, confirms the signatory is registered to that role, and only then admits the document to the advance calculation. Keys on this page are generated in your browser and marked SIMULATED; nothing leaves the page.
             </p>
             <div className="btn-row" style={{ marginTop: 18 }}>
               <span className="pill amber"><span className="dot" />attestor keys: SIMULATED (production: attestor wallets / HSMs)</span>
@@ -129,23 +129,23 @@ export default function Desk() {
           <div style={{ display: 'grid', gap: 16 }}>
             {/* STEP 1 */}
             <div className="card ink">
-              <div className="eyebrow muted" style={{ marginBottom: 10 }}>1 · The trader registers a cargo</div>
+              <div className="eyebrow muted" style={{ marginBottom: 10 }}>1 · The borrower registers a cargo</div>
               <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <label className="field">Trader (KYC-verified)<input value={trader} onChange={(e) => setTrader(e.target.value)} /></label>
+                <label className="field">Borrower (KYC-verified)<input value={trader} onChange={(e) => setTrader(e.target.value)} /></label>
                 <label className="field">Sale contract value under the LC (USD)<input type="number" step={10000} value={cargoUsd} onChange={(e) => setCargoUsd(+e.target.value || 0)} /></label>
                 <label className="field">Commodity<input value={commodity} onChange={(e) => setCommodity(e.target.value)} /></label>
                 <label className="field">Quantity<input value={quantity} onChange={(e) => setQuantity(e.target.value)} /></label>
                 <label className="field" style={{ gridColumn: '1/-1' }}>Route<input value={route} onChange={(e) => setRoute(e.target.value)} /></label>
               </div>
-              <p className="small muted" style={{ marginTop: 10 }}>On-chain the cargo is only <span className="mono">{short(cargo, 14)}</span> = keccak256(trader ‖ commodity ‖ quantity ‖ route ‖ salt). The description stays with the trader and the lender.</p>
+              <p className="small muted" style={{ marginTop: 10 }}>On-chain the cargo is represented solely by <span className="mono">{short(cargo, 14)}</span> = keccak256(trader ‖ commodity ‖ quantity ‖ route ‖ salt). The particulars remain with the borrower and the lender.</p>
             </div>
 
             {/* STEP 2 */}
             <div className="card ink" style={{ padding: 0 }}>
               <div style={{ padding: '18px 22px', borderBottom: '1px solid var(--line)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                <div className="eyebrow muted" style={{ margin: 0 }}>2 · Attestors sign the documents</div>
+                <div className="eyebrow muted" style={{ margin: 0 }}>2 · Attestors execute the documents</div>
                 <div className="btn-row">
-                  <button className="btn sm primary" onClick={signAll} disabled={!attestors || !!busy}>Sign all five</button>
+                  <button className="btn sm primary" onClick={signAll} disabled={!attestors || !!busy}>Execute all five</button>
                   <button className="btn sm" onClick={reverifyAll} disabled={!Object.keys(atts).length}>Re-verify all</button>
                 </div>
               </div>
@@ -195,10 +195,10 @@ export default function Desk() {
               <div className="eyebrow chf" style={{ marginBottom: 8 }}>4 · Note terms</div>
               <dl className="kv">
                 <dt>Facility limit</dt><dd>US${fmt(terms.limit)} <span className="muted small">{adv.pct}% of the LC value</span></dd>
-                <dt>Drawable now</dt><dd>US${fmt(drawnNow)} <span className="muted small">never more than the trader has paid out</span></dd>
+                <dt>Available to draw</dt><dd>US${fmt(drawnNow)} <span className="muted small">never in excess of the borrower's own disbursements</span></dd>
                 <dt>Note, total</dt><dd>CHF {fmt(terms.total)} <span className="muted small">at USD/CHF {BASE.usdchf0.toFixed(2)}</span></dd>
                 <dt>Senior in ZCHF</dt><dd>{fmt(terms.senior)}</dd>
-                <dt>Junior first-loss</dt><dd>{fmt(terms.junior)} <span className="muted small">{BASE.juniorPct}%, trader or sponsor</span></dd>
+                <dt>Junior first-loss</dt><dd>{fmt(terms.junior)} <span className="muted small">{BASE.juniorPct}%, borrower or sponsor</span></dd>
                 <dt>Coupon</dt><dd>{terms.coupon.toFixed(2)}% p.a. <span className="muted small">lead rate {leadRate.toFixed(2)}%{live ? ' live' : ''} + {BASE.spread}% · ACT/365</span></dd>
                 <dt>Borrower pays</dt><dd>{BASE.rate}% p.a. ACT/360 <span className="muted small">+ {BASE.feePct}% fee once · {BASE.minDays}-day minimum</span></dd>
                 <dt>Senior due, day {terms.redeemDay}</dt><dd>{fmtM(terms.seniorDue)} ZCHF <span className="muted small">legal final day {terms.legalFinal}</span></dd>
@@ -211,7 +211,7 @@ export default function Desk() {
             </div>
             <div className="card">
               <div className="eyebrow muted" style={{ marginBottom: 8 }}>Protocol log</div>
-              <p style={{ color: 'var(--ink-2)', minHeight: 60, fontSize: 14.5 }}>{narr || 'Sign the documents to see the protocol respond.'}</p>
+              <p style={{ color: 'var(--ink-2)', minHeight: 60, fontSize: 14.5 }}>{narr || 'Execute the documents to see the protocol respond.'}</p>
             </div>
             <div className="card">
               <div className="eyebrow muted" style={{ marginBottom: 8 }}>Attestor registry</div>
@@ -223,7 +223,7 @@ export default function Desk() {
               <div className="btn-row" style={{ marginTop: 12 }}>
                 <button className="btn sm ghost" onClick={() => download('issuance.json', pkg())} disabled={!attestors}>Export issuance package</button>
               </div>
-              <p className="small muted" style={{ marginTop: 10 }}>The package is plain EIP-712: any wallet or <code>viem.verifyTypedData</code> can check every signature without us.</p>
+              <p className="small muted" style={{ marginTop: 10 }}>The package is plain EIP-712: any wallet, or <code>viem.verifyTypedData</code>, can verify every signature independently of us.</p>
             </div>
           </aside>
         </div>
@@ -270,7 +270,7 @@ function LienDemo() {
         <label className="field">Transport document no.<input value={docNo} onChange={(e) => setDocNo(e.target.value)} /></label>
         <label className="field">Load date<input value={date} onChange={(e) => setDate(e.target.value)} /></label>
         <label className="field" style={{ gridColumn: '1/-1' }}>Wagon / container ids<input value={ids} onChange={(e) => setIds(e.target.value)} /></label>
-        <label className="field" style={{ gridColumn: '1/-1' }}>Salt (generated by the inspector, shared with trader and lender only)
+        <label className="field" style={{ gridColumn: '1/-1' }}>Salt (generated by the inspector, disclosed to borrower and lender only)
           <div style={{ display: 'flex', gap: 8 }}><input value={salt} onChange={(e) => setSalt(e.target.value)} /><button className="btn sm" onClick={() => setSalt(randomSalt())}>new</button></div>
         </label>
       </div>

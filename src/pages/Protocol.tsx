@@ -20,13 +20,13 @@ export default function Protocol() {
         <div className="wrap split" style={{ position: 'relative' }}>
           <div>
             <div className="eyebrow">The protocol</div>
-            <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Signatures in. <em>Credit out.</em></h1>
+            <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>From signature to <em>drawdown.</em></h1>
             <p className="lede" style={{ marginTop: 22 }}>
-              The trader registers a cargo. Inspectors, terminals, carriers and banks sign the documents they already issue. The protocol prices the advance from those signatures, issues a CHF note to ZCHF holders, and repays it from the offtaker's letter of credit. Same function for every trader, every cargo, every corridor.
+              The borrower registers a cargo. The inspection company, the terminal, the carrier and the issuing bank execute the documents they already produce. The protocol derives the advance rate from those signatures, issues a CHF note to ZCHF holders and redeems it out of the offtaker's letter of credit. The same function applies to every borrower, every cargo and every corridor.
             </p>
             <div className="btn-row" style={{ marginTop: 26 }}>
               <Link to="/desk" className="btn primary">Open the issuance desk</Link>
-              <Link to="/docs" className="btn">Read the documents</Link>
+              <Link to="/docs" className="btn">The document set</Link>
             </div>
           </div>
           <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)' }}><ArtGrid /></div>
@@ -36,12 +36,12 @@ export default function Protocol() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">Four parties, one function</div>
-            <h2 className="h2">The trader registers. Attestors sign. The protocol prices, issues and repays.</h2></Reveal>
+            <h2 className="h2">The borrower registers. Attestors execute. The protocol prices, issues and redeems.</h2></Reveal>
           <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 'clamp(14px, 3vw, 32px)' }}><Pipeline /></div></Reveal>
           <div className="grid cols-3" style={{ marginTop: 24 }}>
-            <Reveal delay={1}><div className="card"><h3>Attestations are signatures</h3><p>Each document is hashed and signed as EIP-712 typed data by the party that issued it, from a key registered to that role. A signature from the wrong role is rejected: the trader cannot attest to its own cargo.</p></div></Reveal>
-            <Reveal delay={2}><div className="card"><h3>One cargo, one lien</h3><p>A registrar keeps salted commitments. A second lien request on a live commitment is rejected with "already pledged" and nothing else. Commitments are also registered into MonetaGo's duplicate-financing check.</p></div></Reveal>
-            <Reveal delay={3}><div className="card"><h3>Same rules for everyone</h3><p>Advance function, eligibility, waterfall and fees live in code. The first trader's US$100k cargo and a stranger's twentieth are underwritten identically. That is what makes it a protocol rather than a fund.</p></div></Reveal>
+            <Reveal delay={1}><div className="card"><h3>Attestations are signatures</h3><p>Each document is hashed and executed as EIP-712 typed data by its issuer, from a key registered to that role. A signature from a party not registered to the role is rejected: the borrower cannot attest to its own cargo.</p></div></Reveal>
+            <Reveal delay={2}><div className="card"><h3>One cargo, one lien</h3><p>The registrar holds salted commitments only. A second lien request against a live commitment is declined as already pledged, and nothing further is disclosed. Commitments are also registered into MonetaGo's duplicate-financing check.</p></div></Reveal>
+            <Reveal delay={3}><div className="card"><h3>No discretion in the terms</h3><p>The advance function, the eligibility criteria, the waterfall and the fees are expressed in code. The first borrower's US$100k cargo and a later borrower's twentieth are underwritten identically. That is the distinction between a protocol and a fund.</p></div></Reveal>
           </div>
         </div>
       </section>
@@ -49,8 +49,8 @@ export default function Protocol() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">Underwriting</div>
-            <h2 className="h2">Five attestations per cargo set the advance rate. Try removing one.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '60ch' }}>All five, in the Tianjin bonded zone or at sea under an eBL: advance up to 80%. Under a rail consignment note only: 40%. At the plant gate in Mongolia with no assay: nothing.</p></Reveal>
+            <h2 className="h2">Five attestations per cargo determine the advance rate. Withdraw one.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '62ch' }}>With all five obtained, in the Tianjin bonded zone or afloat under an electronic bill of lading, the advance is up to 80% of contract value. Under a rail consignment note alone, 40%. At the plant gate in Mongolia without an assay, nil.</p></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 36 }}><AttestationGauge /></div></Reveal>
         </div>
       </section>
@@ -58,12 +58,12 @@ export default function Protocol() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow bad">Three checks</div>
-            <h2 className="h2">Three frauds that cost the industry billions, rejected in one browser tab.</h2></Reveal>
+            <h2 className="h2">Three failure modes that have cost the market billions, declined in the browser.</h2></Reveal>
           <div className="grid cols-3" style={{ marginTop: 40 }}>
             {[
-              ['Hin Leong', 'Forged documents', 'Edit one character of a signed bill of lading. The hash changes, the EIP-712 signature no longer verifies, the document drops out of the advance function.', 'forge'],
-              ['Agritrade', 'Double pledge', 'Two lenders request a lien on the same salted commitment. The second is rejected. It learns "already pledged" and nothing else.', 'lien'],
-              ['Goldfinch', 'Self-reporting', 'The trader signs its own assay with its own key. The signer is not a registered inspector; the attestation is rejected before it reaches pricing.', 'self'],
+              ['Hin Leong', 'Forged documents', 'Amend one character of an executed bill of lading. The hash changes, the EIP-712 signature ceases to verify, and the document drops out of the advance function.', 'forge'],
+              ['Agritrade', 'Double pledge', 'Two lenders request a lien against the same salted commitment. The second is declined as already pledged, and learns nothing further.', 'lien'],
+              ['Goldfinch', 'Self-reporting', 'The borrower executes its own assay with its own key. The signatory is not a registered inspector, so the attestation is rejected before it reaches pricing.', 'self'],
             ].map(([a, b, c, s], i) => (
               <Reveal key={a} delay={(i + 1) as 1 | 2 | 3}>
                 <Link to={`/desk?check=${s}`} className="card fraud-card">
@@ -76,7 +76,7 @@ export default function Protocol() {
             ))}
           </div>
           <Reveal delay={2}><p className="lede" style={{ marginTop: 36 }}>
-            Every on-chain credit protocol before this lent against a borrower's word: Goldfinch wound down on US$18m of defaults; Centrifuge's trade-finance pools defaulted while promising liquidity the assets could not support. Receivables are what Hin Leong forged. Liquidity promises are what broke Centrifuge. Both are design choices, not bad luck.
+            Every on-chain credit protocol to date has lent against the borrower's own representations. Goldfinch wound down on US$18m of defaults; Centrifuge's trade-finance pools defaulted while offering liquidity the underlying assets could not support. Receivables are what Hin Leong forged; the liquidity promise is what broke Centrifuge. Both were design decisions rather than misfortune.
           </p></Reveal>
         </div>
         <style>{`.fraud-card{display:block;transition:transform .2s ease,border-color .2s ease}.fraud-card:hover{transform:translateY(-3px);border-color:var(--line-2)}`}</style>
@@ -85,8 +85,8 @@ export default function Protocol() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow amber">Legal spine</div>
-            <h2 className="h2">Three jurisdictions, one note. Each does the job it is best at.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Hong Kong for the trader and the security. Switzerland for the note and the currency. Singapore for the lender, the documents and enforcement. Indicative; counsel in each place signs off before the first cargo.</p></Reveal>
+            <h2 className="h2">Three jurisdictions, one instrument, each selected for what it does best.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Hong Kong for the borrower and the security package. Switzerland for the form of the note and the currency. Singapore for the lender of record, the documents and enforcement. Indicative: counsel in each jurisdiction opines before the first cargo is financed.</p></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 36 }}><Jurisdictions /></div></Reveal>
         </div>
       </section>
@@ -94,7 +94,7 @@ export default function Protocol() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow amber">First corridor</div>
-            <h2 className="h2">Mongolia to Korea: rail to Tianjin, bonded, then by sea under a bill of lading. Repaid the day the LC pays.</h2></Reveal>
+            <h2 className="h2">Mongolia to Korea: rail to Tianjin, bonded, then afloat under a bill of lading. Redeemed on payment of the letter of credit.</h2></Reveal>
           <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 8 }}><CorridorMap /></div></Reveal>
           <div className="grid cols-3" style={{ marginTop: 28 }}>
             <Reveal delay={1}><div className="stat"><div className="num">0%</div><div className="lbl">at the plant gate in Mongolia. Judicial-only enforcement, 18–36 months: attestation only, never relied on</div></div></Reveal>
@@ -103,7 +103,7 @@ export default function Protocol() {
           </div>
           <Reveal delay={2}><div style={{ marginTop: 32 }}><CorridorTimeline /></div></Reveal>
           <Reveal delay={2}><p className="lede" style={{ marginTop: 32 }}>
-            Two legs, two kinds of law. On rail through China the consignment note proves carriage, not title, so the collateral is the trader's registered HK charge plus the terminal's signed warehouse receipt. Once loaded at Tianjin, an electronic bill of lading issued on an MLETR platform is a document of title under the UK Electronic Trade Documents Act and Singapore's Electronic Transactions Act, and the cargo is financed at sea like any seaborne commodity.
+            Two legs, two bodies of law. On rail through China the consignment note evidences carriage rather than title, so the collateral is the borrower's registered Hong Kong charge together with the terminal's executed warehouse receipt. Once loaded at Tianjin, an electronic bill of lading issued on an MLETR-compliant platform is a document of title under the UK Electronic Trade Documents Act and Singapore's Electronic Transactions Act, and the cargo is financed afloat like any seaborne commodity.
           </p></Reveal>
         </div>
       </section>
@@ -111,7 +111,7 @@ export default function Protocol() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow chf">Money flow</div>
-            <h2 className="h2">ZCHF in from noteholders. Dollars out to the trader. Won in from Korea. ZCHF back at maturity.</h2></Reveal>
+            <h2 className="h2">ZCHF in from noteholders. Dollars out to the borrower. Collections in from Korea. ZCHF back at maturity.</h2></Reveal>
           <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 'clamp(10px, 2vw, 24px)' }}><FrankencoinFlow /></div></Reveal>
           <Reveal delay={2}><div className="btn-row" style={{ marginTop: 24 }}>
             <Link to="/frankencoin" className="btn chf">Live ZCHF reads and the note calculator</Link>
@@ -123,15 +123,15 @@ export default function Protocol() {
         <div className="wrap split top">
           <Reveal>
             <div className="eyebrow">Unit economics</div>
-            <h2 className="h2">The edge is underwriting for the price of five signatures.</h2>
-            <p className="muted" style={{ marginTop: 16, maxWidth: '50ch' }}>Assumptions, not quotes, shown for a US$2m cargo at series scale and priced the way a trade-finance desk prices it: interest on what is drawn for the days it is out, one arrangement fee per cargo, costs for the borrower's account. At US$100k the same structure runs at a loss to the junior and is meant to: the first issuance buys a published record, not a return. <Link to="/docs/19-deal-structure" style={{ textDecoration: 'underline' }}>The structure, line by line</Link>.</p>
+            <h2 className="h2">The margin is underwriting at the cost of five signatures.</h2>
+            <p className="muted" style={{ marginTop: 16, maxWidth: '50ch' }}>Assumptions rather than quotations, shown for a US$2m cargo at series scale and priced as a trade-finance desk would price it: interest on drawn balances for the days outstanding, one arrangement fee per cargo, transaction costs for the borrower's account. At US$100k the same structure runs at a loss to the junior, by design: the first issuance is intended to establish a published record, not a return. <Link to="/docs/19-deal-structure" style={{ textDecoration: 'underline' }}>The structure, line by line</Link>.</p>
             <div className="card ink" style={{ marginTop: 24 }}>
               <h3>Protocol economics at scale</h3>
               <ul style={{ margin: '10px 0 0', paddingLeft: 18, color: 'var(--muted)', fontSize: 15, display: 'grid', gap: 6 }}>
                 <li>Attestors paid per signed document, in ZCHF, out of the transaction costs the borrower bears</li>
-                <li>Borrower pays 14% p.a. ACT/360 on drawn balances plus a 0.75% arrangement fee per cargo; all of it flows into the note's waterfall</li>
+                <li>The borrower pays 14% p.a. ACT/360 on drawn balances plus a 0.75% arrangement fee per cargo, all of which flows into the note's waterfall</li>
                 <li>Senior coupon lead rate + 9.5%, ACT/365 to redemption · junior 20% minimum, posted by the trader or a sponsor</li>
-                <li>Manager takes 15% of the junior residual and nothing from the senior. No protocol token. Fees, coupons and repayments are all ZCHF</li>
+                <li>The manager takes 15% of the junior residual and nothing from the senior. No protocol token. Fees, coupons and redemptions are settled in ZCHF</li>
               </ul>
             </div>
           </Reveal>
@@ -146,7 +146,7 @@ export default function Protocol() {
         <div className="wrap">
           <Reveal><div className="eyebrow muted">Competition, and a correction</div>
             <h2 className="h2">Document registries exist. Nothing issues against a cargo.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>MonetaGo runs Singapore's Trade Finance Registry and a duplicate-financing check over SWIFT. Komgo has 200-plus banks and traders. We register our commitments into MonetaGo and treat Komgo as a sales channel. What neither does is bind signed documents to one lien, one note and one repayment, for a trader a bank will not touch.</p></Reveal>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>MonetaGo operates Singapore's Trade Finance Registry and a duplicate-financing check over SWIFT. Komgo has more than 200 bank and trader members. We register our commitments into MonetaGo and treat Komgo as a distribution channel. Neither binds executed documents to a single lien, a single note and a single source of repayment for a borrower the banks will not take.</p></Reveal>
           <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 32 }}>
             <table className="table">
               <thead><tr><th></th><th>MonetaGo</th><th>Komgo / Trakk</th><th>Centrifuge / Maple</th><th style={{ color: 'var(--lime)' }}>Cargo Credit</th></tr></thead>
@@ -168,7 +168,7 @@ export default function Protocol() {
               </tbody>
             </table>
           </div></Reveal>
-          <Reveal delay={2}><p className="muted" style={{ marginTop: 20, maxWidth: '64ch' }}><b style={{ color: 'var(--ink)' }}>The moat is not the registry.</b> It is the attestation dataset: signed cargo-level evidence bound to liens and loan outcomes, accumulating across traders and corridors. Nobody has loss data tied to who signed what.</p></Reveal>
+          <Reveal delay={2}><p className="muted" style={{ marginTop: 20, maxWidth: '64ch' }}><b style={{ color: 'var(--ink)' }}>The defensible asset is not the registry.</b> It is the attestation record: executed cargo-level evidence bound to liens and loan outcomes, accumulating across borrowers and corridors. No one holds loss data attributable to the party that signed.</p></Reveal>
         </div>
       </section>
 
@@ -176,15 +176,15 @@ export default function Protocol() {
         <div className="wrap split top">
           <Reveal>
             <div className="eyebrow">Sequence</div>
-            <h2 className="h2">One cargo. Then a series. Then anyone.</h2>
-            <p className="muted" style={{ marginTop: 16, maxWidth: '48ch' }}>Counsel in three jurisdictions before a franc is lent. The first issuance is deliberately small: {DEAL.trade.tonnes} t of biofuel feedstock under a US${DEAL.contractUsd.toLocaleString('en-CH')} LC, one trader, one corridor, every signature and every payment published. The protocol opens only on that record.</p>
+            <h2 className="h2">One cargo, then a series, then open issuance.</h2>
+            <p className="muted" style={{ marginTop: 16, maxWidth: '48ch' }}>Counsel in three jurisdictions opines before a franc is advanced. The first issuance is deliberately small: {DEAL.trade.tonnes} t of biofuel feedstock under a US${DEAL.contractUsd.toLocaleString('en-CH')} letter of credit, one borrower, one corridor, every signature and every payment published. The protocol opens only on that record.</p>
             <div className="card" style={{ marginTop: 24 }}>
-              <h3>Kill criteria, said now</h3>
+              <h3>Kill criteria, stated in advance</h3>
               <ul style={{ margin: '8px 0 0', paddingLeft: 18, color: 'var(--muted)', fontSize: 14.5, display: 'grid', gap: 6 }}>
-                <li>Counsel cannot define an origin evidence standard the attestors can meet → stop.</li>
-                <li>Attestor fees per cargo cannot get under US$5k at series scale → sell the attestation feed only.</li>
-                <li>No inspector, terminal or bank will sign from a registered key → the market does not want proof; stop before raising.</li>
-                <li>ZCHF holders will not subscribe even at a spread over the lead rate → issue in USD stablecoins instead, same protocol.</li>
+                <li>Counsel cannot specify an origin evidence standard the attestors are able to meet: discontinue.</li>
+                <li>Attestor fees per cargo cannot be brought below US$5k at series scale: license the attestation feed only.</li>
+                <li>No inspection company, terminal or bank will execute from a registered key: the market does not want proof, and we stop before raising.</li>
+                <li>ZCHF holders will not subscribe even at a spread over the lead rate: issue in USD stablecoins instead, on the same protocol.</li>
               </ul>
             </div>
           </Reveal>

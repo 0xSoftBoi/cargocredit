@@ -8,13 +8,13 @@ export default function Footer() {
       <div className="wrap">
         <div>
           <div className="brand" style={{ color: 'var(--ink)', marginBottom: 12 }}><Mark size={24} /> {P.brand.name}</div>
-          <p style={{ maxWidth: '36ch' }}>A protocol for traders to issue CHF notes against a single cargo, priced by signed attestations. First cargo: US${DEAL.contractUsd.toLocaleString('en-CH')} of biofuel feedstock, {DEAL.corridor.origin} → {DEAL.corridor.destination}, for {P.trader.note?.split(';')[0]}.</p>
+          <p style={{ maxWidth: '38ch' }}>Senior secured notes in Swiss francs, each secured on one identified cargo and priced off executed attestations. First cargo: US${DEAL.contractUsd.toLocaleString('en-CH')} of biofuel feedstock, {DEAL.corridor.origin} → {DEAL.corridor.destination}, for {P.trader.note?.split(';')[0]}.</p>
           <p style={{ marginTop: 14, fontSize: 13 }}>{P.brand.name} · Singapore / Hong Kong / Zürich · September 2026</p>
         </div>
         <div>
           <h4>Product</h4>
           <ul>
-            <li><Link to="/desk">For traders · issuance desk</Link></li>
+            <li><Link to="/desk">For borrowers · issuance desk</Link></li>
             <li><Link to="/investors">For investors · {DEAL.name}</Link></li>
             <li><Link to="/investors#documents">Documents</Link></li>
             <li><Link to="/frankencoin">Frankencoin integration</Link></li>

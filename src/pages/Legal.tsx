@@ -27,7 +27,7 @@ export default function Legal() {
             <div className="eyebrow amber">Legal and regulatory</div>
             <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Three jurisdictions. <em>One rulebook.</em></h1>
             <p className="lede" style={{ marginTop: 22 }}>
-              How Cargo Credit operates within Swiss, Singapore and Hong Kong law: which law governs which contract, which offer exemptions are relied on, who may hold a note, how it is marketed, and what has to change before the protocol opens to other traders. Indicative and for counsel; nothing here is legal or investment advice.
+              How Cargo Credit operates within Swiss, Singapore and Hong Kong law: which law governs which contract, which offer exemptions are relied upon, who may hold a note, how it may be marketed, and what must change before the protocol is opened to other borrowers. Indicative and prepared for counsel; nothing here constitutes legal or investment advice.
             </p>
             <div className="btn-row" style={{ marginTop: 26 }}>
               <a href="#framework" className="btn">The framework</a>

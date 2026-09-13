@@ -20,10 +20,10 @@ export default function Home() {
         <div className="wrap" style={{ position: 'relative', zIndex: 1 }}>
           <div className="split hero-split">
             <div>
-              <div className="eyebrow">01 · Private credit · one cargo at a time</div>
-              <h1 className="h-display">Where cargo <em>clears.</em></h1>
+              <div className="eyebrow">01 · Transactional trade finance · Swiss francs</div>
+              <h1 className="h-display">Credit secured on the <em>cargo.</em></h1>
               <p className="lede" style={{ marginTop: 24 }}>
-                Senior secured notes against a single identified cargo, issued in Swiss francs and subscribed in ZCHF, underwritten by what independent parties have signed rather than by the borrower's name. Institutional structure, published record, no redemption window.
+                Senior secured, self-liquidating notes denominated in Swiss francs and subscribed in ZCHF, each secured on one identified cargo. The advance rate is derived from attestations executed by the inspection company, the terminal, the carrier and the issuing bank. The borrower's balance sheet does not enter the calculation, and there is no redemption window before maturity.
               </p>
               <div className="btn-row" style={{ marginTop: 28 }}>
                 <Link to="/desk" className="btn primary">Issue a cargo note</Link>
@@ -38,13 +38,13 @@ export default function Home() {
           <CargoJourney drive="loop" />
           <div className="wrap hero-journey-cap">
             <span className="hero-want">
-              <span className="mono">I want to</span>
+              <span className="mono">Access</span>
               <Link to="/desk" className="btn sm">Issue</Link>
               <Link to="/desk#attest" className="btn sm">Attest</Link>
-              <Link to="/investors" className="btn sm">Investor access</Link>
-              <Link to="/protocol" className="btn sm">Understand the protocol</Link>
+              <Link to="/investors" className="btn sm">Subscribe</Link>
+              <Link to="/protocol" className="btn sm">Protocol</Link>
             </span>
-            <Link to="/brand" className="mono hero-change">Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan · the brand →</Link>
+            <Link to="/brand" className="mono hero-change">Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan · house style →</Link>
           </div>
         </div>
       </section>
@@ -66,16 +66,16 @@ export default function Home() {
       <section className="section" style={{ paddingTop: 'clamp(40px, 6vw, 80px)' }}>
         <div className="wrap">
           <Reveal>
-            <h2 className="h2" style={{ maxWidth: '18ch' }}>Underwriting without the <em>trade-offs</em></h2>
-            <p className="lede" style={{ marginTop: 16 }}>Cargo Credit binds the documents a cargo already generates to one lien, one note and one repayment, creating credit for traders the banks abandoned, without giving the lender the trader's book or the trader the lender's trust.</p>
+            <h2 className="h2" style={{ maxWidth: '20ch' }}>Underwritten to the documents, not the <em>obligor</em></h2>
+            <p className="lede" style={{ marginTop: 16 }}>Each facility is secured on the documents a cargo already generates and bound to a single lien, a single note and a single source of repayment. It extends credit to traders the correspondent banks have exited, without requiring the lender to underwrite the borrower's book or the borrower to disclose it.</p>
           </Reveal>
           <Reveal delay={1}>
             <div className="feature" style={{ marginTop: 40 }}>
               <div className="art"><ArtGrid /></div>
               <div>
-                <h3>Attestations fit for a registered lender</h3>
-                <p>Every document is hashed and signed as EIP-712 typed data by the party that issued it: the inspector, the terminal, the carrier, the bank. A signature from the wrong role is rejected by the protocol before it reaches pricing. The trader signs nothing about its own cargo.</p>
-                <div className="btn-row" style={{ marginTop: 20 }}><Link to="/desk" className="btn sm">Sign five documents</Link></div>
+                <h3>Evidence executed by the party that issued it</h3>
+                <p>Each document is hashed and executed as EIP-712 typed data by its issuer: the inspection company, the tank terminal, the ocean carrier, the issuing bank. A signature from a party not registered to that role is rejected before it reaches the pricing function. The borrower attests to nothing concerning its own cargo.</p>
+                <div className="btn-row" style={{ marginTop: 20 }}><Link to="/desk" className="btn sm">Execute five documents</Link></div>
               </div>
             </div>
           </Reveal>
@@ -84,7 +84,7 @@ export default function Home() {
               <div className="art"><ArtPlanes /></div>
               <div>
                 <h3>One cargo, one lien, one note</h3>
-                <p>A salted commitment goes on-chain; the cargo description does not. A registrar rejects a second lien on a live commitment with "already pledged" and nothing else. Each note is closed-end and term-matched to its cargo, so there is no redemption window to break.</p>
+                <p>A salted commitment is registered on-chain; the cargo particulars are not. A second lien request against a live commitment is declined as already pledged, and the enquiring lender learns nothing further. Each note is closed-end and term-matched to its cargo, so there is no redemption window to gate.</p>
                 <div className="btn-row" style={{ marginTop: 20 }}><Link to="/desk#lien" className="btn sm">Try the double pledge</Link></div>
               </div>
             </div>
@@ -93,8 +93,8 @@ export default function Home() {
             <div className="feature">
               <div className="art"><ArtFlow /></div>
               <div>
-                <h3>Issued in francs, subscribed in ZCHF</h3>
-                <p>Every note is a Swiss ledger-based security, denominated in CHF and subscribed, serviced and repaid in ZCHF at a spread over the Frankencoin lead rate. Dollars go out to the trader against the cargo; the Korean offtaker's letter of credit pays the SPV; francs come back at maturity.</p>
+                <h3>Denominated in francs, subscribed in ZCHF</h3>
+                <p>Each note is a Swiss ledger-based security denominated in CHF and subscribed, serviced and redeemed in ZCHF at a spread over the Frankencoin lead rate. Dollars are advanced to the borrower against the cargo; the Korean offtaker's letter of credit pays the issuer; francs are returned at maturity.</p>
                 <div className="btn-row" style={{ marginTop: 20 }}><Link to="/frankencoin" className="btn sm chf">Size a note</Link></div>
               </div>
             </div>
@@ -105,13 +105,13 @@ export default function Home() {
       {/* ACTIONS */}
       <section className="section">
         <div className="wrap">
-          <Reveal><h2 className="h2">The same rules for <em>every trader</em></h2>
-            <p className="lede" style={{ marginTop: 14 }}>The first trader's US$100,000 cargo and a stranger's twentieth are underwritten by the same function. That is what makes it a protocol rather than a fund.</p></Reveal>
+          <Reveal><h2 className="h2">One advance function, applied without <em>discretion</em></h2>
+            <p className="lede" style={{ marginTop: 14 }}>The first borrower's US$100,000 cargo and a later borrower's twentieth are underwritten by the same function on the same terms. That is the distinction between a protocol and a fund.</p></Reveal>
           <div className="actions" style={{ marginTop: 40 }}>
             {[
-              ['issue', 'Issue', 'Register a cargo, collect five signed attestations, and issue a CHF note to verified ZCHF holders. Advance up to 80% of assay-adjusted value, set by the signatures and where the cargo sits.', '/desk', 'Open the issuance desk'],
-              ['attest', 'Attest', 'Inspectors, terminals, carriers and banks sign the documents they already issue, from a registered key, and are paid per signature in ZCHF. No integration beyond a wallet.', '/desk#attest', 'See the attestor registry'],
-              ['invest', 'Invest', 'Professional and accredited investors subscribe in ZCHF at par, earn a spread over the Frankencoin lead rate, and are repaid from the offtaker\'s letter of credit. Closed-end, private, and we say so first.', '/investors', 'Investor access'],
+              ['issue', 'Issue', 'Register a cargo, procure five executed attestations and issue a CHF note to verified ZCHF holders. Advance up to 80% of assay-adjusted contract value, determined by the signatures obtained and the location of the goods.', '/desk', 'Open the issuance desk'],
+              ['attest', 'Attest', 'Inspection companies, terminals, carriers and issuing banks execute the documents they already produce from a registered key, and are remunerated per signature in ZCHF. No integration beyond a wallet.', '/desk#attest', 'The attestor registry'],
+              ['invest', 'Invest', 'Professional and accredited investors subscribe in ZCHF at par, earn a spread over the Frankencoin lead rate and are repaid out of the offtaker\'s letter of credit. Closed-end, privately placed and illiquid, disclosed before the coupon is quoted.', '/investors', 'Investor access'],
             ].map(([k, t, d, to, cta]) => (
               <Reveal key={k} delay={1}><Link to={to} className="action"><span className="k">{k}</span><div><h3>{t}</h3><p style={{ marginTop: 10 }}>{d}</p></div><span className="btn sm noarrow" style={{ justifySelf: 'start' }}>{cta} →</span></Link></Reveal>
             ))}
@@ -126,9 +126,9 @@ export default function Home() {
             <h2 className="h2">One note now. A series next. Then anyone's cargo.</h2></Reveal>
           <div className="offers" style={{ marginTop: 36 }}>
             {[
-              { k: 'CN-001', t: 'Cargo Note 001', s: 'Single-cargo senior secured note · CHF', o: 'Seeks to return principal and a coupon of lead rate + 9.50% from one biofuel-feedstock cargo, Mongolia to Korea, repaid the day the offtaker\'s LC pays.', f: [['Size', 'CHF 64,000'], ['Term', '40 d expected · 90 d final'], ['Junior', '20% · founder'], ['Status', 'Pre-launch']], to: '/investors', cta: 'For investors', st: 'amber' },
-              { k: 'Series 1', t: 'Cargo Notes 002–005', s: 'Programme of single-cargo notes · CHF', o: 'Seeks to repeat the first note three to four times on the same corridor with the same attestors, raising CHF 2–3m in ZCHF against the same trader\'s cargoes.', f: [['Size', 'CHF 2–3m'], ['Term', '90-day series · cargo-matched'], ['Junior', '≥ 20% · sponsor'], ['Status', 'After CN-001 repays']], to: '/protocol#roadmap', cta: 'Roadmap', st: '' },
-              { k: 'Protocol', t: 'Open issuance', s: 'Any KYC-verified trader · any registered attestor', o: 'Seeks to let a trader anywhere register a cargo, collect signed attestations and issue under the same advance function and waterfall, once the venue is licensed.', f: [['Size', 'Per cargo'], ['Term', 'Cargo-matched'], ['Junior', '≥ 20% · issuer'], ['Status', 'Licence-gated']], to: '/desk', cta: 'For traders', st: 'chf' },
+              { k: 'CN-001', t: 'Cargo Note 001', s: 'Single-cargo senior secured note · CHF', o: 'Seeks to return principal and a coupon of lead rate + 9.50% out of one biofuel-feedstock cargo, Mongolia to Korea, redeemed on payment of the offtaker\'s letter of credit.', f: [['Size', 'CHF 64,000'], ['Term', '40 d expected · 90 d final'], ['Junior', '20% · founder'], ['Status', 'Pre-launch']], to: '/investors', cta: 'For investors', st: 'amber' },
+              { k: 'Series 1', t: 'Cargo Notes 002–005', s: 'Programme of single-cargo notes · CHF', o: 'Seeks to repeat the first note three to four times on the same corridor with the same attestors, raising CHF 2–3m in ZCHF against successive cargoes of the same borrower.', f: [['Size', 'CHF 2–3m'], ['Term', '90-day series · cargo-matched'], ['Junior', '≥ 20% · sponsor'], ['Status', 'After CN-001 repays']], to: '/protocol#roadmap', cta: 'Roadmap', st: '' },
+              { k: 'Protocol', t: 'Open issuance', s: 'Any KYC-verified trader · any registered attestor', o: 'Seeks to admit any KYC-verified borrower to register a cargo, procure executed attestations and issue under the same advance function and waterfall, once the venue is licensed.', f: [['Size', 'Per cargo'], ['Term', 'Cargo-matched'], ['Junior', '≥ 20% · issuer'], ['Status', 'Licence-gated']], to: '/desk', cta: 'For traders', st: 'chf' },
             ].map((c) => (
               <Reveal key={c.k} delay={1}><Link to={c.to} className="offer">
                 <div className="offer-top"><span className="k">{c.k}</span><span className={'pill ' + c.st}><span className="dot" />{c.f[3][1]}</span></div>
@@ -153,9 +153,9 @@ export default function Home() {
       {/* TRY IT */}
       <section className="section">
         <div className="wrap">
-          <Reveal><div className="eyebrow">06 · The underwriting</div>
-            <h2 className="h2">Five attestations set the advance rate. <em>Remove one.</em></h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '60ch' }}>The trader's credit does not appear anywhere in this function. All five, in the Tianjin bonded zone or at sea under an eBL: advance up to 80%. Under a rail consignment note only: 40%. At the plant gate in Mongolia with no assay: nothing.</p></Reveal>
+          <Reveal><div className="eyebrow">06 · Underwriting</div>
+            <h2 className="h2">The advance rate is a function of five signatures. <em>Withdraw one.</em></h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '62ch' }}>The borrower's credit standing appears nowhere in this function. With all five obtained, in the Tianjin bonded zone or afloat under an electronic bill of lading, the advance is up to 80% of contract value. Under a rail consignment note alone, 40%. At the plant gate in Mongolia without an assay, nil.</p></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 36 }}><AttestationGauge /></div></Reveal>
         </div>
       </section>
@@ -164,12 +164,12 @@ export default function Home() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">07 · Legal spine</div>
-            <h2 className="h2">Three jurisdictions, one note. Each does the job it is best at.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Hong Kong for the trader and the security. Switzerland for the note and the currency. Singapore for the lender, the documents and enforcement. Indicative; counsel in each place signs off before the first cargo.</p></Reveal>
+            <h2 className="h2">Three jurisdictions, one instrument, each selected for what it does best.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Hong Kong for the borrower and the security package. Switzerland for the form of the note and the currency. Singapore for the lender of record, the documents and enforcement. Indicative: counsel in each jurisdiction opines before the first cargo is financed.</p></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 36 }}><Jurisdictions /></div></Reveal>
           <Reveal delay={2}><div className="btn-row" style={{ marginTop: 28 }}>
-            <Link to="/legal" className="btn">The full legal framework</Link>
-            <Link to="/protocol" className="btn ghost">The corridor, the economics, the roadmap</Link>
+            <Link to="/legal" className="btn">The legal framework</Link>
+            <Link to="/protocol" className="btn ghost">Corridor, economics and sequence</Link>
           </div></Reveal>
         </div>
       </section>
@@ -209,18 +209,18 @@ export default function Home() {
           <Reveal>
             <div className="card ink cta-card">
               <div>
-                <h2 className="h2" style={{ maxWidth: '22ch' }}>Want to issue on <em>Cargo Credit?</em></h2>
-                <p className="lede" style={{ marginTop: 16 }}>Connect with us to learn how to:</p>
+                <h2 className="h2" style={{ maxWidth: '22ch' }}>Enquiries to the <em>desk.</em></h2>
+                <p className="lede" style={{ marginTop: 16 }}>We can advise on:</p>
                 <ul style={{ margin: '14px 0 0', paddingLeft: 18, color: 'var(--ink-2)', display: 'grid', gap: 8 }}>
-                  <li>Register a cargo and collect attestations</li>
-                  <li>Sign as an inspector, terminal, carrier or bank</li>
-                  <li>Access {DEAL.name} as a professional investor</li>
-                  <li>Bring a corridor of your own</li>
+                  <li>Registering a cargo and procuring attestations</li>
+                  <li>Executing as an inspection company, terminal, carrier or issuing bank</li>
+                  <li>Access to {DEAL.name} as a professional investor</li>
+                  <li>Introducing a corridor</li>
                 </ul>
               </div>
               <div className="btn-row cta-btns">
                 <Link className="btn primary" to={DEAL.contactHref}>{DEAL.contactLabel}</Link>
-                <Link to="/docs" className="btn">Read everything</Link>
+                <Link to="/docs" className="btn">The document set</Link>
               </div>
             </div>
           </Reveal>

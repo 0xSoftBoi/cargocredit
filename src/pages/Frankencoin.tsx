@@ -38,7 +38,7 @@ export default function Frankencoin() {
             <div className="eyebrow chf">Cargo notes on Frankencoin</div>
             <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Issued in francs. Subscribed in <em style={{ color: 'var(--chf)' }}>ZCHF.</em></h1>
             <p className="lede" style={{ marginTop: 22 }}>
-              Every cargo note is a CHF ledger-based security under the Swiss DLT Act, subscribed, serviced and repaid in ZCHF, Frankencoin's over-collateralised, oracle-free franc. The first is CHF 64,000 against a US$100,000 cargo of biofuel feedstock for a Hong Kong trader, priced as a spread over the Frankencoin savings lead rate. Holders are KYC-verified wallets; the note is ERC-3643 with transfers restricted to verified holders.
+              Each cargo note is a CHF ledger-based security under the Swiss DLT Act, subscribed, serviced and redeemed in ZCHF, Frankencoin's over-collateralised, oracle-free franc. The first is CHF 64,000 against a US$100,000 cargo of biofuel feedstock for a Hong Kong borrower, priced at a spread over the Frankencoin savings lead rate. Holders are KYC-verified wallets; the note is ERC-3643, with transfers restricted to verified holders.
             </p>
             <div className="btn-row" style={{ marginTop: 26 }}>
               <a href="#calculator" className="btn chf">Note calculator</a>
@@ -93,8 +93,8 @@ export default function Frankencoin() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow chf">Twelve months on mainnet</div>
-            <h2 className="h2">The franc we subscribe in, read at twelve block heights.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Supply, the equity buffer beneath it and the minter reserve, read from the contracts at 30-day intervals through a public archive endpoint. A CHF 64,000 note is a rounding error against this; series one at CHF 2–3m is not, which is why we soft-circle in ZCHF before close.</p></Reveal>
+            <h2 className="h2">The franc of subscription, read at twelve block heights.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Supply, the equity buffer beneath it and the minter reserve, read from the contracts at 30-day intervals through a public archive endpoint. A CHF 64,000 note is immaterial against this; series one at CHF 2–3m is not, which is why subscriptions are soft-circled in ZCHF before closing.</p></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 28 }}><SupplyHistory /></div></Reveal>
         </div>
       </section>
@@ -103,12 +103,12 @@ export default function Frankencoin() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow chf">Money flow</div>
-            <h2 className="h2">ZCHF in from noteholders. Dollars out to the trader. Won in from Korea. ZCHF back at maturity.</h2></Reveal>
+            <h2 className="h2">ZCHF in from noteholders. Dollars out to the borrower. Collections in from Korea. ZCHF back at maturity.</h2></Reveal>
           <Reveal delay={1}><div className="card ink" style={{ marginTop: 32, padding: 'clamp(10px, 2vw, 24px)' }}><FrankencoinFlow /></div></Reveal>
           <div className="grid cols-3" style={{ marginTop: 24 }}>
             <Reveal delay={1}><div className="card"><h3>1 · Subscribe</h3><p>Professional, accredited and institutional investors subscribe in ZCHF at par after KYC, under FinSA art. 36 (CH), SFA s.274/275 or s.272B (SG), the professional-investor exemption (HK), and Reg D 506(c) or Reg S elsewhere. The issuer never touches a key shard: custody sits with a licensed platform.</p></div></Reveal>
-            <Reveal delay={2}><div className="card"><h3>2 · Lend</h3><p>The SPV converts ZCHF to dollars and advances up to 80% of assay-adjusted value to the trader against the attested cargo. The advance is a function of which registered attestors have signed and where the cargo sits; nothing else.</p></div></Reveal>
-            <Reveal delay={3}><div className="card"><h3>3 · Repay</h3><p>The Korean offtaker's LC pays the SPV on delivery. Collections are converted to ZCHF and held until series close; principal and coupon are paid in ZCHF through the waterfall. Loss, delay and FX data are published on-chain at close.</p></div></Reveal>
+            <Reveal delay={2}><div className="card"><h3>2 · Lend</h3><p>The SPV converts ZCHF into dollars and advances up to 80% of assay-adjusted contract value to the borrower against the attested cargo. The advance is a function of which registered attestors have executed and where the goods are located, and of nothing else.</p></div></Reveal>
+            <Reveal delay={3}><div className="card"><h3>3 · Redeem</h3><p>The Korean offtaker's letter of credit pays the SPV on delivery. Collections are converted into ZCHF and held to series close; principal and coupon are discharged in ZCHF through the waterfall. Loss, delay and FX outcomes are published on-chain at close.</p></div></Reveal>
           </div>
         </div>
       </section>
@@ -122,17 +122,17 @@ export default function Frankencoin() {
             <div className="eyebrow chf">Why the franc, why Frankencoin</div>
             <h2 className="h2">The currency of commodity trade finance, without a bank in the middle.</h2>
             <dl className="kv" style={{ marginTop: 22 }}>
-              <dt>Unit of account</dt><dd>Geneva and Zug book commodity finance in francs. A CHF note is what a Swiss family office or trade-finance fund already understands.</dd>
+              <dt>Unit of account</dt><dd>Geneva and Zug book commodity finance in francs. A CHF note is an instrument a Swiss family office or trade-finance fund already understands.</dd>
               <dt>Collateralised</dt><dd>Every ZCHF is backed by more than a franc of collateral in Minting Hub positions, with a minter reserve and FPS equity beneath. No bank deposit to freeze.</dd>
-              <dt>Oracle-free</dt><dd>Price discovery by challenge auction, not by an oracle. The same philosophy as our attestation layer: prove it, don't assert it.</dd>
+              <dt>Oracle-free</dt><dd>Price discovery by challenge auction rather than by an oracle. The same principle as the attestation layer: evidence rather than assertion.</dd>
               <dt>Benchmark</dt><dd>The savings lead rate is set by governance and read live above. Every cargo note prices its senior coupon as a spread over it.</dd>
-              <dt>Governed by veto</dt><dd>Two per cent of accumulated FPS votes can block a proposal. We will present the first cargo note on the forum before close, even though a note issuance needs no protocol vote.</dd>
+              <dt>Governed by veto</dt><dd>Two per cent of accumulated FPS votes can block a proposal. The first cargo note will be presented on the forum before closing, although an issuance requires no protocol vote.</dd>
               <dt>Chains</dt><dd>ZCHF on Ethereum, Optimism, Base, Arbitrum, Gnosis, Polygon, Avalanche via CCIP. The note lives on mainnet.</dd>
             </dl>
           </Reveal>
           <Reveal delay={1}>
             <div className="card ink pad-lg" style={{ borderColor: 'rgba(227,199,124,0.4)' }}>
-              <div className="eyebrow chf" style={{ marginBottom: 10 }}>Open questions, stated plainly</div>
+              <div className="eyebrow chf" style={{ marginBottom: 10 }}>Open questions, stated</div>
               <ol style={{ paddingLeft: 20, color: 'var(--muted)', fontSize: 15, display: 'grid', gap: 12, margin: 0 }}>
                 <li><b style={{ color: 'var(--ink)' }}>Size against supply.</b> ZCHF supply is about 31 million. The first note is 0.2% of it; series one at CHF 2–3m is 6–10%. We soft-circle in ZCHF before close, accept subscribers who mint their own ZCHF against their own collateral, and cap any single note at 10% of supply.</li>
                 <li><b style={{ color: 'var(--ink)' }}>The FX leg.</b> Biofuel trades in dollars; the Korean offtaker pays in dollars or won; the note is in francs. The SPV hedges USD/CHF for the loan tenor where a bank line allows, and otherwise carries a disclosed FX buffer in the junior tranche. The calculator above shows what a franc move does to senior coverage.</li>
@@ -167,8 +167,8 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
     <section className="section" id="calculator" style={{ background: 'linear-gradient(180deg, transparent, rgba(255,77,109,0.05), transparent)' }}>
       <div className="wrap">
         <Reveal><div className="eyebrow chf">Cargo note calculator</div>
-          <h2 className="h2">One cargo, priced the way a trade-finance desk prices it.</h2>
-          <p className="muted" style={{ marginTop: 12, maxWidth: '68ch' }}>Illustrative, not a quote and not a forecast; a note can lose all of its value. The loan funds the purchase and is repaid from the LC; interest runs on what is drawn, for the days it is out, ACT/360; the note redeems when the LC pays, with a legal final at day 90; the dollar leg is sold forward at close. The base rate is the live Frankencoin lead rate read above; spot, SOFR, SARON and the basis default to market data of {MARKET.usdchf.asOf}. <Link to="/docs/19-deal-structure" style={{ textDecoration: 'underline' }}>How the structure works</Link> · <Link to="/docs/21-market-data" style={{ textDecoration: 'underline' }}>the market data</Link>.</p></Reveal>
+          <h2 className="h2">One cargo, priced as a trade-finance desk would price it.</h2>
+          <p className="muted" style={{ marginTop: 12, maxWidth: '68ch' }}>Illustrative only: neither a quotation nor a forecast, and a note may lose its entire value. The facility funds the purchase and is repaid out of the letter of credit; interest accrues on drawn balances for the days outstanding, ACT/360; the note redeems on payment of the letter of credit, against a legal final at day 90; the dollar leg is sold forward at closing. The base rate is the live Frankencoin lead rate read above; spot, SOFR, SARON and the basis default to market data of {MARKET.usdchf.asOf}. <Link to="/docs/19-deal-structure" style={{ textDecoration: 'underline' }}>How the structure works</Link> · <Link to="/docs/21-market-data" style={{ textDecoration: 'underline' }}>the market data</Link>.</p></Reveal>
         <div className="sim-grid" style={{ marginTop: 30 }}>
           <div className="card" style={{ display: 'grid', gap: 14 }}>
             <div className="eyebrow muted" style={{ margin: 0 }}>The trade</div>
@@ -220,8 +220,8 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
               </div>
               <p className="small" style={{ marginTop: 12, color: 'var(--ink-2)' }}>
                 {ok
-                  ? 'The LC repays the facility, the SPV converts at the forward, the senior is paid principal and coupon, the junior takes what is left. Raise the shortfall slider past the junior, or switch the hedge off and move the dollar, to find the point where senior holders lose.'
-                  : 'What the SPV receives, converted, falls short of senior principal and coupon. The junior is gone and senior holders take the remainder. This is the case the junior tranche, the hedge and the LC exist to prevent.'}
+                  ? 'The letter of credit repays the facility, the SPV converts at the forward, the senior is paid principal and coupon, and the junior takes the residual. Raise the shortfall beyond the junior, or remove the hedge and move the dollar, to locate the point at which senior holders are impaired.'
+                  : 'Converted proceeds to the SPV fall short of senior principal and coupon. The junior is exhausted and senior holders bear the balance. This is the outcome the junior tranche, the hedge and the letter of credit exist to prevent.'}
               </p>
             </div>
             <CoverageSensitivity inputs={i} leadRate={leadRate} />
@@ -229,15 +229,15 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
               <div className="eyebrow muted" style={{ marginBottom: 8 }}>Eligibility checklist</div>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8, fontSize: 14.5 }}>
                 {[
-                  [m.marginOk, `Trader gross margin ≥ ${TERMS.minMarginPct}% at documented prices (sale price evidenced by the LC, costs by the freight and purchase contracts)`],
+                  [m.marginOk, `Borrower gross margin ≥ ${TERMS.minMarginPct}% at documented prices (sale price evidenced by the letter of credit, costs by the freight and purchase contracts)`],
                   [i.juniorPct >= 20, 'Junior first-loss ≥ 20% of the note'],
                   [m.shareOfSupply <= 10, 'Note ≤ 10% of ZCHF supply, soft-circled before close'],
                   [i.advanceCap <= 80, 'Advance ≤ 80% of contract value, bonded or at sea; ≤ 40% on rail; 0% at the plant gate'],
-                  [m.traderEquityPct >= TERMS.minTraderEquity - 1e-9, `Trader funds ≥ ${TERMS.minTraderEquity * 100}% of landed cost from its own cash (the facility limit is capped to enforce it)`],
-                  [m.collateralCover >= 1.15, 'LC covers ≥ 1.15× everything the borrower owes the SPV'],
+                  [m.traderEquityPct >= TERMS.minTraderEquity - 1e-9, `Borrower funds ≥ ${TERMS.minTraderEquity * 100}% of landed cost from its own resources (the facility limit is capped to enforce it)`],
+                  [m.collateralCover >= 1.15, 'Letter of credit covers ≥ 1.15× all amounts owed by the borrower to the SPV'],
                   [m.seniorCover >= 1.05, 'Senior coverage ≥ 105% after costs'],
-                  [!m.extended, 'LC pays before legal final maturity (day 90); one 30-day extension in enforcement'],
-                  [i.hedge || m.fxBreakeven <= -10, 'Dollar leg hedged, or the junior absorbs at least a 10% move'],
+                  [!m.extended, 'Letter of credit pays before legal final maturity (day 90); one 30-day extension in enforcement'],
+                  [i.hedge || m.fxBreakeven <= -10, 'Dollar leg hedged, or the junior absorbs a move of at least 10%'],
                 ].map(([okk, t]) => (
                   <li key={t as string} style={{ display: 'flex', gap: 10 }}><span style={{ color: okk ? 'var(--ok)' : 'var(--bad)' }}>{okk ? '✓' : '✕'}</span><span style={{ color: 'var(--ink-2)' }}>{t}</span></li>
                 ))}

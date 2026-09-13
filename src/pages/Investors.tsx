@@ -48,11 +48,11 @@ const risks: [string, string, string][] = [
 ]
 
 const steps: [string, string][] = [
-  ['Self-certify', 'Confirm your jurisdiction and investor category. Retail and unverified US persons are not admitted.'],
+  ['Self-certify', 'Confirm your jurisdiction and investor classification. Retail investors and unverified US persons are not admitted.'],
   ['KYC the wallet', 'Identity, source of funds and sanctions screening by a licensed provider; the wallet is whitelisted on the ERC-3643 note.'],
-  ['Read the documents', 'Term sheet, information memorandum, subscription agreement. Counsel-reviewed definitive versions replace the drafts below.'],
-  ['Subscribe in ZCHF', 'Subscribe at par through the issuance desk once five attestations are signed. Allocation closes on the fifth signature.'],
-  ['Paid at redemption', 'The Korean offtaker\'s LC pays the SPV; the SPV keeps what it is owed and releases the rest to the trader; collections convert to ZCHF at the forward; the waterfall pays senior coupon, senior principal, then junior, on-chain.'],
+  ['Review the documents', 'Term sheet, information memorandum and subscription agreement. Counsel-reviewed definitive versions supersede the drafts below.'],
+  ['Subscribe in ZCHF', 'Subscribe at par through the issuance desk once five attestations have been executed. Allocation closes on the fifth signature.'],
+  ['Paid at redemption', 'The Korean offtaker\'s letter of credit pays the SPV; the SPV retains what it is owed and releases the balance to the borrower; collections are converted to ZCHF at the forward; the waterfall discharges senior coupon, senior principal, then junior, on-chain.'],
 ]
 
 export default function Investors() {
@@ -67,9 +67,9 @@ export default function Investors() {
         <div className="wrap split top" style={{ position: 'relative' }}>
           <div>
             <div className="eyebrow">For investors · first issuance</div>
-            <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Small on purpose. The point is a <em>clean record.</em></h1>
+            <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Deliberately small. The objective is an auditable <em>record.</em></h1>
             <p className="lede" style={{ marginTop: 22 }}>
-              One cargo of biofuel feedstock for {P.trader.note?.split(';')[0]}: {n(m.tonnes)} t of {DEAL.trade.commodityShort.split(',')[0]} at US${n(BASE.salePerT)}/t, {DEAL.corridor.origin} to {DEAL.corridor.destination} via {DEAL.corridor.port}. A CHF {n(m.total)} note subscribed in ZCHF funds a facility of about US${n(m.limit)} against a US$100,000 letter of credit, founder junior beneath, five signed attestations before drawdown, repaid the day the LC pays. Every signature, every payment and the waterfall published.
+              One cargo of biofuel feedstock for {P.trader.note?.split(';')[0]}: {n(m.tonnes)} t of {DEAL.trade.commodityShort.split(',')[0]} at US${n(BASE.salePerT)}/t, {DEAL.corridor.origin} to {DEAL.corridor.destination} via {DEAL.corridor.port}. A CHF {n(m.total)} note subscribed in ZCHF funds a facility of approximately US${n(m.limit)} against a US$100,000 letter of credit, with founder junior beneath and five executed attestations as conditions precedent to drawdown, redeemed on payment of the letter of credit. Every signature, every payment and the waterfall are published.
             </p>
             <div className="btn-row" style={{ marginTop: 28 }}>
               <Link className="btn primary" to={DEAL.contactHref}>Register interest</Link>
@@ -89,7 +89,7 @@ export default function Investors() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">Note facts</div>
-            <h2 className="h2">The first page of the term sheet, in the labels the industry uses.</h2></Reveal>
+            <h2 className="h2">The first page of the term sheet, in the conventional labels.</h2></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 32 }}><NoteFacts /></div></Reveal>
         </div>
       </section>
@@ -97,7 +97,7 @@ export default function Investors() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow chf">Cash flows</div>
-            <h2 className="h2">Francs in on day zero. Dollars out as the attestors sign. Francs back the week the LC pays.</h2></Reveal>
+            <h2 className="h2">Francs in at closing. Dollars out as the attestors execute. Francs back in the week the letter of credit pays.</h2></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 28 }}><CashFlows leadRate={leadRate} /></div></Reveal>
         </div>
       </section>
@@ -106,7 +106,7 @@ export default function Investors() {
         <div className="wrap split top">
           <Reveal>
             <div className="eyebrow">How to invest</div>
-            <h2 className="h2">Five steps, none of them a redemption window.</h2>
+            <h2 className="h2">Subscription in five steps, none of them a redemption window.</h2>
             <ol className="steps" style={{ marginTop: 24 }}>
               {steps.map(([t, d], i) => <li key={t}><span className="steps-n">0{i + 1}</span><div><b>{t}</b><p>{d}</p></div></li>)}
             </ol>
@@ -118,8 +118,8 @@ export default function Investors() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow chf">Market context</div>
-            <h2 className="h2">Where the target sits against what the industry publishes.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Trade finance is short-dated, self-liquidating and secured by the goods, which is why banks report default rates in basis points. Our coupon is priced for a single borrower, a single cargo and no track record, which is why it sits where direct lending does.</p></Reveal>
+            <h2 className="h2">The target coupon against published market figures.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Trade finance is short-dated, self-liquidating and secured on the goods, which is why the banks report default rates in basis points. This coupon is priced for a single borrower, a single cargo and no track record, which is why it sits where direct lending sits.</p></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 32 }}><MarketContext /></div></Reveal>
         </div>
       </section>
@@ -133,7 +133,7 @@ export default function Investors() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">Eligibility criteria, per cargo</div>
-            <h2 className="h2">No signature, no drawdown.</h2></Reveal>
+            <h2 className="h2">Conditions precedent to drawdown.</h2></Reveal>
           <div className="grid cols-5" style={{ marginTop: 32 }}>
             {[
               ['Registered security', 'HK-law charge from the trader over the cargo and the receivable, registered at the Companies Registry; SPV named on the warehouse receipt and eBL.'],
@@ -152,8 +152,8 @@ export default function Investors() {
         <div className="wrap split top">
           <Reveal>
             <div className="eyebrow">Documents</div>
-            <h2 className="h2">Every document, with its real status.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '50ch' }}>Drafts are drafts. Nothing here is definitive until counsel in each jurisdiction has signed off, and the badge will say so when they have.</p>
+            <h2 className="h2">Documents, with their present status.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '50ch' }}>Drafts are marked as such. Nothing here is definitive until counsel in each jurisdiction has opined, and the status will record it when they have.</p>
             <div className="btn-row" style={{ marginTop: 22 }}>
               <Link to="/frankencoin#calculator" className="btn chf">Note calculator</Link>
               <Link to="/desk" className="btn ghost">Issuance desk</Link>
@@ -178,7 +178,7 @@ export default function Investors() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow bad" style={{ color: 'var(--bad)' }}>Risk register, abridged</div>
-            <h2 className="h2">What can go wrong, and what we do about it.</h2></Reveal>
+            <h2 className="h2">Principal risks and mitigants.</h2></Reveal>
           <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 28 }}>
             <table className="table">
               <thead><tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr></thead>
@@ -187,7 +187,7 @@ export default function Investors() {
               </tbody>
             </table>
           </div></Reveal>
-          <Reveal delay={2}><p className="small muted" style={{ marginTop: 16 }}>Sanctions counsel is engaged before any cargo is touched; Swiss counsel confirms the ledger-based security and FinSA exemption; HK counsel drafts the trader's security package; Singapore counsel drafts the facility and the notes.</p></Reveal>
+          <Reveal delay={2}><p className="small muted" style={{ marginTop: 16 }}>Sanctions counsel is engaged before any cargo is financed; Swiss counsel confirms the ledger-based security and the FinSA exemption; Hong Kong counsel prepares the borrower's security package; Singapore counsel prepares the facility and the notes.</p></Reveal>
         </div>
       </section>
 
@@ -195,10 +195,10 @@ export default function Investors() {
         <div className="wrap" style={{ textAlign: 'center' }}>
           <Reveal>
             <h2 className="h2" style={{ margin: '0 auto' }}>Register interest in {DEAL.name}.</h2>
-            <p className="lede" style={{ margin: '18px auto 0', maxWidth: '54ch' }}>CHF 51,200 senior, lead rate + 9.5%, expected 40 days with a 90-day legal final, founder first-loss beneath, an LC that covers the loan {m.collateralCover.toFixed(2)} times, five strangers' signatures on the cargo. Professional and accredited investors only; definitive documents and KYC before any subscription. No liquidity, and we say so first.</p>
+            <p className="lede" style={{ margin: '18px auto 0', maxWidth: '56ch' }}>Closed-end and illiquid, with no redemption window: that first. CHF 51,200 senior at the lead rate plus 9.5%, expected tenor 40 days against a 90-day legal final, founder first-loss beneath, and a letter of credit covering the facility {m.collateralCover.toFixed(2)} times on five independent signatures. Professional and accredited investors only; definitive documents and KYC precede any subscription.</p>
             <div className="btn-row" style={{ justifyContent: 'center', marginTop: 26 }}>
               <Link className="btn primary" to={DEAL.contactHref}>{DEAL.contactLabel}</Link>
-              <Link to="/frankencoin" className="btn chf">How ZCHF subscription works</Link>
+              <Link to="/frankencoin" className="btn chf">Mechanics of ZCHF subscription</Link>
             </div>
             <div style={{ marginTop: 26, display: 'grid', justifyItems: 'center' }}><Disclaimer /></div>
           </Reveal>

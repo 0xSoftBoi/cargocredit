@@ -24,11 +24,11 @@ export default function TrancheStack() {
           <path key={i} d={`M${i * 8} ${176 - i * 8} l 260 0 l 0 96 l -260 0 z`} fill="none" stroke={i === 0 ? 'var(--amber)' : 'var(--art-stroke)'} strokeOpacity={i === 0 ? 0.9 : 0.15} strokeWidth="1" />
         ))}
         <text x="18" y="204" className="lbl-strong" fontSize="15">Junior first-loss</text>
-        <text x="18" y="224" className="lbl">≥ 20% · founder, trader or sponsor</text>
+        <text x="18" y="224" className="lbl">≥ 20% · founder, borrower or sponsor</text>
         <text x="18" y="258" fontFamily="var(--display)" fontSize="30" fill="var(--amber)">20–25%</text>
         <text x="0" y="300" className="lbl" fontSize="12.5">Repaid from the offtaker's LC into the SPV,</text>
         <text x="0" y="318" className="lbl" fontSize="12.5">converted at the forward booked at close.</text>
-        <text x="0" y="336" className="lbl" fontSize="12.5">No redemption window. Nobody is promised liquidity.</text>
+        <text x="0" y="336" className="lbl" fontSize="12.5">No redemption window. No liquidity is represented.</text>
       </g>
       <g transform="translate(330 20)">
         <text x="0" y="0" className="lbl-mono" fill="var(--faint)">WATERFALL AT MATURITY</text>

@@ -8,16 +8,16 @@ const n = (v: number) => Math.round(v).toLocaleString('en-CH')
 const doc = (k: string) => DEAL.documents.find((d) => d.key === k)?.sample.split(' · ')[0] ?? k
 
 const base = [
-  ['SIGNED', `${P.inspector.name} · ${doc('assay')} · ${DEAL.trade.assay}`],
-  ['SIGNED', `${P.terminal.name} · ${doc('receipt')}`],
+  ['EXECUTED', `${P.inspector.name} · ${doc('assay')} · ${DEAL.trade.assay}`],
+  ['EXECUTED', `${P.terminal.name} · ${doc('receipt')}`],
   ['LIEN', 'commitment 0x22e3…8abf · registered · 90 days'],
-  ['SIGNED', `${P.carrier.name} · ${doc('ebl')} · to order of the SPV`],
-  ['SIGNED', `${P.bank.name} · ${doc('lc')} · USD ${n(BASE.cargoUsd)} · sight`],
-  ['ADVANCE', `${DEAL.corridor.port} bonded zone · US$${n(m.loan)} drawn · CHF ${n(m.total)} note at USD/CHF ${BASE.usdchf0}`],
-  ['REPAID', `${doc('lc')} paid day ${m.lcDay} · note redeemed day ${m.redeemDay}`],
+  ['EXECUTED', `${P.carrier.name} · ${doc('ebl')} · to order of the SPV`],
+  ['EXECUTED', `${P.bank.name} · ${doc('lc')} · USD ${n(BASE.cargoUsd)} · sight`],
+  ['DRAWN', `${DEAL.corridor.port} bonded zone · US$${n(m.loan)} drawn · CHF ${n(m.total)} note at USD/CHF ${BASE.usdchf0}`],
+  ['REDEEMED', `${doc('lc')} paid day ${m.lcDay} · note redeemed day ${m.redeemDay}`],
   ['MARKET', `${DEAL.marker.commodity} ~US$${n(DEAL.marker.value)}/t · cargo at US$${n(BASE.salePerT)}/t`],
-  ['REJECTED', 'assay signed by trader key · not a registered inspector'],
-  ['REJECTED', 'second lien on live commitment · already pledged'],
+  ['DECLINED', 'assay executed by borrower key · not a registered inspector'],
+  ['DECLINED', 'second lien against live commitment · already pledged'],
 ]
 
 export default function Ticker() {
@@ -31,7 +31,7 @@ export default function Ticker() {
     <div className="ticker" aria-hidden="true">
       <div className="ticker-track">
         {row.map(([k, v], i) => (
-          <span key={i} className="ticker-item"><b className={k === 'REJECTED' ? 'bad' : k === 'ADVANCE' || k === 'LIEN' || k === 'REPAID' ? 'lime' : ''}>{k}</b><span>{v}</span></span>
+          <span key={i} className="ticker-item"><b className={k === 'DECLINED' ? 'bad' : k === 'DRAWN' || k === 'LIEN' || k === 'REDEEMED' ? 'lime' : ''}>{k}</b><span>{v}</span></span>
         ))}
       </div>
       <style>{`

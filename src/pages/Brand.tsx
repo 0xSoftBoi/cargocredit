@@ -6,18 +6,18 @@ import { Mark, Wordmark } from '../components/Nav'
 import { useTheme } from '../theme/ThemeContext'
 
 /**
- * Brand page. The identity, stated once so that every page, deck and document is set the same way.
- * The idea: Cargo Credit looks like the paperwork it replaces, done properly. Ruled boxes, typed fields, a red chop
- * on anything signed. One typeface, one monospace, paper and ink, two copies of the same document.
+ * House style. The identity, stated once, so that every page, presentation and document is set the same way.
+ * The principle: Cargo Credit is presented in the register of the instruments it finances. Ruled fields, entries in a
+ * monospace, a red chop where an instrument has been executed. One typeface, one monospace, ink on paper, two copies.
  */
 const COLOURS: { k: string; name: string; hex: string; dark: string; use: string; var: string }[] = [
-  { k: '01', name: 'Paper', hex: '#F2EEE6', dark: '#161615', use: 'The ground. Every page sits on it. The carbon copy inverts it.', var: '--paper' },
-  { k: '02', name: 'Field', hex: '#FFFFFF', dark: '#1D1D1B', use: 'The white of a form box: cards, tables, the tombstone, the drawing.', var: '--field' },
-  { k: '03', name: 'Ink', hex: '#141414', dark: '#EDE9E0', use: 'All type and every rule. Rules are 1 px of ink at full strength, or a hairline.', var: '--ink' },
-  { k: '04', name: 'Pencil', hex: '#77756F', dark: '#8F8B82', use: 'Secondary text, labels, captions. What is written in pencil is not yet signed.', var: '--pencil' },
-  { k: '05', name: 'Chop', hex: '#D6301F', dark: '#E8452F', use: 'Signed. The mark, the stamps, the container in the drawing, the signed state. Never decoration, never a warning.', var: '--chop' },
-  { k: '06', name: 'Carbon blue', hex: '#2F4DA0', dark: '#7F97E6', use: 'The franc, ZCHF, links. Nothing else is blue.', var: '--blue' },
-  { k: '07', name: 'Manila', hex: '#A8701A', dark: '#D39A3A', use: 'Pending, indicative, to be appointed. The colour of a folder that is still open.', var: '--manila' },
+  { k: '01', name: 'Paper', hex: '#F2EEE6', dark: '#161615', use: 'The ground on which every page is set. The carbon copy inverts it.', var: '--paper' },
+  { k: '02', name: 'Field', hex: '#FFFFFF', dark: '#1D1D1B', use: 'The white of a ruled field: cards, tables, the tombstone, the drawing.', var: '--field' },
+  { k: '03', name: 'Ink', hex: '#141414', dark: '#EDE9E0', use: 'All type and every rule, at full strength or as a hairline.', var: '--ink' },
+  { k: '04', name: 'Pencil', hex: '#77756F', dark: '#8F8B82', use: 'Secondary text, labels and captions. What is in pencil has not been executed.', var: '--pencil' },
+  { k: '05', name: 'Chop', hex: '#D6301F', dark: '#E8452F', use: 'Execution. The mark, the seals, the financed container, the signed state. Never ornament, never a warning.', var: '--chop' },
+  { k: '06', name: 'Carbon blue', hex: '#2F4DA0', dark: '#7F97E6', use: 'The franc, ZCHF and references. Nothing else is set in blue.', var: '--blue' },
+  { k: '07', name: 'Manila', hex: '#A8701A', dark: '#D39A3A', use: 'Pending, indicative, to be appointed: a file that remains open.', var: '--manila' },
 ]
 
 export default function Brand() {
@@ -27,15 +27,15 @@ export default function Brand() {
       <section className="section" style={{ paddingBottom: 40 }}>
         <div className="bg-grid" />
         <div className="wrap" style={{ position: 'relative' }}>
-          <div className="eyebrow">00 · Brand</div>
-          <h1 className="h-display" style={{ maxWidth: '12ch' }}>The paperwork, <em>kept.</em></h1>
-          <p className="lede" style={{ marginTop: 22, maxWidth: '62ch' }}>
-            A cargo note is priced by documents other people signed. So the brand is the document: ruled boxes with numbered corners, typed fields, caps labels, and a red chop on anything that has been signed. One typeface, one monospace, paper and ink. Nothing glows, nothing is rounded, nothing is in italics.
+          <div className="eyebrow">00 · House style</div>
+          <h1 className="h-display" style={{ maxWidth: '15ch' }}>Ruled fields, typed entries, a red <em>chop.</em></h1>
+          <p className="lede" style={{ marginTop: 22, maxWidth: '64ch' }}>
+            A cargo note is priced off documents executed by third parties, so the house style is that of the documents: ruled fields under numbered references, entries in a monospace, capitalised labels, and a red chop where an instrument has been executed. One typeface, one monospace, ink on paper. No italics, no gradients and no ornament.
           </p>
           <div className="btn-row" style={{ marginTop: 26 }}>
             <button type="button" className={'btn' + (copy === 'original' ? ' primary' : '')} onClick={() => setCopy('original')}>Original</button>
             <button type="button" className={'btn' + (copy === 'carbon' ? ' primary' : '')} onClick={() => setCopy('carbon')}>Carbon copy</button>
-            <span className="small muted" style={{ marginLeft: 6 }}>The same document, on paper or as the carbon. Stored in this browser.</span>
+            <span className="small muted" style={{ marginLeft: 6 }}>The same document on paper or as the carbon. Retained in this browser only.</span>
           </div>
         </div>
       </section>
@@ -44,12 +44,12 @@ export default function Brand() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">01 · The mark</div>
-            <h2 className="h2">A chop. The same seal that lands on every signed document.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '62ch' }}>Two initials in the condensed cut, reversed out of the chop red, inside the double rule of a rubber stamp. It is the only red square on the site that is not a signature, which is the point: the brand is the signature.</p></Reveal>
+            <h2 className="h2">The mark is a chop, applied wherever an instrument is executed.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '62ch' }}>Two initials in the condensed cut, reversed out of the chop red, within the double rule of a hand stamp. It is the only red field on the site that does not itself record a signature, which is the intention: the mark and the seal are the same object.</p></Reveal>
           <div className="brand-marks" style={{ marginTop: 32 }}>
-            <div className="box"><div className="box-k"><i>1.1</i>Mark</div><div className="brand-mark-row"><Mark size={96} /><Mark size={48} /><Mark size={28} /><Mark size={16} /></div><p className="small muted">Reads at 16 px. Minimum clear space: the width of the inner rule on every side.</p></div>
-            <div className="box"><div className="box-k"><i>1.2</i>Wordmark</div><div className="brand-mark-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 22 }}><Wordmark size={44} /><Wordmark size={22} /></div><p className="small muted">Bricolage Grotesque, weight 700, width 80, tracking −2%. Mark and name, never one without the other in a header.</p></div>
-            <div className="box"><div className="box-k"><i>1.3</i>Chops</div><div className="brand-mark-row" style={{ flexWrap: 'wrap', gap: 18 }}><span className="chop">Signed · inspector</span><span className="chop void">Void · wrong role</span><span className="chop blue">Paid · day 33</span><span className="chop sm">Indicative</span><span className="chop flat sm void">Pre-launch</span></div><p className="small muted">Red for signed and sealed, ink for void and not-yet, blue when francs have moved. Two and a half degrees off square unless set flat in a header.</p></div>
+            <div className="box"><div className="box-k"><i>1.1</i>Mark</div><div className="brand-mark-row"><Mark size={96} /><Mark size={48} /><Mark size={28} /><Mark size={16} /></div><p className="small muted">Legible at 16 px. Minimum clear space on all sides: the width of the inner rule.</p></div>
+            <div className="box"><div className="box-k"><i>1.2</i>Wordmark</div><div className="brand-mark-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 22 }}><Wordmark size={44} /><Wordmark size={22} /></div><p className="small muted">Bricolage Grotesque, weight 700, width 80, tracking −2%. Mark and name appear together in a header; neither is used alone.</p></div>
+            <div className="box"><div className="box-k"><i>1.3</i>Chops</div><div className="brand-mark-row" style={{ flexWrap: 'wrap', gap: 18 }}><span className="chop">Signed · inspector</span><span className="chop void">Void · wrong role</span><span className="chop blue">Paid · day 33</span><span className="chop sm">Indicative</span><span className="chop flat sm void">Pre-launch</span></div><p className="small muted">Red where an instrument is executed, ink where it is void or outstanding, blue where francs have moved. Two and a half degrees off square, except where set flat in a header.</p></div>
           </div>
         </div>
       </section>
@@ -76,31 +76,31 @@ export default function Brand() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">03 · Type</div>
-            <h2 className="h2">One grotesk with a width axis, and a monospace for anything typed.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Bricolage Grotesque does the whole job: condensed and heavy for display, normal width for reading, caps at small sizes for form labels. JetBrains Mono sets every number, identifier, date and typed field, so a figure is never mistaken for prose. There are no italics. The emphasised word in a headline sits on a red rule instead, like a blank that has been filled in.</p></Reveal>
+            <h2 className="h2">One grotesk on a width axis, and a monospace for every entry.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Bricolage Grotesque carries the whole setting: condensed and heavy for display, normal width for reading, capitalised at small sizes for field labels. JetBrains Mono sets every figure, identifier, date and entry, so that a number is never mistaken for prose. There are no italics; emphasis in a headline is carried by a red rule beneath the word, as a completed blank.</p></Reveal>
           <div className="box-row" style={{ marginTop: 32, border: '1px solid var(--rule)' }}>
             <div className="box" style={{ border: 0 }}>
               <div className="box-k"><i>3.1</i>Display · 750 / width 78</div>
-              <div className="h-display" style={{ fontSize: 'clamp(44px, 6vw, 88px)' }}>Where cargo <em>clears.</em></div>
-              <div className="h2" style={{ marginTop: 16 }}>Signatures in. Credit out.</div>
+              <div className="h-display" style={{ fontSize: 'clamp(40px, 5.4vw, 76px)' }}>Credit secured on the <em>cargo.</em></div>
+              <div className="h2" style={{ marginTop: 16 }}>From signature to drawdown.</div>
             </div>
             <div className="box" style={{ border: 0 }}>
               <div className="box-k"><i>3.2</i>Reading · 400 / width 100</div>
-              <p className="lede">Senior secured notes against a single identified cargo, issued in Swiss francs and subscribed in ZCHF, underwritten by what independent parties have signed rather than by the borrower's name.</p>
-              <p className="muted" style={{ marginTop: 12 }}>Body is 16 px on 1.55. Secondary text is pencil, never a lighter weight.</p>
+              <p className="lede">Senior secured, self-liquidating notes denominated in Swiss francs and subscribed in ZCHF, each secured on one identified cargo and underwritten to attestations executed by independent parties rather than to the borrower's balance sheet.</p>
+              <p className="muted" style={{ marginTop: 12 }}>Body is 16 px on 1.55. Secondary text is set in pencil, never in a lighter weight.</p>
             </div>
           </div>
           <div className="box-row" style={{ marginTop: 18, border: '1px solid var(--rule)' }}>
             <div className="box" style={{ border: 0 }}>
               <div className="box-k"><i>3.3</i>Labels · mono 600 / caps / +14%</div>
-              <div className="eyebrow" style={{ marginBottom: 8 }}>01 · Private credit · one cargo at a time</div>
+              <div className="eyebrow" style={{ marginBottom: 8 }}>01 · Transactional trade finance · Swiss francs</div>
               <div className="box-k"><i>12</i>Consignee</div>
               <div className="pill" style={{ marginTop: 6 }}><span className="dot" />Signed · verified</div>
             </div>
             <div className="box" style={{ border: 0 }}>
               <div className="box-k"><i>3.4</i>Typed fields · mono</div>
               <div className="mono" style={{ fontSize: 14, lineHeight: 1.7 }}>CHF 64’000 · LEAD + 9.50% · 40 D EXPECTED · 90 D LEGAL FINAL<br />SMGS 00417 · TKLU 740211-5 · 100.0 t · ULAANBAATAR → TIANJIN<br />eBL TJBU-88112 · to order of the Issuer SPV · 2026-09-24</div>
-              <p className="small muted" style={{ marginTop: 10 }}>Swiss thousands separator. Dates ISO. Units with a thin space.</p>
+              <p className="small muted" style={{ marginTop: 10 }}>Swiss thousands separator, ISO dates, units set with a thin space.</p>
             </div>
           </div>
         </div>
@@ -111,8 +111,8 @@ export default function Brand() {
         <div className="wrap split top">
           <Reveal>
             <div className="eyebrow">04 · The form</div>
-            <h2 className="h2">Every component is a box on a bill of lading.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '50ch' }}>Numbered corner, caps label, the content. Boxes share rules rather than stacking borders. Buttons are ruled boxes; the primary button is a block of ink that turns to the chop on hover. Tables have one ink rule under the header and hairlines between rows. Corners are square. Shadows exist only to lift a document off the desk.</p>
+            <h2 className="h2">Each component is a field on a transport document.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '52ch' }}>A numbered reference, a capitalised label, the entry. Adjacent fields share a rule rather than stacking borders. Buttons are ruled fields; the principal button is a block of ink that takes the chop on hover. Tables carry one ink rule beneath the header and hairlines between rows. Corners are square. Shadow is used only to lift a document off the desk.</p>
             <div className="box-row" style={{ marginTop: 24, border: '1px solid var(--rule)' }}>
               <div className="box" style={{ border: 0 }}><div className="box-k"><i>01</i>Shipper</div><div className="box-v">the Trader (Hong Kong)</div></div>
               <div className="box" style={{ border: 0 }}><div className="box-k"><i>02</i>Consignee</div><div className="box-v">to order of the Issuer SPV</div></div>
@@ -138,10 +138,10 @@ export default function Brand() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">05 · The drawing</div>
-            <h2 className="h2">One cargo, drawn in ink, chopped where it is signed.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>The only illustration the brand has. A tank container goes by rail from the renderer's gate across the border into the bonded terminal, up the crane, onto the ship, to Busan. The container is the one red object. Five chops land where the documents are signed; a blue one when the note is repaid. Under reduced motion it holds at the lift. The same journey runs as the line under the navigation on every page.</p></Reveal>
+            <h2 className="h2">The corridor, drawn in ink and chopped at each execution.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>The only illustration in the identity. A tank container moves by rail from the renderer's gate, across the border, into the bonded terminal, up the gantry, aboard the vessel and on to Busan. The financed container is the single red object. Five chops are applied where the documents are executed and a blue one on redemption. Under reduced motion the scene holds at the lift. The same corridor runs as the rule beneath the navigation on every page.</p></Reveal>
           <div className="brand-scene" style={{ marginTop: 28 }}><CargoJourney drive="scroll" /></div>
-          <p className="small muted" style={{ marginTop: 10 }}>This copy is scrubbed by scrolling. On the overview it plays as a 28-second loop.</p>
+          <p className="small muted" style={{ marginTop: 10 }}>Advanced here by scrolling; on the overview it runs as a 28-second cycle.</p>
         </div>
       </section>
 
@@ -149,15 +149,15 @@ export default function Brand() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">06 · Voice</div>
-            <h2 className="h2">Say the risk first. Name nobody who has not signed.</h2></Reveal>
+            <h2 className="h2">Disclose the risk before quoting the return. Name no one who has not executed.</h2></Reveal>
           <div className="grid cols-3" style={{ marginTop: 32 }}>
             {[
-              ['Plain', 'Short sentences. The verb early. No "leverage", no "seamless", no "unlock". A cargo note "is repaid the day the LC pays".'],
-              ['Specific', 'Tonnes, days, francs, a check digit. "100 t of tallow at US$1,000/t under a US$100,000 LC", not "a commodity trade".'],
-              ['Honest first', '"No liquidity, and we say so first." Disclosures in the same type as everything else, never a footer apology.'],
-              ['Roles, not names', 'Counterparties are roles until they sign: the Trader, the Inspector, the Offtaker\'s bank. Then they are named.'],
-              ['Numbered', 'Sections, boxes and documents carry numbers like a term sheet, so anything can be cited: "box 12", "section 07".'],
-              ['Not a fund', 'The first trader\'s cargo and a stranger\'s twentieth are underwritten by the same function. Write as a protocol, never as a manager.'],
+              ['Terms of art', 'Used correctly or not at all: obligor, borrowing base, advance rate, tenor, first loss, presentation, perfection. A note "redeems on payment of the letter of credit".'],
+              ['Quantified', 'Tonnes, days, francs and a document reference. "100 t of tallow at US$1,000/t under a US$100,000 letter of credit", not "a commodity transaction".'],
+              ['Risk before return', 'Illiquidity, concentration and currency are disclosed before the coupon is quoted, in the same type as the rest, never as a footnote.'],
+              ['Roles before names', 'Counterparties are identified by role until they have executed: the Borrower, the Inspector, the Issuing Bank. Thereafter they are named.'],
+              ['Referenced', 'Sections, fields and documents carry numbers, as in a term sheet, so that any part of the record can be cited in correspondence.'],
+              ['Issuer, not manager', 'The same function underwrites every cargo. Written as a protocol and an issuer of record, never as a discretionary manager.'],
             ].map(([t, d], i) => (
               <Reveal key={t} delay={((i % 3) + 1) as 1 | 2 | 3}><div className="box" style={{ height: '100%' }}><div className="box-k"><i>6.{i + 1}</i>{t}</div><p className="small" style={{ color: 'var(--ink-2)' }}>{d}</p></div></Reveal>
             ))}
@@ -169,33 +169,33 @@ export default function Brand() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">07 · Rules</div>
-            <h2 className="h2">What we do not do.</h2></Reveal>
+            <h2 className="h2">Standing instructions.</h2></Reveal>
           <div className="box-row" style={{ marginTop: 28, border: '1px solid var(--rule)' }}>
             <div className="box" style={{ border: 0 }}>
               <div className="box-k"><i>Do</i></div>
               <ul className="brand-list">
-                <li>Set numbers and identifiers in the monospace, always.</li>
-                <li>Use the chop only for something that has been signed, sealed or is the mark.</li>
-                <li>Rule with ink. Share borders between adjacent boxes.</li>
-                <li>Keep the corners square. Two pixels is the maximum radius.</li>
-                <li>Let the drawing be the only picture. No photography of ships.</li>
+                <li>Set every figure and identifier in the monospace, without exception.</li>
+                <li>Apply the chop only to an instrument that has been executed, or to the mark itself.</li>
+                <li>Rule in ink, and share a rule between adjacent fields.</li>
+                <li>Keep corners square; two pixels is the maximum radius.</li>
+                <li>Let the corridor drawing remain the only image. No photography of vessels.</li>
               </ul>
             </div>
             <div className="box" style={{ border: 0 }}>
               <div className="box-k"><i>Don't</i></div>
               <ul className="brand-list">
-                <li>Italics, serifs, gradients, glows, blurred glass, drop shadows on cards.</li>
-                <li>Red as a warning or a decoration. Warnings are manila; errors are struck through in ink.</li>
-                <li>A second typeface, a second blue, a logo wall of banks that have not signed.</li>
-                <li>Round pills, soft corners, glassy navigation bars.</li>
-                <li>Words like seamless, unlock, leverage, revolutionise, ecosystem.</li>
+                <li>Italics, serifs, gradients, glows, frosted panels or shadow on a card.</li>
+                <li>Red as a warning or as ornament. Caution is manila; a rejected entry is struck through in ink.</li>
+                <li>A second typeface, a second blue, or a wall of logos belonging to institutions that have not executed.</li>
+                <li>Rounded pills, soft corners, translucent navigation.</li>
+                <li>Seamless, unlock, leverage as a verb, revolutionise, ecosystem.</li>
               </ul>
             </div>
           </div>
           <div className="btn-row" style={{ marginTop: 28 }}>
             <Link to="/" className="btn primary">See it on the overview</Link>
-            <Link to="/docs/23-brand-identity" className="btn ghost">The identity, written up</Link>
-            <Link to="/docs/22-design-benchmark" className="btn ghost">The research it answers</Link>
+            <Link to="/docs/23-brand-identity" className="btn ghost">The style note</Link>
+            <Link to="/docs/22-design-benchmark" className="btn ghost">The market review</Link>
           </div>
         </div>
       </section>

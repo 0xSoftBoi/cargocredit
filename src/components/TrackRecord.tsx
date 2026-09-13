@@ -33,7 +33,7 @@ export default function TrackRecord() {
       <div className="perf-head">
         <div>
           <div className="eyebrow muted" style={{ marginBottom: 6 }}>Track record</div>
-          <h3 style={{ fontFamily: 'var(--display)', fontWeight: 400, fontSize: 26 }}>No notes have been issued. These are the figures we will publish.</h3>
+          <h3 style={{ fontFamily: 'var(--display)', fontWeight: 700, fontStretch: '80%', letterSpacing: '-.02em', fontSize: 28 }}>No notes have been issued. These are the figures on which the programme will be judged.</h3>
         </div>
         <span className="pill amber"><span className="dot" />As of {AS_OF}</span>
       </div>
@@ -52,7 +52,7 @@ export default function TrackRecord() {
         </div>
       </div>
       <p className="small" style={{ color: 'var(--faint)', marginTop: 18, maxWidth: '84ch' }}>
-        Labels follow the twelve Percent publishes for its own track record, so the two can be compared once Cargo Note 001 repays. Every figure will be computed from on-chain subscription and repayment events, not from a spreadsheet. Past performance is no guarantee of future results. <Link to="/docs/18-private-credit-conventions" style={{ textDecoration: 'underline' }}>Research notes</Link>.
+        The twelve labels are those Percent publishes for its own track record, so that the two can be compared on a like-for-like basis once Cargo Note 001 has redeemed. Each figure is computed from on-chain subscription and repayment events rather than from a spreadsheet. Past performance is no guarantee of future results. <Link to="/docs/18-private-credit-conventions" style={{ textDecoration: 'underline' }}>Research notes</Link>.
       </p>
       <style>{`
         .perf{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-2);padding:clamp(20px,3vw,32px)}

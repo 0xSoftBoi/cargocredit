@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import './graphics.css'
 
 const ATT = [
-  { k: 'security', t: 'Registered security', d: 'HK-law charge from the trader over cargo and receivable, registered at the HK Companies Registry within one month; SPV named on the warehouse receipt and eBL' },
+  { k: 'security', t: 'Registered security', d: 'Hong Kong law charge from the borrower over cargo and receivable, registered at the Companies Registry within one month; the SPV named on the warehouse receipt and the eBL' },
   { k: 'transport', t: 'Transport document', d: 'Electronic SMGS/CIM note on rail; English-law eBL once loaded at Tianjin, issued on an MLETR platform to the SPV\'s order' },
   { k: 'assay', t: 'Independent inspection', d: 'Survey and assay on the lot by an independent inspection firm (SGS or Intertek class), signed by the inspector: quantity and the parameters the buyer\'s specification names' },
-  { k: 'location', t: 'Location attestation', d: 'Bonded terminal receipt at Tianjin, or the carrier\'s signed eBL at sea. Signed by the terminal or carrier, never the trader' },
+  { k: 'location', t: 'Location attestation', d: 'Bonded terminal receipt at Tianjin, or the carrier\'s executed eBL afloat. Executed by the terminal or the carrier, never by the borrower' },
   { k: 'payment', t: 'Payment instrument', d: 'Korean offtaker LC or bank guarantee payable to the SPV, confirmed by the issuing bank; MonetaGo duplicate check clear' },
 ] as const
 
@@ -13,9 +13,9 @@ type Loc = 'zone' | 'sea' | 'transit' | 'other'
 
 export function advanceRate(present: Record<string, boolean>, loc: Loc) {
   const missing = ATT.filter((a) => !present[a.k]).map((a) => a.t)
-  if (missing.length) return { pct: 0, why: `Not eligible: missing ${missing.join(', ').toLowerCase()}.` }
+  if (missing.length) return { pct: 0, why: `Not eligible: ${missing.join(', ').toLowerCase()} outstanding.` }
   const pct = loc === 'zone' || loc === 'sea' ? 80 : loc === 'transit' ? 40 : 0
-  const why = loc === 'zone' ? 'All five attestations, in the Tianjin bonded zone: advance up to 80%.' : loc === 'sea' ? 'At sea under an English-law eBL to the SPV\'s order: advance up to 80%.' : loc === 'transit' ? 'On rail through China under a consignment note only: carriage proven, not title. Capped at 40%.' : 'At the plant gate in Mongolia: attestation only, nothing advanced.'
+  const why = loc === 'zone' ? 'All five attestations obtained, goods in the Tianjin bonded zone: advance up to 80% of contract value.' : loc === 'sea' ? 'Afloat under an English law eBL to the SPV\'s order: advance up to 80% of contract value.' : loc === 'transit' ? 'On rail through China under a consignment note alone: carriage evidenced, title not. Capped at 40%.' : 'At the plant gate in Mongolia: attestation only, nothing advanced.'
   return { pct, why }
 }
 
@@ -60,7 +60,7 @@ export default function AttestationGauge() {
           <text x="176" y="204" className="lbl-mono" fill="var(--faint)">80</text>
         </svg>
         <p className="gauge-why" style={{ color: pct ? 'var(--ink-2)' : 'var(--bad)' }}>{why}</p>
-        <p className="small muted">The trader's credit does not appear anywhere in this function. That is the underwriting model, and it is the same function for every trader on the protocol.</p>
+        <p className="small muted">The borrower's credit standing appears nowhere in this function. That is the underwriting model, and the same function applies to every borrower on the protocol.</p>
       </div>
       <style>{`
         .gauge-wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:28px;align-items:start}

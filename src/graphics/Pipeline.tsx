@@ -1,10 +1,10 @@
 import './graphics.css'
 
 const nodes = [
-  { x: 40, title: 'Trader', sub: 'registers a cargo', tag: 'KYC · HK / SG ENTITY', lines: ['salted cargo commitment', 'requests terms in CHF', 'signs nothing about the cargo'] },
-  { x: 275, title: 'Attestors', sub: 'sign the documents', tag: 'EIP-712 · REGISTERED ROLES', lines: ['inspector · terminal · carrier · bank', 'hash + signature per document', 'one cargo, one lien (registrar)'], hot: true },
-  { x: 510, title: 'Protocol', sub: 'prices and issues', tag: 'ETHEREUM · ERC-3643', lines: ['advance from attestations only', 'note minted to verified holders', 'waterfall enforced in code'] },
-  { x: 745, title: 'ZCHF holders', sub: 'subscribe and are repaid', tag: 'FRANKENCOIN · CHF', lines: ['subscribe in ZCHF at par', 'coupon over the lead rate', 'repaid from the offtaker\'s LC'] },
+  { x: 40, title: 'Borrower', sub: 'registers a cargo', tag: 'KYC · HK / SG ENTITY', lines: ['salted cargo commitment', 'requests terms in CHF', 'attests to nothing itself'] },
+  { x: 275, title: 'Attestors', sub: 'execute the documents', tag: 'EIP-712 · REGISTERED ROLES', lines: ['inspector · terminal · carrier · bank', 'hash and signature per document', 'one cargo, one lien (registrar)'], hot: true },
+  { x: 510, title: 'Protocol', sub: 'prices and issues', tag: 'ETHEREUM · ERC-3643', lines: ['advance from attestations alone', 'note issued to verified holders', 'waterfall enforced in code'] },
+  { x: 745, title: 'ZCHF holders', sub: 'subscribe and are redeemed', tag: 'FRANKENCOIN · CHF', lines: ['subscribe in ZCHF at par', 'coupon over the lead rate', 'redeemed out of the LC'] },
 ]
 
 export default function Pipeline() {
@@ -31,7 +31,7 @@ export default function Pipeline() {
           ))}
         </g>
       ))}
-      <text x="40" y="238" className="lbl-mono" fill="var(--faint)">TRADERS CANNOT SELF-ATTEST · ATTESTORS ARE PAID PER SIGNED DOCUMENT · NO PROTOCOL TOKEN, FEES IN ZCHF</text>
+      <text x="40" y="238" className="lbl-mono" fill="var(--faint)">THE BORROWER CANNOT SELF-ATTEST · ATTESTORS REMUNERATED PER EXECUTED DOCUMENT · NO PROTOCOL TOKEN, FEES IN ZCHF</text>
     </svg>
   )
 }

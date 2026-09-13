@@ -30,12 +30,12 @@ Technique findings that shaped the build: animate only `transform` and `opacity`
 
 ## 4. What the site does with this
 
-The first answer to this research was five switchable themes and three drawings of the cargo journey. That was a set of options, not an identity, and it was replaced. The decision is written up in the [brand identity](/docs/23-brand-identity) and shown on the [brand page](/brand). In short:
+The first response to this review was five switchable themes and three drawings of the corridor. That offered options in place of an identity and was withdrawn. The decision is recorded in the [house style](/docs/23-brand-identity) and shown on the [house style page](/brand). In summary:
 
-1. **The brand is the paperwork.** Ruled boxes with numbered corners, typed fields, caps labels, a red chop on anything signed. Nobody in the category draws the documents or the physical trade, so both are ownable.
+1. **The presentation follows the documents.** Ruled fields under numbered references, entries in a monospace, capitalised labels, a red chop where an instrument has been executed. No one in the category depicts the documents or the physical trade, so both positions are available.
 2. **One typeface with a width axis (Bricolage Grotesque) and one monospace.** No serif, no italics, no Inter: the serif-plus-Inter pairing is the default register of generated sites.
 3. **Paper, ink, one red, one blue**, in two copies of the same document (original and carbon). Red is reserved for signatures and the mark; blue for the franc.
-4. **The cargo journey as the only illustration**, drawn in ink with red chops where the documents are signed, as the overview hero and as the strip under the navigation.
+4. **The corridor as the only illustration**, drawn in ink with red chops where the documents are executed, used as the overview hero and as the rule beneath the navigation.
 5. **The conventions worth keeping from the incumbents stay**: a deal tombstone above the fold, stats with an as-of date, disclosures in the same type system, the *For traders / For investors* split, a monospace for every number.
 
 ## 5. Opportunities not yet taken
