@@ -1,4 +1,5 @@
-import Figure, { fmtNum } from '../Figure'
+import Figure from '../Figure'
+import { fmtNum } from '../util'
 import Bars from '../Bars'
 import { unitEconomics } from '../../lib/note'
 import { useLeadRate } from '../../lib/useLeadRate'

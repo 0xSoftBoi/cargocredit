@@ -1,4 +1,5 @@
-import Figure, { fmtNum } from '../Figure'
+import Figure from '../Figure'
+import { fmtNum } from '../util'
 import Bars from '../Bars'
 import { BASE, cashFlows, deal } from '../../lib/note'
 import { DEAL, P } from '../../deals'

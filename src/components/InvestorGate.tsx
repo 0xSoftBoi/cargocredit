@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 /**
@@ -12,14 +12,17 @@ export interface Access { j: Jurisdiction; c: Category; at: number }
 
 const KEY = 'cc.investor-access.v1'
 
-export function readAccess(): Access | null {
+function readAccess(): Access | null {
   try { const v = localStorage.getItem(KEY); return v ? (JSON.parse(v) as Access) : null } catch { return null }
 }
 function writeAccess(a: Access | null) {
-  try { a ? localStorage.setItem(KEY, JSON.stringify(a)) : localStorage.removeItem(KEY) } catch { /* private mode */ }
+  try {
+    if (a) localStorage.setItem(KEY, JSON.stringify(a))
+    else localStorage.removeItem(KEY)
+  } catch { /* private mode */ }
 }
 
-export const J: Record<Jurisdiction, { name: string; pro: string; basis: string }> = {
+const J: Record<Jurisdiction, { name: string; pro: string; basis: string }> = {
   CH: { name: 'Switzerland', pro: 'Professional or institutional client under FinSA art. 4, or a private client who has opted out under art. 5', basis: 'Offer exempt from the prospectus requirement under FinSA art. 36 (fewer than 500 investors / below CHF 8m in 12 months / professional clients)' },
   SG: { name: 'Singapore', pro: 'Accredited or institutional investor under SFA s.4A', basis: 'Offer made under SFA s.274/275 (institutional and accredited investors) or s.272B (private placement to no more than 50 persons in 12 months); no prospectus lodged with MAS' },
   HK: { name: 'Hong Kong', pro: 'Professional investor under SFO Schedule 1 Part 1 and the Securities and Futures (Professional Investor) Rules', basis: 'Offer made only to professional investors, an exemption in the 17th Schedule of the Companies (Winding Up and Miscellaneous Provisions) Ordinance; no SFC authorisation sought' },
@@ -28,14 +31,11 @@ export const J: Record<Jurisdiction, { name: string; pro: string; basis: string 
 }
 
 export default function InvestorGate({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
-  const [access, setAccess] = useState<Access | null | undefined>(undefined)
+  const [access, setAccess] = useState<Access | null>(readAccess)
   const [j, setJ] = useState<Jurisdiction>('CH')
   const [c, setC] = useState<Category>('professional')
   const [ack, setAck] = useState(false)
 
-  useEffect(() => { setAccess(readAccess()) }, [])
-
-  if (access === undefined) return null
   if (access && access.c === 'professional') {
     return (
       <>

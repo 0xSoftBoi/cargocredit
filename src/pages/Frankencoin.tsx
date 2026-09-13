@@ -14,7 +14,7 @@ import Diagram from '../components/Diagram'
 export default function Frankencoin() {
   const [stats, setStats] = useState<Stats | null>(null)
   const [err, setErr] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [wallet, setWallet] = useState<Wallet | null>(null)
   const [werr, setWerr] = useState<string | null>(null)
 
@@ -22,7 +22,8 @@ export default function Frankencoin() {
     setLoading(true); setErr(null)
     try { setStats(await readStats()) } catch (e) { setErr((e as Error).message) } finally { setLoading(false) }
   }
-  useEffect(() => { load() }, [])
+  // First read: state starts as loading, so only the async results touch state here.
+  useEffect(() => { readStats().then(setStats, (e: Error) => setErr(e.message)).finally(() => setLoading(false)) }, [])
 
   const connect = async () => {
     setWerr(null)

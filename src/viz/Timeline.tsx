@@ -1,5 +1,6 @@
 import { useState, type PointerEvent } from 'react'
-import { Tip, useWidth } from './Figure'
+import { Tip } from './Figure'
+import { useWidth } from './util'
 
 export interface Leg { name: string; from: number; to: number }
 export interface Step { day: number; advance: number }
