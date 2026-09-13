@@ -1,4 +1,4 @@
-import { CN001, CN001_TRADE, COSTS, deal } from '../lib/note'
+import { CN001, COSTS, MARKET, deal } from '../lib/note'
 import { useLeadRate } from '../lib/useLeadRate'
 
 /**
@@ -15,15 +15,15 @@ export default function NoteFacts() {
     ['Structure', 'Closed-end, single-cargo, self-liquidating SPV note. No fund, no pool'],
     ['Asset class', 'Trade finance · commodity cargo · transactional'],
     ['Denomination', 'CHF · subscribed, serviced and repaid in ZCHF'],
-    ['Note size', `CHF ${n(m.total)}: the USD ${n(m.limit)} facility limit (${CN001.advanceCap}% of the US$${n(CN001.cargoUsd)} LC) at USD/CHF ${CN001.usdchf0.toFixed(2)}`],
+    ['Note size', `CHF ${n(m.total)}, fixed at issue. Buys a US$${n(m.limit)} facility at the ${MARKET.usdchf.asOf} reference rate of ${CN001.usdchf0} (${Math.round(m.ltv * 100)}% of the US$${n(CN001.cargoUsd)} LC; cap 80%, and 90% of landed cost)`],
     ['Senior / junior', `CHF ${n(m.senior)} / CHF ${n(m.junior)} · junior is first loss, held by the founder`],
-    ['Collateral', `${CN001_TRADE.tonnes} t wood pellets sold to a Korean offtaker at US$${CN001_TRADE.salePerT}/t CFR Busan under a sight LC; landed cost US$${n(m.landed)}, trader funds US$${n(m.traderEquity)} of it`],
+    ['Collateral', `${n(m.tonnes)} t industrial wood pellets sold to a Korean offtaker at US$${CN001.salePerT}/t CFR Busan under a sight LC (${m.vsMarker.toFixed(0)}% above the Argus marker of US$${MARKET.cfrGwangyang.value}/t, ${MARKET.cfrGwangyang.asOf}; to be evidenced). Landed cost US$${n(m.landed)} on assumed freight; trader funds US$${n(m.traderEquity)} of it`],
     ['Facility', `USD, to Interasia, drawn per attestation: ${m.draws.map((d) => `US$${n(d.amount)} on day ${d.day}`).join(', ')}. ${CN001.rate}% p.a. ACT/360 on drawn balances, ${CN001.minDays}-day minimum interest period, ${CN001.feePct}% arrangement fee once. LTV ${Math.round(m.ltv * 100)}%, LC covers ${m.collateralCover.toFixed(2)}× what is owed`],
     ['Target coupon', `Frankencoin lead rate + ${CN001.spread.toFixed(2)}% p.a., senior · ${m.coupon.toFixed(2)}% at the ${live ? 'live' : 'assumed'} lead rate of ${leadRate.toFixed(2)}%`],
     ['Benchmark', 'Frankencoin savings lead rate, read from mainnet · coupon accrues ACT/365'],
     ['Term', `Expected redemption day ${m.redeemDay} (LC paid day ${m.lcDay} plus settlement) · legal final day ${m.legalFinal} · one 30-day extension in enforcement, disclosed on-chain`],
     ['Distributions', 'Principal and coupon at redemption, from the LC collections, converted at the forward booked at close'],
-    ['FX', `USD leg sold forward for CHF at close, priced off SOFR and SARON (forward ${m.forward.toFixed(4)} vs spot ${CN001.usdchf0.toFixed(2)}, cost CHF ${n(m.hedgeCost)}); any unhedged residue sits in the junior`],
+    ['FX', `USD leg sold forward for CHF at close, priced off SOFR ${MARKET.sofr.value}%, SARON ${MARKET.saron.value}% and a ${MARKET.basisBps.value} bp basis calibrated to market forward points (forward ${m.forward.toFixed(4)} vs spot ${CN001.usdchf0}, cost CHF ${n(m.hedgeCost)}); any unhedged residue sits in the junior`],
     ['Liquidity', 'None. No redemption window, no secondary market promised'],
     ['Valuation', 'Par until redemption; collateral marked by signed assay and location attestations'],
     ['Minimum subscription', 'CHF 5,000 equivalent in ZCHF · indicative, subject to counsel'],

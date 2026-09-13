@@ -10,11 +10,11 @@ Cargo Note 001 follows this exactly:
 
 | element | CN-001 |
 |---|---|
-| Purchase | 625 t of industrial wood pellets, FCA plant gate, Mongolia, US$90/t |
-| Movement | rail Ulaanbaatar → Zamyn-Üüd → Tianjin (US$35/t incl. transloading), bonded terminal (US$5/t), 25 × 40′ Tianjin → Busan (US$14/t), insurance 0.3% |
-| Landed cost | US$90,300 |
-| Sale | fixed price US$160/t CFR Busan to a Korean offtaker, sight LC for US$100,000 issued by KEB Hana to the SPV |
-| Trader's gross margin | US$9,700 (9.7%) before finance |
+| Purchase | 625 t of industrial wood pellets, FCA plant gate, Mongolia, US$90/t (assumed) |
+| Movement | rail Ulaanbaatar → Zamyn-Üüd → Tianjin (US$35/t assumed for bulk wagons; the only public quote is containerised at about US$126/t), bonded terminal (US$5/t), 25 × 40′ Tianjin → Busan (US$10/t), insurance 0.3% |
+| Landed cost | US$87,800 |
+| Sale | fixed price US$160/t CFR Busan to a Korean offtaker, sight LC for US$100,000 issued by KEB Hana to the SPV; 14% above the June 2026 Argus industrial marker of US$140.45/t, to be evidenced |
+| Trader's gross margin | US$12,200 (12.2%) before finance; zero at the marker price ([21-market-data](/docs/21-market-data)) |
 | Lender | Zero 1 Labs Cargo Credit Pte. Ltd., Singapore SPV |
 | Repayment | the LC pays the SPV; the SPV keeps what it is owed and releases the remainder to Interasia |
 
@@ -37,15 +37,16 @@ CN-001's stages, each unlocked by a registered attestor's signature:
 Two further rules, both standard:
 
 - **Never more than the trader has paid out.** The advance funds real disbursements (supplier at loading, rail and handling at Tianjin, ocean freight and insurance at the eBL). The model draws up to the stage cap or the cumulative funding need, whichever is lower. On CN-001: US$40,000 on day 2 against the consignment note, US$40,000 on day 11 against the receipt and assay. Nothing is drawn at the eBL because the cap is already reached.
-- **Trader equity.** The facility is capped at 80% of contract value and at 90% of landed cost, so Interasia funds at least 10% of the cargo from its own cash (US$10,300 in the base case). A trader with no money in the cargo has no reason to deliver it.
+- **Trader equity.** The facility is capped at 80% of contract value and at 90% of landed cost, so Interasia funds at least 10% of the cargo from its own cash (US$9,300 in the base case). A trader with no money in the cargo has no reason to deliver it.
+- **The note is the fixed quantity.** CHF 64,000 is what is issued; what it buys in dollars depends on the spot rate at close (US$78,499 at the 11 September 2026 reference rate of 0.8153). The facility limit is the lowest of that, the advance cap and the equity cap. Anything the limit does not need stays in escrow and comes back at redemption.
 
 Metrics that come out of this, in the register lenders use:
 
 | metric | CN-001 base case |
 |---|---|
-| Loan-to-value (loan / LC contract value) | 80% |
-| Collateral coverage (LC / everything owed to the SPV) | 1.22× |
-| Trader equity (landed cost − loan) / landed cost | 11.4% |
+| Loan-to-value (loan / LC contract value) | 78.5% |
+| Collateral coverage (LC / everything owed to the SPV) | 1.25× |
+| Trader equity (landed cost − loan) / landed cost | 10.6% |
 
 ## 3. Cost of carry: interest on what is drawn, for the days it is out
 
@@ -54,9 +55,9 @@ Interest accrues on the drawn balance from the day of each drawing to the day th
 | line | CN-001 |
 |---|---|
 | Drawing 1: US$40,000, day 2 → day 33 | 31 days × 14% / 360 = US$482 |
-| Drawing 2: US$40,000, day 11 → day 33 | 22 days, charged as 30 (minimum) = US$467 |
+| Drawing 2: US$38,499, day 11 → day 33 | 22 days, charged as 30 (minimum) = US$449 |
 | Arrangement fee 0.75% × US$100,000 | US$750 |
-| All-in to the borrower | US$1,699 = 2.1% of the peak loan, about 25% p.a. equivalent over 31 days |
+| All-in to the borrower | US$1,681 = 2.1% of the peak loan, about 25% p.a. equivalent over 31 days |
 
 The all-in rate is high because the fee dominates on a one-month loan; that is the reality of short-tenor trade finance and the reason turnover matters more than margin to a trade-finance book. Private-credit trade-finance funds in Asia target 7–9% net to their investors on secured, self-liquidating loans; unbanked mid-tier traders pay well above that. The 14% + 0.75% pricing is a decision, not a market fact, and the calculator lets you move both.
 
@@ -81,9 +82,9 @@ The loan is dollars, the note is francs. The professional answer is not a "buffe
 
     forward = spot × (1 + r_CHF × T) / (1 + r_USD × T)
 
-With SOFR about 3.6% and SARON about 0% in September 2026, a 40-day forward on USD/CHF 0.80 is about 0.7968: the hedge costs about CHF 260 (0.4%) on CN-001, and that cost is a line in the cash flows. Unhedged, a 14.6% fall in the dollar would impair the senior; hedged, the note sits on the forward and the dollar can do what it likes. The junior carries any residue (for example if the LC pays less than the hedged notional and the forward is closed out at spot).
+With SOFR at 3.62%, SARON at −0.06% and a −45 bp basis (September 2026, see below), a 40-day forward on USD/CHF 0.8153 is 0.8116: the hedge costs about CHF 299 (0.46%) on CN-001, and that cost is a line in the cash flows. Unhedged, a 14.5% fall in the dollar would impair the senior; hedged, the note sits on the forward and the dollar can do what it likes. The junior carries any residue (for example if the LC pays less than the hedged notional and the forward is closed out at spot).
 
-One correction from the literature: covered interest parity has not held since 2008, so the market forward sits off the rate-differential forward by the *cross-currency basis*, which for CHF against the dollar is usually negative and widens sharply over quarter-ends (see [20-academic-evidence](/docs/20-academic-evidence), section 5). The model carries the basis as an input (−25 bp by default) and the rule is: book the forward at close, on a date that does not straddle a quarter-end.
+One correction from the literature: covered interest parity has not held since 2008, so the market forward sits off the rate-differential forward by the *cross-currency basis*, which for CHF against the dollar is usually negative and widens sharply over quarter-ends (see [20-academic-evidence](/docs/20-academic-evidence), section 5). The model carries the basis as an input, calibrated at −45 bp to the market forward points of 11 September 2026 ([21-market-data](/docs/21-market-data)), and the rule is: book the forward at close, on a date that does not straddle a quarter-end.
 
 ## 6. The waterfall
 
@@ -93,28 +94,28 @@ CN-001 base case, in CHF:
 
 | | |
 |---|---|
-| Received (US$81,699 at the forward 0.7968) | 65,099 |
-| Transaction costs, borne by the issuer for the first cargo | −4,000 |
+| Received (US$80,180 at the forward 0.8116) | 65,072 |
+| Transaction costs, borne by the issuer for the first cargo | −4,077 |
 | Senior coupon | −589 |
 | Senior principal | −51,200 |
-| Junior principal (CHF 12,800 subscribed) | −9,310 |
+| Junior principal (CHF 12,800 subscribed) | −9,206 |
 | Residual / carry | 0 |
 
-Senior coverage is 118%. The junior loses 27% and the founder, who is the junior, pays about CHF 3,500 for a published repayment record. That is on purpose and it is said on the page. From series one the transaction costs are for the borrower's account and deducted from the advance, as they are in every bank facility; at the US$2m series size the same structure returns about 3.4% to the junior in 40 days.
+Senior coverage is 118%. The junior loses 28% and the founder, who is the junior, pays about CHF 3,600 for a published repayment record. That is on purpose and it is said on the page. From series one the transaction costs are for the borrower's account and deducted from the advance, as they are in every bank facility; at the US$2m series size the same structure returns about 3.4% to the junior in 40 days.
 
 ## 7. Series one, aggregated honestly
 
-The earlier unit-economics note counted seven US$1.4m loans against US$3.2m of capital in 90 days, which does not fit. The model's version: CHF 2.56m of notes (senior 2.048m, junior 0.512m) fund two US$1.6m facilities at a time; four US$2m cargoes over a 90-day series, two turns.
+The earlier unit-economics note counted seven US$1.4m loans against US$3.2m of capital in 90 days, which does not fit. The model's version: CHF 2.61m of notes (senior 2.086m, junior 0.522m) fund two US$1.58m facilities at a time; four US$2m cargoes over a 90-day series, two turns. Figures from `npm run check:note`, September 2026 market inputs.
 
 | | |
 |---|---|
-| Revenue to the notes (interest + fees, 4 cargoes) | US$135,900 |
-| Senior coupon, 10.5% × 90/365 on CHF 2.048m | CHF 53,000 |
+| Revenue to the notes (interest + fees, 4 cargoes) | US$135,000 |
+| Senior coupon, 10.5% × 90/365 on CHF 2.086m | CHF 54,000 |
 | Servicing kept by the note, 4 × US$1,000 | US$4,000 |
-| Expected loss provision, 2% p.a. on average outstanding | US$9,400 |
-| To the junior before carry | CHF 45,000 |
-| Manager carry 15% | CHF 6,700 |
-| Junior net | CHF 38,200 = 7.5% for 90 days, about 30% p.a. |
+| Expected loss provision, 2% p.a. on average outstanding | US$9,300 |
+| To the junior before carry | CHF 45,700 |
+| Manager carry 15% | CHF 6,900 |
+| Junior net | CHF 38,800 = 7.4% for 90 days, about 30% p.a. |
 | Capital utilisation (average loan / capital) | 59% |
 
 Utilisation is the number to watch: the notes pay 10.5% for 90 days while each loan is out for 31. A revolving series, or notes that close as cargoes are attested, is how a real programme fixes that, and it is the design question for series two.

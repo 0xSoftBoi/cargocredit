@@ -2,7 +2,7 @@
  * Runs the deal model and checks its accounting identities. `npm run check:note`.
  * Prints the base-case figures the site quotes, so copy and model can be compared by eye.
  */
-import { CN001, SERIES_CARGO, LEAD_RATE_FALLBACK, cashFlows, deal, seriesOne, unitEconomics, coverageCurve } from '../src/lib/note.ts'
+import { CN001, CN001_AT_MARKER, MARKET, SERIES_CARGO, LEAD_RATE_FALLBACK, cashFlows, deal, forwardRate, seriesOne, unitEconomics, coverageCurve } from '../src/lib/note.ts'
 
 let failures = 0
 const check = (name: string, ok: boolean, detail = '') => { if (!ok) { failures++; console.error(`✗ ${name} ${detail}`) } else console.log(`✓ ${name}`) }
@@ -13,10 +13,12 @@ const lead = LEAD_RATE_FALLBACK
 const m = deal(CN001, lead)
 
 console.log('\nCargo Note 001 · base case')
-console.log(`  trade      ${f(m.tonnes)} t · sale US$${f(CN001.cargoUsd)} · landed US$${f(m.landed)} (${f(CN001.landedPct, 1)}%) · gross margin US$${f(m.grossMargin)} (${f(m.grossMarginPct, 1)}%)`)
+console.log(`  trade      ${f(m.tonnes)} t · sale US$${f(CN001.cargoUsd)} at US$${CN001.salePerT}/t (${f(m.vsMarker, 0)}% vs marker US$${MARKET.cfrGwangyang.value}) · landed US$${f(m.landed)} · gross margin US$${f(m.grossMargin)} (${f(m.grossMarginPct, 1)}%)`)
 console.log(`  costs      purchase ${f(m.cost.purchase)} · rail ${f(m.cost.rail)} · handling ${f(m.cost.handling)} · ocean ${f(m.cost.ocean)} · insurance ${f(m.cost.insurance)}`)
 for (const d of m.draws) console.log(`  draw       day ${d.day} · US$${f(d.amount)} · ${d.stage} · ${d.days} days out, ${d.chargedDays} charged · interest US$${f(d.interest, 2)}`)
-console.log(`  facility   limit US$${f(m.limit)} · loan US$${f(m.loan)} · LTV ${f(m.ltv * 100, 1)}% · trader equity US$${f(m.traderEquity)} (${f(m.traderEquityPct * 100, 1)}% of landed)`)
+console.log(`  facility   note CHF ${f(m.total)} buys US$${f(m.total / CN001.usdchf0)} · limit US$${f(m.limit)} · loan US$${f(m.loan)} · unlent CHF ${f(m.unlent)} · LTV ${f(m.ltv * 100, 1)}% · trader equity US$${f(m.traderEquity)} (${f(m.traderEquityPct * 100, 1)}% of landed)`)
+check('facility never exceeds 90% of landed cost', m.loan <= m.landed * 0.9 + 1e-9)
+check('note = lent francs + unlent francs', near(m.total, m.limit * CN001.usdchf0 + m.unlent, 1e-6))
 console.log(`  cost       interest US$${f(m.interest, 2)} + fee US$${f(m.fee)} = all-in US$${f(m.allIn)} · ${f(m.allInPct, 2)}% of loan · ${f(m.allInPa, 1)}% p.a. equivalent over ${m.loanDays} days`)
 console.log(`  coverage   LC US$${f(CN001.cargoUsd)} / repay US$${f(m.repayDue)} = ${f(m.collateralCover, 2)}x · trader keeps US$${f(m.borrowerRemainder)} · trader net US$${f(m.traderNet)} (${f(m.traderNetPct, 1)}%)`)
 console.log(`  note       CHF ${f(m.total)} = senior ${f(m.senior)} + junior ${f(m.junior)} · coupon ${f(m.coupon, 2)}% · expected redemption day ${m.redeemDay}, legal final ${m.legalFinal}`)
@@ -42,6 +44,15 @@ const unh = deal({ ...CN001, hedge: false }, lead)
 check('unhedged at spot equals hedged at forward when rates and basis are zero', near(deal({ ...CN001, hedge: false, usdRate: 0, basisBps: 0 }, lead).chfIn, deal({ ...CN001, usdRate: 0, chfRate: 0, basisBps: 0 }, lead).chfIn, 1e-6))
 check('unhedged: a weaker dollar lowers CHF in', deal({ ...CN001, hedge: false, fxMove: -10 }, lead).chfIn < unh.chfIn)
 check('hedged: a weaker dollar does not change CHF in', near(deal({ ...CN001, fxMove: -10 }, lead).chfIn, m.chfIn, 1e-6))
+// calibration: with the market basis, the model forward reproduces the market forward points of the same day
+const pips = (days: number) => (forwardRate(MARKET.fwdPoints.spot, MARKET.sofr.value, MARKET.saron.value, MARKET.basisBps.value, days) - MARKET.fwdPoints.spot) * 10_000
+console.log(`  forward    model 1M ${f(pips(30), 1)} pips vs market ${MARKET.fwdPoints.m1} · 3M ${f(pips(90), 1)} vs ${MARKET.fwdPoints.m3} (basis ${MARKET.basisBps.value} bp)`)
+check('model forward reproduces the 1-month market points within 3 pips', Math.abs(pips(30) - MARKET.fwdPoints.m1) <= 3)
+check('model forward reproduces the 3-month market points within 5 pips', Math.abs(pips(90) - MARKET.fwdPoints.m3) <= 5)
+const mk = deal(CN001_AT_MARKER, lead)
+console.log(`  at marker  US$${MARKET.cfrGwangyang.value}/t → ${f(mk.tonnes)} t · landed US$${f(mk.landed)} · margin ${f(mk.grossMarginPct, 1)}% · gate ${mk.marginOk ? 'passes' : 'FAILS'}`)
+check('the sponsor price passes the margin gate', m.marginOk)
+check('the Argus marker price does not pass the margin gate at the assumed costs', !mk.marginOk)
 check('a more negative CHF basis makes the hedge dearer', deal({ ...CN001, basisBps: -60 }, lead).hedgeCost > deal({ ...CN001, basisBps: 0 }, lead).hedgeCost)
 check('zero rates and zero basis put the forward on spot', near(deal({ ...CN001, usdRate: 0, chfRate: 0, basisBps: 0 }, lead).forward, CN001.usdchf0, 1e-12))
 const be = deal({ ...CN001, hedge: false, fxMove: m.fxBreakeven }, lead)

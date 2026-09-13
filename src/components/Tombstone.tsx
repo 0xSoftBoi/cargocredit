@@ -1,22 +1,27 @@
 import { Link } from 'react-router-dom'
+import { CN001, deal } from '../lib/note'
+import { useLeadRate } from '../lib/useLeadRate'
 
 /** A classic deal tombstone for Cargo Note 001. */
 export default function Tombstone({ compact = false }: { compact?: boolean }) {
+  const { leadRate } = useLeadRate()
+  const m = deal(CN001, leadRate)
+  const n = (v: number) => Math.round(v).toLocaleString('en-CH')
   return (
     <div className={'tomb' + (compact ? ' compact' : '')}>
       <div className="tomb-top">
         <span className="tomb-k">Cargo Note 001</span>
         <span className="tomb-k">Indicative · Private placement</span>
       </div>
-      <div className="tomb-amt">CHF 64,000</div>
+      <div className="tomb-amt">CHF {n(m.total)}</div>
       <div className="tomb-sub">Senior Secured Cargo Note · Series 001</div>
       <dl className="tomb-grid">
-        <div><dt>Collateral</dt><dd>625 t wood pellets · Ulaanbaatar → Busan</dd></div>
+        <div><dt>Collateral</dt><dd>{n(m.tonnes)} t wood pellets · Ulaanbaatar → Busan</dd></div>
         <div><dt>Borrower</dt><dd>Interasia (Hong Kong)</dd></div>
-        <div><dt>Tenor</dt><dd>40 d expected · 90 d legal final</dd></div>
-        <div><dt>Coupon</dt><dd>Lead rate + 9.50%</dd></div>
-        <div><dt>Senior / Junior</dt><dd>CHF 51,200 / CHF 12,800</dd></div>
-        <div><dt>Repayment</dt><dd>US$100,000 LC → SPV → ZCHF · 1.22× covered</dd></div>
+        <div><dt>Tenor</dt><dd>{m.redeemDay} d expected · {m.legalFinal} d legal final</dd></div>
+        <div><dt>Coupon</dt><dd>Lead rate + {CN001.spread.toFixed(2)}%</dd></div>
+        <div><dt>Senior / Junior</dt><dd>CHF {n(m.senior)} / CHF {n(m.junior)}</dd></div>
+        <div><dt>Repayment</dt><dd>US${n(CN001.cargoUsd)} LC → SPV → ZCHF · {m.collateralCover.toFixed(2)}× covered</dd></div>
       </dl>
       <div className="tomb-foot">
         <span>Issuer: Zero 1 Labs Cargo Credit Pte. Ltd. · Singapore</span>

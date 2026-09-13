@@ -43,9 +43,33 @@ export interface Trade {
 }
 
 export const CN001_TRADE: Trade = {
-  commodity: 'industrial wood pellets (biofuel), ENplus A1 equivalent',
-  tonnes: 625, salePerT: 160, purchasePerT: 90, railPerT: 35, handlingPerT: 5, oceanPerT: 14, insurancePct: 0.3,
+  commodity: 'industrial wood pellets (biofuel), ash 1.4%, ENplus I2-equivalent',
+  tonnes: 625, salePerT: 160, purchasePerT: 90, railPerT: 35, handlingPerT: 5, oceanPerT: 10, insurancePct: 0.3,
 }
+
+/**
+ * Market data the model is checked against. Dated, sourced, read in September 2026 (docs/21-market-data.md).
+ * The trade assumptions above are the sponsor's; these are the market's. Where they disagree the calculator says so.
+ */
+export const MARKET = {
+  usdchf: { value: 0.8153, asOf: '2026-09-11', source: 'ECB reference rate (Frankfurter)' },
+  usdkrw: { value: 1342.79, asOf: '2026-09-11', source: 'ECB reference rate (Frankfurter)' },
+  sofr: { value: 3.62, asOf: '2026-09-10', source: 'Federal Reserve Bank of New York' },
+  saron: { value: -0.06, asOf: '2026-08 average', source: 'SNB data portal' },
+  /** Market forward points, pips, on spot 0.8162: the CIP forward from SOFR and SARON needs a basis of about −45 bp to reproduce them. */
+  fwdPoints: { spot: 0.8162, m1: -27.74, m3: -85.28, asOf: '2026-09-11', source: 'FXEmpire, Investing.com' },
+  basisBps: { value: -45, asOf: '2026-09-11', source: 'calibrated to the 1- and 3-month forward points above' },
+  /** Industrial wood pellets delivered to Korea. */
+  cfrGwangyang: { value: 140.45, asOf: '2026-06-04', source: 'Argus Biomass Markets' },
+  cfrGwangyangApril: { value: 131.17, asOf: '2026-04-08', source: 'Argus Biomass Markets' },
+  koreaImportCif: { value: 122, tonnes: 312_000, asOf: '2025-06', source: 'Korea Customs via Bioenergy Insight' },
+  fobVietnamJapanSpec: { value: 150.89, asOf: '2026-04', source: 'Argus fob Vietnam index (Japanese FIT spec)' },
+  pelletProductionCost: { low: 80, high: 120, asOf: '2026', source: 'industry estimate, well-run plants' },
+  /** Rail: only a containerised, northbound quote exists in public. Bulk-wagon tariffs are not published by UBTZ or CR. */
+  railTianjinUbPer40hq: { value: 3162, asOf: '2026', source: 'forwarder quote, Tianjin → Ulaanbaatar, 40HQ' },
+  seaQingdaoIncheonPerFeu: { value: 210, asOf: '2026-04', source: 'forwarder rate sheet, China → Korea short sea' },
+  containerPayloadT: 25,
+} as const
 
 export type CostKey = 'purchase' | 'rail' | 'handling' | 'ocean' | 'insurance'
 
@@ -85,6 +109,17 @@ export const LEGAL_FINAL = 90
 export const EXTENSION = 30
 export const SETTLEMENT_DAYS = 7
 export const CARRY = 0.15
+/** The trader funds at least this share of landed cost from its own cash; the facility limit is capped accordingly. */
+export const MIN_TRADER_EQUITY = 0.10
+
+/** Outright forward, CHF per USD: spot adjusted by the CHF and USD money-market rates and the cross-currency basis, ACT/360. */
+export function forwardRate(spot: number, usdRate: number, chfRate: number, basisBps: number, days: number) {
+  const T = days / 360
+  return spot * (1 + (chfRate / 100 + basisBps / 10_000) * T) / (1 + (usdRate / 100) * T)
+}
+
+/** Default note size for a cargo: the advance cap converted at spot, rounded to the thousand. */
+export const defaultNote = (cargoUsd: number, advanceCap: number, spot: number) => Math.round((cargoUsd * (advanceCap / 100) * spot) / 1000) * 1000
 
 // ---------------------------------------------------------------------------------------------------------------
 // Inputs
@@ -93,8 +128,12 @@ export const CARRY = 0.15
 export interface DealInputs {
   /** Fixed sale-contract value under the LC, USD. Scales the whole trade. */
   cargoUsd: number
-  /** Landed cost (purchase + rail + handling + ocean + insurance) as % of sale value. */
-  landedPct: number
+  /** Sale price under the LC, USD per tonne CFR Busan. Tonnage = cargoUsd / salePerT. Checked against the Argus marker. */
+  salePerT: number
+  /** Landed cost to Busan before insurance, USD per tonne: purchase + rail + handling + ocean. */
+  landedPerT: number
+  /** Note size, CHF, fixed at issue. The USD facility limit is what this buys at spot, capped by the advance rate and by landed cost. */
+  noteChf: number
   /** Advance cap in the bonded zone or at sea, % of contract value. */
   advanceCap: number
   /** Borrower rate, % p.a., ACT/360 on drawn balances. */
@@ -130,20 +169,26 @@ export interface DealInputs {
   costsBorneBy: 'issuer' | 'borrower'
 }
 
-const BASE_LANDED_PCT = (() => {
-  const t = CN001_TRADE
-  const landed = t.tonnes * (t.purchasePerT + t.railPerT + t.handlingPerT + t.oceanPerT) + t.tonnes * t.salePerT * (t.insurancePct / 100)
-  return (landed / (t.tonnes * t.salePerT)) * 100
-})()
+const BASE_LANDED_PER_T = CN001_TRADE.purchasePerT + CN001_TRADE.railPerT + CN001_TRADE.handlingPerT + CN001_TRADE.oceanPerT
 
-/** Cargo Note 001, base case. SOFR ≈ 3.6% and SARON ≈ 0% in September 2026 (FRED, SNB). */
+/**
+ * Cargo Note 001, base case. FX and rates are market (MARKET above); the trade is the sponsor's stated deal: 625 t at
+ * US$160/t, a premium to the June 2026 industrial marker that the offtaker's contract has to evidence.
+ */
 export const CN001: DealInputs = {
-  cargoUsd: 100_000, landedPct: BASE_LANDED_PCT, advanceCap: 80, rate: 14, feePct: 0.75, minDays: 30, juniorPct: 20, spread: 9.5,
-  usdchf0: 0.8, hedge: true, usdRate: 3.6, chfRate: 0, basisBps: -25, fxMove: 0, loss: 0, lcDay: 33, costsBorneBy: 'issuer',
+  cargoUsd: 100_000, salePerT: CN001_TRADE.salePerT, landedPerT: BASE_LANDED_PER_T, noteChf: 64_000, advanceCap: 80, rate: 14, feePct: 0.75, minDays: 30, juniorPct: 20, spread: 9.5,
+  usdchf0: MARKET.usdchf.value, hedge: true, usdRate: MARKET.sofr.value, chfRate: MARKET.saron.value, basisBps: MARKET.basisBps.value,
+  fxMove: 0, loss: 0, lcDay: 33, costsBorneBy: 'issuer',
 }
 
+/** The same deal at the Argus industrial marker instead of the sponsor's price. */
+export const CN001_AT_MARKER: DealInputs = { ...CN001, salePerT: MARKET.cfrGwangyang.value }
+
+/** Minimum trader gross margin at documented prices for a cargo to be eligible, %. */
+export const MIN_MARGIN_PCT = 5
+
 /** A series-scale cargo: same structure, US$2m, costs for the borrower's account. */
-export const SERIES_CARGO: DealInputs = { ...CN001, cargoUsd: 2_000_000, costsBorneBy: 'borrower' }
+export const SERIES_CARGO: DealInputs = { ...CN001, cargoUsd: 2_000_000, noteChf: defaultNote(2_000_000, CN001.advanceCap, CN001.usdchf0), costsBorneBy: 'borrower' }
 
 export const LEAD_RATE_FALLBACK = 1
 export const SUPPLY_FALLBACK = 31_000_000
@@ -156,27 +201,28 @@ export interface Draw { day: number; amount: number; stage: string; days: number
 
 export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK) {
   const t = CN001_TRADE
-  const scale = i.cargoUsd / (t.tonnes * t.salePerT)
-  const tonnes = t.tonnes * scale
-  const costScale = i.landedPct / BASE_LANDED_PCT
+  const tonnes = i.salePerT > 0 ? i.cargoUsd / i.salePerT : 0
+  const costScale = i.landedPerT / BASE_LANDED_PER_T
   // --- the trade
   const cost: Record<CostKey, number> = {
     purchase: tonnes * t.purchasePerT * costScale,
     rail: tonnes * t.railPerT * costScale,
     handling: tonnes * t.handlingPerT * costScale,
     ocean: tonnes * t.oceanPerT * costScale,
-    insurance: i.cargoUsd * (t.insurancePct / 100) * costScale,
+    insurance: i.cargoUsd * (t.insurancePct / 100),
   }
   const landed = Object.values(cost).reduce((a, b) => a + b, 0)
   const grossMargin = i.cargoUsd - landed
+  const vsMarker = (i.salePerT / MARKET.cfrGwangyang.value - 1) * 100
 
   // --- timing
   const lcDay = Math.max(i.lcDay, SCHEDULE.find((m) => m.key === 'present')!.day)
   const redeemDay = Math.min(lcDay + SETTLEMENT_DAYS, LEGAL_FINAL + EXTENSION)
   const extended = redeemDay > LEGAL_FINAL
 
+  // --- facility limit: what the note buys at spot, capped by the advance rate on contract value and by the trader-equity rule
+  const limit = Math.max(0, Math.min(i.usdchf0 > 0 ? i.noteChf / i.usdchf0 : 0, i.cargoUsd * (i.advanceCap / 100), landed * (1 - MIN_TRADER_EQUITY)))
   // --- borrowing base and drawdowns: draw up to the stage cap, never beyond what the trader has had to pay so far
-  const limit = i.cargoUsd * (i.advanceCap / 100)
   const draws: Draw[] = []
   let outstanding = 0, need = 0
   for (const m of SCHEDULE) {
@@ -208,8 +254,9 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK) 
   const traderNet = borrowerRemainder - traderEquity
   const usdToNote = Math.max(0, repaid - borrowerCosts)
 
-  // --- the note (CHF)
-  const total = limit * i.usdchf0
+  // --- the note (CHF): fixed at issue; whatever the limit does not need stays in escrow and is returned at redemption
+  const total = i.noteChf
+  const unlent = Math.max(0, total - limit * i.usdchf0)
   const junior = total * (i.juniorPct / 100)
   const senior = total - junior
   const coupon = leadRate + i.spread
@@ -217,13 +264,12 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK) 
   const seniorDue = senior + seniorInterest
 
   // --- FX: forward priced off the two money-market rates plus the cross-currency basis; hedge the expected USD repayment
-  const T = redeemDay / 360
-  const forward = i.usdchf0 * (1 + (i.chfRate / 100 + i.basisBps / 10_000) * T) / (1 + (i.usdRate / 100) * T)
+  const forward = forwardRate(i.usdchf0, i.usdRate, i.chfRate, i.basisBps, redeemDay)
   const spot1 = i.usdchf0 * (1 + i.fxMove / 100)
   const hedgeNotional = i.hedge ? loan + interest + fee : 0
   const hedgeCost = hedgeNotional * (i.usdchf0 - forward)
-  // the SPV converts what it actually received at spot and settles the forward on the notional
-  const chfIn = usdToNote * spot1 + hedgeNotional * (forward - spot1)
+  // the SPV converts what it actually received at spot, settles the forward on the notional, and returns any unlent francs
+  const chfIn = usdToNote * spot1 + hedgeNotional * (forward - spot1) + unlent
   const usdchf1 = usdToNote > 0 ? chfIn / usdToNote : spot1
 
   // --- waterfall
@@ -250,17 +296,17 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK) 
   const traderEquityPct = landed > 0 ? traderEquity / landed : 0
   // break-evens for the senior, with the hedge off: how far the dollar can fall, how much of the LC can go unpaid
   const usdBase = loan + interest + fee
-  const fxBreakeven = usdBase > 0 ? ((seniorDue + expenses) / (usdBase * i.usdchf0) - 1) * 100 : 0
+  const fxBreakeven = usdBase > 0 ? ((seniorDue + expenses - unlent) / (usdBase * i.usdchf0) - 1) * 100 : 0
   // smallest USD the note can receive and still pay the senior, given the forward already booked on the notional
-  const minUsd = (seniorDue + expenses - hedgeNotional * (forward - spot1)) / spot1 + borrowerCosts
+  const minUsd = (seniorDue + expenses - unlent - hedgeNotional * (forward - spot1)) / spot1 + borrowerCosts
   const lossBreakeven = Math.max(0, (1 - minUsd / i.cargoUsd) * 100)
 
   return {
-    tonnes, cost, landed, grossMargin, grossMarginPct: (grossMargin / i.cargoUsd) * 100,
+    tonnes, cost, landed, grossMargin, grossMarginPct: (grossMargin / i.cargoUsd) * 100, vsMarker, marginOk: grossMargin / i.cargoUsd * 100 >= MIN_MARGIN_PCT,
     lcDay, redeemDay, extended, legalFinal: LEGAL_FINAL,
     limit, draws, loan, firstDraw, loanDays, interest, fee, costsUsd, borrowerCosts, repayDue, traderEquity, traderEquityPct,
     collections, repaid, lenderShortfall, borrowerRemainder, traderNet, traderNetPct: (traderNet / i.cargoUsd) * 100, usdToNote,
-    total, senior, junior, coupon, seniorInterest, seniorDue,
+    total, unlent, senior, junior, coupon, seniorInterest, seniorDue,
     forward, spot1, hedgeNotional, hedgeCost, chfIn, usdchf1,
     expenses, expensesPaid, afterExpenses, seniorInterestPaid, seniorPrincipalPaid, seniorPaid, juniorPrincipalPaid, residual, managerCarry, juniorBack, juniorReturn, juniorReturnPa, seniorCover,
     allIn, allInPct: loan > 0 ? (allIn / loan) * 100 : 0, allInPa, ltv, collateralCover, fxBreakeven, lossBreakeven,
@@ -282,8 +328,8 @@ export function cashFlows(leadRate: number) {
   const flows = [
     { day: 0, label: 'Senior subscription', sub: 'ZCHF from noteholders at par', value: m.senior },
     { day: 0, label: 'Junior subscription', sub: 'ZCHF from the founder, first loss', value: m.junior },
-    ...m.draws.map((d) => ({ day: d.day, label: `Drawdown ${d.stage === 'smgs' ? 'one · on rail' : 'two · bonded and assayed'}`, sub: `${usd(d.amount)} to Interasia at USD/CHF ${CN001.usdchf0.toFixed(2)}`, value: -d.amount * CN001.usdchf0 })),
-    { day: m.lcDay, label: 'Facility repaid from the LC', sub: `${usd(m.usdToNote)} of the ${usd(m.collections)} LC, converted at the forward ${m.forward.toFixed(4)}`, value: m.chfIn },
+    ...m.draws.map((d) => ({ day: d.day, label: `Drawdown ${d.stage === 'smgs' ? 'one · on rail' : 'two · bonded and assayed'}`, sub: `${usd(d.amount)} to Interasia at USD/CHF ${CN001.usdchf0.toFixed(4)}`, value: -d.amount * CN001.usdchf0 })),
+    { day: m.lcDay, label: 'Facility repaid from the LC', sub: `${usd(m.usdToNote)} of the ${usd(m.collections)} LC, converted at the forward ${m.forward.toFixed(4)}${m.unlent > 0.5 ? `, plus CHF ${Math.round(m.unlent).toLocaleString('en-CH')} never lent` : ''}`, value: m.chfIn },
     { day: m.redeemDay, label: 'Transaction costs', sub: 'five signatures and the paperwork, borne by the issuer for CN-001', value: -m.expensesPaid },
     { day: m.redeemDay, label: 'Senior coupon', sub: `${m.coupon.toFixed(2)}% p.a. × ${m.redeemDay}/365`, value: -m.seniorInterestPaid },
     { day: m.redeemDay, label: 'Senior principal', sub: 'in ZCHF, at par', value: -m.seniorPrincipalPaid },

@@ -5,7 +5,7 @@ import FrankencoinFlow from '../graphics/FrankencoinFlow'
 import { ArtFlow } from '../graphics/art'
 import InvestorGate from '../components/InvestorGate'
 import { ADDR, RPC, connectWallet, fmt, fmtM, readStats, type Stats, type Wallet } from '../lib/frankencoin'
-import { CN001, deal, type DealInputs } from '../lib/note'
+import { CN001, MARKET, MIN_MARGIN_PCT, MIN_TRADER_EQUITY, deal, defaultNote, type DealInputs } from '../lib/note'
 import SupplyHistory from '../viz/charts/SupplyHistory'
 import CoverageSensitivity from '../viz/charts/CoverageSensitivity'
 
@@ -167,12 +167,14 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
       <div className="wrap">
         <Reveal><div className="eyebrow chf">Cargo note calculator</div>
           <h2 className="h2">One cargo, priced the way a trade-finance desk prices it.</h2>
-          <p className="muted" style={{ marginTop: 12, maxWidth: '68ch' }}>Illustrative, not a quote and not a forecast; a note can lose all of its value. The loan funds the purchase and is repaid from the LC; interest runs on what is drawn, for the days it is out, ACT/360; the note redeems when the LC pays, with a legal final at day 90; the dollar leg is sold forward at close. The base rate is the live Frankencoin lead rate read above. <Link to="/docs/19-deal-structure" style={{ textDecoration: 'underline' }}>How the structure works</Link>.</p></Reveal>
+          <p className="muted" style={{ marginTop: 12, maxWidth: '68ch' }}>Illustrative, not a quote and not a forecast; a note can lose all of its value. The loan funds the purchase and is repaid from the LC; interest runs on what is drawn, for the days it is out, ACT/360; the note redeems when the LC pays, with a legal final at day 90; the dollar leg is sold forward at close. The base rate is the live Frankencoin lead rate read above; spot, SOFR, SARON and the basis default to market data of {MARKET.usdchf.asOf}. <Link to="/docs/19-deal-structure" style={{ textDecoration: 'underline' }}>How the structure works</Link> · <Link to="/docs/21-market-data" style={{ textDecoration: 'underline' }}>the market data</Link>.</p></Reveal>
         <div className="sim-grid" style={{ marginTop: 30 }}>
           <div className="card" style={{ display: 'grid', gap: 14 }}>
             <div className="eyebrow muted" style={{ margin: 0 }}>The trade</div>
-            <label className="field">Sale contract value under the LC (USD) · try 100,000 then 2,000,000<input type="number" step={10000} value={i.cargoUsd} onChange={(e) => set('cargoUsd')(+e.target.value || 0)} /></label>
-            {range('Landed cost, purchase to Busan', 'landedPct', 80, 98, 0.5, `${pct(i.landedPct)} of sale · trader margin ${pct(m.grossMarginPct)}`)}
+            <label className="field">Sale contract value under the LC (USD) · try 100,000 then 2,000,000<input type="number" step={10000} value={i.cargoUsd} onChange={(e) => { const v = +e.target.value || 0; setI((s) => ({ ...s, cargoUsd: v, noteChf: v === CN001.cargoUsd ? CN001.noteChf : defaultNote(v, s.advanceCap, s.usdchf0) })) }} /></label>
+            <label className="field">Note size (CHF) · fixed at issue; buys US${fmt(i.usdchf0 > 0 ? i.noteChf / i.usdchf0 : 0)} at spot<input type="number" step={1000} value={i.noteChf} onChange={(e) => set('noteChf')(+e.target.value || 0)} /></label>
+            {range('Sale price under the LC, CFR Busan', 'salePerT', 110, 220, 1, `US$${i.salePerT}/t · ${fmt(m.tonnes)} t · ${m.vsMarker >= 0 ? '+' : ''}${pct(m.vsMarker, 0)} vs the Argus marker US$${MARKET.cfrGwangyang.value}/t (${MARKET.cfrGwangyang.asOf})`)}
+            {range('Landed cost to Busan, plant gate + rail + handling + ocean', 'landedPerT', 90, 200, 1, `US$${i.landedPerT}/t · trader margin ${pct(m.grossMarginPct)}${m.marginOk ? '' : ' · below the ' + MIN_MARGIN_PCT + '% gate'}`)}
             {range('Day the LC pays', 'lcDay', 26, 110, 1, `day ${i.lcDay} · note redeems day ${m.redeemDay}${m.extended ? ' · extension' : ''}`)}
             <div className="eyebrow muted" style={{ margin: '6px 0 0' }}>The facility</div>
             {range('Advance cap, bonded or at sea', 'advanceCap', 50, 80, 5, `${i.advanceCap}% of contract value · LTV ${pct(m.ltv * 100, 0)}`)}
@@ -184,11 +186,11 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
             {range('Junior first-loss', 'juniorPct', 10, 40, 1, `${i.juniorPct}% of the note`)}
             {range('Senior spread over the lead rate', 'spread', 4, 14, 0.5, `${pct(i.spread)} · coupon ${pct(m.coupon, 2)}`)}
             <div className="eyebrow muted" style={{ margin: '6px 0 0' }}>The franc</div>
-            <label className="field">USD/CHF spot at close<input type="number" step={0.01} value={i.usdchf0} onChange={(e) => set('usdchf0')(+e.target.value || 0)} /></label>
+            <label className="field">USD/CHF spot at close · ECB reference {MARKET.usdchf.value} on {MARKET.usdchf.asOf}<input type="number" step={0.001} value={i.usdchf0} onChange={(e) => set('usdchf0')(+e.target.value || 0)} /></label>
             <label className="field" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><input type="checkbox" checked={i.hedge} onChange={(e) => set('hedge')(e.target.checked)} style={{ width: 'auto' }} />Sell the expected repayment forward · {m.forward.toFixed(4)} · cost {chf(m.hedgeCost)}</label>
-            {range('USD money-market rate (SOFR)', 'usdRate', 0, 6, 0.1, pct(i.usdRate))}
-            {range('CHF money-market rate (SARON)', 'chfRate', -1, 3, 0.1, pct(i.chfRate))}
-            {range('Cross-currency basis, CHF leg', 'basisBps', -100, 20, 5, `${i.basisBps} bp · covered interest parity does not hold; wider at quarter-ends`)}
+            {range('USD money-market rate (SOFR)', 'usdRate', 0, 6, 0.01, `${pct(i.usdRate, 2)} · NY Fed ${MARKET.sofr.value}% on ${MARKET.sofr.asOf}`)}
+            {range('CHF money-market rate (SARON)', 'chfRate', -1, 3, 0.01, `${pct(i.chfRate, 2)} · SNB ${MARKET.saron.value}% (${MARKET.saron.asOf})`)}
+            {range('Cross-currency basis, CHF leg', 'basisBps', -100, 20, 5, `${i.basisBps} bp · ${MARKET.basisBps.value} bp reproduces the market forward points of ${MARKET.fwdPoints.asOf}; wider at quarter-ends`)}
             {range('Dollar vs franc move by redemption', 'fxMove', -15, 10, 1, `${i.fxMove > 0 ? '+' : ''}${i.fxMove}%${i.hedge ? ' · hedged, no effect on the note' : ''}`)}
             <div className="eyebrow muted" style={{ margin: '6px 0 0' }}>What goes wrong</div>
             {range('Shortfall on LC collections', 'loss', 0, 40, 0.5, `${pct(i.loss)} of contract value · junior absorbs up to ${pct(m.lossBreakeven)}`)}
@@ -197,7 +199,7 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
             <div className="grid cols-2">
               {[
                 ['Note size', chf(m.total), `${fmtM(m.senior)} senior + ${fmtM(m.junior)} junior · ${pct(m.shareOfSupply, 2)} of ${fmtM(supply)} ZCHF`],
-                ['Facility and LTV', `${usd(m.loan)} · ${pct(m.ltv * 100, 0)}`, `${m.draws.map((d) => `${usd(d.amount)} day ${d.day}`).join(' + ')} · ${m.loanDays} days out`],
+                ['Facility and LTV', `${usd(m.loan)} · ${pct(m.ltv * 100, 0)}`, `${m.draws.map((d) => `${usd(d.amount)} day ${d.day}`).join(' + ')} · ${m.loanDays} days out${m.unlent > 0.5 ? ` · ${chf(m.unlent)} unlent, returned` : ''}`],
                 ['Collateral coverage', `${m.collateralCover.toFixed(2)}×`, `LC ${usd(i.cargoUsd)} over ${usd(m.repayDue)} owed · trader equity ${pct(m.traderEquityPct * 100, 0)} of landed cost`],
                 ['All-in cost to the borrower', usd(m.allIn), `interest ${usd(m.interest)} + fee ${usd(m.fee)}${m.borrowerCosts ? ` + costs ${usd(m.borrowerCosts)}` : ''} · ${pct(m.allInPa)} p.a. equivalent`],
                 ['Trader keeps', usd(m.borrowerRemainder), `after repaying the SPV · net ${usd(m.traderNet)} (${pct(m.traderNetPct)}) on ${usd(m.traderEquity)} of own cash`],
@@ -226,10 +228,11 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
               <div className="eyebrow muted" style={{ marginBottom: 8 }}>Eligibility checklist</div>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8, fontSize: 14.5 }}>
                 {[
+                  [m.marginOk, `Trader gross margin ≥ ${MIN_MARGIN_PCT}% at documented prices (sale price evidenced by the LC, costs by the freight and purchase contracts)`],
                   [i.juniorPct >= 20, 'Junior first-loss ≥ 20% of the note'],
                   [m.shareOfSupply <= 10, 'Note ≤ 10% of ZCHF supply, soft-circled before close'],
                   [i.advanceCap <= 80, 'Advance ≤ 80% of contract value, bonded or at sea; ≤ 40% on rail; 0% at the plant gate'],
-                  [m.traderEquityPct >= 0.1, 'Trader funds ≥ 10% of landed cost from its own cash'],
+                  [m.traderEquityPct >= MIN_TRADER_EQUITY - 1e-9, `Trader funds ≥ ${MIN_TRADER_EQUITY * 100}% of landed cost from its own cash (the facility limit is capped to enforce it)`],
                   [m.collateralCover >= 1.15, 'LC covers ≥ 1.15× everything the borrower owes the SPV'],
                   [m.seniorCover >= 1.05, 'Senior coverage ≥ 105% after costs'],
                   [!m.extended, 'LC pays before legal final maturity (day 90); one 30-day extension in enforcement'],
