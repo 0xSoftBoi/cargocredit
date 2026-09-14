@@ -3,24 +3,24 @@ import { Link, NavLink } from 'react-router-dom'
 import ThemeSwitcher from '../theme/ThemeSwitcher'
 
 /**
- * The mark is a chop: a red seal with the initials, the double rule of a rubber stamp. It is the same object that appears
- * on every signed document on the site, which is the point: the brand is the signature.
+ * The mark is a seal: the initials within the double rule of a hand stamp, in navy. It is the same object that appears
+ * wherever an instrument has been executed, which is the point: the mark and the signature are one device.
  */
 export function Mark({ size = 28, className = 'mark' }: { size?: number; className?: string }) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <rect x="2" y="2" width="60" height="60" rx="4" fill="var(--chop)" />
-      <rect x="7.5" y="7.5" width="49" height="49" rx="2" fill="none" stroke="#fff" strokeWidth="2" />
-      <text x="32" y="44" textAnchor="middle" fill="#fff" fontFamily="var(--display)" fontWeight="800" fontSize="32" fontStretch="75%" letterSpacing="-1.5">CC</text>
+      <rect x="2.5" y="2.5" width="59" height="59" rx="2" fill="none" stroke="var(--navy)" strokeWidth="2" />
+      <rect x="8" y="8" width="48" height="48" rx="1" fill="none" stroke="var(--navy)" strokeWidth="1" />
+      <text x="32" y="43" textAnchor="middle" fill="var(--navy)" fontFamily="var(--display)" fontWeight="500" fontSize="27" fontStretch="98%" letterSpacing="0.5">CC</text>
     </svg>
   )
 }
 
-/** The wordmark: mark, then the name set condensed and tight. */
-export function Wordmark({ size = 22 }: { size?: number }) {
+/** The wordmark: seal, then the name set at reading weight with a little air. */
+export function Wordmark({ size = 20 }: { size?: number }) {
   return (
     <span className="brand" style={{ fontSize: size }}>
-      <Mark size={Math.round(size * 1.27)} />
+      <Mark size={Math.round(size * 1.35)} />
       <span>Cargo Credit</span>
     </span>
   )
@@ -54,7 +54,7 @@ export default function Nav() {
         </nav>
         <div className="nav-cta">
           <ThemeSwitcher />
-          <Link to="/desk" className="btn sm primary hide-sm">Issue a cargo note</Link>
+          <Link to="/desk" className="btn sm hide-sm">Issue a cargo note</Link>
           <button className="nav-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
             <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 1h16M1 7h16M1 13h16" /></svg>
           </button>

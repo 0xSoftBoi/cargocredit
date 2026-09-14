@@ -36,23 +36,23 @@ export default function Tombstone({ compact = false }: { compact?: boolean }) {
         {!compact && <Link to="/investors" className="tomb-link">Terms →</Link>}
       </div>
       <style>{`
-        .tomb{background:var(--field);border:1px solid var(--rule);color:var(--ink);box-shadow:var(--shadow)}
-        .tomb-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:18px 20px 16px;border-bottom:1px solid var(--rule)}
+        .tomb{background:var(--field);border:1px solid var(--line-2);color:var(--ink);box-shadow:var(--shadow)}
+        .tomb-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:20px 22px 18px;border-bottom:1px solid var(--line)}
         .tomb.compact .tomb-head{padding:16px 18px 14px}
-        .tomb-k{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--pencil)}
-        .tomb-amt{font-family:var(--display);font-weight:750;font-stretch:78%;letter-spacing:-.03em;font-size:clamp(40px,4.2vw,56px);line-height:1;margin-top:8px;font-variant-numeric:tabular-nums}
+        .tomb-k{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--pencil)}
+        .tomb-amt{font-family:var(--display);font-weight:400;font-stretch:98%;letter-spacing:-.022em;font-size:clamp(36px,3.6vw,48px);line-height:1.04;margin-top:10px;font-variant-numeric:tabular-nums}
         .tomb-sub{margin-top:6px;color:var(--pencil);font-size:13.5px}
         .tomb-head .chop{margin-top:4px}
         .tomb-grid{margin:0;display:grid;grid-template-columns:1fr 1fr}
-        .tomb-grid div{padding:10px 20px 12px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+        .tomb-grid div{padding:12px 22px 14px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
         .tomb-grid div:nth-child(2n){border-right:0}
         .tomb-grid div:nth-last-child(-n+2){border-bottom:0}
         .tomb.compact .tomb-grid div{padding:9px 18px 10px}
-        .tomb-grid dt{display:flex;gap:8px;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--pencil)}
+        .tomb-grid dt{display:flex;gap:8px;font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--pencil)}
         .tomb-grid dt i{font-style:normal;color:var(--ink)}
         .tomb-grid dd{margin:4px 0 0;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.4}
-        .tomb-foot{padding:11px 20px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--pencil)}
-        .tomb-link{color:var(--blue)}
+        .tomb-foot{padding:12px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--pencil)}
+        .tomb-link{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
         @media(max-width:520px){.tomb-grid{grid-template-columns:1fr}.tomb-grid div{border-right:0}.tomb-grid div:nth-last-child(-n+2){border-bottom:1px solid var(--line)}.tomb-grid div:last-child{border-bottom:0}}
       `}</style>
     </div>

@@ -49,27 +49,27 @@ export default function DealCard({ link = true }: { link?: boolean }) {
         {link && <Link to="/investors#facts" className="deal-link">Note facts →</Link>}
       </div>
       <style>{`
-        .deal{background:var(--field);border:1px solid var(--rule);box-shadow:var(--shadow)}
-        .deal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--rule)}
-        .deal-k{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--pencil)}
-        .deal-title{font-family:var(--display);font-weight:750;font-stretch:78%;letter-spacing:-.03em;font-size:clamp(32px,3.4vw,44px);line-height:1;margin-top:8px}
-        .deal-hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+        .deal{background:var(--field);border:1px solid var(--line-2);box-shadow:var(--shadow)}
+        .deal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 22px 16px;border-bottom:1px solid var(--line)}
+        .deal-k{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--pencil)}
+        .deal-title{font-family:var(--display);font-weight:400;font-stretch:98%;letter-spacing:-.022em;font-size:clamp(28px,3vw,38px);line-height:1.06;margin-top:10px}
+        .deal-hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
         .deal-hero>div{padding:14px 20px;border-right:1px solid var(--line)}
         .deal-hero>div:last-child{border-right:0}
-        .deal-big{font-family:var(--display);font-weight:700;font-stretch:80%;letter-spacing:-.02em;font-size:clamp(22px,2.2vw,28px);line-height:1;color:var(--chop);font-variant-numeric:tabular-nums;white-space:nowrap}
+        .deal-big{font-family:var(--display);font-weight:400;font-stretch:98%;letter-spacing:-.018em;font-size:clamp(21px,2vw,26px);line-height:1.06;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
         .deal-cap{font-size:11.5px;color:var(--pencil);margin-top:6px}
         .deal-grid{margin:0;display:grid;grid-template-columns:1fr 1fr}
         .deal-grid div{padding:9px 20px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
         .deal-grid div:nth-child(2n){border-right:0}
-        .deal-grid dt{display:flex;gap:8px;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--pencil)}
+        .deal-grid dt{display:flex;gap:8px;font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--pencil)}
         .deal-grid dt i{font-style:normal;color:var(--ink)}
         .deal-grid dd{margin:3px 0 0;font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums}
         .deal-fund{padding:14px 20px}
         .deal-fund-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--pencil);margin-bottom:8px}
-        .deal-bar{height:8px;border:1px solid var(--rule);background:var(--field)}
-        .deal-bar span{display:block;height:100%;min-width:2px;background:var(--chop)}
-        .deal-foot{padding:11px 20px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--pencil)}
-        .deal-link{color:var(--blue)}
+        .deal-bar{height:6px;border:1px solid var(--line-2);background:var(--field)}
+        .deal-bar span{display:block;height:100%;min-width:2px;background:var(--navy)}
+        .deal-foot{padding:12px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--pencil)}
+        .deal-link{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
         @media(max-width:520px){.deal-grid{grid-template-columns:1fr}.deal-grid div{border-right:0}.deal-hero{grid-template-columns:1fr 1fr}}
       `}</style>
     </div>

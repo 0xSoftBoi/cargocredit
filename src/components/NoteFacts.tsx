@@ -52,14 +52,14 @@ export default function NoteFacts() {
         Indicative and subject to definitive documents, counsel review and KYC. Counterparties are described by role and named only once they have signed. Prices, freight and dwell times are assumptions until the trader's contracts replace them. Not an offer or solicitation; for informational purposes only. An investment in a cargo note involves a high degree of risk and may be considered speculative.
       </p>
       <style>{`
-        .paper{background:var(--field);color:var(--ink);padding:clamp(22px,3.4vw,40px);border:1px solid var(--rule);box-shadow:var(--shadow)}
-        .paper-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+        .paper{background:var(--field);color:var(--ink);padding:clamp(24px,3.6vw,44px);border:1px solid var(--line-2);box-shadow:var(--shadow)}
+        .paper-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line-2)}
         .paper-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--pencil);margin-bottom:8px;font-weight:600}
-        .paper h3{font-family:var(--display);font-weight:750;font-stretch:78%;letter-spacing:-.03em;font-size:clamp(32px,3.6vw,48px);line-height:1;color:var(--ink)}
+        .paper h3{font-family:var(--display);font-weight:400;font-stretch:98%;letter-spacing:-.022em;font-size:clamp(28px,3.2vw,40px);line-height:1.06;color:var(--ink)}
         .paper-meta{font-family:var(--mono);font-size:11.5px;line-height:1.5;color:var(--pencil);text-align:right}
         .paper-grid{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
         .paper-grid div{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
-        .paper-grid dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--pencil);font-weight:600;padding-top:3px}
+        .paper-grid dt{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--pencil);font-weight:500;padding-top:3px}
         .paper-grid dd{margin:0;font-size:14px;color:var(--ink);line-height:1.45;font-variant-numeric:tabular-nums}
         .paper-foot{margin-top:18px;font-size:12px;color:var(--pencil);max-width:90ch}
         @media(max-width:900px){.paper-grid{grid-template-columns:1fr}.paper-meta{text-align:left}}

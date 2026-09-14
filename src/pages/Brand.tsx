@@ -8,16 +8,16 @@ import { useTheme } from '../theme/ThemeContext'
 /**
  * House style. The identity, stated once, so that every page, presentation and document is set the same way.
  * The principle: Cargo Credit is presented in the register of the instruments it finances. Ruled fields, entries in a
- * monospace, a red chop where an instrument has been executed. One typeface, one monospace, ink on paper, two copies.
+ * monospace, a navy seal where an instrument has been executed. Navy ink on ivory, one gilt hairline, two copies.
  */
 const COLOURS: { k: string; name: string; hex: string; dark: string; use: string; var: string }[] = [
-  { k: '01', name: 'Paper', hex: '#F2EEE6', dark: '#161615', use: 'The ground on which every page is set. The carbon copy inverts it.', var: '--paper' },
-  { k: '02', name: 'Field', hex: '#FFFFFF', dark: '#1D1D1B', use: 'The white of a ruled field: cards, tables, the tombstone, the drawing.', var: '--field' },
-  { k: '03', name: 'Ink', hex: '#141414', dark: '#EDE9E0', use: 'All type and every rule, at full strength or as a hairline.', var: '--ink' },
-  { k: '04', name: 'Pencil', hex: '#77756F', dark: '#8F8B82', use: 'Secondary text, labels and captions. What is in pencil has not been executed.', var: '--pencil' },
-  { k: '05', name: 'Chop', hex: '#D6301F', dark: '#E8452F', use: 'Execution. The mark, the seals, the financed container, the signed state. Never ornament, never a warning.', var: '--chop' },
-  { k: '06', name: 'Carbon blue', hex: '#2F4DA0', dark: '#7F97E6', use: 'The franc, ZCHF and references. Nothing else is set in blue.', var: '--blue' },
-  { k: '07', name: 'Manila', hex: '#A8701A', dark: '#D39A3A', use: 'Pending, indicative, to be appointed: a file that remains open.', var: '--manila' },
+  { k: '01', name: 'Ivory', hex: '#F5F3EE', dark: '#0E1726', use: 'The ground on which every page is set. The carbon copy takes it to midnight.', var: '--paper' },
+  { k: '02', name: 'Field', hex: '#FFFFFF', dark: '#131E31', use: 'The white of a ruled field: cards, tables, the tombstone, the drawing.', var: '--field' },
+  { k: '03', name: 'Ink', hex: '#16233B', dark: '#E7EAF0', use: 'All type and every rule. Navy-black, never a flat black.', var: '--ink' },
+  { k: '04', name: 'Pencil', hex: '#6E7789', dark: '#8A94A6', use: 'Secondary text, labels and captions. What is in pencil has not been executed.', var: '--pencil' },
+  { k: '05', name: 'Navy', hex: '#1C3557', dark: '#9DB6DC', use: 'The house colour. The seal, the mark, the principal button, the financed container. Never brightened.', var: '--navy' },
+  { k: '06', name: 'Gilt', hex: '#9A7B3F', dark: '#C3A45E', use: 'The single second hue, at the smallest sizes only: the emphasis hairline, a pending file, the redemption seal.', var: '--gilt' },
+  { k: '07', name: 'Claret', hex: '#8C2F39', dark: '#C4737C', use: 'A genuine error and nothing else. A rejected entry is struck through in ink first.', var: '--claret' },
 ]
 
 export default function Brand() {
@@ -28,9 +28,9 @@ export default function Brand() {
         <div className="bg-grid" />
         <div className="wrap" style={{ position: 'relative' }}>
           <div className="eyebrow">00 · House style</div>
-          <h1 className="h-display" style={{ maxWidth: '15ch' }}>Ruled fields, typed entries, a red <em>chop.</em></h1>
+          <h1 className="h-display" style={{ maxWidth: '16ch' }}>Ruled fields, typed entries, a navy <em>seal.</em></h1>
           <p className="lede" style={{ marginTop: 22, maxWidth: '64ch' }}>
-            A cargo note is priced off documents executed by third parties, so the house style is that of the documents: ruled fields under numbered references, entries in a monospace, capitalised labels, and a red chop where an instrument has been executed. One typeface, one monospace, ink on paper. No italics, no gradients and no ornament.
+            A cargo note is priced off documents executed by third parties, so the house style is that of the documents: ruled fields under numbered references, entries in a monospace, capitalised labels, and a navy seal where an instrument has been executed. Navy ink on ivory, one gilt hairline, generous margins. No italics, no gradients and no ornament.
           </p>
           <div className="btn-row" style={{ marginTop: 26 }}>
             <button type="button" className={'btn' + (copy === 'original' ? ' primary' : '')} onClick={() => setCopy('original')}>Original</button>
@@ -44,12 +44,12 @@ export default function Brand() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">01 · The mark</div>
-            <h2 className="h2">The mark is a chop, applied wherever an instrument is executed.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '62ch' }}>Two initials in the condensed cut, reversed out of the chop red, within the double rule of a hand stamp. It is the only red field on the site that does not itself record a signature, which is the intention: the mark and the seal are the same object.</p></Reveal>
+            <h2 className="h2">The mark is a seal, applied wherever an instrument is executed.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '62ch' }}>Two initials at reading weight, in navy, within the double rule of a hand stamp. It is the only seal on the site that does not itself record a signature, which is the intention: the mark and the seal are one device.</p></Reveal>
           <div className="brand-marks" style={{ marginTop: 32 }}>
             <div className="box"><div className="box-k"><i>1.1</i>Mark</div><div className="brand-mark-row"><Mark size={96} /><Mark size={48} /><Mark size={28} /><Mark size={16} /></div><p className="small muted">Legible at 16 px. Minimum clear space on all sides: the width of the inner rule.</p></div>
-            <div className="box"><div className="box-k"><i>1.2</i>Wordmark</div><div className="brand-mark-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 22 }}><Wordmark size={44} /><Wordmark size={22} /></div><p className="small muted">Bricolage Grotesque, weight 700, width 80, tracking −2%. Mark and name appear together in a header; neither is used alone.</p></div>
-            <div className="box"><div className="box-k"><i>1.3</i>Chops</div><div className="brand-mark-row" style={{ flexWrap: 'wrap', gap: 18 }}><span className="chop">Signed · inspector</span><span className="chop void">Void · wrong role</span><span className="chop blue">Paid · day 33</span><span className="chop sm">Indicative</span><span className="chop flat sm void">Pre-launch</span></div><p className="small muted">Red where an instrument is executed, ink where it is void or outstanding, blue where francs have moved. Two and a half degrees off square, except where set flat in a header.</p></div>
+            <div className="box"><div className="box-k"><i>1.2</i>Wordmark</div><div className="brand-mark-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 22 }}><Wordmark size={44} /><Wordmark size={22} /></div><p className="small muted">Bricolage Grotesque, weight 500, width 98, tracking +0.5%. Mark and name appear together in a header; neither is used alone.</p></div>
+            <div className="box"><div className="box-k"><i>1.3</i>Chops</div><div className="brand-mark-row" style={{ flexWrap: 'wrap', gap: 18 }}><span className="chop">Executed · inspector</span><span className="chop void">Void · wrong role</span><span className="chop gilt">Redeemed · day 40</span><span className="chop sm">Indicative</span><span className="chop flat sm void">Pre-launch</span></div><p className="small muted">Navy where an instrument is executed, a hairline where it is void or outstanding, gilt on redemption. A degree off square, except where set flat in a header.</p></div>
           </div>
         </div>
       </section>
@@ -58,7 +58,8 @@ export default function Brand() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">02 · Colour</div>
-            <h2 className="h2">Paper, ink, one red, one blue.</h2></Reveal>
+            <h2 className="h2">Ivory, navy, and a single gilt hairline.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '62ch' }}>Navy carries the whole identity. Gilt appears only at the smallest sizes, and claret only where something has genuinely failed. References are distinguished by an underline rather than by a colour, which is why the palette can stay this short.</p></Reveal>
           <div className="brand-swatches" style={{ marginTop: 32 }}>
             {COLOURS.map((c) => (
               <div key={c.k} className="brand-swatch">
@@ -77,10 +78,10 @@ export default function Brand() {
         <div className="wrap">
           <Reveal><div className="eyebrow">03 · Type</div>
             <h2 className="h2">One grotesk on a width axis, and a monospace for every entry.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Bricolage Grotesque carries the whole setting: condensed and heavy for display, normal width for reading, capitalised at small sizes for field labels. JetBrains Mono sets every figure, identifier, date and entry, so that a number is never mistaken for prose. There are no italics; emphasis in a headline is carried by a red rule beneath the word, as a completed blank.</p></Reveal>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Bricolage Grotesque carries the whole setting, and nothing is heavier than medium: display at weight 400 on a near-normal width, headings at 420, capitalised at small sizes for field labels. JetBrains Mono sets every figure, identifier, date and entry, so that a number is never mistaken for prose. There are no italics; emphasis in a headline is carried by a gilt hairline beneath the word, as a completed blank.</p></Reveal>
           <div className="box-row" style={{ marginTop: 32, border: '1px solid var(--rule)' }}>
             <div className="box" style={{ border: 0 }}>
-              <div className="box-k"><i>3.1</i>Display · 750 / width 78</div>
+              <div className="box-k"><i>3.1</i>Display · 400 / width 99</div>
               <div className="h-display" style={{ fontSize: 'clamp(40px, 5.4vw, 76px)' }}>Credit secured on the <em>cargo.</em></div>
               <div className="h2" style={{ marginTop: 16 }}>From signature to drawdown.</div>
             </div>
@@ -92,13 +93,13 @@ export default function Brand() {
           </div>
           <div className="box-row" style={{ marginTop: 18, border: '1px solid var(--rule)' }}>
             <div className="box" style={{ border: 0 }}>
-              <div className="box-k"><i>3.3</i>Labels · mono 600 / caps / +14%</div>
+              <div className="box-k"><i>3.4</i>Labels · mono 500 / caps / +18%</div>
               <div className="eyebrow" style={{ marginBottom: 8 }}>01 · Transactional trade finance · Swiss francs</div>
               <div className="box-k"><i>12</i>Consignee</div>
               <div className="pill" style={{ marginTop: 6 }}><span className="dot" />Signed · verified</div>
             </div>
             <div className="box" style={{ border: 0 }}>
-              <div className="box-k"><i>3.4</i>Typed fields · mono</div>
+              <div className="box-k"><i>3.5</i>Entries · mono</div>
               <div className="mono" style={{ fontSize: 14, lineHeight: 1.7 }}>CHF 64’000 · LEAD + 9.50% · 40 D EXPECTED · 90 D LEGAL FINAL<br />SMGS 00417 · TKLU 740211-5 · 100.0 t · ULAANBAATAR → TIANJIN<br />eBL TJBU-88112 · to order of the Issuer SPV · 2026-09-24</div>
               <p className="small muted" style={{ marginTop: 10 }}>Swiss thousands separator, ISO dates, units set with a thin space.</p>
             </div>
@@ -112,7 +113,7 @@ export default function Brand() {
           <Reveal>
             <div className="eyebrow">04 · The form</div>
             <h2 className="h2">Each component is a field on a transport document.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '52ch' }}>A numbered reference, a capitalised label, the entry. Adjacent fields share a rule rather than stacking borders. Buttons are ruled fields; the principal button is a block of ink that takes the chop on hover. Tables carry one ink rule beneath the header and hairlines between rows. Corners are square. Shadow is used only to lift a document off the desk.</p>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '52ch' }}>A numbered reference, a capitalised label, the entry. Adjacent fields share a rule rather than stacking borders. Buttons are ruled fields; the principal button is a block of navy. Tables carry one rule beneath the header and hairlines between rows. Corners are square. Shadow is used only to lift a document off the desk.</p>
             <div className="box-row" style={{ marginTop: 24, border: '1px solid var(--rule)' }}>
               <div className="box" style={{ border: 0 }}><div className="box-k"><i>01</i>Shipper</div><div className="box-v">the Trader (Hong Kong)</div></div>
               <div className="box" style={{ border: 0 }}><div className="box-k"><i>02</i>Consignee</div><div className="box-v">to order of the Issuer SPV</div></div>
@@ -138,8 +139,8 @@ export default function Brand() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">05 · The drawing</div>
-            <h2 className="h2">The corridor, drawn in ink and chopped at each execution.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>The only illustration in the identity. A tank container moves by rail from the renderer's gate, across the border, into the bonded terminal, up the gantry, aboard the vessel and on to Busan. The financed container is the single red object. Five chops are applied where the documents are executed and a blue one on redemption. Under reduced motion the scene holds at the lift. The same corridor runs as the rule beneath the navigation on every page.</p></Reveal>
+            <h2 className="h2">The corridor, drawn in ink and sealed at each execution.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>The only illustration in the identity. A tank container moves by rail from the renderer's gate, across the border, into the bonded terminal, up the gantry, aboard the vessel and on to Busan. The financed container is the single navy object. Five seals are applied where the documents are executed and a gilt one on redemption. Under reduced motion the scene holds at the lift. The same corridor runs as the rule beneath the navigation on every page.</p></Reveal>
           <div className="brand-scene" style={{ marginTop: 28 }}><CargoJourney drive="scroll" /></div>
           <p className="small muted" style={{ marginTop: 10 }}>Advanced here by scrolling; on the overview it runs as a 28-second cycle.</p>
         </div>
@@ -175,18 +176,19 @@ export default function Brand() {
               <div className="box-k"><i>Do</i></div>
               <ul className="brand-list">
                 <li>Set every figure and identifier in the monospace, without exception.</li>
-                <li>Apply the chop only to an instrument that has been executed, or to the mark itself.</li>
+                <li>Apply the seal only to an instrument that has been executed, or to the mark itself.</li>
                 <li>Rule in ink, and share a rule between adjacent fields.</li>
                 <li>Keep corners square; two pixels is the maximum radius.</li>
                 <li>Let the corridor drawing remain the only image. No photography of vessels.</li>
+                <li>Leave the margins wide. Air is the cheapest thing on the page and the most expensive-looking.</li>
               </ul>
             </div>
             <div className="box" style={{ border: 0 }}>
               <div className="box-k"><i>Don't</i></div>
               <ul className="brand-list">
                 <li>Italics, serifs, gradients, glows, frosted panels or shadow on a card.</li>
-                <li>Red as a warning or as ornament. Caution is manila; a rejected entry is struck through in ink.</li>
-                <li>A second typeface, a second blue, or a wall of logos belonging to institutions that have not executed.</li>
+                <li>A second blue, a brightened navy, or gilt used as a fill rather than a hairline.</li>
+                <li>A second typeface, a weight above medium, or a wall of logos belonging to institutions that have not executed.</li>
                 <li>Rounded pills, soft corners, translucent navigation.</li>
                 <li>Seamless, unlock, leverage as a verb, revolutionise, ecosystem.</li>
               </ul>

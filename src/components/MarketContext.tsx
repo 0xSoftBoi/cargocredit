@@ -28,9 +28,9 @@ export default function MarketContext() {
         .mkt-row{display:grid;grid-template-columns:minmax(200px,max-content) minmax(0,1fr) 220px;gap:18px;align-items:center;padding:16px 0;border-top:1px solid var(--line);transition:background .15s ease}
         .mkt-row:last-of-type{border-bottom:1px solid var(--line)}
         .mkt-row:hover{background:var(--panel)}
-        .mkt-row.ours{background:var(--lime-dim)}
-        .mkt-v{font-family:var(--display);font-size:clamp(26px,2.6vw,34px);line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:14px}
-        .mkt-row.ours .mkt-v{color:var(--lime)}
+        .mkt-row.ours{background:var(--navy-tint)}
+        .mkt-v{font-family:var(--display);font-weight:400;font-stretch:98%;letter-spacing:-.02em;font-size:clamp(24px,2.4vw,32px);line-height:1.06;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:14px}
+        .mkt-row.ours .mkt-v{color:var(--navy)}
         .mkt-l{color:var(--ink-2);font-size:15px}
         .mkt-s{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);text-align:right;padding-right:14px;line-height:1.5}
         .mkt-s span{color:var(--faint)}

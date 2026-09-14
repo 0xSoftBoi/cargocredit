@@ -4,27 +4,29 @@ The identity, stated once. Live specimens are on the [house style page](/brand).
 
 ## The principle
 
-A cargo note is priced off documents executed by third parties: a consignment note, an assay, a warehouse receipt, a bill of lading, a letter of credit. Those instruments have a settled visual convention, and have had for a century: ruled fields under numbered references, capitalised labels, entries in a typewriter face, and a red chop where the instrument has been executed. Cargo Credit is presented in that register. Each page is a form, each component a field, and what has been executed carries the chop.
+A cargo note is priced off documents executed by third parties: a consignment note, an assay, a warehouse receipt, a bill of lading, a letter of credit. Those instruments have a settled visual convention, and have had for a century: ruled fields under numbered references, capitalised labels, entries in a typewriter face, and a seal where the instrument has been executed. Cargo Credit is presented in that register, in the colours a private bank has always used: navy ink on ivory, one gilt hairline, wide margins. Each page is a form, each component a field, and what has been executed carries the seal.
 
 The position is defensible because no one in the category occupies it. The private-credit managers set navy and a serif over photography; the trade-finance vendors present as software; the tokenised platforms borrow the serif and add counters. None depicts the physical trade and none depicts the documents (see the [market review](/docs/22-design-benchmark)).
 
 ## The mark
 
-A chop: the initials "CC" in the condensed cut, reversed out of the chop red, within the double rule of a hand stamp. The same object serves as the seal on every executed attestation, so the mark and the signature are one device. Minimum size 16 px. Clear space on all sides: the width of the inner rule. It is not recoloured; on a red ground it is placed on a white field.
+A seal: the initials "CC" at reading weight, in navy, within the double rule of a hand stamp. The same object serves as the seal on every executed attestation, so the mark and the signature are one device. Minimum size 16 px. Clear space on all sides: the width of the inner rule. It is not recoloured or filled; on a navy ground it is placed on a white field.
 
-The wordmark is the mark followed by "Cargo Credit" in Bricolage Grotesque, weight 700, width 80, tracking −2%. Mark and name appear together in a header; neither is used alone.
+The wordmark is the mark followed by "Cargo Credit" in Bricolage Grotesque, weight 450, width 99, tracking +1.2%. Mark and name appear together in a header; neither is used alone.
 
 ## Colour
 
 | No. | Name | Original | Carbon copy | Use |
 |---|---|---|---|---|
-| 01 | Paper | `#F2EEE6` | `#161615` | The ground. |
-| 02 | Field | `#FFFFFF` | `#1D1D1B` | The white of a form box: cards, tables, the tombstone, the drawing. |
-| 03 | Ink | `#141414` | `#EDE9E0` | All type and every rule. |
-| 04 | Pencil | `#77756F` | `#8F8B82` | Secondary text and labels. What is in pencil has not been executed. |
-| 05 | Chop | `#D6301F` | `#E8452F` | Execution: the mark, the seals, the financed container. Never ornament, never a warning. |
-| 06 | Carbon blue | `#2F4DA0` | `#7F97E6` | The franc, ZCHF, links. Nothing else is blue. |
-| 07 | Manila | `#A8701A` | `#D39A3A` | Pending, indicative, to be appointed. |
+| 01 | Ivory | `#F5F3EE` | `#0E1726` | The ground. The carbon copy takes it to midnight. |
+| 02 | Field | `#FFFFFF` | `#131E31` | The white of a ruled field: cards, tables, the tombstone, the drawing. |
+| 03 | Ink | `#16233B` | `#E7EAF0` | All type and every rule. Navy-black, never a flat black. |
+| 04 | Pencil | `#6E7789` | `#8A94A6` | Secondary text and labels. What is in pencil has not been executed. |
+| 05 | Navy | `#1C3557` | `#9DB6DC` | The house colour: the seal, the mark, the principal button, the financed container. Never brightened. |
+| 06 | Gilt | `#9A7B3F` | `#C3A45E` | The single second hue, at the smallest sizes only: the emphasis hairline, a pending file, the redemption seal. Never a fill. |
+| 07 | Claret | `#8C2F39` | `#C4737C` | A genuine error and nothing else. |
+
+References are distinguished by an underline rather than by a colour, which is why the palette can stay this short.
 
 Two copies of the same document: the original on paper (default) and the carbon copy (dark). The selection is retained in the browser and applied before first paint. There is no third theme.
 
@@ -32,22 +34,22 @@ Rules are ink at full strength (1 px) or a hairline of ink at 18%. There are no 
 
 ## Type
 
-- **Bricolage Grotesque** (variable: weight 200–800, width 75–100, optical size 12–96), self-hosted. Display at weight 750, width 78, tracking −3%, leading 0.94. Reading at weight 400, width 100, 16 px on 1.55. Labels at 10.5–11 px, weight 600, caps, tracking +14–16%.
+- **Bricolage Grotesque** (variable: weight 200–800, width 75–100, optical size 12–96), self-hosted. Nothing is set heavier than medium. Display at weight 400, width 99, tracking −2.1%, leading 1.06. Headings at 420. Reading at weight 400, width 100, 16 px on 1.62. Labels at 10–10.5 px, weight 500, caps, tracking +18–20%.
 - **JetBrains Mono** for every number, identifier, date, unit, hash and typed field. A figure is never set in the grotesk, so it is never mistaken for prose.
-- No italics. Emphasis in a headline is carried by a red rule beneath the word, as a completed blank.
+- No italics. Emphasis in a headline is carried by a gilt hairline beneath the word, as a completed blank.
 - No serif. The previous serif-with-Inter pairing is the default register of generated sites, and was withdrawn.
 
 Swiss thousands separator (`CHF 64’000`), ISO dates, units with a thin space.
 
 ## The form
 
-Each component is a field on a transport document: a numbered reference in the monospace, a capitalised label, the entry. Adjacent fields share a rule rather than stacking borders. Corners are square, to a maximum radius of 2 px. Buttons are ruled fields; the principal button is a block of ink that takes the chop on hover. Tables carry one ink rule beneath the header and hairlines between rows. Status is a ruled monospace label with a square marker. "Signed" is a chop set two and a half degrees off square; "void" is the same chop in ink; "paid" is the chop in blue.
+Each component is a field on a transport document: a numbered reference in the monospace, a capitalised label, the entry. Adjacent fields share a rule rather than stacking borders. Corners are square, to a maximum radius of 2 px. Buttons are ruled fields; the principal button is a block of navy. Tables carry one rule beneath the header and hairlines between rows. Status is a ruled monospace label with a square marker. "Executed" is a seal set a degree off square; "void" is the same seal in a hairline; "redeemed" is the seal in gilt. Margins are wide: sections are set on a 76–156 px vertical rhythm.
 
 Sections are numbered as in a term sheet (01, 02 …) so that any part of a page can be cited in correspondence.
 
 ## The drawing
 
-The identity carries one illustration: the corridor, drawn in ink on the field. A tank container moves by rail from the renderer's gate in Ulaanbaatar, across the border at Zamyn-Üüd, into the Tianjin bonded tank terminal, up the gantry, aboard the vessel and on to Busan. The financed container is the single red object. Five chops are applied where the documents are executed and a blue one on redemption. It runs as a 28-second cycle on the overview, is advanced by scrolling on the house style page, and holds at the lift under reduced motion. The same corridor runs as the rule beneath the navigation on every page. No photography is used.
+The identity carries one illustration: the corridor, drawn in ink on the field. A tank container moves by rail from the renderer's gate in Ulaanbaatar, across the border at Zamyn-Üüd, into the Tianjin bonded tank terminal, up the gantry, aboard the vessel and on to Busan. The financed container is the single navy object. Five seals are applied where the documents are executed and a gilt one on redemption. It runs as a 28-second cycle on the overview, is advanced by scrolling on the house style page, and holds at the lift under reduced motion. The same corridor runs as the rule beneath the navigation on every page. No photography is used.
 
 ## Language
 
