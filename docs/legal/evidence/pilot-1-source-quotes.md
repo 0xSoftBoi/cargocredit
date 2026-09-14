@@ -208,6 +208,34 @@ Retrieved 13 September 2026. Quotes are short extracts for verification; consult
 - "Sea of Azov and Black Sea waters plus inland waters as defined overleaf" ; "1) Sea of Azov and Black Sea waters enclosed by the following boundaries a) On the west, around Romanian waters, from the Ukraine-Romania border at 45° 10.858'N, 29° 45.929'E to high seas point 45° 11.235'N, 29° 51.140'E". No entry containing "Caspian".
 - Source: https://lmalloyds.com/wp-content/uploads/2026/03/JWLA-033_Iran.pdf (JWLA-033) ; https://lmalloyds.com/wp-content/uploads/2025/06/JWLA-034-Saudi-Arabia.pdf (JWLA-034)
 
+### A4b. OTIF CIM List — all country chapters found (30.08.2024), lines as printed
+- Chapters located: DZ (NOT-24036), BE (38), DK (39), FI (40), FR (41), IE (42), IT (43), LT (44), PL (45), RO (46), UK (47), SE (49), CH (50), TR (51). Read directly from the PDFs.
+- DK: "Frederikshavn (DK) - Göteborg (Gothenburg) (SE); København (Copenhagen) (DK) - Helsingborg (SE)". FI: "Turku (FI) - Maarianhamina (Mariehamn) (FI) - Stockholm Värtan (SE); Helsinki (FI) - Maarianhamina (Mariehamn) (FI) - Stockholm Värtan (SE); Hanko (FI) - Lübeck Seelandkai and Nordlandkai (DE); Helsinki (FI) - Lübeck Nordlandkai (DE); Turku (FI) - Lübeck Skandinavienkai (DE)". FR: "Marseille (FR) – Algiers (DZ)". LT: "Klaipėda (Klaipeda) (LT) - Sassnitz/Mukran (DE); Усть-Луга (Ust-Luga) (RU) - Klaipėda (Klaipeda) (LT) - Балтийск (Baltiysk) (RU) - Sassnitz (DE)". PL: "Świnoujście (PL) - Ystad (SE)". SE: "Göteborg (Gothenburg) (SE) - Frederikshavn (DK); Malmö (SE) - Travemünde (DE) - Lübeck (DE); Helsingborg (SE) - København (Copenhagen) (DK); Stockholm Värtan (SE) - Maarianhamina (Mariehamn) (FI) - Turku (FI); Stockholm Värtan (SE) - Maarianhamina (Mariehamn) (FI) - Helsinki (FI); Ystad (SE) - Świnoujście (PL); Trelleborg (SE) - Sassnitz (DE); Trelleborg (SE) - Rostock (DE)". CH: "Romanshorn (CH) - Friedrichshafen (DE)". IT: "Civitavecchia (IT) - Golfo Aranci (IT) … 01.07.2006 … 05.02.2015" (deleted). RO, TR, UK: see A4a.
+
+### A4c. SMGS Annex 5 §1.3 — regime-change and gauge-change stations (2015 edition, read directly)
+- Heading: «1.3. Перечень станций примыкания железных дорог разной ширины колеи и изменения режима правового регулирования договора перевозки».
+- Rows include: «Республика Беларусь Брест-Северный – Тересполь 1520 (БЧ) → 1435 (ПКП)»; «Республика Болгария Варна Паромная ЦИМ → СМГС СМГС → ЦИМ Варна Паромная (НКЖИ)»; «Республика Казахстан Достык – Алашанькоу 1520 (КЗХ) → 1435 (КЖД) … Алтынколь – Хоргос»; «Литовская Республика … Шяштокай (ЛГ) СМГС → ЦИМ … Драугисте-Паром СМГС → ЦИМ ЦИМ → СМГС Драугисте-Паром (ЛГ)»; «Республика Польша … Тересполь – Брест 1435 (ПКП) → 1520 (БЧ) Малашевиче (ПКП) ЦИМ → СМГС»; «Российская Федерация … Лужская СМГС → ЦИМ ЦИМ → СМГС Лужская РЖД Балтийск СМГС → ЦИМ ЦИМ → СМГС Балтийск РЖД».
+
+### B11. Russia — Кодекс торгового мореплавания РФ (81-ФЗ)
+- **Source:** reproduction https://rulaws.ru/Kodeks-torgovogo-moreplavaniya/Glava-VIII/paragraph-8/Statya-170/ (raw HTML, read). Official: pravo.gov.ru.
+- **Art. 170(1)–(2):** «ответственность перевозчика за утрату или повреждение принятого для перевозки груза не может превышать 666,67 расчетной единицы за место или другую единицу отгрузки либо две расчетные единицы за один килограмм массы брутто утраченного или поврежденного груза в зависимости от того, какая сумма выше. 2. Ответственность перевозчика за просрочку доставки принятого для перевозки груза не может превышать размер фрахта».
+- Treaty status (Belgian 1979 list): "RUSSIE 29.4.1999 29.7.1999".
+
+### B12. Ukraine — Кодекс торговельного мореплавства України (176/95-ВР)
+- **Source:** reproduction https://kodeksy.com.ua/kodeks_torgovel_nogo_moreplavstva_ukraini/statja-181.htm and …/statja-388.htm (raw HTML, read). Official zakon.rada.gov.ua: TLS handshake failed from this environment.
+- **Art. 181:** «відшкодування за пошкоджене місце чи одиницю вантажу, якої не вистачає, не може перевищувати 666,67 розрахункових одиниць або 2,0 розрахункових одиниць за один кілограм маси брутто … Угода про зменшення зазначених сум є недійсною.»
+- **Art. 388:** «До вимог, що виникають з договору морського перевезення вантажу, застосовується річний строк позовної давності … 1) за вимогами щодо відшкодування збитків від втрати вантажу- після закінчення тридцяти днів з дня, коли вантаж повинен бути виданий».
+
+### C3a. JWLA-034 named countries and definitions (read directly)
+- Listed areas include, under "Europe": "Sea of Azov and Black Sea waters plus inland waters as defined overleaf"; a separate entry "Russia". Definitions: "Named Countries shall include their ports and coastal waters up to 12 nautical miles offshore, unless specifically varied."
+- Black Sea defined waters: "(a) On the west, around Romanian waters, from the Ukraine-Romania border at 45° 10.858'N, 29° 45.929'E … (d) … 43° 27.091'N, 31° 19.954'E (e) and then east to the Russia-Georgia border at 43° 23.126'N, 40° 0.599'E; 2) All inland waters of Ukraine, including inland waters within Crimea and other Ukrainian territories under Russian control".
+
+### B13. Port operator pages (read directly; used only for the existence of a ferry terminal)
+- Port of Aktau, https://portaktau.kz/en/ : navigation lists "Infrastructure › Ferry complex".
+- Port Kuryk, https://portkuryk.kz/en/ : navigation lists "SERVICES › Ferry berth › РОРО".
+- APM Terminals Poti, https://www.apmterminals.com/en/poti : "container handling, break bulk and OOG cargo, and Ro-Ro".
+- Port of Baku (portofbaku.com), Port Varna (port-varna.bg), Constanţa (portofconstantza.com), Samsun (samsunport.com.tr): pages returned only script shells; nothing taken from them. Batumi (batumiport.com): fetch failed.
+
 ---
 
 ## Part D — What is NOT verified from the official text, and why

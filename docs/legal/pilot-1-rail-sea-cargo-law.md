@@ -214,7 +214,11 @@ Unchanged from v2 (clauses quoted verbatim in the evidence file). The three expo
 
 ---
 
-## 11. Verification status (summary; full quotes in the evidence file)
+## 11. Port and waterway registry
+
+A modular, port-by-port profile (contract regime across each water crossing, state treaty position, national cap, war-risk listing, sanctions flags, regime-change stations) is in `docs/legal/ports/port-registry.md` with a machine-readable `docs/legal/ports/ports.json`. Compose a leg from the port pair using the eight composition rules in the JSON.
+
+## 12. Verification status (summary; full quotes in the evidence file)
 
 **Read directly from the official or authentic text:** COTIF/CIM (OTIF French consolidated text; English text for Arts. 1, 18, 19, 38, 44); SMGS (OSJD 2025 English edition; Russian text); SMGS Annex 5 (2015 edition, official Estonian gazette copy); Hamburg Rules text and UN status list; Rotterdam Rules UN status; UN NCD Convention text (A/80/17 Annex I); Aktau Convention (Kremlin official English); COGSA 1971 s.1, COGSA 1992 s.2, ETDA 2023 s.1 (legislation.gov.uk raw text); EU Reg. 2022/328 OJ text (Annex XIII); eFTI Regulation consolidated text and Commission timeline page; OFSI GL notice and 19/05/2023 notice; Federal Register RZD entry; Russian Resolution 1374 (identity on the official portal; text via reproduction) and Resolution 313 §2 (reproduction); EAEU Customs Code Art. 144 (official PDF); China Provisions Arts. 14, 25, 26 (official republication) and Maritime Code Arts. 82–87, 310 (NPC Gazette PDF); Constitution of Georgia Art. 4(5) and Maritime Code Art. 161 (FAOLEX copy of matsne text); Azerbaijan Code Art. 132.1 (FAOLEX copy); Türkiye TTK Art. 1186 (reproduction of the official text); Polish gov.pl notices; JWLA-034; ICC (A), War and Strikes clause wordings; FIATA FBL conditions.
 
