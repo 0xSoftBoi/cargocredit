@@ -20,14 +20,14 @@ export default function FrankencoinFlow() {
     </g>
   )
   return (
-    <svg className="gfx" viewBox="0 0 960 440" role="img" aria-label="ZCHF noteholders subscribe to a CHF note issued by the SPV; the SPV lends dollars to the trader against attested cargo; the Korean offtaker pays the SPV; the SPV repays the note in ZCHF.">
+    <svg className="gfx" viewBox="0 0 960 440" role="img" aria-label="ZCHF noteholders subscribe to a CHF note issued by the SPV; the SPV pays the cargo's suppliers in dollars for the trader's account against attested documents; the Korean offtaker pays the SPV; the SPV repays the note in ZCHF.">
       {plate(20, 48, 220, 112, 'ZCHF noteholders', ['professional investors, KYC', 'FinSA / SFA / SFO / Reg S exemptions', 'subscribe and repaid in ZCHF'], `ERC-3643 · ${DEAL.name.toUpperCase()}`)}
       {plate(20, 288, 220, 112, 'Frankencoin', ['Swiss-franc stablecoin', 'unit of account for every note', 'lead rate = the benchmark'], 'ZCHF · 0xB58E…21cB')}
-      {plate(370, 158, 220, 132, 'SPV · lender of record', ['issues the cargo note in CHF', 'lends USD to the trader', 'holds security, enforces', 'converts collections to ZCHF'], `${(P.issuer.where ?? '').toUpperCase()} · ${P.issuer.short.toUpperCase()}`, true)}
+      {plate(370, 158, 220, 132, 'SPV · lender of record', ['issues the cargo note in CHF', "pays the cargo's payees in USD", 'holds security, enforces', 'converts collections to ZCHF'], `${(P.issuer.where ?? '').toUpperCase()} · ${P.issuer.short.toUpperCase()}`, true)}
       {plate(720, 48, 220, 112, `${P.trader.name} (${P.trader.where})`, ['borrower, biofuel trader', `buys in ${P.producer.where}, sells to ${P.offtaker.where}`, 'HK-law charge: cargo + receivable'], `FIRST TRADER · US$${Math.round(DEAL.contractUsd / 1000)}k BIOFUEL FEEDSTOCK`)}
       {plate(720, 288, 220, 112, `${P.offtaker.name} (${P.offtaker.where})`, ['LC or bank guarantee', 'payable to the SPV, never', 'through the borrower'], 'REPAYMENT LEG')}
       {arc('M240 104 C 300 104, 310 190, 370 190', 'ZCHF in', 300, 132, 'var(--chf)')}
-      {arc('M590 190 C 650 190, 660 104, 720 104', 'USD loan · ≤ 80%', 655, 132, 'var(--lime)', 0.8)}
+      {arc('M590 190 C 650 190, 660 104, 720 104', 'USD to payees · ≤ 80%', 655, 132, 'var(--lime)', 0.8)}
       {arc('M720 344 C 660 344, 650 258, 590 258', 'LC pays the SPV', 655, 324, 'var(--amber)', 1.6)}
       {arc('M370 258 C 310 258, 300 344, 240 344', 'ZCHF back + coupon', 305, 324, 'var(--chf)', 2.2)}
       <path d="M830 160 L 830 288" fill="none" stroke="#fff" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="3 6" />

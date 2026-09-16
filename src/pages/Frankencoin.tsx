@@ -105,11 +105,11 @@ export default function Frankencoin() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow chf">Money flow</div>
-            <h2 className="h2">ZCHF in from noteholders. Dollars out to the trader. Won in from Korea. ZCHF back at maturity.</h2></Reveal>
+            <h2 className="h2">ZCHF in from noteholders. Dollars out to the cargo's payees. Won in from Korea. ZCHF back at maturity.</h2></Reveal>
           <Reveal delay={1}><div className="card ink" style={{ marginTop: 32, padding: 'clamp(10px, 2vw, 24px)' }}><Diagram min={760}><FrankencoinFlow /></Diagram></div></Reveal>
           <div className="grid cols-3" style={{ marginTop: 24 }}>
             <Reveal delay={1}><div className="card"><h3>1 · Subscribe</h3><p>Professional, accredited and institutional investors subscribe in ZCHF at par after KYC, under FinSA art. 36 (CH), SFA s.274/275 or s.272B (SG), the professional-investor exemption (HK), and Reg D 506(c) or Reg S elsewhere. The issuer never touches a key shard: custody sits with a licensed platform.</p></div></Reveal>
-            <Reveal delay={2}><div className="card"><h3>2 · Lend</h3><p>The SPV converts ZCHF to dollars and advances up to 80% of assay-adjusted value to the trader against the attested cargo. The advance is a function of which registered attestors have signed and where the cargo sits; nothing else.</p></div></Reveal>
+            <Reveal delay={2}><div className="card"><h3>2 · Lend</h3><p>The SPV converts ZCHF to dollars and advances up to 80% of assay-adjusted value for the trader's account against the attested cargo, paying the renderer, the railway, the terminal and the carrier directly against their documents. Cash never passes through the trader. The advance is a function of which registered attestors have signed and where the cargo sits; nothing else.</p></div></Reveal>
             <Reveal delay={3}><div className="card"><h3>3 · Repay</h3><p>The Korean offtaker's LC pays the SPV on delivery. Collections are converted to ZCHF and held until series close; principal and coupon are paid in ZCHF through the waterfall. Loss, delay and FX data are published on-chain at close.</p></div></Reveal>
           </div>
         </div>

@@ -112,7 +112,7 @@ export default function Protocol() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow chf">Money flow</div>
-            <h2 className="h2">ZCHF in from noteholders. Dollars out to the trader. Won in from Korea. ZCHF back at maturity.</h2></Reveal>
+            <h2 className="h2">ZCHF in from noteholders. Dollars out to the cargo's payees. Won in from Korea. ZCHF back at maturity.</h2></Reveal>
           <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 'clamp(10px, 2vw, 24px)' }}><Diagram min={760}><FrankencoinFlow /></Diagram></div></Reveal>
           <Reveal delay={2}><div className="btn-row" style={{ marginTop: 24 }}>
             <Link to="/frankencoin" className="btn chf">Live ZCHF reads and the note calculator</Link>

@@ -6,7 +6,7 @@ const ATT = [
   { k: 'transport', t: 'Transport document', d: 'Electronic SMGS/CIM note on rail; English-law eBL once loaded at Tianjin, issued on an MLETR platform to the SPV\'s order' },
   { k: 'assay', t: 'Independent inspection', d: 'Survey and assay on the lot by an independent inspection firm (SGS or Intertek class), signed by the inspector: quantity and the parameters the buyer\'s specification names' },
   { k: 'location', t: 'Location attestation', d: 'Bonded terminal receipt at Tianjin, or the carrier\'s signed eBL at sea. Signed by the terminal or carrier, never the trader' },
-  { k: 'payment', t: 'Payment instrument', d: 'Korean offtaker LC or bank guarantee payable to the SPV, confirmed by the issuing bank; MonetaGo duplicate check clear' },
+  { k: 'payment', t: 'Payment instrument', d: 'Korean offtaker LC or bank guarantee payable to the SPV; confirmed by an approved bank or issued by a bank on the published list; MonetaGo duplicate check clear' },
 ] as const
 
 type Loc = 'zone' | 'sea' | 'transit' | 'other'

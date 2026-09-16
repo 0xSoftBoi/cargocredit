@@ -93,7 +93,7 @@ export default function Home() {
               <div className="art"><ArtFlow /></div>
               <div>
                 <h3>Issued in francs, subscribed in ZCHF</h3>
-                <p>Every note is a Swiss ledger-based security, denominated in CHF and subscribed, serviced and repaid in ZCHF at a spread over the Frankencoin lead rate. Dollars go out to the trader against the cargo; the Korean offtaker's letter of credit pays the SPV; francs come back at maturity.</p>
+                <p>Every note is a Swiss ledger-based security, denominated in CHF and subscribed, serviced and repaid in ZCHF at a spread over the Frankencoin lead rate. Dollars go out to the renderer, the railway, the terminal and the carrier for the trader's account, each against its own document and never through the trader; the Korean offtaker's letter of credit pays the SPV; francs come back at maturity.</p>
                 <div className="btn-row" style={{ marginTop: 20 }}><Link to="/frankencoin" className="btn sm chf">Size a note</Link></div>
               </div>
             </div>
