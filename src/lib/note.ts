@@ -231,10 +231,18 @@ export function cashFlows(leadRate: number, spec: DealSpec = DEAL) {
   const P = spec.parties
   const usd = (v: number) => `US$${Math.round(v).toLocaleString('en-CH')}`
   const stageLabel = (key: string) => spec.corridor.milestones.find((x) => x.key === key)?.label.split(' · ')[0].toLowerCase() ?? key
+  // Disbursements go to the party being paid, against its document, for the trader's account. Cash never passes
+  // through the borrower: a commodity is hard to divert and cash is not (docs/22-trade-finance-canon.md, 4.13).
+  const payeeOf: Record<CostKey, string> = { purchase: P.producer.name, rail: P.railCarrier.name, handling: P.terminal.name, ocean: P.carrier.name, insurance: 'the cargo insurer' }
+  const payees = (key: string) => {
+    const pays = spec.corridor.milestones.find((x) => x.key === key)?.pays ?? []
+    const names = [...new Set(pays.map((k) => payeeOf[k]))]
+    return names.length ? names.join(' and ') : P.trader.name
+  }
   const flows = [
     { day: 0, label: 'Senior subscription', sub: 'ZCHF from noteholders at par', value: m.senior },
     { day: 0, label: 'Junior subscription', sub: `ZCHF from ${P.founder.name}, first loss`, value: m.junior },
-    ...m.draws.map((d, k) => ({ day: d.day, label: `Drawdown ${k + 1} · ${stageLabel(d.stage)}`, sub: `${usd(d.amount)} to ${P.trader.name} at USD/CHF ${b.usdchf0.toFixed(4)}`, value: -d.amount * b.usdchf0 })),
+    ...m.draws.map((d, k) => ({ day: d.day, label: `Drawdown ${k + 1} · ${stageLabel(d.stage)}`, sub: `${usd(d.amount)} to ${payees(d.stage)} for ${P.trader.name}'s account, at USD/CHF ${b.usdchf0.toFixed(4)}`, value: -d.amount * b.usdchf0 })),
     { day: m.lcDay, label: 'Facility repaid from the LC', sub: `${usd(m.usdToNote)} of the ${usd(m.collections)} LC, converted at the forward ${m.forward.toFixed(4)}${m.unlent > 0.5 ? `, plus CHF ${Math.round(m.unlent).toLocaleString('en-CH')} never lent` : ''}`, value: m.chfIn },
     { day: m.redeemDay, label: 'Transaction costs', sub: `five signatures and the paperwork, borne by ${b.costsBorneBy === 'issuer' ? 'the issuer' : 'the borrower'}`, value: -m.expensesPaid },
     { day: m.redeemDay, label: 'Senior coupon', sub: `${m.coupon.toFixed(2)}% p.a. × ${m.redeemDay}/365`, value: -m.seniorInterestPaid },

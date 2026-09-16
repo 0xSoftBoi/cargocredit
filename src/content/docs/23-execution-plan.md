@@ -15,7 +15,25 @@ The order is chosen by one rule: **do first whatever changes the answer the trad
 | 5 | The trader's margin decides everything and is an assumption (4.8) | A 3% industry margin cannot carry a 1.7% finance cost | Margin benchmark, break-even purchase price, ask for realised margins |
 | 6 | Closed-end series wastes 41% of the senior's time (4.10) | Junior return is capped by utilisation, not by risk | Model a revolving series two now |
 
+## D1. The decision before the workstreams: what the SPV is
+
+Section 4.14 of the canon note shows the design is two things at once: a lender with a pledge, and the seller of record under the offtaker's credit. Counsel cannot draft either document set until this is chosen, and the model's cash flows, the desk's protocol rules and the Investors copy all depend on it.
+
+| option | pick it if | first consequence |
+|---|---|---|
+| (i) Loan, assignment of LC proceeds (UCP 600 art. 39), pledge over goods and receivable; trader is beneficiary and presents | The offtaker's bank will not issue to an SPV, or the SPV cannot be importer of record in the bonded zone | Mongolian leg stays at 0% advance (pledge unenforceable in time); trader's presentation becomes the credit event; SPV needs assignment acknowledged by the issuing bank |
+| (ii) Purchase and resale: SPV buys at the gate, owns through the corridor, sells under the credit; trader paid a deferred price or fee | Title is worth more than a pledge in the corridor's jurisdictions (it is, in Mongolia); Gulf or Shariah-sensitive capital matters | SPV takes owner's liabilities (quality, environmental, sanctions, customs); operations desk is mandatory (A6); protocol rule 3 rewrites "advance" as "purchase price paid by stage" |
+| (iii) Transferable credit from the offtaker, transferred in part to the renderer; note funds logistics only | The offtaker's bank will issue transferable and the renderer will accept payment at presentation, or a red clause bridges loading | Capital per cargo falls from about US$78,000 to about US$18,000; the note becomes a logistics facility; the purchase leg is the buyer's bank's risk |
+
+Recommendation from the texts: (ii) as the base, with (iii) tested on the offtaker's bank because of what it does to capital. Decide with Singapore counsel in week 2, before B1. Until then the site keeps saying "lender of record, LC beneficiary" and this plan says that phrase is under review.
+
 ## Workstream A: model and site (this repository)
+
+### A0. Pay the payee, never the trader (done in this push)
+
+- `src/lib/note.ts` `cashFlows()`: each drawdown is labelled to the party it pays (renderer, rail carrier, terminal, ocean carrier, insurer) for the trader's account, derived from the milestone's `pays` list, not "to the Trader".
+- Term sheet (B1): disbursements are made to the payee against the payee's document; no drawing is paid to the borrower's account.
+- Source: Demystified p.73 and p.76; Pirrong p.16 on divertibility (canon note 4.13).
 
 Each item names the files, the change, and the check that proves it. All figures the site quotes must keep coming from `npm run check:note`.
 
@@ -29,8 +47,8 @@ Each item names the files, the change, and the check that proves it. All figures
 
 ### A2. LC outcome: paid, cured, failed
 
-- `src/lib/note.ts` `DealInputs`: `lcOutcome: 'paid' | 'cured' | 'failed'`, `cureDays: number` (default 10: a re-presentation cycle plus the bank's five banking days), `liquidationHaircut: number` (% off the marker, default 25), `liquidationCostUsd: number` (resale, storage, demurrage; default from the spec).
-- `deal()`: if `cured`, `lcDay += cureDays` (interest and coupon run on). If `failed`, `collections = tonnes × marker × (1 − haircut/100) − liquidationCostUsd`, received on `lcDay + cureDays + liquidationDays`; the `loss` slider is ignored in this branch.
+- `src/lib/note.ts` `DealInputs`: `lcOutcome: 'paid' | 'cured' | 'collection' | 'failed'`, `cureDays: number` (default 10: a re-presentation cycle plus the bank's five banking days), `collectionDays` (documents against payment under URC 522 after refusal, default 15), `liquidationHaircut: number` (% off the marker, default 25), `liquidationCostUsd: number` (resale, storage, demurrage; default from the spec).
+- `deal()`: if `cured`, `lcDay += cureDays` (interest and coupon run on). If `collection`, the bank's undertaking is gone but the buyer pays against documents at `lcDay + collectionDays`, at the contract price less the shortfall slider. If `failed`, `collections = tonnes × marker × (1 − haircut/100) − liquidationCostUsd`, received on `lcDay + cureDays + liquidationDays`; the `loss` slider is ignored in this branch.
 - New outputs: `haircutBreakeven` (the haircut at which `seniorCover` hits 100% on failure) and `failedSeniorCover`.
 - `src/pages/Frankencoin.tsx` calculator: an outcome selector next to the shortfall slider; `src/pages/Investors.tsx` risk register: the failure case in one line.
 - `scripts/check-note.ts`: `cured` costs the borrower more interest and the note more coupon; `failed` at the base haircut still covers the senior on CN-001 (if it does not, the page says so); `haircutBreakeven` puts coverage at 100%.
@@ -44,12 +62,14 @@ Each item names the files, the change, and the check that proves it. All figures
 - `check-note.ts`: finance cost under half of gross margin at the sponsor's prices; the break-even purchase price lies above the assumed purchase price.
 - Done when: a reader can see that the trade survives a 3% margin or that it does not.
 
-### A4. LC presentation checklist on the desk
+### A4. The credit as MT700 fields, and the presentation checklist it generates
 
-- `src/deals/types.ts`: `DealSpec.lcDocuments: { title: string; source: 'attestation' | 'trader' | 'spv'; attestationKey?: string; electronic: boolean }[]`.
-- `src/deals/cn001.ts`: commercial invoice (SPV), packing list (trader), inspection certificate (attestation `assay`), bill of lading (attestation `ebl`), certificate of origin (trader, to be attested by the chamber if the bank requires), sustainability declaration if the buyer needs ISCC.
-- `src/pages/Desk.tsx`: a "Presentation" panel that goes green only when every `attestation`-sourced document has a verified signature and every other document is marked received; export it with the issuance package.
-- Done when: the desk demo shows that a compliant presentation and a fully attested cargo are one event.
+- `src/deals/types.ts`: `DealSpec.credit` holding the documentary credit as the fields banks use: `form` (irrevocable; transferable yes/no), `availableWith` (41A), `expiry` (31D), `latestShipment` (44C), `presentationPeriod` (48), `partialShipments` (43P), `documentsRequired` (46A, each with `source: 'attestation' | 'trader' | 'spv'`, `attestationKey?`, `electronic`), `additionalConditions` (47A, including any sanctions wording), `rules` (UCP 600; eUCP 2.0).
+- `src/deals/cn001.ts`: commercial invoice (SPV or trader per D1), packing list (trader), inspection certificate (attestation `assay`), bill of lading (attestation `ebl`), certificate of origin (trader; chamber-attested if the bank requires), sustainability declaration if the buyer needs ISCC. Dates unknown until the draft credit is seen (C1).
+- `src/pages/Desk.tsx`: a "Presentation" panel generated from 46A that goes green only when every attestation-sourced document has a verified signature and every other document is marked received; checks the eBL milestone against 44C and the presentation day against 31D and 48; exports with the issuance package.
+- `scripts/check-note.ts`: presentation day ≤ expiry; shipment milestone ≤ latest shipment date.
+- Done when: the desk demo shows that a compliant presentation and a fully attested cargo are one event, and a date slip shows as a breach of the credit before it becomes a discrepancy.
+- Source: DB p.83 on MT798 and the MT7xx standards (canon note 4.20).
 
 ### A5. Borrowing-base re-determination
 
@@ -87,15 +107,25 @@ Add, in the canon's vocabulary:
 
 ### B2. Risk register
 
-Six rows added to [12-risk-register](/docs/12-risk-register) in this push: documentary discrepancy, issuing-bank credit on an unconfirmed credit, sanctions clause in the credit, terminal hold-up or collusion, trader margin compression, no hedge for the fall-back.
+Ten rows added to [12-risk-register](/docs/12-risk-register): documentary discrepancy, issuing-bank credit on an unconfirmed credit, sanctions clause in the credit, terminal hold-up or collusion, trader margin compression, no hedge for the fall-back, release against a letter of indemnity, drawdown diversion, the lender-or-seller ambiguity, and an abnormal margin as an origin signal.
 
 ### B3. Red-flag matrix
 
 Extend [14-sanctions-counsel-brief](/docs/14-sanctions-counsel-brief) with a table: each DB and FATF trade-based money-laundering indicator, the attestation that evidences it, the party that signs, and what the desk does when it fires. Present it to any bank consuming the feed as the anti-TBML control set.
 
-### B4. Collateral management agreement
+### B4. Collateral management agreement, and the accreditation standard it is written to
 
-Singapore counsel to produce a tripartite (SPV, trader, terminal) in the bank-market form: receipts to the SPV's order; acknowledgement of security; release on the SPV's instruction only; fees fixed for the storage period and the release; inspector access at intake and release; liability for shortfall; governing law and forum. The same document, with the terminal swapped, is the template for every corridor.
+Singapore counsel to produce a tripartite (SPV, trader, terminal) in the bank-market form: receipts to the SPV's order; acknowledgement of security or of the SPV's title (per D1); release on the SPV's instruction only; fees fixed for the storage period and the release; inspector access at intake and release; liability for shortfall; governing law and forum. The same document, with the terminal swapped, is the template for every corridor.
+
+Alongside it, a **terminal accreditation standard** for the attestor registry, modelled on the way exchange-accredited warehouses make a warrant bankable (Demystified p.66, canon note 4.16): criteria to be registered for the `terminal` role, audit rights, insurance, a published list, and removal. The registry on the desk then means something a bank recognises.
+
+### B6. Release against letter of indemnity
+
+A clause for the booking note or charter and for the sale contract: no discharge against a letter of indemnity except one given by the SPV; the discharge terminal notified of the SPV's interest before arrival; presentation under the credit timed so that payment and release coincide (canon note 4.15). Register row added in this push.
+
+### B7. Guarantees in the security package
+
+Per D1 and the trader's bank relationships: a URDG 758 performance guarantee from the trader's bank for 5–10% of contract value in place of, or alongside, cash equity; an advance payment guarantee from the renderer's bank if any payment ever precedes loading (ADB Trade Finance Program status of that bank, C6); acceptance of an ISP98 commercial standby or URDG 758 demand guarantee payable to the SPV as an eligible payment instrument, with the statement-of-breach requirement noted (canon note 4.17).
 
 ### B5. Presentation checklist and document-examination procedure
 
@@ -116,6 +146,9 @@ Questions to put now, ahead of the conversations in [13-outreach-kit](/docs/13-o
 
 - Will it issue subject to eUCP 2.0 and accept an electronic bill of lading from the chosen platform? If not, the eBL milestone becomes a paper original and courier days are added to the timeline.
 - Will it accept an inspection certificate from the named inspector, and a terminal receipt as a shipping document for the pre-shipment stage if ever needed?
+- Will it issue the credit **transferable** (D1 option iii), and would it consider a red clause on the transferred portion so the renderer can be paid at loading?
+- For series one with one offtaker: will it issue a **revolving** credit reinstating per cargo, the form "popular with commodity trading houses" (DB p.23)?
+- Will it issue in favour of the SPV as beneficiary (D1 option ii), or acknowledge an assignment of proceeds to the SPV (option i)?
 
 ### C3. The SPV's Singapore bank
 
@@ -139,14 +172,15 @@ Questions to put now, ahead of the conversations in [13-outreach-kit](/docs/13-o
 
 | when | model and site | documents | counterparties |
 |---|---|---|---|
-| Week 1 (this branch and the next push) | A1, A2, A3, A8 risk rows | B2 | C1 questions sent |
-| Week 2 | A4 presentation panel, A6 flag | B1 redraft to counsel, B5 | C2, C3 |
-| Weeks 3–4 | A7 revolving series two | B3, B4 to Singapore counsel | C4, C5 |
+| Week 1 (this branch and the next push) | A0 (done), A1, A2, A3, A8 risk rows | B2 (done), B6 clause drafted | C1 questions sent; C2 questions on transferable, revolving and beneficiary sent |
+| Week 2 | A4 credit fields and presentation panel, A6 flag | **D1 decided with Singapore counsel**; B1 redraft; B5 | C3 |
+| Weeks 3–4 | A7 revolving series two | B3, B4 and the accreditation standard, B7 to counsel | C4, C5 |
 | Weeks 5–8 (with 15's lender pilot) | A5 re-determination | B4 executed for the first terminal | C6; servicer appointed |
 
 ## Decision rules the research adds
 
-- **Margin.** If the trader's documented gross margin on this lane is under twice the modelled finance cost, reprice the facility or walk. A 3% margin cannot carry 1.7%.
+- **Shape.** If the offtaker's bank will issue transferable and the renderer will take payment at presentation or under a red clause, the note funds logistics only and the capital need is a quarter of the current model; rebuild the DealSpec around that before raising a franc more than needed. If neither, choose between title (ii) and pledge (i) on the corridor's enforcement, which in Mongolia means title.
+- **Margin.** If the trader's documented gross margin on this lane is under twice the modelled finance cost, reprice the facility or walk. A 3% margin cannot carry 1.7%. If the documented margin is far above the industry norm, that is a diligence trigger on origin and route before it is good news (canon note 4.19).
 - **Presentation.** If the offtaker's bank will not take eUCP and the eBL platform, the corridor runs on paper: add courier days, drop the "eBL to the SPV's order" claim from the pitch until it is true, and keep the advance at the bonded-receipt stage until the paper original is in the SPV's hands.
 - **Confirmation.** If no acceptable bank will confirm at a fee the trade can bear, the senior is pricing one bank's credit; say so on the note facts and in the register, and do not call the payment stage "bank-guaranteed".
 - **Terminal.** If the terminal will not sign the collateral management agreement, the bonded stage is a 40% stage. Change the milestone, not the story.

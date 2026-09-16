@@ -2,7 +2,7 @@
 
 Research notes, September 2026. Three documents were read in full: Deutsche Bank Corporate Bank, *A Guide to Trade Finance* (April 2020, 100 pages, contributing editor David Meynell, senior technical adviser to the ICC Banking Commission); Craig Pirrong, *The Economics of Commodity Trading Firms*, abridged white paper (Trafigura, March 2015, 23 pages); and Trafigura, *Commodities Demystified*, second edition (2019, 84 pages). Page numbers below are the printed page numbers of each PDF. Nothing here is a quote from a counterparty; where a figure comes from outside the three texts it is marked as such.
 
-The short version. The structure in [19-deal-structure](/docs/19-deal-structure) is the structure the canon describes: a self-liquidating, transactional loan against an identified cargo, drawn against collateral by stage, repaid by the buyer's bank paying the lender directly. The canon also names six things the current design does not handle, and one number that the design should be embarrassed by. They are in section 4. The plan that follows from them is [23-execution-plan](/docs/23-execution-plan).
+The short version. The structure in [19-deal-structure](/docs/19-deal-structure) is the structure the canon describes: a self-liquidating, transactional loan against an identified cargo, drawn against collateral by stage, repaid by the buyer's bank paying the lender directly. The canon also names six things the current design does not handle, and one number that the design should be embarrassed by. They are in section 4. A second pass against the diagrams and the instruments (section 4b) finds something larger: the design is a lender in its security package and a seller of record in its cash flows and its LC, and the texts describe three distinct legal shapes it must choose between. The plan that follows is [23-execution-plan](/docs/23-execution-plan).
 
 ## 1. What each text is
 
@@ -127,6 +127,67 @@ Fix. A red-flag matrix in the sanctions brief: each DB and FATF indicator, the a
 ### 4.12 Words
 
 Use the GSCFF standard definitions (DB p.43) in the term sheet: *loan or advance against inventory* for the bonded stage, *loan or advance against receivables* for the eBL and LC stage, *documentary credit* not "LC" in the defined terms, *borrowing base* for the advance schedule. Cite UCP 600, ISBP 745 and eUCP 2.0 for the credit, URDG 758 if any guarantee is taken from the trader, URC 522 if a failed presentation is re-routed as a collection. A bank reader stops reading a term sheet that invents names for things it already has.
+
+## 4b. Second pass: what the diagrams and the instruments say about the shape of the deal
+
+The first pass mapped the texts onto the structure as it stands. This pass reads the structure against the texts, and finds that the canon describes three legal shapes for what CN-001 is trying to do, and that the current design is a blend of two of them without saying so.
+
+### 4.13 Cash never touches the trader
+
+Trafigura's LC chain (Demystified p.73, "Issuing letters of credit"): the producer is paid by an LC from the *trader's bank*; the trader is paid by an LC from the *buyer's bank*; the trader's bank is repaid when the buyer's bank pays. The barrel and the bill of lading move left to right, the two credits move right to left, and the one dollar of profit is the only cash the trader ever sees. Trafigura's securitisation diagram (p.76) is the same: the bank pays the producer under a credit (step 2), the trader sells the encumbered receivable to the SPV (step 5), the customer "pays the invoice directly to an SPV account" (step 7). Pirrong's reason (p.16): a commodity is hard to divert and cash is not.
+
+CN-001's cash flows label each drawdown "to the Trader". The deal-structure note says the advance funds the supplier, the railway, the terminal and the carrier, and the model already caps drawings at those disbursements, so the intent is right and the wording is wrong. The canon's version is stricter than the intent: the SPV pays the payee, against the payee's document, for the trader's account. The trader never has the money to divert. This is a term-sheet clause and a label change in the model, and it removes a class of fraud the attestations do not otherwise catch.
+
+### 4.14 Lender, or seller of record? The design is both, and cannot be
+
+Under UCP 600 the beneficiary of a documentary credit is the party that ships the goods and presents the documents; a bank pays the beneficiary against a complying presentation (DB p.20). CN-001 names the Issuer SPV as LC beneficiary *and* as "lender of record" holding a pledge. A lender who is the beneficiary of the sale credit is, in the bank's eyes, the seller. The canon offers three ways to resolve this, and each is a different product.
+
+| shape | how it works | source | what it does to CN-001 |
+|---|---|---|---|
+| **(i) Loan with assignment of proceeds and pledge** | Trader is beneficiary; trader assigns the credit's proceeds to the SPV; SPV takes a pledge over goods and the receivable; trader presents the documents | PXF and BBF forms: proceeds "to an off-shore collection account pledged to the security agent", pledges over export contracts, receivables and goods (DB p.50–52) | The operations problem in 4.7 goes away (the trader presents) but the pledge is the security, and in Mongolia a pledge is enforced in 18 to 36 months ([02-legal-and-jurisdictions](/docs/02-legal-and-jurisdictions)). The SPV depends on the trader presenting correctly |
+| **(ii) Purchase and resale: SPV as seller of record** | SPV buys the cargo (from the renderer, or from the trader at the gate), holds title through the corridor, sells to the offtaker under the LC, and pays the trader a fee or a deferred price | The bank *owns* the metal in a repo "because the banks find it more attractive ... to own the material rather than to finance it" (Demystified p.74); murabaha, the cost-plus sale, "is considered ideal for trade finance" (DB p.64); Pirrong: inventory lending is low-risk where "there is little risk of perfecting legal title" (p.14) | Title replaces the pledge: in a judicial-only jurisdiction, owning the goods is worth more than a security interest in them. The SPV is legitimately the LC beneficiary. It is also Shariah-compatible, which opens Gulf capital. The cost: the SPV is owner, importer of record in the bonded zone, and the party sued for quality, environmental and sanctions matters; and it must present the documents (4.7) |
+| **(iii) Transferable credit** | Offtaker's credit is issued transferable to the trader; the trader transfers part to the renderer as second beneficiary; the renderer is paid from the master credit on presentation. The note funds only what the credit cannot: rail, handling, ocean freight, insurance | Transferable and back-to-back credits (DB p.23): "the primary source of repayment ... is from the proceeds received from the master credit"; revolving credits are "popular with commodity trading houses" (p.23) | Capital need falls from US$78,000 to about US$18,000 per cargo, because the buyer's bank funds the purchase leg. The constraint: the renderer is paid at presentation, not at loading, and Mongolian producers demand payment at loading. A red clause on the transferred credit could bridge that, at the offtaker's bank's discretion |
+
+The current design is (i) in its security package and (ii) in its cash flows and its LC. Counsel must pick one. The recommendation from the texts is (ii) for the Mongolian leg, where the pledge is worthless, with the trader holding the economic margin through a deferred-price or fee arrangement, and (iii) explored with the offtaker's bank because it changes the capital requirement by a factor of four. This is decision D1 in [23-execution-plan](/docs/23-execution-plan).
+
+### 4.15 The bill of lading does not stop delivery: the letter of indemnity
+
+Trafigura's glossary (p.81): "Letter of indemnity (LOI): a guarantee that losses will not be suffered should certain provisions of a contract not be met. If a BL is not available, then a letter of indemnity is submitted to the owners for the delivery of the goods instead." In practice cargo is routinely discharged against an LOI from the charterer before the bill of lading arrives. An eBL to the SPV's order is a document of title, but the carrier can still release the tanks at Busan to whoever gives it an LOI, and the offtaker or the trader can give one. The SPV's title then becomes a claim against the carrier and the indemnifier, which is a lawsuit, not collateral.
+
+Fix. The booking or charter must prohibit release against an LOI, or make the SPV the only party entitled to give one; the discharge terminal is notified of the SPV's interest before arrival; the LC's documents are presented before the vessel arrives so that release and payment coincide. A register row and a term-sheet clause.
+
+### 4.16 The attestor registry should be an accreditation regime
+
+LME metal is "deliverable at any of the 650 LME-accredited warehouses around the world" (Demystified p.66). The reason an LME warrant is bankable is not the signature on it but the accreditation behind it: rules on who may operate a warehouse, audit rights, load-out obligations, and a public list. CN-001's attestor registry is a list of addresses allowed to sign for a role. The canon says the list needs rules: criteria for a terminal to be registered (receipts to order, release mechanics, audit access, insurance), a published register, and a removal process. Trafigura's own storage is under "independent audits and regular due diligence" (p.46). The collateral management agreement in 4.4 is the per-terminal contract; the accreditation regime is the standard it is written to.
+
+### 4.17 Guarantees the design could use and does not
+
+The DB guide's demand-guarantee section (p.26–31, ISP98 and URDG 758) describes three instruments that fit gaps in CN-001:
+
+- A **performance guarantee** from the trader's bank, "normally around 5–10% of the contract value" (p.28), would stand in for the cash equity the trader must otherwise leave in the cargo, and is what a bank would ask an unrated trader for.
+- An **advance payment guarantee** from the renderer's bank, "between 5–25% of contract value" (p.29), is the instrument if the renderer is ever paid before loading. Mongolian banks are in ADB's Trade Finance Program (DB p.63), which is what would make such a guarantee acceptable.
+- A **commercial standby** (p.34) or a demand guarantee payable to the SPV is the payment instrument when the Korean buyer trades on open account and will not open a documentary credit. The term sheet already accepts "LC or bank guarantee"; it should name the rules (ISP98, URDG 758) and note that a demand under URDG 758 needs a statement of breach (p.27).
+
+### 4.18 The fallback path for a discrepant presentation is a collection, and it has rules
+
+When documents are refused under a credit, the standard route is to send them on collection: documents against payment (D/P) under URC 522, delivered to the buyer "only upon payment" (DB p.17). The buyer then decides whether to pay for the goods it contracted for. The model's cure path (4.5) should carry this as the intermediate outcome between paid and failed: the LC does not pay, the buyer takes the documents against payment a few days later, and the SPV has lost the bank's undertaking but not the sale. Every LC deal has this path; ours should show it.
+
+### 4.19 An abnormal margin is itself a red flag
+
+Pirrong, on sanctions: "since these sanctions create price disparities of the type that commodity firms routinely profit from, they create an enticement for trading firms to attempt to evade the sanctions" (p.11). DB's red flags include "unusually favourable payment terms" and inconsistency "with customer strategy" (p.92). Section 4.8 treated CN-001's 9.2% gross margin as a bottleneck premium that makes the finance cost bearable. The canon says the same number can be the signature of an origin or a route that is not what the documents say, on a lane adjacent to Russia. The sanctions brief should treat a documented margin far above the industry norm as a trigger for enhanced origin diligence, not only as good news for the lender.
+
+### 4.20 The LC is a message with fields, and the desk should hold it as one
+
+Banks exchange credits as SWIFT MT700-series messages and extend them to corporates through the MT798 trade envelope (DB p.83). A credit's required documents (field 46A), additional conditions (47A), expiry (31D), latest shipment date (44C), presentation period (48), partial shipments (43P) and availability (41A) are structured fields. If the DealSpec holds the credit in those fields, the presentation checklist in 4.1 is generated rather than typed, the milestone dates can be checked against 44C and 31D, and the eUCP question is a field value. That is how the LC document list becomes the attestation list mechanically.
+
+### 4.21 Smaller items the first pass dropped
+
+- **The bonded dwell is storage, and storage has a price.** Trafigura's copper case (p.32) earns a time arbitrage by warehousing concentrate in contango. Tianjin days 11 to 20 are modelled as pure cost; for a trader they are optionality, for the lender they are interest days. When tallow markers are in contango the trader has a reason to dwell longer, and the model's late-LC slider is where that shows.
+- **Prepayment finance is the competing product.** In PPF the *off-taker* is borrower of record and prepays the exporter, with limited recourse of 10–25% (DB p.51–52). A Korean refiner with bank lines could prepay the trader against its own guarantee. When the trader asks why it needs us, that is the alternative it is weighing; our answer is speed, the trader's independence from one buyer, and the buyer not wanting the exposure.
+- **The trader's first-loss is a known convention.** In prepay structures "the trading firm may keep a risk participation (e.g. 10%)" (Pirrong p.16). A trader-posted junior in later series has a precedent, and 10% is the number the market uses.
+- **Deutsche Bank already prices credit off device data.** Its Smart Asset Financing product transfers "financial benefits to clients based on clients sharing asset usage data with the Bank" over the industrial internet of things (DB p.66). A bank's own product line is the precedent for an advance rate that moves on sensor data; put it in [09-competition](/docs/09-competition).
+- **Transparency is the price of capital markets.** Trafigura could issue its perpetual bond only "after a binding commitment to issue financial statements twice a year" (Demystified p.77). Our published per-note loss and delay dataset is the same bargain at a smaller scale; say so to investors.
+- **Irrevocable only.** Revocable credits no longer appear in UCP (DB p.20); the eligibility criteria should say irrevocable anyway, because the term sheet will be read by people who check.
 
 ## 5. Numbers worth quoting, with their sources
 

@@ -21,4 +21,9 @@
 | Trader margin too thin for the finance cost (industry norm 3% or less; CN-001 assumes 9.2%) | med | high | margin benchmarked on the market-data page; break-even purchase price as a model output; realised margins on the lane required before close; under 2× finance cost → reprice or walk | credit |
 | No hedge for the fall-back: tallow has no liquid futures; a failed LC leaves the SPV selling goods at the marker | med | med | goods-stage advance capped at cost; liquidation haircut and resale costs modelled; a published marker and a named second buyer at the discharge port as eligibility criteria | credit |
 
-Sources for the last six rows: [22-trade-finance-canon](/docs/22-trade-finance-canon), sections 4.1 to 4.8.
+| Cargo released at discharge against a letter of indemnity, bypassing the eBL to the SPV's order | med | high | booking and sale contract prohibit release against an LOI other than the SPV's; discharge terminal notified of the SPV's interest; presentation timed so payment and release coincide | legal |
+| Drawdown paid to the trader and diverted (cash is fungible, the cargo is not) | med | high | every disbursement paid to the payee against the payee's document, for the trader's account; nothing to the borrower's account | credit |
+| Structural ambiguity: SPV is lender with a pledge and seller of record under the LC at once | high | fatal | decision D1 with counsel before documents are drafted: loan with assignment of proceeds, purchase and resale, or transferable credit | legal |
+| Abnormal margin as a sanctions or origin signal (a bottleneck premium and an evasion premium look alike) | low | fatal | documented margin far above the 3% industry norm triggers enhanced origin and route diligence under the sanctions brief | the founder |
+
+Sources for the last ten rows: [22-trade-finance-canon](/docs/22-trade-finance-canon), sections 4.1 to 4.8 and 4.13 to 4.19.
