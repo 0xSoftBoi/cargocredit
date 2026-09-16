@@ -166,8 +166,10 @@ export interface Terms {
   advanceInTransit: number
   /** Borrower rate, % p.a., ACT/360. */
   rate: number
-  /** Arrangement fee, % of contract value, once. */
+  /** Arrangement fee, %, once. */
   feePct: number
+  /** What the fee is charged on: the sale contract's value, or the facility actually arranged. */
+  feeBasis: 'contract' | 'facility'
   /** Minimum interest period per drawing, days. */
   minDays: number
   /** Junior first-loss, % of the note. */

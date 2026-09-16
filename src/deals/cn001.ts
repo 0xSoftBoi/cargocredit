@@ -130,7 +130,7 @@ export const cn001: DealSpec = {
     loadInspection: false,
   },
   terms: {
-    advanceCap: 80, advanceInTransit: 40, rate: 14, feePct: 0.75, minDays: 30, juniorPct: 20, spread: 9.5, noteChf: 64_000,
+    advanceCap: 80, advanceInTransit: 40, rate: 14, feePct: 0.75, feeBasis: 'contract', minDays: 30, juniorPct: 20, spread: 9.5, noteChf: 64_000,
     legalFinal: 90, extension: 30, settlementDays: 7, carry: 0.15, minTraderEquity: 0.10, minMarginPct: 5, costsBorneBy: 'issuer',
     minimumSubscription: 'CHF 5,000 equivalent in ZCHF',
     industryMarginPct: 3, liquidationHaircut: 25, liquidationCostUsd: 6_000, liquidationDays: 30, cureDays: 10, collectionDays: 15,
@@ -161,5 +161,7 @@ export const cn001Transferable: DealSpec = {
   name: 'Cargo Note 001, transferable-credit variant',
   trade: { ...cn001.trade, paidFromCredit: ['purchase'] },
   credit: { ...cn001.credit, form: 'irrevocable transferable' },
-  terms: { ...cn001.terms, noteChf: 15_000 },
+  // The fee is charged on the facility, not on contract value: 0.75% of a US$100,000 contract against a US$18,000
+  // logistics loan is an annualised cost no borrower would sign, and the term sheet says the basis must be re-based.
+  terms: { ...cn001.terms, noteChf: 15_000, feeBasis: 'facility' },
 }

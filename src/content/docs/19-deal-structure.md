@@ -55,11 +55,12 @@ Interest accrues on the drawn balance from the day of each drawing to the day th
 
 | line | CN-001 |
 |---|---|
-| Drawing: US$78,499, day 11 → day 33 | 22 days, charged as 30 (the minimum) = US$916 |
+| Drawing 1: US$40,000, day 11 → day 33 | 22 days, charged as 30 (the minimum) = US$467 |
+| Drawing 2: US$38,499, day 20 → day 33 | 13 days, charged as 30 (the minimum) = US$449 |
 | Arrangement fee 0.75% × US$100,000 | US$750 |
-| All-in to the borrower | US$1,666 = 2.1% of the loan, about 35% p.a. equivalent over the 22 days it is out |
+| All-in to the borrower | US$1,666 = 2.1% of the loan, about 43% p.a. money-weighted over the days it is out |
 
-The annualised figure rose when the drawing moved to day 11, because the same minimum interest period is now spread over 22 days rather than 31. That is an artefact of quoting a one-month loan in annual terms, and a reason to quote the flat cost.
+Two things about that annualised figure. It is now computed on average outstanding rather than on the peak loan, which is the money-weighted convention and gives a higher number. And it rose when the drawings moved later, because the same 30-day minimum interest period is spread over fewer days. Both are artefacts of quoting a one-month loan in annual terms; the flat 2.1% is the honest headline, and the term sheet should quote it that way.
 
 The all-in rate is high because the fee dominates on a one-month loan; that is the reality of short-tenor trade finance and the reason turnover matters more than margin to a trade-finance book. Private-credit trade-finance funds in Asia target 7–9% net to their investors on secured, self-liquidating loans; unbanked mid-tier traders pay well above that. The 14% + 0.75% pricing is a decision, not a market fact, and the calculator lets you move both.
 
@@ -116,9 +117,9 @@ The earlier unit-economics note counted seven US$1.4m loans against US$3.2m of c
 | Servicing kept by the note, 4 × US$1,000 | US$4,000 |
 | Expected loss provision, 2% p.a. on average outstanding | US$9,400 |
 | Hedge cost, 4 forwards | CHF 24,300 |
-| To the junior before carry | CHF 21,500 |
+| To the junior before carry | CHF 26,400 |
 | Manager carry 15% | CHF 6,900 |
-| Junior net | CHF 18,300 = 3.5% for 90 days, about 14% p.a. |
+| Junior net | CHF 22,400 = 4.3% for 90 days, about 17% p.a. |
 | Capital utilisation (average loan / capital) | 59% |
 
 Utilisation is the number to watch: the notes pay 10.5% for 90 days while each loan is out for 31. A revolving series, or notes that close as cargoes are attested, is how a real programme fixes that, and it is the design question for series two.

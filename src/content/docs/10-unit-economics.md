@@ -9,10 +9,10 @@ All figures come from the deal model in `src/lib/note.ts` (run `npm run check:no
 | LC contract value | US$2.0m | 2,000 t of feedstock at US$1,000/t, or any cargo the same size |
 | Landed cost | US$1.816m | 90.8% of sale, same cost structure as CN-001 |
 | Facility limit | US$1.6m | the lower of 80% of contract value and 90% of landed cost |
-| Drawing | US$1.599m day 11 | nothing advances before the assay and the tank receipt: an independent sighting |
-| Trader's own working capital | US$1.46m to day 11 | it funds the purchase itself until someone has seen the cargo |
+| Drawings | US$800k day 11 · US$799k day 20 | nothing advances before an independent sighting; and with no collateral management agreement executed, the bonded stage is capped at the in-transit rate, so the balance waits for the bill of lading |
+| Trader's own working capital | US$1.46m to day 11, US$990k to day 20 | it funds the purchase itself until someone has seen the cargo, and most of the freight until there is a document of title |
 | LC pays | day 33 | five banking days after presentation on day 26 |
-| Interest 14% p.a. ACT/360 | US$18,660 | 22 days out, charged as the 30-day minimum |
+| Interest 14% p.a. ACT/360 | US$18,660 | both drawings charged at the 30-day minimum |
 | Arrangement fee 0.75% | US$15,000 | once |
 | Gross revenue to the note | US$33,660 | |
 | Attestation cost | US$2,500 | inspector's assay, terminal, carrier and bank signing fees |
@@ -20,7 +20,7 @@ All figures come from the deal model in `src/lib/note.ts` (run `npm run check:no
 | Servicing + monitoring | US$1,000 | |
 | Cost per cargo | US$5,000 | for the borrower's account; the edge condition |
 | Net before losses | US$28,660 | 1.8% of the loan, 22 days out |
-| All-in to the borrower | 40% p.a. equivalent | interest + fee + costs on US$1.6m for the 22 days it is out; 2.4% flat |
+| All-in to the borrower | 50% p.a. equivalent | 2.4% flat, annualised money-weighted on average outstanding rather than on the peak loan |
 | Note | CHF 1.304m | senior CHF 1.043m + junior CHF 261k, at USD/CHF 0.8153 |
 | Senior due, day 40 | CHF 1,055,204 | 10.5% × 40/365 |
 | Senior coverage | 126% | |
@@ -35,9 +35,10 @@ Same structure at US$100,000: CHF 64,000 buys US$78,499 at the 11 September 2026
 - Notes CHF 2.61m: senior CHF 2.086m, junior CHF 0.522m (20%). Funds two US$1.6m facilities at a time; four US$2m cargoes over two turns.
 - Revenue to the notes US$135,900; servicing US$4,000; expected-loss provision 2% p.a. on average outstanding ≈ US$9,400.
 - Senior coupon 10.5% p.a. × 90/365 on CHF 2.086m ≈ CHF 54,000.
-- Hedge cost, four forwards at CHF 6,087 each ≈ CHF 24,300. Until September 2026 the series aggregation converted revenue at spot and never charged this, although the per-cargo model always booked it; the correction is in section "What was wrong before" of [19-deal-structure](/docs/19-deal-structure).
-- To the junior before carry ≈ CHF 21,500; manager carry 15% ≈ CHF 3,200; junior net ≈ CHF 18,300 = 3.5% for 90 days, about 14% p.a.
-- Capital utilisation 59%: each loan is out 31 days of a 45-day cycle while the notes pay for 90.
+- Revenue to the notes US$134,600; hedge cost, four forwards ≈ CHF 24,300; expected-loss provision 2% p.a. on average outstanding ≈ US$6,100.
+- To the junior before carry ≈ CHF 26,400; manager carry 15% ≈ CHF 4,000; junior net ≈ CHF 22,400 = 4.3% for 90 days, about 17% p.a.
+- Capital utilisation **39%**, not the 59% published before September 2026. The drawing now waits for a sighting and, absent a collateral management agreement, for a document of title, so the money is out for fewer days.
+- Each loan is out 22 days of a 45-day cycle while the notes pay for 90.
 
 ## Series two, revolving (modelled, not promised)
 
@@ -45,14 +46,14 @@ The canon's answer to utilisation is a revolving note: proceeds of a repaid carg
 
 | | closed-end series one | revolving, 180-day replenishment | revolving, 365-day replenishment |
 |---|---|---|---|
-| Note life | 90 days | 218 days (180 + 38 run-off) | 403 days |
-| Cargoes | 4 | 10 | 20 |
-| Revenue to the notes | US$135,900 | US$339,700 | US$679,400 |
-| Senior coupon | CHF 54,000 | CHF 130,800 | CHF 241,900 |
-| Utilisation | 59% | 61% | 66% |
-| Junior net | CHF 18,300 = 3.5% (14% p.a.) | CHF 49,200 = 9.4% (16% p.a.) | CHF 115,300 = 22.1% (20% p.a.) |
+| Note life | 90 days | 209 days (180 + 29 run-off) | 394 days |
+| Cargoes | 4 | 12 | 26 |
+| Revenue to the notes | US$134,600 | US$403,900 | US$875,200 |
+| Senior coupon | CHF 54,000 | CHF 125,400 | CHF 236,500 |
+| Utilisation | 39% | 50% | 58% |
+| Junior net | CHF 22,400 = 4.3% (17% p.a.) | CHF 98,500 = 18.9% (33% p.a.) | CHF 243,400 = 46.7% (43% p.a.) |
 
-All three columns are after the hedge cost, and none of them carries a manager's operating costs: no counsel, no audit, no fund administration, no engineering, no salary. The carry on series one is CHF 3,222. A business is not visible in these numbers at this size.
+Utilisation has a ceiling of 65% with this drawing profile. All three columns are after the hedge cost, and none of them carries a manager's operating costs: no counsel, no audit, no fund administration, no engineering, no salary. The carry on series one is CHF 3,961. A business is not visible in these numbers at this size, which is the first thing a credit committee said about it ([25-credit-committee](/docs/25-credit-committee)).
 
 Revolving helps less than the word suggests. Utilisation has a ceiling of 74% with this cargo's drawing profile, whatever the note's life: the first drawing is only 40% of contract value (the in-transit cap on a consignment note), the second comes nine days later, and the loan is out 31 days of every 36-day cycle. The lever on utilisation is the drawing profile and the gap, not the structure: an earlier or larger first drawing (which means a title document or a bonded receipt earlier in the corridor), a shorter LC settlement, and cargoes queued so that no slot waits. The revolving structure buys the junior about four points of annualised return and, more importantly, twenty cargoes of loss data instead of four.
 

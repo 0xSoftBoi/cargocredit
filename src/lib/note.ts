@@ -21,7 +21,7 @@
  * Every figure is an assumption until the trader's contract prices replace it. Nothing here is a quote.
  */
 import { DEAL } from '../deals/index.ts'
-import type { CollateralControl, CostKey, DealSpec } from '../deals/index.ts'
+import type { Collateral, CollateralControl, CostKey, DealSpec } from '../deals/index.ts'
 import { MARKET, LEAD_RATE_FALLBACK, SUPPLY_FALLBACK } from './market.ts'
 
 export { MARKET, LEAD_RATE_FALLBACK, SUPPLY_FALLBACK }
@@ -84,6 +84,14 @@ export const costsUsd = (spec: DealSpec) => spec.costs.attestation.usd + spec.co
 const lcDayOf = (spec: DealSpec) => spec.corridor.milestones.find((m) => m.key === spec.corridor.lcKey)!.day
 const presentDayOf = (spec: DealSpec) => spec.corridor.milestones.find((m) => m.key === 'present')?.day ?? lcDayOf(spec)
 
+/**
+ * The control the lender actually has, as opposed to the one the term sheet requires. An agreement that is not
+ * executed, or that does not contain attornment and release on the lender's instruction, is not custody whatever it is
+ * called (docs/24-bank-standards.md, section 2).
+ */
+export const effectiveControl = (c: Collateral): CollateralControl =>
+  c.executed && c.attornment && c.releaseOnLenderInstruction ? c.control : 'none'
+
 /** Default note size for a cargo: the advance cap converted at spot, rounded to the thousand. */
 export const defaultNote = (cargoUsd: number, advanceCap: number, spot: number) => Math.round((cargoUsd * (advanceCap / 100) * spot) / 1000) * 1000
 
@@ -101,7 +109,7 @@ export function baseInputs(spec: DealSpec = DEAL): DealInputs {
     advanceCap: t.advanceCap, rate: t.rate, feePct: t.feePct, minDays: t.minDays, juniorPct: t.juniorPct, spread: t.spread,
     usdchf0: MARKET.usdchf.value, hedge: true, usdRate: MARKET.sofr.value, chfRate: MARKET.saron.value, basisBps: MARKET.basisBps.value,
     fxMove: 0, loss: 0, lcDay: lcDayOf(spec), costsBorneBy: t.costsBorneBy,
-    lcOutcome: 'paid', liquidationHaircut: t.liquidationHaircut, collateralControl: spec.collateral.control,
+    lcOutcome: 'paid', liquidationHaircut: t.liquidationHaircut, collateralControl: effectiveControl(spec.collateral),
     loadInspection: spec.collateral.loadInspection,
   }
 }
@@ -152,8 +160,11 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
   const redeemDay = Math.min(lcDay + terms.settlementDays, terms.legalFinal + terms.extension)
   const extended = redeemDay > terms.legalFinal
 
-  // --- facility limit: what the note buys at spot, capped by the advance rate on contract value and by the trader-equity rule
-  const limit = Math.max(0, Math.min(i.usdchf0 > 0 ? i.noteChf / i.usdchf0 : 0, i.cargoUsd * (i.advanceCap / 100), landed * (1 - terms.minTraderEquity)))
+  // --- facility limit: what the note buys at spot, capped by the advance rate on contract value and by the trader-equity
+  // rule. The equity rule bites on the cost the facility could fund: where the credit pays the producer direct, that
+  // money is not the trader's skin in the game and must not count towards it.
+  const fundable = landed - fromCreditUsd
+  const limit = Math.max(0, Math.min(i.usdchf0 > 0 ? i.noteChf / i.usdchf0 : 0, i.cargoUsd * (i.advanceCap / 100), fundable * (1 - terms.minTraderEquity)))
   // --- borrowing base and drawdowns: draw up to the stage cap, never beyond what the trader has had to pay so far
   // A stage that depends on the lender holding the goods carries its own advance rate only where the keeper has
   // attorned to the lender under a collateral management agreement, or a holding certificate stands in for a short
@@ -187,7 +198,11 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
   const firstDraw = draws[0]?.day ?? 0
   const loanDays = lcDay - firstDraw
   const interest = draws.reduce((a, d) => a + d.interest, 0)
-  const fee = i.cargoUsd * (i.feePct / 100)
+  // Average outstanding over the life of the loan, so a cost can be annualised money-weighted rather than on the peak.
+  const avgOutstanding = loanDays > 0 ? draws.reduce((a, d) => a + d.amount * d.days, 0) / loanDays : 0
+  // An arrangement fee is charged on what is arranged. On contract value it is the market's usual basis; on a facility
+  // much smaller than the contract (the transferable shape) that basis produces a nonsense annualised cost.
+  const fee = (terms.feeBasis === 'facility' ? limit : i.cargoUsd) * (i.feePct / 100)
   const costs = costsUsd(spec)
   const borrowerCosts = i.costsBorneBy === 'borrower' ? costs : 0
   const repayDue = loan + interest + fee + borrowerCosts
@@ -195,7 +210,10 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
 
   // --- collections and application of proceeds (USD). Paid, cured or on collection: the contract price less any shortfall.
   //     Failed: a forced sale of the goods at the marker, less the haircut and the costs of selling them.
+  // The haircut is taken off the published marker, which sits above the contract price, so a "25% haircut" is a
+  // smaller discount to what the buyer had agreed to pay. Both are reported, because only the second is intuitive.
   const liquidationValue = Math.max(0, tonnes * spec.marker.value * (1 - i.liquidationHaircut / 100) - terms.liquidationCostUsd)
+  const liquidationDiscountToContract = i.cargoUsd > 0 ? (1 - (tonnes * spec.marker.value * (1 - i.liquidationHaircut / 100)) / i.cargoUsd) * 100 : 0
   const collections = i.lcOutcome === 'failed' ? liquidationValue : spvContractUsd * (1 - i.loss / 100)
   const repaid = Math.min(collections, repayDue)
   const lenderShortfall = repayDue - repaid
@@ -233,12 +251,13 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
   const managerCarry = residual * terms.carry
   const juniorBack = juniorPrincipalPaid + residual - managerCarry
   const juniorReturn = junior > 0 ? (juniorBack / junior - 1) * 100 : 0
-  const juniorReturnPa = juniorReturn * (365 / redeemDay)
+  // Annualising a one-off loss is meaningless: a −28% cargo is not a −256% p.a. investment. Only gains are annualised.
+  const juniorReturnPa = juniorReturn > 0 ? juniorReturn * (365 / redeemDay) : 0
   const seniorCover = seniorDue > 0 ? afterExpenses / seniorDue : 0
 
   // --- metrics in the register lenders use
   const allIn = interest + fee + borrowerCosts
-  const allInPa = loan > 0 && loanDays > 0 ? (allIn / loan) * (360 / loanDays) * 100 : 0
+  const allInPa = avgOutstanding > 0 && loanDays > 0 ? (allIn / avgOutstanding) * (360 / loanDays) * 100 : 0
   const ltv = loan / i.cargoUsd
   const collateralCover = repayDue > 0 ? spvContractUsd / repayDue : 0
   const traderEquityPct = landed > 0 ? traderEquity / landed : 0
@@ -264,7 +283,7 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
     lcDay, redeemDay, extended, legalFinal: terms.legalFinal, outcomeDelay,
     custodyOk, collateralControl: i.collateralControl, loadInspection: i.loadInspection, fundingGaps, peakFundingGap,
     limit, draws, loan, firstDraw, loanDays, interest, fee, costsUsd: costs, borrowerCosts, repayDue, traderEquity, traderEquityPct,
-    collections, liquidationValue, repaid, lenderShortfall, borrowerRemainder, traderNet, traderNetPct: (traderNet / i.cargoUsd) * 100, usdToNote,
+    collections, liquidationValue, liquidationDiscountToContract, avgOutstanding, repaid, lenderShortfall, borrowerRemainder, traderNet, traderNetPct: (traderNet / i.cargoUsd) * 100, usdToNote,
     total, unlent, senior, junior, coupon, seniorInterest, seniorDue,
     forward, spot1, hedgeNotional, hedgeCost, chfIn, usdchf1,
     expenses, expensesPaid, afterExpenses, seniorInterestPaid, seniorPrincipalPaid, seniorPaid, juniorPrincipalPaid, residual, managerCarry, juniorBack, juniorReturn, juniorReturnPa, seniorCover,
@@ -370,19 +389,21 @@ export function seriesRevolving(leadRate: number, o: { replenishmentDays?: numbe
   const senior = m.senior * concurrent, junior = m.junior * concurrent
   const seniorCoupon = senior * (m.coupon / 100) * (days / 365)
   const revenueUsd = (m.interest + m.fee) * cargoes
-  const servicingUsd = spec.costs.servicing.usd * cargoes
+  // Costs are only a charge on the note where the issuer bears them. Where they are for the borrower's account they
+  // are collected in repayDue and paid straight out again, so deducting them here as well double-counted them.
+  const costsChf = (s.costsBorneBy === 'issuer' ? costsUsd(spec) * cargoes : 0) * s.usdchf0
   const loanDaysUsd = m.draws.reduce((a, d) => a + d.amount * d.days, 0)
   const avgOutstanding = (loanDaysUsd * cargoes) / days
-  const expectedLossUsd = avgOutstanding * (expectedLossPa / 100) * (days / 360)
+  const expectedLossUsd = avgOutstanding * (expectedLossPa / 100) * (days / 365)
   const fx = s.usdchf0
   // The forward the SPV books on every cargo costs the difference between spot and the forward. Converting the
   // series' revenue at spot and not charging it overstated the junior; the per-cargo model has always booked it.
   const hedgeCostChf = m.hedgeCost * cargoes
-  const toJunior = revenueUsd * fx - seniorCoupon - servicingUsd * fx - expectedLossUsd * fx - hedgeCostChf
+  const toJunior = revenueUsd * fx - seniorCoupon - costsChf - expectedLossUsd * fx - hedgeCostChf
   const carry = Math.max(0, toJunior) * spec.terms.carry
   const juniorNet = toJunior - carry
   return {
-    replenishmentDays, runOffDays, days, cycle, gapDays, perSlot, concurrent, cargoes, total, senior, junior, coupon: m.coupon, seniorCoupon, revenueUsd, servicingUsd, avgOutstanding, expectedLossPa, expectedLossUsd, hedgeCostChf,
+    replenishmentDays, runOffDays, days, cycle, gapDays, perSlot, concurrent, cargoes, total, senior, junior, coupon: m.coupon, seniorCoupon, revenueUsd, costsChf, avgOutstanding, expectedLossPa, expectedLossUsd, hedgeCostChf,
     toJunior, carry, juniorNet, juniorReturn: (juniorNet / junior) * 100, juniorReturnPa: (juniorNet / junior) * 100 * (365 / days),
     utilisation: avgOutstanding / (total / fx),
     /** The most a slot can be used with this cargo's drawing profile: the staged draws and the gap cap it below 100% however long the note lives. */
@@ -399,17 +420,18 @@ export function seriesOne(leadRate: number, cargoes = 4, concurrent = 2, expecte
   const senior = m.senior * concurrent, junior = m.junior * concurrent
   const seniorCoupon = senior * (m.coupon / 100) * (days / 365)
   const revenueUsd = (m.interest + m.fee) * cargoes
-  const servicingUsd = spec.costs.servicing.usd * cargoes
+  // As in seriesRevolving: costs are a charge on the note only where the issuer bears them, and the forward booked on
+  // each cargo is a real CHF cost that must be charged to the series.
+  const costsChf = (s.costsBorneBy === 'issuer' ? costsUsd(spec) * cargoes : 0) * s.usdchf0
   const avgOutstanding = (m.draws.reduce((a, d) => a + d.amount * d.days, 0) * cargoes) / days
-  const expectedLossUsd = avgOutstanding * (expectedLossPa / 100) * (days / 360)
+  const expectedLossUsd = avgOutstanding * (expectedLossPa / 100) * (days / 365)
   const fx = s.usdchf0
-  // As in seriesRevolving: the forward booked on each cargo is a real CHF cost and must be charged to the series.
   const hedgeCostChf = m.hedgeCost * cargoes
-  const toJunior = revenueUsd * fx - seniorCoupon - servicingUsd * fx - expectedLossUsd * fx - hedgeCostChf
+  const toJunior = revenueUsd * fx - seniorCoupon - costsChf - expectedLossUsd * fx - hedgeCostChf
   const carry = Math.max(0, toJunior) * spec.terms.carry
   const juniorNet = toJunior - carry
   return {
-    cargoes, concurrent, total, senior, junior, coupon: m.coupon, seniorCoupon, revenueUsd, servicingUsd, avgOutstanding, expectedLossPa, expectedLossUsd, hedgeCostChf,
+    cargoes, concurrent, total, senior, junior, coupon: m.coupon, seniorCoupon, revenueUsd, costsChf, avgOutstanding, expectedLossPa, expectedLossUsd, hedgeCostChf,
     toJunior, carry, juniorNet, juniorReturn: (juniorNet / junior) * 100, juniorReturnPa: (juniorNet / junior) * 100 * (365 / days),
     utilisation: avgOutstanding / (total / fx),
   }
