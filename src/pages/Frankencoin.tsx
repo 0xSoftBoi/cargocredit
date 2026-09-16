@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import FrankencoinFlow from '../graphics/FrankencoinFlow'
-import { ArtFlow } from '../graphics/art'
+import { PlateVessel } from '../graphics/engraved/vignettes'
 import InvestorGate from '../components/InvestorGate'
 import { ADDR, RPC, connectWallet, fmt, fmtM, readStats, type Stats, type Wallet } from '../lib/frankencoin'
 import { BASE, MARKET, TERMS, deal, defaultNote, type DealInputs } from '../lib/note'
@@ -46,7 +46,7 @@ export default function Frankencoin() {
               <a className="btn ghost" href="https://docs.frankencoin.com" target="_blank" rel="noreferrer">docs.frankencoin.com</a>
             </div>
           </div>
-          <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)' }}><ArtFlow /></div>
+          <div style={{ overflow: 'hidden', border: '1px solid var(--line)' }}><PlateVessel /></div>
         </div>
       </section>
 

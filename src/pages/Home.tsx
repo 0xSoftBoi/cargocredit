@@ -3,7 +3,7 @@ import Reveal from '../components/Reveal'
 import Ticker from '../components/Ticker'
 import AttestationGauge from '../graphics/AttestationGauge'
 import Jurisdictions from '../graphics/Jurisdictions'
-import { ArtFlow, ArtGrid, ArtPlanes } from '../graphics/art'
+import { PlateDocuments, PlateTerminal, PlateVessel } from '../graphics/engraved/vignettes'
 import CargoJourney from '../graphics/journey/CargoJourney'
 import JourneyDivider from '../graphics/journey/JourneyDivider'
 import Tombstone from '../components/Tombstone'
@@ -71,7 +71,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={1}>
             <div className="feature" style={{ marginTop: 40 }}>
-              <div className="art"><ArtGrid /></div>
+              <div className="art"><PlateDocuments /></div>
               <div>
                 <h3>Evidence executed by the party that issued it</h3>
                 <p>Each document is hashed and executed as EIP-712 typed data by its issuer: the inspection company, the tank terminal, the ocean carrier, the issuing bank. A signature from a party not registered to that role is rejected before it reaches the pricing function. The borrower attests to nothing concerning its own cargo.</p>
@@ -81,7 +81,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={1}>
             <div className="feature rev">
-              <div className="art"><ArtPlanes /></div>
+              <div className="art"><PlateTerminal /></div>
               <div>
                 <h3>One cargo, one lien, one note</h3>
                 <p>A salted commitment is registered on-chain; the cargo particulars are not. A second lien request against a live commitment is declined as already pledged, and the enquiring lender learns nothing further. Each note is closed-end and term-matched to its cargo, so there is no redemption window to gate.</p>
@@ -91,7 +91,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={1}>
             <div className="feature">
-              <div className="art"><ArtFlow /></div>
+              <div className="art"><PlateVessel /></div>
               <div>
                 <h3>Denominated in francs, subscribed in ZCHF</h3>
                 <p>Each note is a Swiss ledger-based security denominated in CHF and subscribed, serviced and redeemed in ZCHF at a spread over the Frankencoin lead rate. Dollars are advanced to the borrower against the cargo; the Korean offtaker's letter of credit pays the issuer; francs are returned at maturity.</p>

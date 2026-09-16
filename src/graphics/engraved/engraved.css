@@ -1,0 +1,89 @@
+/*
+ * Engraving. Every plate is drawn in ink on the field colour, in the weight an intaglio press would give it: hairlines
+ * at 0.4–0.9 px, tone carried by how close the hatching runs rather than by opacity of a fill. Nothing here animates
+ * except where the corridor scene asks for it.
+ */
+.eng { display: block; width: 100%; height: auto; color: var(--art-stroke); }
+.eng text { font-family: var(--mono); }
+.eng-lbl { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; fill: var(--pencil); }
+.eng-lbl-strong { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; fill: var(--ink); }
+.eng-num { font-size: 8.5px; letter-spacing: .04em; fill: var(--pencil); }
+
+/* ---- rosettes and frames ---- */
+.eng-rosette { display: block; color: var(--navy); }
+.eng-frame { position: absolute; inset: 0; pointer-events: none; color: var(--navy); }
+.eng-band { display: block; width: 100%; height: 100%; }
+.eng-frame-t, .eng-frame-b { position: absolute; left: var(--eng-corner); right: var(--eng-corner); height: var(--eng-band); }
+.eng-frame-t { top: 0; } .eng-frame-b { bottom: 0; }
+.eng-frame-l, .eng-frame-r { position: absolute; top: var(--eng-corner); bottom: var(--eng-corner); width: var(--eng-band); overflow: hidden; }
+.eng-frame-l { left: 0; } .eng-frame-r { right: 0; }
+/* one horizontal plate serves the vertical edges: rotate it a quarter turn about its own centre */
+.eng-rot { position: absolute; top: 0; left: 50%; height: var(--eng-band); width: 100%; transform-origin: 0 0; transform: rotate(90deg) translateY(calc(var(--eng-band) / -2)); }
+.eng-frame-l .eng-rot { width: 1000px; } .eng-frame-r .eng-rot { width: 1000px; }
+.eng-corner { position: absolute; width: var(--eng-corner); height: var(--eng-corner); }
+.eng-tl { top: 0; left: 0; } .eng-tr { top: 0; right: 0; } .eng-bl { bottom: 0; left: 0; } .eng-br { bottom: 0; right: 0; }
+
+/* ---- seal ---- */
+.eng-seal { display: block; color: var(--navy); }
+.eng-seal-legend { font-family: var(--mono); font-size: 7.4px; letter-spacing: .2em; }
+.eng-seal-initials { font-family: var(--display); font-weight: 450; font-size: 19px; letter-spacing: .04em; }
+
+/* ---- plates ---- */
+.eng-plate-art { border: 1px solid var(--line); background: var(--field); overflow: hidden; }
+.eng-plate-cap { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-top: 10px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--pencil); }
+.eng-plate-n { color: var(--ink); }
+.eng-plate-t { color: var(--ink-2); }
+.eng-plate-note { color: var(--faint); letter-spacing: .12em; }
+
+/* ---- the specimen certificate ---- */
+.spec { position: relative; background: var(--field); border: 1px solid var(--line-2); box-shadow: var(--shadow); overflow: hidden; }
+.spec-inner { position: relative; z-index: 2; padding: 28px 30px 30px; }
+.spec.compact .spec-inner { padding: 24px 26px 26px; }
+.spec-wm { position: absolute; inset: 0; z-index: 0; display: grid; place-items: center; pointer-events: none; overflow: hidden; }
+.spec-wm .eng-rosette { opacity: .07; width: 132%; height: auto; }
+.spec-specimen { position: absolute; z-index: 1; left: 50%; top: 52%; transform: translate(-50%, -50%) rotate(-8deg); font-family: var(--mono); font-size: clamp(30px, 6vw, 58px); letter-spacing: .3em; color: var(--navy); opacity: .055; pointer-events: none; white-space: nowrap; }
+.spec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.spec-issuer { font-family: var(--mono); font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--pencil); }
+.spec-title { font-family: var(--display); font-weight: 420; font-stretch: 98%; letter-spacing: -.012em; font-size: 20px; margin-top: 8px; line-height: 1.2; }
+.spec-no { font-family: var(--mono); font-size: 9.5px; letter-spacing: .18em; color: var(--pencil); text-align: right; white-space: nowrap; }
+.spec-denom { display: flex; align-items: baseline; justify-content: center; gap: 14px; margin: 18px 0 4px; }
+.spec-amt { font-family: var(--display); font-weight: 400; font-stretch: 99%; letter-spacing: -.024em; font-size: clamp(38px, 4.4vw, 56px); line-height: 1; font-variant-numeric: tabular-nums; }
+.spec-words { text-align: center; font-family: var(--mono); font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--pencil); }
+.spec-rule { height: 1px; background: var(--line); margin: 16px 0 0; }
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; margin: 0; }
+.spec-grid > div { padding: 11px 0 12px; border-bottom: 1px solid var(--line); }
+.spec-grid > div:nth-child(odd) { padding-right: 18px; border-right: 1px solid var(--line); }
+.spec-grid > div:nth-child(even) { padding-left: 18px; }
+.spec-grid > div:nth-last-child(-n+2) { border-bottom: 0; }
+.spec-grid dt { display: flex; gap: 7px; font-family: var(--mono); font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--pencil); }
+.spec-grid dt i { font-style: normal; color: var(--ink); }
+.spec-grid dd { margin: 5px 0 0; font-size: 13.5px; color: var(--ink); line-height: 1.4; font-variant-numeric: tabular-nums; }
+.spec-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.spec-sig { flex: 1; min-width: 0; }
+.spec-sig-rule { height: 1px; background: var(--line-2); margin-bottom: 6px; }
+.spec-sig-k { font-family: var(--mono); font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--pencil); }
+.spec-seal { flex: none; margin-bottom: -4px; }
+.spec-terms { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; color: var(--faint); margin-top: 12px; line-height: 1.6; }
+.spec-terms a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 520px) {
+  .spec-grid { grid-template-columns: 1fr; }
+  .spec-grid > div:nth-child(odd) { padding-right: 0; border-right: 0; }
+  .spec-grid > div:nth-child(even) { padding-left: 0; }
+  .spec-grid > div:nth-last-child(2) { border-bottom: 1px solid var(--line); }
+}
+
+/* ---- the chart ---- */
+.chart-sea { fill: var(--navy); fill-opacity: .045; }
+.chart-land { fill: var(--gilt); fill-opacity: .05; }
+.chart-coast { fill: none; stroke: var(--ink); stroke-width: .8; stroke-opacity: .65; stroke-linejoin: round; }
+.chart-contour { fill: none; stroke: var(--navy); stroke-width: .5; stroke-opacity: .3; stroke-dasharray: 5 4; }
+.chart-rhumb { stroke: var(--navy); stroke-width: .4; stroke-opacity: .22; }
+.chart-rose { fill: none; stroke: var(--navy); stroke-width: .6; stroke-opacity: .6; }
+.chart-rose-fill { fill: var(--navy); fill-opacity: .55; stroke: none; }
+.chart-course { fill: none; stroke: var(--navy); stroke-width: 1.4; stroke-dasharray: 7 4; }
+.chart-rail { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.chart-rail-tie { stroke: var(--ink); stroke-width: 2.2; stroke-opacity: .5; }
+.chart-node { fill: var(--field); stroke: var(--ink); stroke-width: 1.1; }
+.chart-node-hot { fill: var(--navy); stroke: var(--navy); }
+.chart-title-box { fill: var(--field); stroke: var(--ink); stroke-width: .8; }
+.chart-grat { stroke: var(--ink); stroke-width: .4; stroke-opacity: .16; }

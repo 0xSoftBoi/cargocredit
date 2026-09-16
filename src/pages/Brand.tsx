@@ -1,9 +1,28 @@
+import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import Tombstone from '../components/Tombstone'
 import CargoJourney from '../graphics/journey/CargoJourney'
+import { HatchDefs, Plate, Rosette, Seal } from '../graphics/engraved/engraving'
+import { PlateVessel } from '../graphics/engraved/vignettes'
 import { Mark, Wordmark } from '../components/Nav'
 import { useTheme } from '../theme/ThemeContext'
+
+/** The four tones of the hatch, laid out as an engraver's scale so the steps can be compared side by side. */
+function HatchScale() {
+  const u = useId().replace(/:/g, '')
+  return (
+    <svg viewBox="0 0 320 96" aria-hidden="true" focusable="false" style={{ display: 'block', width: '100%', height: 'auto', color: 'var(--ink)' }}>
+      <defs><HatchDefs uid={u} /></defs>
+      {['1', '2', '3', '4'].map((k, i) => (
+        <g key={k}>
+          <rect x={i * 80 + 4} y="4" width="72" height="66" fill={`url(#${u}-h${k})`} stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.55" />
+          <text x={i * 80 + 40} y="88" textAnchor="middle" className="eng-num" fill="currentColor">{['9', '6', '4', '2.5'][i]}</text>
+        </g>
+      ))}
+    </svg>
+  )
+}
 
 /**
  * House style. The identity, stated once, so that every page, presentation and document is set the same way.
@@ -146,10 +165,41 @@ export default function Brand() {
         </div>
       </section>
 
+      {/* ENGRAVING */}
+      <section className="section">
+        <div className="wrap">
+          <Reveal><div className="eyebrow">06 · The engraving</div>
+            <h2 className="h2">Tone is the space between lines, never a grey.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Every graphic on this site is engraved and drawn parametrically: no bitmaps, no icon set, no library. The reference is the object a bank produced when it wanted to be believed — the bearer certificate, the Admiralty chart, the shipping line's vignette. Rosettes are <code>r(θ) = R + a·sin(kθ + φ)</code>, layered five deep at slightly different petal counts. Hatching carries tone by how close the burin runs, at four densities, struck at 38°. Strokes are hairlines, 0.4–1.2 px.</p></Reveal>
+          <div className="grid cols-3" style={{ marginTop: 32 }}>
+            <Reveal delay={1}><div className="box" style={{ height: '100%' }}>
+              <div className="box-k"><i>6.1</i>Guilloché</div>
+              <div style={{ display: 'grid', placeItems: 'center', padding: '10px 0', color: 'var(--navy)' }}><Rosette size={132} R={46} a={13} petals={11} layers={6} opacity={0.85} /></div>
+              <p className="small" style={{ color: 'var(--ink-2)' }}>The corner ornament, the watermark and the medallion behind a denomination are one object at three sizes.</p>
+            </div></Reveal>
+            <Reveal delay={2}><div className="box" style={{ height: '100%' }}>
+              <div className="box-k"><i>6.2</i>Hatching</div>
+              <div style={{ padding: '10px 0' }}><HatchScale /></div>
+              <p className="small" style={{ color: 'var(--ink-2)' }}>Four tones at 9, 6, 4 and 2.5 units between lines. A flat grey fill appears nowhere on the site.</p>
+            </div></Reveal>
+            <Reveal delay={3}><div className="box" style={{ height: '100%' }}>
+              <div className="box-k"><i>6.3</i>The seal</div>
+              <div style={{ display: 'grid', placeItems: 'center', padding: '10px 0', color: 'var(--navy)' }}><Seal size={132} /></div>
+              <p className="small" style={{ color: 'var(--ink-2)' }}>Two concentric rules, the legend set on the circle, the initials in the middle. The mark and the signature are one device.</p>
+            </div></Reveal>
+          </div>
+          <div style={{ marginTop: 28 }}>
+            <Plate n="Plate I" title="The vessel under way" note="The financed container is the one navy object">
+              <PlateVessel />
+            </Plate>
+          </div>
+        </div>
+      </section>
+
       {/* VOICE */}
       <section className="section">
         <div className="wrap">
-          <Reveal><div className="eyebrow">06 · Voice</div>
+          <Reveal><div className="eyebrow">07 · Voice</div>
             <h2 className="h2">Disclose the risk before quoting the return. Name no one who has not executed.</h2></Reveal>
           <div className="grid cols-3" style={{ marginTop: 32 }}>
             {[
@@ -160,7 +210,7 @@ export default function Brand() {
               ['Referenced', 'Sections, fields and documents carry numbers, as in a term sheet, so that any part of the record can be cited in correspondence.'],
               ['Issuer, not manager', 'The same function underwrites every cargo. Written as a protocol and an issuer of record, never as a discretionary manager.'],
             ].map(([t, d], i) => (
-              <Reveal key={t} delay={((i % 3) + 1) as 1 | 2 | 3}><div className="box" style={{ height: '100%' }}><div className="box-k"><i>6.{i + 1}</i>{t}</div><p className="small" style={{ color: 'var(--ink-2)' }}>{d}</p></div></Reveal>
+              <Reveal key={t} delay={((i % 3) + 1) as 1 | 2 | 3}><div className="box" style={{ height: '100%' }}><div className="box-k"><i>7.{i + 1}</i>{t}</div><p className="small" style={{ color: 'var(--ink-2)' }}>{d}</p></div></Reveal>
             ))}
           </div>
         </div>
@@ -169,7 +219,7 @@ export default function Brand() {
       {/* RULES */}
       <section className="section">
         <div className="wrap">
-          <Reveal><div className="eyebrow">07 · Rules</div>
+          <Reveal><div className="eyebrow">08 · Rules</div>
             <h2 className="h2">Standing instructions.</h2></Reveal>
           <div className="box-row" style={{ marginTop: 28, border: '1px solid var(--rule)' }}>
             <div className="box" style={{ border: 0 }}>
@@ -197,6 +247,7 @@ export default function Brand() {
           <div className="btn-row" style={{ marginTop: 28 }}>
             <Link to="/" className="btn primary">See it on the overview</Link>
             <Link to="/docs/23-brand-identity" className="btn ghost">The style note</Link>
+            <Link to="/docs/24-elite-frontends" className="btn ghost">Why it is engraved</Link>
             <Link to="/docs/22-design-benchmark" className="btn ghost">The market review</Link>
           </div>
         </div>

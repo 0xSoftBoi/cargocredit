@@ -51,6 +51,20 @@ Sections are numbered as in a term sheet (01, 02 …) so that any part of a page
 
 The identity carries one illustration: the corridor, drawn in ink on the field. A tank container moves by rail from the renderer's gate in Ulaanbaatar, across the border at Zamyn-Üüd, into the Tianjin bonded tank terminal, up the gantry, aboard the vessel and on to Busan. The financed container is the single navy object. Five seals are applied where the documents are executed and a gilt one on redemption. It runs as a 28-second cycle on the overview, is advanced by scrolling on the house style page, and holds at the lift under reduced motion. The same corridor runs as the rule beneath the navigation on every page. No photography is used.
 
+## The engraving
+
+Everything else the site draws is engraved. The reference is not a web page but the object a bank produced when it wanted to be believed: the bearer certificate, the Admiralty chart, the marine policy, the shipping line's vignette. The reasoning is in the [study of elite front-ends](/docs/24-elite-frontends) — the top of the market signals quality by removing things, which is defensible for a house whose name is already the argument and worthless for a new issuer.
+
+Rules of the system:
+
+- **Tone is spacing, never opacity.** Hatching runs at four densities (9, 6, 4 and 2.5 units between lines, struck at 38°), with a crosshatch and a stipple. A flat grey fill is not used anywhere.
+- **Strokes are hairlines**, 0.4–1.2 px at low opacity, so the work reads as texture at arm's length and as line up close.
+- **Guilloché is parametric.** Rosettes are `r(θ) = R + a·sin(kθ + φ)` layered five or six deep at slightly different petal counts and phases; bands are braided sine waves. The petal count is an integer, or the curve leaves a visible seam.
+- **Every plate carries a caption**, set as a rule with a line of small caps beneath it: the subject on the left, the instrument on the right.
+- **One navy object per plate.** The financed container is drawn in navy; everything else is line and hatch. The eye finds the collateral without being told.
+- **The certificate is a certificate.** The note is set as a specimen: guilloché border, corner rosettes, watermark, SPECIMEN struck across, the denomination large with the amount written out, six numbered fields, a signature rule and the seal.
+- **The chart is a chart.** Graticule, neat line, graduated border, 32-point rose with rhumb lines, soundings in fathoms, a contour, a chequered scale bar, a title block with the projection and the disclaimer. Coastlines are traced to a few dozen points and toned with shore hachures rather than filled, so the sheet is honest that it says SCHEMATIC.
+
 ## Language
 
 - **Terms of art** are used correctly or not at all: obligor, borrowing base, advance rate, tenor, first loss, presentation, perfection, conditions precedent.
@@ -65,3 +79,5 @@ Words that do not appear: seamless, unlock, leverage as a verb, revolutionise, e
 ## Implementation
 
 `src/theme/themes.css` holds the seven colours in both copies and aliases the earlier token names so that every component follows. `src/fonts.css` loads the two families. `src/index.css` carries the form system: `.box`, `.box-row`, `.box-k`, `.chop`, the ruled `.btn`, `.table` and `.pill`, and the ledger ruling behind the heroes. The mark and wordmark are in `src/components/Nav.tsx`. The tombstone and deal card are set as documents. The corridor drawing retains the ink version only. `/brand` supersedes `/design`.
+
+The engraving lives in `src/graphics/engraved/`: `engraving.tsx` (rosettes, bands, the frame, the hatch patterns, the seal, the plate caption), `engraved.css`, `vignettes.tsx` (the three plates) and `CorridorChart.tsx` (the Admiralty sheet). Nothing there imports a library or loads a bitmap.

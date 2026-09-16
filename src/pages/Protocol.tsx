@@ -2,12 +2,12 @@ import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import Pipeline from '../graphics/Pipeline'
 import AttestationGauge from '../graphics/AttestationGauge'
-import CorridorMap from '../graphics/CorridorMap'
+import CorridorChart from '../graphics/engraved/CorridorChart'
 import Waterfall from '../graphics/Waterfall'
 import FrankencoinFlow from '../graphics/FrankencoinFlow'
 import Roadmap from '../graphics/Roadmap'
 import Jurisdictions from '../graphics/Jurisdictions'
-import { ArtGrid } from '../graphics/art'
+import { PlateDocuments } from '../graphics/engraved/vignettes'
 import CorridorTimeline from '../viz/charts/CorridorTimeline'
 import UnitEconomics from '../viz/charts/UnitEconomics'
 import { DEAL } from '../deals'
@@ -29,7 +29,7 @@ export default function Protocol() {
               <Link to="/docs" className="btn">The document set</Link>
             </div>
           </div>
-          <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)' }}><ArtGrid /></div>
+          <div style={{ overflow: 'hidden', border: '1px solid var(--line)' }}><PlateDocuments /></div>
         </div>
       </section>
 
@@ -95,7 +95,7 @@ export default function Protocol() {
         <div className="wrap">
           <Reveal><div className="eyebrow amber">First corridor</div>
             <h2 className="h2">Mongolia to Korea: rail to Tianjin, bonded, then afloat under a bill of lading. Redeemed on payment of the letter of credit.</h2></Reveal>
-          <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 8 }}><CorridorMap /></div></Reveal>
+          <Reveal delay={1}><div style={{ marginTop: 36, border: '1px solid var(--line)', background: 'var(--field)' }}><CorridorChart /></div></Reveal>
           <div className="grid cols-3" style={{ marginTop: 28 }}>
             <Reveal delay={1}><div className="stat"><div className="num">0%</div><div className="lbl">at the plant gate in Mongolia. Judicial-only enforcement, 18–36 months: attestation only, never relied on</div></div></Reveal>
             <Reveal delay={2}><div className="stat"><div className="num" style={{ color: 'var(--amber)' }}>≤ 80%</div><div className="lbl">in the Tianjin bonded zone under a warehouse receipt, and at sea once an English-law eBL is issued to the SPV's order</div></div></Reveal>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import Jurisdictions from '../graphics/Jurisdictions'
-import { ArtPlanes } from '../graphics/art'
+import { PlateTerminal } from '../graphics/engraved/vignettes'
 import { P } from '../deals'
 
 const rows: { topic: string; ch: string; sg: string; hk: string }[] = [
@@ -34,7 +34,7 @@ export default function Legal() {
               <a href="#important" className="btn ghost">Important information</a>
             </div>
           </div>
-          <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)' }}><ArtPlanes accent="var(--amber)" /></div>
+          <div style={{ overflow: 'hidden', border: '1px solid var(--line)' }}><PlateTerminal /></div>
         </div>
       </section>
 

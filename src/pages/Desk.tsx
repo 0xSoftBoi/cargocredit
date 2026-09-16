@@ -7,7 +7,7 @@ import { fmt, fmtM } from '../lib/frankencoin'
 import { BASE, deal } from '../lib/note'
 import { DEAL, P } from '../deals'
 import { useLeadRate } from '../lib/useLeadRate'
-import { ArtGrid } from '../graphics/art'
+import { PlateDocuments } from '../graphics/engraved/vignettes'
 
 const ROLES: { role: Role; label: string }[] = [
   { role: 'inspector', label: P.inspector.name },
@@ -120,7 +120,7 @@ export default function Desk() {
               <span className="pill"><span className="dot" />cargo {short(cargo)}</span>
             </div>
           </div>
-          <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)', maxHeight: 300 }}><ArtGrid /></div>
+          <div style={{ overflow: 'hidden', border: '1px solid var(--line)', maxHeight: 300 }}><PlateDocuments /></div>
         </div>
       </section>
 
