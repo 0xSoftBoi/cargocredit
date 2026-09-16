@@ -37,38 +37,24 @@ Recommendation from the texts: (ii) as the base, with (iii) tested on the offtak
 
 Each item names the files, the change, and the check that proves it. All figures the site quotes must keep coming from `npm run check:note`.
 
-### A1. LC confirmation and the issuing bank
+### A1. The credit's terms on the note facts (done)
 
-- `src/deals/types.ts`: add to `Terms` `lcConfirmed: boolean` and to `DealSpec` an `lc` block: `{ issuingBank: Party, confirmingBank?: Party, subjectTo: 'UCP 600' | 'UCP 600 + eUCP 2.0', presentationDays: number, sanctionsClause: 'none' | 'ICC-standard' | 'open-ended' }`.
-- `src/deals/cn001.ts`: `lcConfirmed: false`, `subjectTo` unknown until the bank answers (C2), `sanctionsClause` unknown until the draft is seen.
-- `src/pages/Investors.tsx` note facts: a "Payment instrument" row showing sight documentary credit, issuing bank (role label), confirmed yes or no, rules.
-- `scripts/check-note.ts`: no new identity; a printed line so the fact is visible in CI output.
-- Done when: the Investors page says "Confirmed: no" until it is, and the eligibility text in 11 refers to the same field.
+- `DealSpec.credit` holds the credit as the fields banks use (form, rules, confirmed, available with, expiry, latest shipment, presentation period, partial shipments, sanctions clause, documents required, additional conditions). For CN-001 the rules, the confirmation and the sanctions clause are `unknown` until the draft credit is seen.
+- Note facts, the Investors long-form terms and the calculator's eligibility list show "unconfirmed" and "unknown" as such. Two eligibility rows fail on the site today, on purpose.
 
-### A2. LC outcome: paid, cured, failed
+### A2. Credit outcome: paid, cured, on collection, failed (done)
 
-- `src/lib/note.ts` `DealInputs`: `lcOutcome: 'paid' | 'cured' | 'collection' | 'failed'`, `cureDays: number` (default 10: a re-presentation cycle plus the bank's five banking days), `collectionDays` (documents against payment under URC 522 after refusal, default 15), `liquidationHaircut: number` (% off the marker, default 25), `liquidationCostUsd: number` (resale, storage, demurrage; default from the spec).
-- `deal()`: if `cured`, `lcDay += cureDays` (interest and coupon run on). If `collection`, the bank's undertaking is gone but the buyer pays against documents at `lcDay + collectionDays`, at the contract price less the shortfall slider. If `failed`, `collections = tonnes × marker × (1 − haircut/100) − liquidationCostUsd`, received on `lcDay + cureDays + liquidationDays`; the `loss` slider is ignored in this branch.
-- New outputs: `haircutBreakeven` (the haircut at which `seniorCover` hits 100% on failure) and `failedSeniorCover`.
-- `src/pages/Frankencoin.tsx` calculator: an outcome selector next to the shortfall slider; `src/pages/Investors.tsx` risk register: the failure case in one line.
-- `scripts/check-note.ts`: `cured` costs the borrower more interest and the note more coupon; `failed` at the base haircut still covers the senior on CN-001 (if it does not, the page says so); `haircutBreakeven` puts coverage at 100%.
-- Done when: the calculator shows the senior's result if the LC never pays and the goods are sold at the marker.
+- `DealInputs.lcOutcome` with `cureDays`, `collectionDays`, `liquidationHaircut`, `liquidationCostUsd` and `liquidationDays` on the terms. The calculator has the selector and, on the failed branch, the haircut slider. `failureCase()` returns the case the pages quote.
+- Results on CN-001: cured pays day 43, collection day 48, failure sells the goods on day 73 for US$75,000, senior cover 108%, impaired past a 29.6% haircut. Checks: cure costs the borrower more interest and the note more coupon; failure at the base haircut covers the senior; the break-even haircut puts coverage at 100%.
 
-### A3. Trader margin benchmark and break-even purchase price
+### A3. Trader margin against the industry (done)
 
-- `src/deals/types.ts` `Marker` or `Terms`: `industryMarginPct: 3` with a source field (Demystified p.56).
-- `note.ts`: outputs `financeShareOfMargin = allIn / grossMargin` and `breakEvenPurchasePerT` (purchase price at which `traderNet` is zero, holding freight and finance fixed).
-- `src/pages/Frankencoin.tsx` and [21-market-data](/docs/21-market-data): a "trader's economics" strip: gross margin at documented prices, industry benchmark, finance as a share of margin, break-even purchase price.
-- `check-note.ts`: finance cost under half of gross margin at the sponsor's prices; the break-even purchase price lies above the assumed purchase price.
-- Done when: a reader can see that the trade survives a 3% margin or that it does not.
+- `terms.industryMarginPct` (3, Demystified p.56); outputs `financeShareOfMargin`, `breakEvenPurchasePerT`, `netAtIndustryMargin`. On CN-001: finance takes 18% of the 9.2% margin, would take 56% of a 3% margin; break-even purchase price US$805/t. Calculator card and eligibility row; [21-market-data](/docs/21-market-data) carries the benchmark.
 
-### A4. The credit as MT700 fields, and the presentation checklist it generates
+### A4. The credit as MT700 fields, and the presentation checklist it generates (fields and desk panel done; dates pending the draft credit)
 
-- `src/deals/types.ts`: `DealSpec.credit` holding the documentary credit as the fields banks use: `form` (irrevocable; transferable yes/no), `availableWith` (41A), `expiry` (31D), `latestShipment` (44C), `presentationPeriod` (48), `partialShipments` (43P), `documentsRequired` (46A, each with `source: 'attestation' | 'trader' | 'spv'`, `attestationKey?`, `electronic`), `additionalConditions` (47A, including any sanctions wording), `rules` (UCP 600; eUCP 2.0).
-- `src/deals/cn001.ts`: commercial invoice (SPV or trader per D1), packing list (trader), inspection certificate (attestation `assay`), bill of lading (attestation `ebl`), certificate of origin (trader; chamber-attested if the bank requires), sustainability declaration if the buyer needs ISCC. Dates unknown until the draft credit is seen (C1).
-- `src/pages/Desk.tsx`: a "Presentation" panel generated from 46A that goes green only when every attestation-sourced document has a verified signature and every other document is marked received; checks the eBL milestone against 44C and the presentation day against 31D and 48; exports with the issuance package.
-- `scripts/check-note.ts`: presentation day ≤ expiry; shipment milestone ≤ latest shipment date.
-- Done when: the desk demo shows that a compliant presentation and a fully attested cargo are one event, and a date slip shows as a breach of the credit before it becomes a discrepancy.
+- Done: `DealSpec.credit` in the MT700 fields; six documents in 46A for CN-001, two of them attestation-sourced (the inspection certificate and the bill of lading); the desk shows "n of 2 attested documents the credit calls for are signed" and lists the rest by who supplies them. The note check prints the credit's terms and runs the expiry check only once an expiry is known.
+- Pending: `expiryDay`, `latestShipmentDay`, `rules` and `sanctionsClause` from the draft credit (C1, C2); marking non-attested documents received on the desk; the presentation checklist in the exported issuance package.
 - Source: DB p.83 on MT798 and the MT7xx standards (canon note 4.20).
 
 ### A5. Borrowing-base re-determination
@@ -80,11 +66,13 @@ Each item names the files, the change, and the check that proves it. All figures
 
 - `src/deals/cn001.ts` `costs.servicing`: relabel "Servicing, document checking and monitoring"; replace US$1,000 with the negotiating bank's quote when C3 returns. Until then keep the number and flag it "to be quoted" in the provenance.
 
-### A7. Series two as a revolving note
+### A7. Series two as a revolving note (done, with a finding)
 
-- `note.ts`: `seriesRevolving(leadRate, { replenishmentDays, runOffDays, cargoSize, concurrent, turnDays })` returning utilisation, senior coupon, junior return, alongside `seriesOne()`.
-- [10-unit-economics](/docs/10-unit-economics) and the Investors roadmap: show the 59% closed-end utilisation next to the revolving figure.
-- Done when: the site states the utilisation fix in numbers rather than as "the design question for series two".
+- `seriesRevolving()` alongside `seriesOne()`; the table is in [10-unit-economics](/docs/10-unit-economics). Revolving lifts utilisation from 59% to 61% (218 days) and 66% (403 days) against a 74% ceiling fixed by the drawing profile: the 40% first drawing on a consignment note, the nine days to the second drawing, the five-day gap. The structure was never the constraint. What the revolving note buys is cargo count and loss data. The roadmap copy should say that, not "fixes utilisation".
+
+### A9. The transferable-credit variant (done)
+
+- `cn001Transferable` in `src/deals`: same cargo, the renderer paid out of the master credit as second beneficiary, note sized to the logistics need. `Trade.paidFromCredit` makes the model general. Priced in [10-unit-economics](/docs/10-unit-economics): capital a quarter, revenue about half at series scale, the fee must be re-based on the facility, and at first-cargo scale the shape only works with costs for the trader's account.
 
 ### A8. Copy that uses the canon's words
 
@@ -172,8 +160,8 @@ Questions to put now, ahead of the conversations in [13-outreach-kit](/docs/13-o
 
 | when | model and site | documents | counterparties |
 |---|---|---|---|
-| Week 1 (this branch and the next push) | A0 (done), A1, A2, A3, A8 risk rows | B2 (done), B6 clause drafted | C1 questions sent; C2 questions on transferable, revolving and beneficiary sent |
-| Week 2 | A4 credit fields and presentation panel, A6 flag | **D1 decided with Singapore counsel**; B1 redraft; B5 | C3 |
+| Week 1 (this branch) | A0, A1, A2, A3, A4 fields and panel, A7, A9, A8 risk rows: done | B1 redraft (done, draft), B2 (done), B6 clause drafted | C1 questions sent; C2 questions on transferable, revolving and beneficiary sent |
+| Week 2 | A4 dates once the draft credit is seen, A6 flag | **D1 decided with Singapore counsel**; B1 to counsel; B5 | C3 |
 | Weeks 3–4 | A7 revolving series two | B3, B4 and the accreditation standard, B7 to counsel | C4, C5 |
 | Weeks 5–8 (with 15's lender pilot) | A5 re-determination | B4 executed for the first terminal | C6; servicer appointed |
 

@@ -191,6 +191,28 @@ export default function Desk() {
               <div style={{ fontFamily: 'var(--serif)', fontSize: 54, lineHeight: 1, margin: '10px 0 4px' }}>{adv.pct}%</div>
               <p className="muted small">{adv.why}</p>
             </div>
+            <div className="card">
+              <div className="eyebrow muted" style={{ marginBottom: 8 }}>Presentation under the credit</div>
+              {(() => {
+                const docs = DEAL.credit.documentsRequired
+                const attested = docs.filter((d) => d.source === 'attestation')
+                const ready = attested.filter((d) => d.attestationKey && valid[d.attestationKey]).length
+                return (
+                  <>
+                    <div style={{ fontFamily: 'var(--serif)', fontSize: 30, lineHeight: 1, margin: '4px 0 6px' }}>{ready} of {attested.length}</div>
+                    <p className="muted small" style={{ marginBottom: 10 }}>attested documents the credit calls for are signed and verified. The rest come from {P.trader.short} or the SPV. A complying presentation and a fully attested cargo are meant to be one event; the credit's rules ({DEAL.credit.rules}) and its expiry are unknown until the draft is seen.</p>
+                    <ul className="log">
+                      {docs.map((d) => {
+                        const okk = d.source === 'attestation' ? !!(d.attestationKey && valid[d.attestationKey]) : null
+                        return (
+                          <li key={d.title}><span style={{ color: okk === null ? 'var(--muted)' : okk ? 'var(--ok)' : 'var(--bad)' }}>{okk === null ? '·' : okk ? '✓' : '✕'}</span><span className="small" style={{ color: 'var(--ink-2)', flex: 1, margin: '0 8px' }}>{d.title}</span><span className="muted small">{d.source === 'attestation' ? (okk ? 'verified' : 'unsigned') : d.source === 'trader' ? P.trader.short : 'SPV'}{d.electronic ? '' : ' · paper'}</span></li>
+                        )
+                      })}
+                    </ul>
+                  </>
+                )
+              })()}
+            </div>
             <div className="card ink">
               <div className="eyebrow chf" style={{ marginBottom: 8 }}>4 · Note terms</div>
               <dl className="kv">

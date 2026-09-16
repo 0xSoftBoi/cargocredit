@@ -35,7 +35,40 @@ Same structure at US$100,000: CHF 64,000 buys US$78,499 at the 11 September 2026
 - Revenue to the notes US$135,900; servicing US$4,000; expected-loss provision 2% p.a. on average outstanding ≈ US$9,400.
 - Senior coupon 10.5% p.a. × 90/365 on CHF 2.086m ≈ CHF 54,000.
 - To the junior before carry ≈ CHF 45,800; manager carry 15% ≈ CHF 6,900; junior net ≈ CHF 39,000 = 7.5% for 90 days, about 30% p.a.
-- Capital utilisation 59%: each loan is out 31 days of a 45-day cycle while the notes pay for 90. A revolving series is the series-two design question.
+- Capital utilisation 59%: each loan is out 31 days of a 45-day cycle while the notes pay for 90.
+
+## Series two, revolving (modelled, not promised)
+
+The canon's answer to utilisation is a revolving note: proceeds of a repaid cargo fund the next eligible cargo on receipt, through a replenishment period, then a run-off in which no new cargo starts and the note amortises as the last ones pay ([22-trade-finance-canon](/docs/22-trade-finance-canon), 4.10). Same capital, same cargo, same two slots, five-day gap between cargoes, from `seriesRevolving()` in the model:
+
+| | closed-end series one | revolving, 180-day replenishment | revolving, 365-day replenishment |
+|---|---|---|---|
+| Note life | 90 days | 218 days (180 + 38 run-off) | 403 days |
+| Cargoes | 4 | 10 | 20 |
+| Revenue to the notes | US$135,900 | US$339,700 | US$679,400 |
+| Senior coupon | CHF 54,000 | CHF 130,800 | CHF 241,900 |
+| Utilisation | 59% | 61% | 66% |
+| Junior net | CHF 39,000 = 7.5% (30% p.a.) | CHF 101,000 = 19.4% (32% p.a.) | CHF 218,700 = 41.9% (38% p.a.) |
+
+Revolving helps less than the word suggests. Utilisation has a ceiling of 74% with this cargo's drawing profile, whatever the note's life: the first drawing is only 40% of contract value (the in-transit cap on a consignment note), the second comes nine days later, and the loan is out 31 days of every 36-day cycle. The lever on utilisation is the drawing profile and the gap, not the structure: an earlier or larger first drawing (which means a title document or a bonded receipt earlier in the corridor), a shorter LC settlement, and cargoes queued so that no slot waits. The revolving structure buys the junior about four points of annualised return and, more importantly, twenty cargoes of loss data instead of four.
+
+## The transferable-credit shape, priced
+
+If the offtaker's bank issues the credit transferable and the renderer accepts payment out of it as second beneficiary ([22-trade-finance-canon](/docs/22-trade-finance-canon), 4.14, shape iii), the note funds logistics only. The model carries this as a variant deal (`CN-001-T`), same cargo:
+
+| | plain loan | transferable credit |
+|---|---|---|
+| First cargo: bank pays the renderer out of the credit | – | US$73,000 |
+| First cargo: loan | US$78,500 | US$17,800 |
+| First cargo: note | CHF 64,000 | CHF 15,000 |
+| First cargo: revenue to the note | US$1,681 | US$958 |
+| First cargo: senior | covered 118% | impaired: a CHF 15,000 note cannot carry CHF 4,077 of issuer-borne costs |
+| Series cargo (US$2m): loan | US$1.6m | US$356,000 |
+| Series cargo: revenue to the note | US$34,000 | US$19,150 |
+| Series cargo: junior | 3.1% (29% p.a.) | 16.9% (154% p.a.) on a CHF 290,000 note |
+| Series cargo: borrower's all-in on the loan | 28% p.a. | 111% p.a., because the 0.75% fee is charged on contract value against a loan a fifth the size |
+
+The trader's margin after finance is the same to the dollar in both shapes. What changes is who is exposed to the purchase leg (the buyer's bank, not the note), how much capital the series needs (a quarter), and the fee, which must be re-based on the facility rather than the contract for the shape to be sellable to a borrower. At first-cargo scale the shape only works with transaction costs for the trader's account.
 
 ## Sensitivities that matter
 

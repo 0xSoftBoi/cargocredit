@@ -10,6 +10,7 @@ import { useLeadRate } from '../lib/useLeadRate'
 export default function NoteFacts() {
   const { leadRate, live } = useLeadRate()
   const m = deal(BASE, leadRate)
+  const fail = deal({ ...BASE, lcOutcome: 'failed' }, leadRate)
   const n = (v: number) => Math.round(v).toLocaleString('en-CH')
   const t = DEAL.terms
   const facts: [string, string][] = [
@@ -21,7 +22,8 @@ export default function NoteFacts() {
     ['Senior / junior', `CHF ${n(m.senior)} / CHF ${n(m.junior)} · junior is first loss, held by ${P.founder.name}`],
     ['Collateral', `${n(m.tonnes)} t of ${DEAL.trade.commodityShort} in ${m.units} ${DEAL.trade.unit}s, sold to ${P.offtaker.note} at US$${n(BASE.salePerT)}/t CFR ${DEAL.corridor.destination} under a sight LC (${Math.abs(m.vsMarker).toFixed(0)}% ${m.vsMarker < 0 ? 'below' : 'above'} the ${DEAL.marker.commodity} marker of US$${n(DEAL.marker.value)}/t, ${DEAL.marker.asOf}). Landed cost US$${n(m.landed)}; ${P.trader.name} funds US$${n(m.traderEquity)} of it`],
     ['Borrower', `${P.trader.name}: ${P.trader.note}`],
-    ['Facility', `USD, to ${P.trader.name}, drawn per attestation: ${m.draws.map((d) => `US$${n(d.amount)} on day ${d.day}`).join(', ')}. ${t.rate}% p.a. ACT/360 on drawn balances, ${t.minDays}-day minimum interest period, ${t.feePct}% arrangement fee once. LTV ${Math.round(m.ltv * 100)}%, LC covers ${m.collateralCover.toFixed(2)}× what is owed`],
+    ['Payment instrument', `Sight documentary credit from ${P.bank.name}, ${DEAL.credit.form}, ${DEAL.credit.confirmed ? 'confirmed' : 'unconfirmed'} · rules ${DEAL.credit.rules} · sanctions clause ${DEAL.credit.sanctionsClause} · ${DEAL.credit.documentsRequired.length} documents required, ${DEAL.credit.documentsRequired.filter((d) => d.source === 'attestation').length} signed on the desk. If nobody pays against the documents, the goods sold at the marker less ${DEAL.terms.liquidationHaircut}% cover the senior ${(fail.seniorCover * 100).toFixed(0)}%`],
+    ['Facility', `USD, for ${P.trader.name}'s account, each drawing paid to the payee against its document, drawn per attestation: ${m.draws.map((d) => `US$${n(d.amount)} on day ${d.day}`).join(', ')}. ${t.rate}% p.a. ACT/360 on drawn balances, ${t.minDays}-day minimum interest period, ${t.feePct}% arrangement fee once. LTV ${Math.round(m.ltv * 100)}%, LC covers ${m.collateralCover.toFixed(2)}× what is owed`],
     ['Target coupon', `Frankencoin lead rate + ${t.spread.toFixed(2)}% p.a., senior · ${m.coupon.toFixed(2)}% at the ${live ? 'live' : 'assumed'} lead rate of ${leadRate.toFixed(2)}%`],
     ['Benchmark', 'Frankencoin savings lead rate, read from mainnet · coupon accrues ACT/365'],
     ['Term', `Expected redemption day ${m.redeemDay} (LC paid day ${m.lcDay} plus settlement) · legal final day ${m.legalFinal} · one ${t.extension}-day extension in enforcement, disclosed on-chain`],

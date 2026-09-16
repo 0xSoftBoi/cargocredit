@@ -135,6 +135,23 @@ Utilisation is the number to watch: the notes pay 10.5% for 90 days while each l
 
 The model's inputs, in the order they change the answer: the sale contract and LC terms (sight or usance, confirmed or not, and the specification the price is tied to: FFA, MIU, sulphur, and any sustainability certification such as ISCC the Korean buyer needs for biofuel credits); the purchase price and payment terms with the Mongolian renderer (how much is paid at loading); the ISO-tank rail rate and transloading cost and dwell at Zamyn-Üüd; Tianjin bonded tank-farm charges (heated storage) and the terminal's willingness to issue receipts to the SPV's order; ocean freight Tianjin → Busan for tanks; the SGS lot fee; and the days between discharge at Busan and the offtaker's bank's payment on its last three LCs.
 
+## 10. What the credit does: four outcomes, and the fall-back value
+
+Added after the trade-finance canon was read ([22-trade-finance-canon](/docs/22-trade-finance-canon), 4.1, 4.5, 4.18). A documentary credit pays only against a complying presentation; banks deal in documents, not goods. The model now carries the credit's outcome as an input, and the calculator has a selector for it. Figures from `npm run check:note`.
+
+| outcome | what happens | CN-001 base case |
+|---|---|---|
+| Paid | complying presentation on day 26, paid day 33 | senior cover 118%, junior −28% (the first cargo's published cost) |
+| Cured | first presentation discrepant, cured and re-presented; paid 10 days late | paid day 43; borrower interest rises to US$1,117; senior cover 117.6% |
+| Collection | documents refused under the credit and sent on collection (URC 522, documents against payment); the buyer pays against the documents 15 days late, without a bank undertaking | paid day 48; same coverage, but the bank's undertaking is gone and the buyer's price regret is live again |
+| Failed | nobody pays against the documents; after the cure period and 30 days to sell, the SPV disposes of 100 t at the marker (US$1,080/t) less a 25% haircut and US$6,000 of selling costs | US$75,000 on day 73; lender short US$6,281; senior cover 108%; junior −68%; the senior is impaired past a 29.6% haircut |
+
+Two rules follow. The disbursements go to the payee, never the trader: each drawing is paid to the renderer, the railway, the terminal or the carrier against its own document, for the trader's account, because a commodity is hard to divert and cash is not (Pirrong p.16). And the credit's required documents are the attestation set, so that a compliant presentation and a fully attested cargo are one event; the desk now shows how many of the credit's documents are signed.
+
+The credit itself is held in the DealSpec as the fields banks use (form, rules, confirmation, expiry, latest shipment, presentation period, documents required, sanctions wording). For CN-001 the rules, the confirmation and the sanctions wording are unknown until the draft credit is seen, and the note facts say so rather than assuming.
+
+The trader's economics against the industry: gross margin 9.2% at the assumed purchase price against an industry norm of 3% or less (Trafigura); finance takes 18% of the margin at these prices and would take 56% of a 3% margin; the break-even purchase price, at which the trader's net after finance is zero, is US$805/t against the assumed US$730/t. The single input that decides whether this trade carries its finance is the one marked "assumption".
+
 ## Sources
 
 - Federated Hermes, "Why invest in trade finance?" (trade finance strategy page): short-term, self-liquidating, secured, priced over SOFR.

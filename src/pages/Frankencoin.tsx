@@ -157,6 +157,7 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
   const [i, setI] = useState<DealInputs>(BASE)
   const set = <K extends keyof DealInputs>(k: K) => (v: DealInputs[K]) => setI((s) => ({ ...s, [k]: v }))
   const m = useMemo(() => deal(i, leadRate, supply), [i, leadRate, supply])
+  const fail = useMemo(() => deal({ ...i, lcOutcome: 'failed' }, leadRate, supply), [i, leadRate, supply])
 
   const ok = m.seniorCover >= 1
   const usd = (v: number) => `US$${fmt(v)}`
@@ -196,7 +197,15 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
             {range('Cross-currency basis, CHF leg', 'basisBps', -100, 20, 5, `${i.basisBps} bp · ${MARKET.basisBps.value} bp reproduces the market forward points of ${MARKET.fwdPoints.asOf}; wider at quarter-ends`)}
             {range('Dollar vs franc move by redemption', 'fxMove', -15, 10, 1, `${i.fxMove > 0 ? '+' : ''}${i.fxMove}%${i.hedge ? ' · hedged, no effect on the note' : ''}`)}
             <div className="eyebrow muted" style={{ margin: '6px 0 0' }}>What goes wrong</div>
-            {range('Shortfall on LC collections', 'loss', 0, 40, 0.5, `${pct(i.loss)} of contract value · junior absorbs up to ${pct(m.lossBreakeven)}`)}
+            <label className="field">What the credit does<select className="signer" value={i.lcOutcome} onChange={(e) => set('lcOutcome')(e.target.value as DealInputs['lcOutcome'])}>
+              <option value="paid">complying presentation: paid on the LC day</option>
+              <option value="cured">first presentation discrepant, cured: paid {TERMS.cureDays} days late</option>
+              <option value="collection">documents refused, sent on collection (URC 522): buyer pays against documents {TERMS.collectionDays} days late, no bank undertaking</option>
+              <option value="failed">nobody pays against the documents: goods sold at the marker</option>
+            </select></label>
+            {i.lcOutcome === 'failed'
+              ? range('Haircut off the marker on a forced sale', 'liquidationHaircut', 0, 60, 1, `${i.liquidationHaircut}% off US$${fmt(DEAL.marker.value)}/t, less US$${fmt(TERMS.liquidationCostUsd)} of selling costs · US$${fmt(m.liquidationValue)} on day ${m.lcDay}`)
+              : range('Shortfall on LC collections', 'loss', 0, 40, 0.5, `${pct(i.loss)} of contract value · junior absorbs up to ${pct(m.lossBreakeven)}`)}
           </div>
           <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
             <div className="grid cols-2 stats-m">
@@ -209,6 +218,8 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
                 ['Senior due at redemption', chf(m.seniorDue), `${pct(m.coupon, 2)} p.a. × ${m.redeemDay}/365 · coupon ${chf(m.seniorInterest)}`],
                 ['Received, in CHF', chf(m.chfIn), `${usd(m.usdToNote)} at ${m.usdchf1.toFixed(4)}${m.expensesPaid ? ` · less ${chf(m.expensesPaid)} costs` : ''}`],
                 ['Junior gets back', chf(m.juniorBack), `${m.juniorReturn >= 0 ? '+' : ''}${pct(m.juniorReturn)} on ${chf(m.junior)}${m.juniorReturn > 0 ? ` · ${pct(m.juniorReturnPa, 0)} p.a.` : ''}${m.managerCarry > 0 ? ` · carry ${chf(m.managerCarry)}` : ''}`],
+                ['If the credit never pays', `${pct(fail.seniorCover * 100, 0)} senior cover`, `goods sold day ${fail.lcDay} at the marker less ${i.liquidationHaircut}%: ${usd(fail.liquidationValue)} against ${usd(fail.repayDue)} owed · senior impaired past a ${pct(fail.haircutBreakeven, 0)} haircut`],
+                ['Trader margin vs the industry', `${pct(m.grossMarginPct)} vs ${m.industryMarginPct}%`, `finance takes ${pct(m.financeShareOfMargin * 100, 0)} of the margin at these prices; at a ${m.industryMarginPct}% margin it would take ${pct((m.allIn / (i.cargoUsd * m.industryMarginPct / 100)) * 100, 0)} · break-even purchase price US$${fmt(m.breakEvenPurchasePerT)}/t`],
               ].map(([k, v, s]) => (
                 <div key={k} className="card"><div className="small muted">{k}</div><div className="stat-val" style={{ fontFamily: 'var(--serif)', fontSize: 28, lineHeight: 1.1, margin: '6px 0 4px', overflowWrap: 'anywhere' }}>{v}</div><div className="mono" style={{ fontSize: 12, color: 'var(--faint)' }}>{s}</div></div>
               ))}
@@ -240,6 +251,10 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
                   [m.seniorCover >= 1.05, 'Senior coverage ≥ 105% after costs'],
                   [!m.extended, 'LC pays before legal final maturity (day 90); one 30-day extension in enforcement'],
                   [i.hedge || m.fxBreakeven <= -10, 'Dollar leg hedged, or the junior absorbs at least a 10% move'],
+                  [fail.seniorCover >= 1, `Senior still covered if nobody pays against the documents and the goods are sold at the marker less ${i.liquidationHaircut}%`],
+                  [m.financeShareOfMargin < 0.5, `Finance cost under half of the trader's gross margin at documented prices (industry norm ${m.industryMarginPct}% or less)`],
+                  [DEAL.credit.confirmed, `Credit confirmed by an approved bank, or the issuing bank on the published list · currently ${DEAL.credit.confirmed ? 'confirmed' : 'unconfirmed'}`],
+                  [DEAL.credit.sanctionsClause === 'none' || DEAL.credit.sanctionsClause === 'ICC-standard', `Credit text reviewed, no open-ended sanctions clause · currently ${DEAL.credit.sanctionsClause}`],
                 ].map(([okk, t]) => (
                   <li key={t as string} style={{ display: 'flex', gap: 10 }}><span style={{ color: okk ? 'var(--ok)' : 'var(--bad)' }}>{okk ? '✓' : '✕'}</span><span style={{ color: 'var(--ink-2)' }}>{t}</span></li>
                 ))}

@@ -60,6 +60,18 @@ The same rail quote that made a pellet cargo impossible (US$126/t on a US$140/t 
 
 The all-in is high because the fee dominates a one-month loan. For a trader that a bank would reject, the comparison is not with a bank line but with no line; the ADB numbers say that is the usual case in Mongolia's region. On a 9.2% gross margin the finance takes 1.7 points and leaves 7.5%, which is a trade a trader does.
 
+### 4a. The trader's margin against the industry
+
+| input | model | market | as of | source |
+|---|---|---|---|---|
+| Trader gross margin, CN-001 | 9.2% at US$730/t purchase (assumed) | "trading firms typically earn 3 percent or less on a given transaction" | 2019 | Trafigura, *Commodities Demystified*, p.56 |
+| Worked example, crude Ghana → China | | gross US$1.50/bbl, delivery US$1.00, finance, insurance and trade credit US$0.35, net US$0.15/bbl (about 0.2% of value) | 2019 | same, p.68–69 |
+| Finance as a share of gross margin | 18% at the sponsor's prices; 56% at a 3% margin | | | model, `financeShareOfMargin` |
+| Break-even purchase price | US$805/t (trader's net after finance is zero) | | | model, `breakEvenPurchasePerT` |
+| Eligibility gate | gross margin ≥ 5% and finance under half of the margin | | | calculator |
+
+The 9.2% margin is a bottleneck premium if it is real (Pirrong, p.6: the tighter the constraint on a transformation, the dearer it is), and a red flag if it is not (an origin or a route that is not what the documents say pays the same premium; [22-trade-finance-canon](/docs/22-trade-finance-canon), 4.19). Either way the purchase price at the renderer's gate is the input that decides whether this finance can be carried, and the trader's last three realised margins on the lane are the first thing to ask for.
+
 ## 5. What to ask the trader for, with the data in hand
 
 1. The sale contract and the last three LCs from the Korean buyer: price, the specification it is tied to (FFA, MIU, sulphur), certification requirements (ISCC or equivalent), and days from presentation to payment.

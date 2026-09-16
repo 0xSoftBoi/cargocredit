@@ -116,6 +116,8 @@ Series one is closed-end and pays the senior for 90 days while each loan is out 
 
 Fix. Keep series one closed-end (it is the record we need). Design series two as a revolving note and model it now, so the utilisation number on the site is shown next to what fixes it.
 
+Modelled (see [10-unit-economics](/docs/10-unit-economics)): a revolving note lifts utilisation from 59% to 61% over 218 days and 66% over 403 days, against a ceiling of 74% set by this cargo's drawing profile. The structure is not the constraint; the 40% first drawing on a consignment note, the nine days to the second drawing and the five-day gap are. The canon's revolving note is worth having for the cargo count and the loss data it produces; it does not by itself fix utilisation, and the site should not say it does.
+
 ### 4.11 Financial crime: map the red flags to the attestations
 
 Trade-based money laundering is "the misrepresentation of the price, quantity or quality of an import or export" (DB p.87). DB's red-flag list (p.92): no original transport document; goods description not matching; "quantity of goods exceeds known capacity of containers"; unusually favourable payment terms; pressure and avoidance. The Wolfsberg, ICC and BAFT Trade Finance Principles (2017) are the standard banks apply (p.93).

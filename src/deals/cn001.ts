@@ -86,10 +86,33 @@ export const cn001: DealSpec = {
     { key: 'lc', title: 'Offtaker letter of credit', role: 'bank', who: P.bank.name, law: 'UCP 600 · beneficiary: the SPV', gate: 'payment',
       sample: `LC 2026-3391 · issuing bank: ${P.bank.name} · applicant: ${P.offtaker.name} · beneficiary ${ISSUER} · USD 100,000 · 100 t rendered animal fat at USD 1,000/t CFR Busan · sight · 2026-09-10` },
   ],
+  credit: {
+    // The credit as the desk would hold it. Only the amount, the price basis and the tenor are the sponsor's; the rest is
+    // unknown until the draft credit is seen (docs/23-execution-plan.md, C1 and C2), and the model says so.
+    form: 'irrevocable',
+    rules: 'unknown',
+    confirmed: false,
+    availableWith: `${P.bank.name}, by payment at sight`,
+    expiryDay: undefined,
+    latestShipmentDay: undefined,
+    presentationPeriodDays: 21,
+    partialShipments: 'unknown',
+    sanctionsClause: 'unknown',
+    documentsRequired: [
+      { title: 'Signed commercial invoice', source: 'spv', electronic: true },
+      { title: 'Packing list', source: 'trader', electronic: true },
+      { title: "Inspection certificate: quantity and the specification's parameters", source: 'attestation', attestationKey: 'assay', electronic: true },
+      { title: "Full set of bills of lading to the order of the beneficiary's bank", source: 'attestation', attestationKey: 'ebl', electronic: true },
+      { title: 'Certificate of origin', source: 'trader', electronic: false },
+      { title: 'Sustainability declaration (ISCC or equivalent), if the buyer requires it', source: 'trader', electronic: false },
+    ],
+    additionalConditions: [],
+  },
   terms: {
     advanceCap: 80, advanceInTransit: 40, rate: 14, feePct: 0.75, minDays: 30, juniorPct: 20, spread: 9.5, noteChf: 64_000,
     legalFinal: 90, extension: 30, settlementDays: 7, carry: 0.15, minTraderEquity: 0.10, minMarginPct: 5, costsBorneBy: 'issuer',
     minimumSubscription: 'CHF 5,000 equivalent in ZCHF',
+    industryMarginPct: 3, liquidationHaircut: 25, liquidationCostUsd: 6_000, liquidationDays: 30, cureDays: 10, collectionDays: 15,
   },
   costs: {
     attestation: { usd: 2_500, label: 'Attestation (inspector, terminal, carrier, bank)' },
@@ -103,4 +126,19 @@ export const cn001: DealSpec = {
     { commodity: 'biodiesel, Northeast Asia', value: 1280, asOf: '2026-08', source: 'procurementresource.com, US$1.28/kg' },
     { commodity: 'tallow, USA', value: 1467, asOf: '2026-03', source: 'IMARC' },
   ],
+}
+
+/**
+ * The same cargo under a transferable credit (docs/22-trade-finance-canon.md, 4.14, shape iii): the offtaker's bank pays
+ * the renderer as second beneficiary out of the master credit, so the note funds only rail, handling, ocean freight and
+ * insurance, and the SPV collects only the difference between the master and the transferred amount. Capital falls by
+ * about three quarters; so does the note's revenue. `npm run check:note` prints both.
+ */
+export const cn001Transferable: DealSpec = {
+  ...cn001,
+  id: 'CN-001-T',
+  name: 'Cargo Note 001, transferable-credit variant',
+  trade: { ...cn001.trade, paidFromCredit: ['purchase'] },
+  credit: { ...cn001.credit, form: 'irrevocable transferable' },
+  terms: { ...cn001.terms, noteChf: 15_000 },
 }

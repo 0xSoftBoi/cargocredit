@@ -57,6 +57,12 @@ export interface Trade {
   /** Transport unit and tonnes per unit: "ISO tank", 21. */
   unit: string
   tonnesPerUnit: number
+  /**
+   * Cost lines paid directly out of the offtaker's credit rather than by the facility: under a transferable credit the
+   * renderer is paid by the issuing bank as second beneficiary, so the note never funds the purchase and the SPV never
+   * collects it (docs/22-trade-finance-canon.md, 4.14, shape iii). Empty or absent for a plain loan.
+   */
+  paidFromCredit?: CostKey[]
   /** Which inputs are the sponsor's, which are assumptions, which are market: shown on the market-data page. */
   provenance: Partial<Record<CostKey | 'salePerT', string>>
   /** Assay parameters the inspector reports, as they appear on the sample report. */
@@ -134,6 +140,51 @@ export interface Terms {
   costsBorneBy: 'issuer' | 'borrower'
   /** Minimum subscription, indicative. */
   minimumSubscription: string
+  /** What a trading firm earns on a transaction, for the margin benchmark: "3 percent or less" (Commodities Demystified p.56). */
+  industryMarginPct: number
+  /** If the credit never pays: goods sold at the marker less this haircut, %, less liquidation costs, after these days. */
+  liquidationHaircut: number
+  liquidationCostUsd: number
+  liquidationDays: number
+  /** A discrepant presentation cured and re-presented: one cycle plus the bank's five banking days. */
+  cureDays: number
+  /** Documents refused under the credit and sent on collection (URC 522, documents against payment). */
+  collectionDays: number
+}
+
+/** One document the credit calls for (MT700 field 46A), and who produces it. Attestation-sourced documents are the ones the desk signs. */
+export interface CreditDocument {
+  title: string
+  source: 'attestation' | 'trader' | 'spv'
+  /** Key of the DealDocument that evidences it, when the source is an attestation. */
+  attestationKey?: string
+  electronic: boolean
+}
+
+/**
+ * The offtaker's documentary credit held as the fields banks exchange it in (SWIFT MT700), so the presentation checklist
+ * is generated from 46A rather than typed, and the milestone dates can be checked against 31D and 44C. Days are model
+ * days from close. Fields are `undefined` or 'unknown' until the draft credit has been seen (docs/23-execution-plan.md, C1).
+ */
+export interface Credit {
+  form: 'irrevocable' | 'irrevocable transferable'
+  rules: 'UCP 600' | 'UCP 600 + eUCP 2.0' | 'unknown'
+  /** A confirming bank adds its own undertaking; without it the note is exposed to the issuing bank alone. */
+  confirmed: boolean
+  /** 41A: the bank with which the credit is available, and how. */
+  availableWith: string
+  /** 31D and 44C as model days; presentation period (48) in days after shipment, 21 by default under UCP 600 art. 14(c). */
+  expiryDay?: number
+  latestShipmentDay?: number
+  presentationPeriodDays: number
+  /** 43P. */
+  partialShipments: 'allowed' | 'not allowed' | 'unknown'
+  /** Sanctions wording in 47A: none, the ICC-recommended form, or an open-ended right for the bank to refuse. */
+  sanctionsClause: 'none' | 'ICC-standard' | 'open-ended' | 'unknown'
+  /** 46A. */
+  documentsRequired: CreditDocument[]
+  /** 47A, verbatim where known. */
+  additionalConditions: string[]
 }
 
 export interface CostLine { usd: number; label: string }
@@ -158,6 +209,7 @@ export interface DealSpec {
   trade: Trade
   corridor: Corridor
   documents: DealDocument[]
+  credit: Credit
   terms: Terms
   costs: { attestation: CostLine; legal: CostLine; servicing: CostLine }
   marker: Marker

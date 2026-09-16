@@ -60,6 +60,15 @@ export interface DealInputs {
   /** Day the LC pays. */
   lcDay: number
   costsBorneBy: 'issuer' | 'borrower'
+  /**
+   * What the credit does (docs/22-trade-finance-canon.md, 4.1, 4.5, 4.18). `paid`: complying presentation, paid on lcDay.
+   * `cured`: first presentation discrepant, cured and re-presented; paid after the cure period. `collection`: documents
+   * refused and sent on collection (URC 522, documents against payment); the buyer pays against documents without a
+   * bank undertaking. `failed`: nobody pays against the documents; the SPV sells the goods at the marker less a haircut.
+   */
+  lcOutcome: 'paid' | 'cured' | 'collection' | 'failed'
+  /** Haircut off the marker on a forced sale, % (failed outcome only). */
+  liquidationHaircut: number
 }
 
 export const landedPerT = (spec: DealSpec) => spec.trade.purchasePerT + spec.trade.railPerT + spec.trade.handlingPerT + spec.trade.oceanPerT
@@ -84,6 +93,7 @@ export function baseInputs(spec: DealSpec = DEAL): DealInputs {
     advanceCap: t.advanceCap, rate: t.rate, feePct: t.feePct, minDays: t.minDays, juniorPct: t.juniorPct, spread: t.spread,
     usdchf0: MARKET.usdchf.value, hedge: true, usdRate: MARKET.sofr.value, chfRate: MARKET.saron.value, basisBps: MARKET.basisBps.value,
     fxMove: 0, loss: 0, lcDay: lcDayOf(spec), costsBorneBy: t.costsBorneBy,
+    lcOutcome: 'paid', liquidationHaircut: t.liquidationHaircut,
   }
 }
 
@@ -120,9 +130,14 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
   const grossMargin = i.cargoUsd - landed
   const vsMarker = (i.salePerT / spec.marker.value - 1) * 100
   const units = Math.ceil(tonnes / t.tonnesPerUnit)
+  // Cost lines the issuing bank pays straight out of the credit (transferable credit): never funded, never collected.
+  const fromCredit = t.paidFromCredit ?? []
+  const fromCreditUsd = fromCredit.reduce((a, k) => a + cost[k], 0)
+  const spvContractUsd = i.cargoUsd - fromCreditUsd
 
-  // --- timing
-  const lcDay = Math.max(i.lcDay, presentDayOf(spec))
+  // --- timing: the credit's outcome sets when, and whether, the documents are paid for
+  const outcomeDelay = i.lcOutcome === 'cured' ? terms.cureDays : i.lcOutcome === 'collection' ? terms.collectionDays : i.lcOutcome === 'failed' ? terms.cureDays + terms.liquidationDays : 0
+  const lcDay = Math.max(i.lcDay, presentDayOf(spec)) + outcomeDelay
   const redeemDay = Math.min(lcDay + terms.settlementDays, terms.legalFinal + terms.extension)
   const extended = redeemDay > terms.legalFinal
 
@@ -133,7 +148,7 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
   let outstanding = 0, need = 0
   for (const m of spec.corridor.milestones) {
     if (m.day >= lcDay) break
-    for (const k of m.pays ?? []) need += cost[k]
+    for (const k of m.pays ?? []) if (!fromCredit.includes(k)) need += cost[k]
     if (m.advance === undefined) continue
     const cap = Math.min(limit, i.cargoUsd * (Math.min(m.advance, i.advanceCap) / 100))
     const amount = Math.max(0, Math.min(cap, need) - outstanding)
@@ -150,10 +165,12 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
   const costs = costsUsd(spec)
   const borrowerCosts = i.costsBorneBy === 'borrower' ? costs : 0
   const repayDue = loan + interest + fee + borrowerCosts
-  const traderEquity = Math.max(0, landed - loan)
+  const traderEquity = Math.max(0, landed - fromCreditUsd - loan)
 
-  // --- collections and application of proceeds (USD)
-  const collections = i.cargoUsd * (1 - i.loss / 100)
+  // --- collections and application of proceeds (USD). Paid, cured or on collection: the contract price less any shortfall.
+  //     Failed: a forced sale of the goods at the marker, less the haircut and the costs of selling them.
+  const liquidationValue = Math.max(0, tonnes * spec.marker.value * (1 - i.liquidationHaircut / 100) - terms.liquidationCostUsd)
+  const collections = i.lcOutcome === 'failed' ? liquidationValue : spvContractUsd * (1 - i.loss / 100)
   const repaid = Math.min(collections, repayDue)
   const lenderShortfall = repayDue - repaid
   const borrowerRemainder = collections - repaid
@@ -197,24 +214,43 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
   const allIn = interest + fee + borrowerCosts
   const allInPa = loan > 0 && loanDays > 0 ? (allIn / loan) * (360 / loanDays) * 100 : 0
   const ltv = loan / i.cargoUsd
-  const collateralCover = repayDue > 0 ? i.cargoUsd / repayDue : 0
+  const collateralCover = repayDue > 0 ? spvContractUsd / repayDue : 0
   const traderEquityPct = landed > 0 ? traderEquity / landed : 0
   const usdBase = loan + interest + fee
   const fxBreakeven = usdBase > 0 ? ((seniorDue + expenses - unlent) / (usdBase * i.usdchf0) - 1) * 100 : 0
+  // USD the SPV must collect for the senior to be paid in full, given the hedge already booked
   const minUsd = (seniorDue + expenses - unlent - hedgeNotional * (forward - spot1)) / spot1 + borrowerCosts
-  const lossBreakeven = Math.max(0, (1 - minUsd / i.cargoUsd) * 100)
+  const lossBreakeven = Math.max(0, (1 - minUsd / spvContractUsd) * 100)
+  // Haircut off the marker at which a forced sale just covers the senior. Exact when lcOutcome is 'failed' (the hedge
+  // settles on that branch's dates); see failureCase() for the number the pages quote.
+  const haircutBreakeven = tonnes * spec.marker.value > 0 ? (1 - (minUsd + terms.liquidationCostUsd) / (tonnes * spec.marker.value)) * 100 : 0
+
+  // --- the trader's economics against the industry (Commodities Demystified p.56: "3 percent or less")
+  const industryMarginPct = terms.industryMarginPct
+  const financeShareOfMargin = grossMargin > 0 ? allIn / grossMargin : Infinity
+  // purchase price per tonne at which the trader's net after finance is zero, holding freight and the facility as drawn
+  const breakEvenPurchasePerT = tonnes > 0 ? (i.cargoUsd - allIn - (cost.rail + cost.handling + cost.ocean + cost.insurance)) / tonnes : 0
+  const netAtIndustryMargin = i.cargoUsd * (industryMarginPct / 100) - allIn
 
   return {
     tonnes, units, cost, landed, grossMargin, grossMarginPct: (grossMargin / i.cargoUsd) * 100, vsMarker, marginOk: (grossMargin / i.cargoUsd) * 100 >= terms.minMarginPct,
-    lcDay, redeemDay, extended, legalFinal: terms.legalFinal,
+    fromCreditUsd, spvContractUsd,
+    lcDay, redeemDay, extended, legalFinal: terms.legalFinal, outcomeDelay,
     limit, draws, loan, firstDraw, loanDays, interest, fee, costsUsd: costs, borrowerCosts, repayDue, traderEquity, traderEquityPct,
-    collections, repaid, lenderShortfall, borrowerRemainder, traderNet, traderNetPct: (traderNet / i.cargoUsd) * 100, usdToNote,
+    collections, liquidationValue, repaid, lenderShortfall, borrowerRemainder, traderNet, traderNetPct: (traderNet / i.cargoUsd) * 100, usdToNote,
     total, unlent, senior, junior, coupon, seniorInterest, seniorDue,
     forward, spot1, hedgeNotional, hedgeCost, chfIn, usdchf1,
     expenses, expensesPaid, afterExpenses, seniorInterestPaid, seniorPrincipalPaid, seniorPaid, juniorPrincipalPaid, residual, managerCarry, juniorBack, juniorReturn, juniorReturnPa, seniorCover,
-    allIn, allInPct: loan > 0 ? (allIn / loan) * 100 : 0, allInPa, ltv, collateralCover, fxBreakeven, lossBreakeven,
+    allIn, allInPct: loan > 0 ? (allIn / loan) * 100 : 0, allInPa, ltv, collateralCover, fxBreakeven, lossBreakeven, haircutBreakeven,
+    industryMarginPct, financeShareOfMargin, breakEvenPurchasePerT, netAtIndustryMargin,
     shareOfSupply: (total / supply) * 100,
   }
+}
+
+/** The failed-credit case for a set of inputs: the goods sold at the marker less the haircut, and the haircut that just covers the senior. */
+export function failureCase(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, spec: DealSpec = DEAL) {
+  const m = deal({ ...i, lcOutcome: 'failed' }, leadRate, supply, spec)
+  return { m, haircutBreakeven: m.haircutBreakeven }
 }
 
 export type Deal = ReturnType<typeof deal>
@@ -282,6 +318,45 @@ export function unitEconomics(leadRate: number, spec: DealSpec = DEAL) {
   return {
     first: panel(`US$${(b.cargoUsd / 1000).toFixed(0)}k first cargo`, b),
     series: panel(`US$${(s.cargoUsd / 1e6).toFixed(0)}m series cargo`, s),
+  }
+}
+
+/**
+ * Series two as the canon assumes it (docs/22-trade-finance-canon.md, 4.10): a revolving note. During the replenishment
+ * period each slot runs cargoes back to back, a repaid cargo replaced by the next eligible one after a gap; during the
+ * run-off no new cargo starts and the note amortises as the last ones pay. The senior earns for the whole life; the
+ * question is how much of that life a loan is out.
+ */
+export function seriesRevolving(leadRate: number, o: { replenishmentDays?: number; runOffDays?: number; concurrent?: number; gapDays?: number; expectedLossPa?: number } = {}, spec: DealSpec = DEAL) {
+  const replenishmentDays = o.replenishmentDays ?? 180, concurrent = o.concurrent ?? 2, gapDays = o.gapDays ?? 5, expectedLossPa = o.expectedLossPa ?? 2
+  const s = seriesInputs(spec)
+  const m = deal(s, leadRate, SUPPLY_FALLBACK, spec)
+  // Revolving means the LC proceeds fund the next cargo on receipt, not at note redemption: the reuse cycle is the days
+  // the loan is out plus the gap to the next drawing. The note itself lives until the last cargo redeems (the run-off).
+  const cycle = m.loanDays + gapDays
+  const tail = m.redeemDay - m.firstDraw
+  const runOffDays = Math.max(o.runOffDays ?? tail, tail)
+  const perSlot = Math.max(1, Math.floor((replenishmentDays + gapDays) / cycle))
+  const cargoes = perSlot * concurrent
+  const days = replenishmentDays + runOffDays
+  const total = m.total * concurrent
+  const senior = m.senior * concurrent, junior = m.junior * concurrent
+  const seniorCoupon = senior * (m.coupon / 100) * (days / 365)
+  const revenueUsd = (m.interest + m.fee) * cargoes
+  const servicingUsd = spec.costs.servicing.usd * cargoes
+  const loanDaysUsd = m.draws.reduce((a, d) => a + d.amount * d.days, 0)
+  const avgOutstanding = (loanDaysUsd * cargoes) / days
+  const expectedLossUsd = avgOutstanding * (expectedLossPa / 100) * (days / 360)
+  const fx = s.usdchf0
+  const toJunior = revenueUsd * fx - seniorCoupon - servicingUsd * fx - expectedLossUsd * fx
+  const carry = Math.max(0, toJunior) * spec.terms.carry
+  const juniorNet = toJunior - carry
+  return {
+    replenishmentDays, runOffDays, days, cycle, gapDays, perSlot, concurrent, cargoes, total, senior, junior, coupon: m.coupon, seniorCoupon, revenueUsd, servicingUsd, avgOutstanding, expectedLossPa, expectedLossUsd,
+    toJunior, carry, juniorNet, juniorReturn: (juniorNet / junior) * 100, juniorReturnPa: (juniorNet / junior) * 100 * (365 / days),
+    utilisation: avgOutstanding / (total / fx),
+    /** The most a slot can be used with this cargo's drawing profile: the staged draws and the gap cap it below 100% however long the note lives. */
+    utilisationCeiling: loanDaysUsd / ((total / fx / concurrent) * cycle),
   }
 }
 

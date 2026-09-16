@@ -2,8 +2,8 @@
  * Runs the deal model and checks its accounting identities. `npm run check:note`.
  * Prints the base-case figures the site quotes, so copy and model can be compared by eye.
  */
-import { BASE as CN001, AT_MARKER as CN001_AT_MARKER, MARKET, SERIES as SERIES_CARGO, LEAD_RATE_FALLBACK, cashFlows, deal, forwardRate, seriesOne, unitEconomics, coverageCurve } from '../src/lib/note.ts'
-import { DEAL } from '../src/deals/index.ts'
+import { BASE as CN001, AT_MARKER as CN001_AT_MARKER, MARKET, SERIES as SERIES_CARGO, LEAD_RATE_FALLBACK, SUPPLY_FALLBACK, baseInputs, cashFlows, deal, failureCase, forwardRate, seriesOne, seriesRevolving, unitEconomics, coverageCurve } from '../src/lib/note.ts'
+import { DEAL, cn001Transferable } from '../src/deals/index.ts'
 const MK = DEAL.marker
 
 let failures = 0
@@ -69,6 +69,52 @@ check('a late LC costs the borrower more interest and the note more coupon', lat
 check('a late LC beyond legal final is flagged as extended', deal({ ...CN001, lcDay: 95 }, lead).extended)
 check('coverage curve is monotone in the fx move', (() => { const c = coverageCurve(CN001, lead, [-15, -10, -5, 0, 5, 10], 0); return c.every((v, k) => k === 0 || v >= c[k - 1]) })())
 
+// --- what the credit does: paid, cured, on collection, failed (docs/22-trade-finance-canon.md, 4.1, 4.5, 4.18)
+console.log('\nThe credit')
+const C = DEAL.credit
+console.log(`  terms      ${C.form} · rules ${C.rules} · confirmed ${C.confirmed ? 'yes' : 'no'} · sanctions clause ${C.sanctionsClause} · ${C.documentsRequired.length} documents required, ${C.documentsRequired.filter((d) => d.source === 'attestation').length} of them attested on the desk`)
+const cured = deal({ ...CN001, lcOutcome: 'cured' }, lead)
+const coll = deal({ ...CN001, lcOutcome: 'collection' }, lead)
+const { m: failed, haircutBreakeven: hb } = failureCase(CN001, lead)
+console.log(`  cured      paid day ${cured.lcDay} (+${cured.outcomeDelay}) · borrower interest US$${f(cured.interest)} · senior cover ${f(cured.seniorCover * 100, 1)}% · junior ${f(cured.juniorReturn, 1)}%`)
+console.log(`  collection paid day ${coll.lcDay} (+${coll.outcomeDelay}) without a bank undertaking · senior cover ${f(coll.seniorCover * 100, 1)}%`)
+console.log(`  failed     goods sold day ${failed.lcDay} at US$${f(MK.value)}/t less ${CN001.liquidationHaircut}% and US$${f(DEAL.terms.liquidationCostUsd)} costs = US$${f(failed.liquidationValue)} · lender short US$${f(failed.lenderShortfall)} · senior cover ${f(failed.seniorCover * 100, 1)}% · junior ${f(failed.juniorReturn, 1)}% · senior impaired past a ${f(hb, 1)}% haircut`)
+check('a cured presentation costs the borrower more interest and the note more coupon', cured.interest > m.interest && cured.seniorInterest > m.seniorInterest)
+check('collection pays later than a complying presentation and before liquidation', coll.lcDay > m.lcDay && failed.lcDay > coll.lcDay)
+check('a failed credit at the base haircut still covers the senior on CN-001', failed.seniorCover >= 1, `${(failed.seniorCover * 100).toFixed(1)}%`)
+check('haircut break-even puts senior coverage at 100% on the failed branch', near(deal({ ...CN001, lcOutcome: 'failed', liquidationHaircut: hb }, lead).seniorCover, 1, 1e-6))
+check('a deeper haircut than the break-even impairs the senior', deal({ ...CN001, lcOutcome: 'failed', liquidationHaircut: hb + 5 }, lead).seniorCover < 1)
+if (C.expiryDay !== undefined) check('documents are presented before the credit expires', m.lcDay - DEAL.terms.settlementDays <= C.expiryDay)
+else console.log('  (expiry and latest shipment dates unknown until the draft credit is seen: no date checks)')
+
+// --- the trader's economics against the industry norm (docs/22-trade-finance-canon.md, 4.8)
+console.log('\nThe trader')
+console.log(`  margin     gross ${f(m.grossMarginPct, 1)}% vs industry ${m.industryMarginPct}% · finance takes ${f(m.financeShareOfMargin * 100, 0)}% of the gross margin · break-even purchase price US$${f(m.breakEvenPurchasePerT)}/t (assumed US$${f(DEAL.trade.purchasePerT)}/t) · at a ${m.industryMarginPct}% margin the trader would net US$${f(m.netAtIndustryMargin)} after finance`)
+check('finance cost is under half of the gross margin at the sponsor prices', m.financeShareOfMargin < 0.5, `${(m.financeShareOfMargin * 100).toFixed(0)}%`)
+check('break-even purchase price lies above the assumed purchase price', m.breakEvenPurchasePerT > DEAL.trade.purchasePerT)
+const financeShareAtIndustry = m.allIn / (CN001.cargoUsd * (m.industryMarginPct / 100))
+console.log(`             at the industry margin finance would take ${f(financeShareAtIndustry * 100, 0)}% of it`)
+check('net at the industry margin = margin less all-in', near(m.netAtIndustryMargin, CN001.cargoUsd * (m.industryMarginPct / 100) - m.allIn, 1e-6))
+
+// --- the transferable-credit shape (docs/22-trade-finance-canon.md, 4.14, shape iii)
+const T = cn001Transferable
+const tb = baseInputs(T)
+const tm = deal(tb, lead, SUPPLY_FALLBACK, T)
+console.log(`\n${T.name}`)
+console.log(`  bank pays  US$${f(tm.fromCreditUsd)} to the renderer out of the master credit · SPV collects US$${f(tm.spvContractUsd)} · note CHF ${f(tm.total)} buys US$${f(tm.total / tb.usdchf0)} · loan US$${f(tm.loan)} (${tm.draws.map((d) => `${f(d.amount)} day ${d.day}`).join(' + ')})`)
+console.log(`  results    all-in US$${f(tm.allIn)} (${f(tm.allInPa, 0)}% p.a. on ${tm.loanDays} days, fee on contract value) · cover ${f(tm.collateralCover, 2)}x · senior cover ${f(tm.seniorCover * 100)}% · junior ${f(tm.juniorReturn, 1)}% · trader net US$${f(tm.traderNet)} on US$${f(tm.traderEquity)} own cash`)
+check('transferable: the note never funds the purchase', tm.loan <= tm.landed - tm.fromCreditUsd + 1e-9)
+check('transferable: capital need is under a quarter of the plain loan', tm.loan < m.loan / 4)
+check('transferable: the trader keeps the same margin after finance, to the dollar of the fee difference', Math.abs((tm.traderNet + tm.allIn) - (m.traderNet + m.allIn)) < 1)
+check('transferable: waterfall conserves cash', near(tm.expensesPaid + tm.seniorPaid + tm.juniorPrincipalPaid + tm.residual, tm.chfIn, 1e-6))
+console.log(`  at 100k    ${tm.seniorCover < 1 ? 'the senior is impaired' : 'the senior is covered'}: a CHF ${f(tm.total)} note ${tm.expensesPaid > 0 ? `carrying CHF ${f(tm.expensesPaid)} of issuer-borne costs` : ''} earns US$${f(tm.interest + tm.fee)}`)
+// the same shape at series scale, costs for the borrower's account, note sized to the logistics need
+const ts = { ...tb, cargoUsd: 2_000_000, costsBorneBy: 'borrower' as const }
+ts.noteChf = Math.round((2_000_000 * ((T.trade.railPerT + T.trade.handlingPerT + T.trade.oceanPerT) / T.trade.salePerT + T.trade.insurancePct / 100) * ts.usdchf0) / 1000) * 1000
+const tsm = deal(ts, lead, SUPPLY_FALLBACK, T)
+console.log(`  at 2m      note CHF ${f(tsm.total)} · loan US$${f(tsm.loan)} vs US$${f(deal(SERIES_CARGO, lead).loan)} plain · revenue US$${f(tsm.interest + tsm.fee)} vs US$${f(deal(SERIES_CARGO, lead).interest + deal(SERIES_CARGO, lead).fee)} · senior cover ${f(tsm.seniorCover * 100)}% · junior ${f(tsm.juniorReturn, 1)}% (${f(tsm.juniorReturnPa, 0)}% p.a.) · borrower all-in ${f(tsm.allInPa, 0)}% p.a. on the logistics loan`)
+check('transferable at series scale covers the senior', tsm.seniorCover >= 1)
+
 const s = deal(SERIES_CARGO, lead)
 console.log(`\nSeries cargo · US$${f(SERIES_CARGO.cargoUsd)}`)
 console.log(`  loan US$${f(s.loan)} · interest US$${f(s.interest)} · fee US$${f(s.fee)} · all-in ${f(s.allInPa, 1)}% p.a. · note CHF ${f(s.total)} · senior due CHF ${f(s.seniorDue)} · senior cover ${f(s.seniorCover * 100)}% · junior ${f(s.juniorReturn, 1)}% (${f(s.juniorReturnPa, 0)}% p.a.)`)
@@ -79,6 +125,15 @@ const so = seriesOne(lead)
 console.log(`\nSeries one · ${so.cargoes} cargoes, ${so.concurrent} at a time`)
 console.log(`  capital CHF ${f(so.total)} (senior ${f(so.senior)}, junior ${f(so.junior)}) · revenue US$${f(so.revenueUsd)} · senior coupon CHF ${f(so.seniorCoupon)} · EL ${so.expectedLossPa}% p.a. = US$${f(so.expectedLossUsd)} · utilisation ${f(so.utilisation * 100)}%`)
 console.log(`  to junior CHF ${f(so.toJunior)} · carry CHF ${f(so.carry)} · junior net CHF ${f(so.juniorNet)} = ${f(so.juniorReturn, 1)}% for 90 days (${f(so.juniorReturnPa, 0)}% p.a.)`)
+
+// --- series two, revolving (docs/22-trade-finance-canon.md, 4.10)
+for (const r of [seriesRevolving(lead), seriesRevolving(lead, { replenishmentDays: 365 })]) {
+  console.log(`\nSeries two, revolving · ${r.replenishmentDays}-day replenishment + ${r.runOffDays}-day run-off = ${r.days} days · ${r.perSlot} cargoes per slot × ${r.concurrent} slots = ${r.cargoes} cargoes (loan out ${r.cycle - r.gapDays} days + ${r.gapDays}-day gap)`)
+  console.log(`  capital CHF ${f(r.total)} · revenue US$${f(r.revenueUsd)} · senior coupon CHF ${f(r.seniorCoupon)} · EL US$${f(r.expectedLossUsd)} · utilisation ${f(r.utilisation * 100)}% (ceiling ${f(r.utilisationCeiling * 100)}% with this drawing profile) · junior net CHF ${f(r.juniorNet)} = ${f(r.juniorReturn, 1)}% (${f(r.juniorReturnPa, 0)}% p.a.)`)
+  check(`revolving ${r.replenishmentDays}: utilisation above the closed-end series`, r.utilisation > so.utilisation, `${(r.utilisation * 100).toFixed(0)}% vs ${(so.utilisation * 100).toFixed(0)}%`)
+  check(`revolving ${r.replenishmentDays}: utilisation below its ceiling`, r.utilisation <= r.utilisationCeiling + 1e-9)
+  check(`revolving ${r.replenishmentDays}: run-off covers the last cargo to redemption`, r.runOffDays >= r.cycle - r.gapDays + DEAL.terms.settlementDays)
+}
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed')
 process.exit(failures ? 1 : 0)
