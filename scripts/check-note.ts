@@ -56,11 +56,16 @@ const sma = deal({ ...CN001, collateralControl: 'sma' }, lead)
 console.log(`  without a CMA the bonded stage falls to ${DEAL.terms.advanceInTransit}%: draws ${noCma.draws.map((d) => `US$${f(d.amount)} day ${d.day}`).join(' + ')} · peak gap US$${f(noCma.peakFundingGap)} · interest US$${f(noCma.interest, 2)}`)
 check('a monitoring agreement is not custody: same result as none', near(sma.loan, noCma.loan, 1e-9) && near(sma.peakFundingGap, noCma.peakFundingGap, 1e-9))
 const gapAt = (x: typeof m, day: number) => x.fundingGaps.find((g) => g.day === day)?.gap ?? 0
-check('without custody the bonded stage is capped at the in-transit rate', noCma.draws[0].amount <= CN001.cargoUsd * (DEAL.terms.advanceInTransit / 100) + 1e-9 && noCma.draws[0].amount < m.draws[0].amount)
-check('without custody the balance waits for a document of title', noCma.draws.length > m.draws.length && noCma.draws.at(-1)!.stage === 'ebl')
+// The base case IS the no-custody case, because nothing is signed. The comparison that matters is what an executed
+// agreement would buy.
+const withCma = deal({ ...CN001, collateralControl: 'cma' }, lead)
+console.log(`  with an executed CMA: draws ${withCma.draws.map((d) => `US$${f(d.amount)} day ${d.day}`).join(' + ')} · day-11 gap US$${f(gapAt(withCma, 11))} · interest US$${f(withCma.interest, 2)}`)
+check('the model recognises custody only where an agreement is executed and contains attornment', !m.custodyOk && DEAL.collateral.control === 'cma' && !DEAL.collateral.executed)
+check('without custody the bonded stage is capped at the in-transit rate', m.draws[0].amount <= CN001.cargoUsd * (DEAL.terms.advanceInTransit / 100) + 1e-9 && m.draws[0].amount < withCma.draws[0].amount)
+check('without custody the balance waits for a document of title', m.draws.length > withCma.draws.length && m.draws.at(-1)!.stage === 'ebl')
 // The deferred balance is still charged the 30-day minimum, so the interest line is blind to the delay: weak
 // collateral control costs the trader working capital, not the note revenue. Worth knowing before pricing it.
-check('without custody the delay is absorbed by the minimum interest period, and shows up as working capital instead', near(noCma.interest, m.interest, 1e-9) && gapAt(noCma, 11) > gapAt(m, 11), `interest ${noCma.interest.toFixed(2)} vs ${m.interest.toFixed(2)}, day-11 gap ${Math.round(gapAt(noCma, 11))} vs ${Math.round(gapAt(m, 11))}`)
+check('the delay is absorbed by the minimum interest period, and shows up as working capital instead', near(m.interest, withCma.interest, 1e-9) && gapAt(m, 11) > gapAt(withCma, 11), `interest ${m.interest.toFixed(2)} vs ${withCma.interest.toFixed(2)}, day-11 gap ${Math.round(gapAt(m, 11))} vs ${Math.round(gapAt(withCma, 11))}`)
 check('the executed-agreement flag is honest: nothing is signed yet', C0.executed === false && have === 0)
 
 // --- the protocol's own rule: nothing is advanced before an independent party has seen the goods
@@ -138,7 +143,9 @@ const tb = baseInputs(T)
 const tm = deal(tb, lead, SUPPLY_FALLBACK, T)
 console.log(`\n${T.name}`)
 console.log(`  bank pays  US$${f(tm.fromCreditUsd)} to the renderer out of the master credit · SPV collects US$${f(tm.spvContractUsd)} · note CHF ${f(tm.total)} buys US$${f(tm.total / tb.usdchf0)} · loan US$${f(tm.loan)} (${tm.draws.map((d) => `${f(d.amount)} day ${d.day}`).join(' + ')})`)
-console.log(`  results    all-in US$${f(tm.allIn)} (${f(tm.allInPa, 0)}% p.a. on ${tm.loanDays} days, fee on contract value) · cover ${f(tm.collateralCover, 2)}x · senior cover ${f(tm.seniorCover * 100)}% · junior ${f(tm.juniorReturn, 1)}% · trader net US$${f(tm.traderNet)} on US$${f(tm.traderEquity)} own cash`)
+console.log(`  results    all-in US$${f(tm.allIn)} (${f(tm.allInPa, 0)}% p.a. on ${tm.loanDays} days, fee on the ${T.terms.feeBasis}) · cover ${f(tm.collateralCover, 2)}x · senior cover ${f(tm.seniorCover * 100)}% · junior ${f(tm.juniorReturn, 1)}% · trader net US$${f(tm.traderNet)} on US$${f(tm.traderEquity)} own cash`)
+check('transferable: the trader still has its own cash in the cargo', tm.traderEquity > 0)
+check('transferable: the fee is charged on the facility, not the contract', near(tm.fee, tm.limit * (tb.feePct / 100), 1e-6))
 check('transferable: the note never funds the purchase', tm.loan <= tm.landed - tm.fromCreditUsd + 1e-9)
 check('transferable: capital need is under a quarter of the plain loan', tm.loan < m.loan / 4)
 check('transferable: the trader keeps the same margin after finance, to the dollar of the fee difference', Math.abs((tm.traderNet + tm.allIn) - (m.traderNet + m.allIn)) < 1)
