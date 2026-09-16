@@ -62,9 +62,9 @@ export const cn001: DealSpec = {
       { name: 'Extension window to legal final', from: 40, to: 90 },
     ],
     milestones: [
-      { key: 'close', day: 0, label: 'Note closes · HK charge registered · LC confirmed', who: `Companies Registry · ${P.bank.name}`, advance: 0 },
+      { key: 'close', day: 0, label: 'Note closes · HK charge registered · LC advised', who: `Companies Registry · ${P.bank.name}`, advance: 0 },
       { key: 'smgs', day: 2, label: 'SMGS consignment note signed · renderer paid', who: P.railCarrier.name, advance: 40, pays: ['purchase'] },
-      { key: 'bonded', day: 11, label: 'Assay and tank-farm receipt signed · rail and handling paid', who: `${P.inspector.name} · ${P.terminal.name}`, advance: 80, pays: ['rail', 'handling'] },
+      { key: 'bonded', day: 11, label: 'Assay and tank-farm receipt signed · rail and handling paid', who: `${P.inspector.name} · ${P.terminal.name}`, advance: 80, pays: ['rail', 'handling'], requiresCustody: true, sighting: true },
       { key: 'ebl', day: 20, label: "eBL issued to the SPV's order · ocean freight and insurance paid", who: `${P.carrier.name} · MLETR platform`, advance: 80, pays: ['ocean', 'insurance'] },
       { key: 'discharge', day: 24, label: 'Discharged at Busan', who: 'discharge terminal' },
       { key: 'present', day: 26, label: 'Documents presented under the LC', who: `SPV → ${P.bank.name}` },
@@ -102,11 +102,32 @@ export const cn001: DealSpec = {
       { title: 'Signed commercial invoice', source: 'spv', electronic: true },
       { title: 'Packing list', source: 'trader', electronic: true },
       { title: "Inspection certificate: quantity and the specification's parameters", source: 'attestation', attestationKey: 'assay', electronic: true },
-      { title: "Full set of bills of lading to the order of the beneficiary's bank", source: 'attestation', attestationKey: 'ebl', electronic: true },
+      // To the order of the beneficiary, or blank endorsed (ABS Code Appendix 4 item 6). An earlier draft called for
+      // bills to the order of the beneficiary's bank, which would have made the SPV's own eBL discrepant on its face.
+      { title: `Full set of bills of lading to the order of ${ISSUER}, or blank endorsed`, source: 'attestation', attestationKey: 'ebl', electronic: true },
       { title: 'Certificate of origin', source: 'trader', electronic: false },
       { title: 'Sustainability declaration (ISCC or equivalent), if the buyer requires it', source: 'trader', electronic: false },
     ],
     additionalConditions: [],
+  },
+  collateral: {
+    // What the term sheet requires at the bonded stage, and what has actually been signed. Every flag below is a
+    // drafting point from HFW's note (docs/24-bank-standards.md, section 2) and is false until the executed agreement
+    // contains it. Today none of it exists, which is why the eligibility list shows this red.
+    control: 'cma',
+    executed: false,
+    manager: `${P.inspector.name} or a collateral manager acceptable to the SPV`,
+    attornment: false,
+    releaseOnLenderInstruction: false,
+    lenderMayPayFees: false,
+    professionalIndemnity: false,
+    infidelityCover: false,
+    segregationOrIdentification: false,
+    lenderAccessRight: false,
+    goodsInsuredLenderLossPayee: false,
+    governingLaw: 'English or Swiss, to be agreed; the keeper\'s standard terms must not override it',
+    note: 'A tank farm holds fungible liquid in shared tanks, so segregation may be impossible and identification measures have to do the work. For a nine-day dwell a holding certificate from the terminal may be the proportionate alternative; it is weaker and must be priced as such.',
+    loadInspection: false,
   },
   terms: {
     advanceCap: 80, advanceInTransit: 40, rate: 14, feePct: 0.75, minDays: 30, juniorPct: 20, spread: 9.5, noteChf: 64_000,

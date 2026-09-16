@@ -6,7 +6,7 @@
  */
 import { keccak256, toHex, verifyTypedData, type Address, type Hex } from 'viem'
 import { generatePrivateKey, privateKeyToAccount, type PrivateKeyAccount } from 'viem/accounts'
-import { DEAL, type DealDocument, type Role } from '../deals'
+import { DEAL, type DealDocument, type Role } from '../deals/index.ts'
 
 export type { Role }
 export type DocSpec = DealDocument

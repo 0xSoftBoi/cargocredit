@@ -78,6 +78,55 @@ export interface Milestone {
   advance?: number
   /** Trader disbursements due at this milestone. */
   pays?: CostKey[]
+  /**
+   * True where the advance depends on the lender having possession or control of goods in store, rather than on a
+   * document of title. Without a collateral management agreement under which the keeper attorns to the lender, a
+   * warehouse or tank receipt "to the SPV's order" is a piece of paper, and the stage falls back to the in-transit
+   * rate (docs/24-bank-standards.md, section 2).
+   */
+  requiresCustody?: boolean
+  /**
+   * True where an independent party physically sees, samples or weighs the goods at this milestone. The protocol's own
+   * rule is that nothing is advanced until an independent party has located and graded the cargo; a carriage document
+   * signed by a forwarder is not a sighting. No stage advances until a sighting has happened at or before it.
+   */
+  sighting?: boolean
+}
+
+/**
+ * How the lender controls goods in store. A collateral management agreement is a bailment: the keeper attorns to the
+ * lender and holds on its behalf, issues receipts to its order and releases only on its instruction. A stock monitoring
+ * agreement is inspection and reporting with no possession. A holding certificate from a reputable facility can serve
+ * for a short dwell. Source: HFW, Collateral Management and Stock Monitoring Agreements (Dec 2020).
+ */
+export type CollateralControl = 'cma' | 'holding-certificate' | 'sma' | 'none'
+
+/** The collateral-control position for a deal, as a checklist: every flag is true only when an executed document says so. */
+export interface Collateral {
+  /** What the term sheet requires at custody stages. */
+  control: CollateralControl
+  /** Whether that document has actually been executed for this cargo. */
+  executed: boolean
+  /** The bailee that attorns to the lender, where there is one. */
+  manager?: string
+  /** The bailee acknowledges it holds the goods on the lender's behalf. Without it there is no possessory security. */
+  attornment: boolean
+  releaseOnLenderInstruction: boolean
+  /** The lender may pay the keeper's fees on a borrower default, so the keeper cannot terminate or lien the goods. */
+  lenderMayPayFees: boolean
+  professionalIndemnity: boolean
+  /** Cover for fraud or collusion by the keeper's own staff: the control that 2020 showed was missing. */
+  infidelityCover: boolean
+  segregationOrIdentification: boolean
+  lenderAccessRight: boolean
+  goodsInsuredLenderLossPayee: boolean
+  governingLaw: string
+  note: string
+  /**
+   * Whether an independent inspector attends loading at origin. Without it the first milestone at which anyone has
+   * seen the goods is the bonded receipt, and nothing can be drawn before then: the trader funds the purchase itself.
+   */
+  loadInspection: boolean
 }
 
 export interface Leg { name: string; from: number; to: number }
@@ -210,6 +259,7 @@ export interface DealSpec {
   corridor: Corridor
   documents: DealDocument[]
   credit: Credit
+  collateral: Collateral
   terms: Terms
   costs: { attestation: CostLine; legal: CostLine; servicing: CostLine }
   marker: Marker

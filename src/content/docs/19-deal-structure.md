@@ -36,7 +36,8 @@ CN-001's stages, each unlocked by a registered attestor's signature:
 
 Two further rules, both standard:
 
-- **Never more than the trader has paid out.** The advance funds real disbursements (supplier at loading, rail and handling at Tianjin, ocean freight and insurance at the eBL). The model draws up to the stage cap or the cumulative funding need, whichever is lower. On CN-001: US$40,000 on day 2 against the consignment note, US$40,000 on day 11 against the receipt and assay. Nothing is drawn at the eBL because the cap is already reached.
+- **Never more than the trader has paid out.** The advance funds real disbursements (supplier at loading, rail and handling at Tianjin, ocean freight and insurance at the eBL). The model draws up to the stage cap or the cumulative funding need, whichever is lower.
+- **Nothing before a sighting.** The protocol's rule is that an independent assay and a payment instrument are required before any advance. An earlier version of this model ignored it and drew US$40,000 on day 2 against the rail consignment note, nine days before anyone had seen the cargo: 51% of the loan on the weakest evidence in the file, against a document the table above says proves carriage and not title. An adversarial review found it ([25-credit-committee](/docs/25-credit-committee)). The model now advances nothing until a sighting has happened, so on CN-001 the whole US$78,499 is drawn on day 11 against the assay and the tank receipt, and **the trader funds the US$73,000 purchase from its own cash for eleven days**. Whether it can is the first question to ask it. Buying a load-port inspection at the renderer's gate moves the first drawing back to day 2 and is modelled as an option.
 - **Trader equity.** The facility is capped at 80% of contract value and at 90% of landed cost, so the trader funds at least 10% of the cargo from its own cash (US$12,300, 13.5% of landed cost, in the base case). A trader with no money in the cargo has no reason to deliver it.
 - **The note is the fixed quantity.** CHF 64,000 is what is issued; what it buys in dollars depends on the spot rate at close (US$78,499 at the 11 September 2026 reference rate of 0.8153). The facility limit is the lowest of that, the advance cap and the equity cap. Anything the limit does not need stays in escrow and comes back at redemption.
 
@@ -54,10 +55,11 @@ Interest accrues on the drawn balance from the day of each drawing to the day th
 
 | line | CN-001 |
 |---|---|
-| Drawing 1: US$40,000, day 2 → day 33 | 31 days × 14% / 360 = US$482 |
-| Drawing 2: US$38,499, day 11 → day 33 | 22 days, charged as 30 (minimum) = US$449 |
+| Drawing: US$78,499, day 11 → day 33 | 22 days, charged as 30 (the minimum) = US$916 |
 | Arrangement fee 0.75% × US$100,000 | US$750 |
-| All-in to the borrower | US$1,681 = 2.1% of the peak loan, about 25% p.a. equivalent over 31 days |
+| All-in to the borrower | US$1,666 = 2.1% of the loan, about 35% p.a. equivalent over the 22 days it is out |
+
+The annualised figure rose when the drawing moved to day 11, because the same minimum interest period is now spread over 22 days rather than 31. That is an artefact of quoting a one-month loan in annual terms, and a reason to quote the flat cost.
 
 The all-in rate is high because the fee dominates on a one-month loan; that is the reality of short-tenor trade finance and the reason turnover matters more than margin to a trade-finance book. Private-credit trade-finance funds in Asia target 7–9% net to their investors on secured, self-liquidating loans; unbanked mid-tier traders pay well above that. The 14% + 0.75% pricing is a decision, not a market fact, and the calculator lets you move both.
 
@@ -113,9 +115,10 @@ The earlier unit-economics note counted seven US$1.4m loans against US$3.2m of c
 | Senior coupon, 10.5% × 90/365 on CHF 2.086m | CHF 54,000 |
 | Servicing kept by the note, 4 × US$1,000 | US$4,000 |
 | Expected loss provision, 2% p.a. on average outstanding | US$9,400 |
-| To the junior before carry | CHF 45,800 |
+| Hedge cost, 4 forwards | CHF 24,300 |
+| To the junior before carry | CHF 21,500 |
 | Manager carry 15% | CHF 6,900 |
-| Junior net | CHF 39,000 = 7.5% for 90 days, about 30% p.a. |
+| Junior net | CHF 18,300 = 3.5% for 90 days, about 14% p.a. |
 | Capital utilisation (average loan / capital) | 59% |
 
 Utilisation is the number to watch: the notes pay 10.5% for 90 days while each loan is out for 31. A revolving series, or notes that close as cargoes are attested, is how a real programme fixes that, and it is the design question for series two.
@@ -130,6 +133,7 @@ Utilisation is the number to watch: the notes pay 10.5% for 90 days while each l
 6. **The dollar leg left to a "buffer".** Now a forward priced off SOFR and SARON, with its cost stated; and the break-even move shown for the unhedged case.
 7. **Three different fee schedules** on three pages (1% issuer fee, 0.5% + 10%, 1% + 15%). Now one: no management fee, 15% carry on the junior residual, transaction costs borne by the issuer for CN-001 and by the borrower thereafter.
 8. **Capital and deployments that did not fit** in series one. Now four cargoes, two at a time, with utilisation shown.
+9. **The series aggregation converted revenue at spot and never charged the hedge.** Found by an adversarial review in September 2026 ([25-credit-committee](/docs/25-credit-committee)). The per-cargo model has always booked the forward's cost; `seriesOne()` and `seriesRevolving()` did not, which overstated the junior by CHF 24,346 across four cargoes. Series one's junior net falls from CHF 39,000 (7.5%, about 30% p.a.) to CHF 18,300 (3.5%, about 14% p.a.). Every page quoting the old figure has been corrected.
 
 ## 9. What the trader needs to give us
 

@@ -21,7 +21,7 @@
  * Every figure is an assumption until the trader's contract prices replace it. Nothing here is a quote.
  */
 import { DEAL } from '../deals/index.ts'
-import type { CostKey, DealSpec } from '../deals/index.ts'
+import type { CollateralControl, CostKey, DealSpec } from '../deals/index.ts'
 import { MARKET, LEAD_RATE_FALLBACK, SUPPLY_FALLBACK } from './market.ts'
 
 export { MARKET, LEAD_RATE_FALLBACK, SUPPLY_FALLBACK }
@@ -69,6 +69,14 @@ export interface DealInputs {
   lcOutcome: 'paid' | 'cured' | 'collection' | 'failed'
   /** Haircut off the marker on a forced sale, % (failed outcome only). */
   liquidationHaircut: number
+  /**
+   * Lender control over goods in store. A stage marked `requiresCustody` carries its own advance rate only where the
+   * keeper has attorned to the lender (a collateral management agreement) or a holding certificate stands in for a
+   * short dwell; under a monitoring agreement or nothing, the stage falls back to the in-transit rate.
+   */
+  collateralControl: CollateralControl
+  /** An independent inspector attends loading at origin, so the first stage is advanced against a sighting rather than a forwarder's signature. */
+  loadInspection: boolean
 }
 
 export const landedPerT = (spec: DealSpec) => spec.trade.purchasePerT + spec.trade.railPerT + spec.trade.handlingPerT + spec.trade.oceanPerT
@@ -93,7 +101,8 @@ export function baseInputs(spec: DealSpec = DEAL): DealInputs {
     advanceCap: t.advanceCap, rate: t.rate, feePct: t.feePct, minDays: t.minDays, juniorPct: t.juniorPct, spread: t.spread,
     usdchf0: MARKET.usdchf.value, hedge: true, usdRate: MARKET.sofr.value, chfRate: MARKET.saron.value, basisBps: MARKET.basisBps.value,
     fxMove: 0, loss: 0, lcDay: lcDayOf(spec), costsBorneBy: t.costsBorneBy,
-    lcOutcome: 'paid', liquidationHaircut: t.liquidationHaircut,
+    lcOutcome: 'paid', liquidationHaircut: t.liquidationHaircut, collateralControl: spec.collateral.control,
+    loadInspection: spec.collateral.loadInspection,
   }
 }
 
@@ -113,6 +122,8 @@ export const TERMS = DEAL.terms
 // ---------------------------------------------------------------------------------------------------------------
 
 export interface Draw { day: number; amount: number; stage: string; days: number; chargedDays: number; interest: number }
+/** What the trader has had to pay by a milestone against what the facility has funded. The gap is the trader's own working capital. */
+export interface FundingGap { day: number; stage: string; need: number; drawn: number; gap: number }
 
 export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, spec: DealSpec = DEAL) {
   const t = spec.trade, terms = spec.terms
@@ -144,19 +155,34 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
   // --- facility limit: what the note buys at spot, capped by the advance rate on contract value and by the trader-equity rule
   const limit = Math.max(0, Math.min(i.usdchf0 > 0 ? i.noteChf / i.usdchf0 : 0, i.cargoUsd * (i.advanceCap / 100), landed * (1 - terms.minTraderEquity)))
   // --- borrowing base and drawdowns: draw up to the stage cap, never beyond what the trader has had to pay so far
+  // A stage that depends on the lender holding the goods carries its own advance rate only where the keeper has
+  // attorned to the lender under a collateral management agreement, or a holding certificate stands in for a short
+  // dwell. Under a monitoring agreement, or nothing, a receipt "to the SPV's order" is paper and the stage falls back
+  // to the in-transit rate (docs/24-bank-standards.md, section 2; HFW on Scipion v Vallis).
+  const custodyOk = i.collateralControl === 'cma' || i.collateralControl === 'holding-certificate'
   const draws: Draw[] = []
-  let outstanding = 0, need = 0
+  const fundingGaps: FundingGap[] = []
+  let outstanding = 0, need = 0, sighted = false
   for (const m of spec.corridor.milestones) {
     if (m.day >= lcDay) break
     for (const k of m.pays ?? []) if (!fromCredit.includes(k)) need += cost[k]
-    if (m.advance === undefined) continue
-    const cap = Math.min(limit, i.cargoUsd * (Math.min(m.advance, i.advanceCap) / 100))
-    const amount = Math.max(0, Math.min(cap, need) - outstanding)
-    if (amount <= 0) continue
-    const days = lcDay - m.day, chargedDays = Math.max(days, i.minDays)
-    draws.push({ day: m.day, amount, stage: m.key, days, chargedDays, interest: amount * (i.rate / 100) * (chargedDays / 360) })
-    outstanding += amount
+    // Nothing is advanced until an independent party has seen the goods. A load-port inspection, where the sponsor
+    // buys one, makes the first stage a sighting; without it the first sighting is the assay in the bonded zone and
+    // the trader funds the purchase from its own cash until then.
+    if (m.sighting || (i.loadInspection && m.day > 0)) sighted = true
+    if (m.advance !== undefined && sighted) {
+      const stageAdvance = m.requiresCustody && !custodyOk ? Math.min(m.advance, terms.advanceInTransit) : m.advance
+      const cap = Math.min(limit, i.cargoUsd * (Math.min(stageAdvance, i.advanceCap) / 100))
+      const amount = Math.max(0, Math.min(cap, need) - outstanding)
+      if (amount > 0) {
+        const days = lcDay - m.day, chargedDays = Math.max(days, i.minDays)
+        draws.push({ day: m.day, amount, stage: m.key, days, chargedDays, interest: amount * (i.rate / 100) * (chargedDays / 360) })
+        outstanding += amount
+      }
+    }
+    fundingGaps.push({ day: m.day, stage: m.key, need, drawn: outstanding, gap: Math.max(0, need - outstanding) })
   }
+  const peakFundingGap = fundingGaps.reduce((a, g) => Math.max(a, g.gap), 0)
   const loan = outstanding
   const firstDraw = draws[0]?.day ?? 0
   const loanDays = lcDay - firstDraw
@@ -236,6 +262,7 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
     tonnes, units, cost, landed, grossMargin, grossMarginPct: (grossMargin / i.cargoUsd) * 100, vsMarker, marginOk: (grossMargin / i.cargoUsd) * 100 >= terms.minMarginPct,
     fromCreditUsd, spvContractUsd,
     lcDay, redeemDay, extended, legalFinal: terms.legalFinal, outcomeDelay,
+    custodyOk, collateralControl: i.collateralControl, loadInspection: i.loadInspection, fundingGaps, peakFundingGap,
     limit, draws, loan, firstDraw, loanDays, interest, fee, costsUsd: costs, borrowerCosts, repayDue, traderEquity, traderEquityPct,
     collections, liquidationValue, repaid, lenderShortfall, borrowerRemainder, traderNet, traderNetPct: (traderNet / i.cargoUsd) * 100, usdToNote,
     total, unlent, senior, junior, coupon, seniorInterest, seniorDue,
@@ -348,11 +375,14 @@ export function seriesRevolving(leadRate: number, o: { replenishmentDays?: numbe
   const avgOutstanding = (loanDaysUsd * cargoes) / days
   const expectedLossUsd = avgOutstanding * (expectedLossPa / 100) * (days / 360)
   const fx = s.usdchf0
-  const toJunior = revenueUsd * fx - seniorCoupon - servicingUsd * fx - expectedLossUsd * fx
+  // The forward the SPV books on every cargo costs the difference between spot and the forward. Converting the
+  // series' revenue at spot and not charging it overstated the junior; the per-cargo model has always booked it.
+  const hedgeCostChf = m.hedgeCost * cargoes
+  const toJunior = revenueUsd * fx - seniorCoupon - servicingUsd * fx - expectedLossUsd * fx - hedgeCostChf
   const carry = Math.max(0, toJunior) * spec.terms.carry
   const juniorNet = toJunior - carry
   return {
-    replenishmentDays, runOffDays, days, cycle, gapDays, perSlot, concurrent, cargoes, total, senior, junior, coupon: m.coupon, seniorCoupon, revenueUsd, servicingUsd, avgOutstanding, expectedLossPa, expectedLossUsd,
+    replenishmentDays, runOffDays, days, cycle, gapDays, perSlot, concurrent, cargoes, total, senior, junior, coupon: m.coupon, seniorCoupon, revenueUsd, servicingUsd, avgOutstanding, expectedLossPa, expectedLossUsd, hedgeCostChf,
     toJunior, carry, juniorNet, juniorReturn: (juniorNet / junior) * 100, juniorReturnPa: (juniorNet / junior) * 100 * (365 / days),
     utilisation: avgOutstanding / (total / fx),
     /** The most a slot can be used with this cargo's drawing profile: the staged draws and the gap cap it below 100% however long the note lives. */
@@ -373,11 +403,13 @@ export function seriesOne(leadRate: number, cargoes = 4, concurrent = 2, expecte
   const avgOutstanding = (m.draws.reduce((a, d) => a + d.amount * d.days, 0) * cargoes) / days
   const expectedLossUsd = avgOutstanding * (expectedLossPa / 100) * (days / 360)
   const fx = s.usdchf0
-  const toJunior = revenueUsd * fx - seniorCoupon - servicingUsd * fx - expectedLossUsd * fx
+  // As in seriesRevolving: the forward booked on each cargo is a real CHF cost and must be charged to the series.
+  const hedgeCostChf = m.hedgeCost * cargoes
+  const toJunior = revenueUsd * fx - seniorCoupon - servicingUsd * fx - expectedLossUsd * fx - hedgeCostChf
   const carry = Math.max(0, toJunior) * spec.terms.carry
   const juniorNet = toJunior - carry
   return {
-    cargoes, concurrent, total, senior, junior, coupon: m.coupon, seniorCoupon, revenueUsd, servicingUsd, avgOutstanding, expectedLossPa, expectedLossUsd,
+    cargoes, concurrent, total, senior, junior, coupon: m.coupon, seniorCoupon, revenueUsd, servicingUsd, avgOutstanding, expectedLossPa, expectedLossUsd, hedgeCostChf,
     toJunior, carry, juniorNet, juniorReturn: (juniorNet / junior) * 100, juniorReturnPa: (juniorNet / junior) * 100 * (365 / days),
     utilisation: avgOutstanding / (total / fx),
   }

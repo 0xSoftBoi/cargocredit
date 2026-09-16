@@ -186,6 +186,12 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
             {range('Arrangement fee, once per cargo', 'feePct', 0, 1.5, 0.25, pct(i.feePct, 2))}
             {range('Minimum interest period per drawing', 'minDays', 0, 45, 15, `${i.minDays} days`)}
             <label className="field">Transaction costs (US${fmt(m.costsUsd)}) borne by<select className="signer" value={i.costsBorneBy} onChange={(e) => set('costsBorneBy')(e.target.value as DealInputs['costsBorneBy'])}><option value="issuer">the issuer (CN-001)</option><option value="borrower">the borrower (series one on)</option></select></label>
+            <label className="field">Control of the goods in store · {m.custodyOk ? `the bonded stage carries ${DEAL.corridor.milestones.find((x) => x.requiresCustody)?.advance}%` : `no custody: the bonded stage falls to ${TERMS.advanceInTransit}%`}<select className="signer" value={i.collateralControl} onChange={(e) => set('collateralControl')(e.target.value as DealInputs['collateralControl'])}>
+              <option value="cma">collateral management agreement: the keeper attorns to the SPV and releases only on its instruction</option>
+              <option value="holding-certificate">holding certificate from the terminal, for a short dwell</option>
+              <option value="sma">stock monitoring agreement: inspection and reporting, no possession</option>
+              <option value="none">nothing signed: a receipt in the SPV's name</option>
+            </select></label>
             <div className="eyebrow muted" style={{ margin: '6px 0 0' }}>The note</div>
             {range('Junior first-loss', 'juniorPct', 10, 40, 1, `${i.juniorPct}% of the note`)}
             {range('Senior spread over the lead rate', 'spread', 4, 14, 0.5, `${pct(i.spread)} · coupon ${pct(m.coupon, 2)}`)}
@@ -220,6 +226,7 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
                 ['Junior gets back', chf(m.juniorBack), `${m.juniorReturn >= 0 ? '+' : ''}${pct(m.juniorReturn)} on ${chf(m.junior)}${m.juniorReturn > 0 ? ` · ${pct(m.juniorReturnPa, 0)} p.a.` : ''}${m.managerCarry > 0 ? ` · carry ${chf(m.managerCarry)}` : ''}`],
                 ['If the credit never pays', `${pct(fail.seniorCover * 100, 0)} senior cover`, `goods sold day ${fail.lcDay} at the marker less ${i.liquidationHaircut}%: ${usd(fail.liquidationValue)} against ${usd(fail.repayDue)} owed · senior impaired past a ${pct(fail.haircutBreakeven, 0)} haircut`],
                 ['Trader margin vs the industry', `${pct(m.grossMarginPct)} vs ${m.industryMarginPct}%`, `finance takes ${pct(m.financeShareOfMargin * 100, 0)} of the margin at these prices; at a ${m.industryMarginPct}% margin it would take ${pct((m.allIn / (i.cargoUsd * m.industryMarginPct / 100)) * 100, 0)} · break-even purchase price US$${fmt(m.breakEvenPurchasePerT)}/t`],
+                ['Trader\'s own working capital', usd(m.peakFundingGap), `the most it has paid out ahead of the facility · ${m.fundingGaps.filter((g) => g.gap > 0.5).map((g) => `day ${g.day} ${usd(g.gap)}`).join(' · ') || 'funded at every stage'}`],
               ].map(([k, v, s]) => (
                 <div key={k} className="card"><div className="small muted">{k}</div><div className="stat-val" style={{ fontFamily: 'var(--serif)', fontSize: 28, lineHeight: 1.1, margin: '6px 0 4px', overflowWrap: 'anywhere' }}>{v}</div><div className="mono" style={{ fontSize: 12, color: 'var(--faint)' }}>{s}</div></div>
               ))}
@@ -255,6 +262,8 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
                   [m.financeShareOfMargin < 0.5, `Finance cost under half of the trader's gross margin at documented prices (industry norm ${m.industryMarginPct}% or less)`],
                   [DEAL.credit.confirmed, `Credit confirmed by an approved bank, or the issuing bank on the published list · currently ${DEAL.credit.confirmed ? 'confirmed' : 'unconfirmed'}`],
                   [DEAL.credit.sanctionsClause === 'none' || DEAL.credit.sanctionsClause === 'ICC-standard', `Credit text reviewed, no open-ended sanctions clause · currently ${DEAL.credit.sanctionsClause}`],
+                  [DEAL.collateral.executed && DEAL.collateral.attornment, `Collateral management agreement executed, with the keeper attorning to the SPV and releasing only on its instruction · currently ${DEAL.collateral.executed ? 'executed' : 'not signed'}`],
+                  [DEAL.collateral.infidelityCover && DEAL.collateral.goodsInsuredLenderLossPayee, 'Keeper insured including infidelity cover, goods insured with the SPV as loss payee'],
                 ].map(([okk, t]) => (
                   <li key={t as string} style={{ display: 'flex', gap: 10 }}><span style={{ color: okk ? 'var(--ok)' : 'var(--bad)' }}>{okk ? '✓' : '✕'}</span><span style={{ color: 'var(--ink-2)' }}>{t}</span></li>
                 ))}

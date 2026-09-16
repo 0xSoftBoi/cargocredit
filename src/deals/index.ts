@@ -11,4 +11,4 @@ export const DEAL: DealSpec = cn001
 /** Party labels of the active deal, for prose. */
 export const P = DEAL.parties
 
-export type { DealSpec, Party, Parties, Role, Trade, CostKey, Milestone, Leg, Corridor, DealDocument, Terms, Marker, Credit, CreditDocument } from './types.ts'
+export type { DealSpec, Party, Parties, Role, Trade, CostKey, Milestone, Leg, Corridor, DealDocument, Terms, Marker, Credit, CreditDocument, Collateral, CollateralControl } from './types.ts'

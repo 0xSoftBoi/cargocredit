@@ -4,6 +4,7 @@
  */
 import { BASE as CN001, AT_MARKER as CN001_AT_MARKER, MARKET, SERIES as SERIES_CARGO, LEAD_RATE_FALLBACK, SUPPLY_FALLBACK, baseInputs, cashFlows, deal, failureCase, forwardRate, seriesOne, seriesRevolving, unitEconomics, coverageCurve } from '../src/lib/note.ts'
 import { DEAL, cn001Transferable } from '../src/deals/index.ts'
+import { advance } from '../src/lib/issuance.ts'
 const MK = DEAL.marker
 
 let failures = 0
@@ -41,6 +42,41 @@ check('trader equity ≥ 10% of landed cost', m.traderEquityPct >= 0.10, `${(m.t
 check('collateral coverage ≥ 1.15x', m.collateralCover >= 1.15)
 const flows = cashFlows(lead)
 check('cash flows sum to zero', near(flows.reduce((a, x) => a + x.value, 0), 0, 1e-6), String(flows.reduce((a, x) => a + x.value, 0)))
+
+// --- collateral control: a receipt is not custody without attornment (docs/24-bank-standards.md, section 2)
+console.log('\nCollateral control')
+const C0 = DEAL.collateral
+const checklist = ['attornment', 'releaseOnLenderInstruction', 'lenderMayPayFees', 'professionalIndemnity', 'infidelityCover', 'segregationOrIdentification', 'lenderAccessRight', 'goodsInsuredLenderLossPayee'] as const
+const have = checklist.filter((k) => C0[k]).length
+console.log(`  required ${C0.control} · executed ${C0.executed ? 'yes' : 'NO'} · ${have} of ${checklist.length} drafting points in place · custody recognised by the model: ${m.custodyOk ? 'yes' : 'no'}`)
+console.log(`  gaps       ${m.fundingGaps.map((g) => `day ${g.day}: need US$${f(g.need)} drawn US$${f(g.drawn)}${g.gap > 0.5 ? ` gap US$${f(g.gap)}` : ''}`).join(' · ')}`)
+console.log(`  peak funding gap US$${f(m.peakFundingGap)} carried by the trader`)
+const noCma = deal({ ...CN001, collateralControl: 'none' }, lead)
+const sma = deal({ ...CN001, collateralControl: 'sma' }, lead)
+console.log(`  without a CMA the bonded stage falls to ${DEAL.terms.advanceInTransit}%: draws ${noCma.draws.map((d) => `US$${f(d.amount)} day ${d.day}`).join(' + ')} · peak gap US$${f(noCma.peakFundingGap)} · interest US$${f(noCma.interest, 2)}`)
+check('a monitoring agreement is not custody: same result as none', near(sma.loan, noCma.loan, 1e-9) && near(sma.peakFundingGap, noCma.peakFundingGap, 1e-9))
+const gapAt = (x: typeof m, day: number) => x.fundingGaps.find((g) => g.day === day)?.gap ?? 0
+check('without custody the bonded stage is capped at the in-transit rate', noCma.draws[0].amount <= CN001.cargoUsd * (DEAL.terms.advanceInTransit / 100) + 1e-9 && noCma.draws[0].amount < m.draws[0].amount)
+check('without custody the balance waits for a document of title', noCma.draws.length > m.draws.length && noCma.draws.at(-1)!.stage === 'ebl')
+// The deferred balance is still charged the 30-day minimum, so the interest line is blind to the delay: weak
+// collateral control costs the trader working capital, not the note revenue. Worth knowing before pricing it.
+check('without custody the delay is absorbed by the minimum interest period, and shows up as working capital instead', near(noCma.interest, m.interest, 1e-9) && gapAt(noCma, 11) > gapAt(m, 11), `interest ${noCma.interest.toFixed(2)} vs ${m.interest.toFixed(2)}, day-11 gap ${Math.round(gapAt(noCma, 11))} vs ${Math.round(gapAt(m, 11))}`)
+check('the executed-agreement flag is honest: nothing is signed yet', C0.executed === false && have === 0)
+
+// --- the protocol's own rule: nothing is advanced before an independent party has seen the goods
+const withLoad = deal({ ...CN001, loadInspection: true }, lead)
+console.log(`  sighting   load inspection ${CN001.loadInspection ? 'bought' : 'NOT bought'}: first drawing day ${m.draws[0]?.day ?? '(none)'}, trader carries US$${f(m.peakFundingGap)} to then`)
+console.log(`             with a load inspection: first drawing day ${withLoad.draws[0]?.day}, peak gap US$${f(withLoad.peakFundingGap)}, interest US$${f(withLoad.interest, 2)}`)
+check('no money moves before an independent party has seen the goods', m.draws.every((d) => {
+  const ms = DEAL.corridor.milestones
+  const upTo = ms.slice(0, ms.findIndex((x) => x.key === d.stage) + 1)
+  return upTo.some((x) => x.sighting) || CN001.loadInspection
+}))
+check('a load inspection pulls the first drawing forward and cuts the trader\'s working capital', withLoad.draws[0].day < m.draws[0].day && withLoad.peakFundingGap < m.peakFundingGap)
+check('the desk advance rule and the model agree: an assay is required before any advance', (() => {
+  const noAssay = advance({ smgs: true, lc: true, assay: false, receipt: false, ebl: false })
+  return noAssay.pct === 0 && m.draws.every((d) => d.stage !== 'smgs')
+})())
 
 const unh = deal({ ...CN001, hedge: false }, lead)
 check('unhedged at spot equals hedged at forward when rates and basis are zero', near(deal({ ...CN001, hedge: false, usdRate: 0, basisBps: 0 }, lead).chfIn, deal({ ...CN001, usdRate: 0, chfRate: 0, basisBps: 0 }, lead).chfIn, 1e-6))
@@ -123,7 +159,7 @@ const u = unitEconomics(lead)
 console.log(`  unit economics · first: net US$${f(u.first.net)} · series: net US$${f(u.series.net)}`)
 const so = seriesOne(lead)
 console.log(`\nSeries one · ${so.cargoes} cargoes, ${so.concurrent} at a time`)
-console.log(`  capital CHF ${f(so.total)} (senior ${f(so.senior)}, junior ${f(so.junior)}) · revenue US$${f(so.revenueUsd)} · senior coupon CHF ${f(so.seniorCoupon)} · EL ${so.expectedLossPa}% p.a. = US$${f(so.expectedLossUsd)} · utilisation ${f(so.utilisation * 100)}%`)
+console.log(`  capital CHF ${f(so.total)} (senior ${f(so.senior)}, junior ${f(so.junior)}) · revenue US$${f(so.revenueUsd)} · senior coupon CHF ${f(so.seniorCoupon)} · hedge CHF ${f(so.hedgeCostChf)} · EL ${so.expectedLossPa}% p.a. = US$${f(so.expectedLossUsd)} · utilisation ${f(so.utilisation * 100)}%`)
 console.log(`  to junior CHF ${f(so.toJunior)} · carry CHF ${f(so.carry)} · junior net CHF ${f(so.juniorNet)} = ${f(so.juniorReturn, 1)}% for 90 days (${f(so.juniorReturnPa, 0)}% p.a.)`)
 
 // --- series two, revolving (docs/22-trade-finance-canon.md, 4.10)
