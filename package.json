@@ -9,6 +9,7 @@
     "lint": "oxlint --deny-warnings",
     "check:note": "node --experimental-strip-types scripts/check-note.ts",
     "check:company": "node --experimental-strip-types scripts/check-company.ts",
+    "sim:company": "node --experimental-strip-types scripts/sim-company.ts",
     "preview": "vite preview"
   },
   "dependencies": {

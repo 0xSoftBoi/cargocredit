@@ -34,6 +34,12 @@ export interface CompanyPlan {
   lossQuarters: number[]
   /** LC shortfall on the stressed cargo, % of contract value. */
   lossPct: number
+  /** Expected loss deducted from the junior each quarter, % p.a. of average outstanding. Default 2; the simulation sets 0 and draws losses instead. */
+  elPa?: number
+  /** Simulated losses to a slot's junior, USD, per event, by quarter. Each event hits a company-owned slot with probability own/slots. */
+  juniorLossEvents?: number[][]
+  /** Random source for placing simulated losses; required with juniorLossEvents. */
+  rand?: () => number
 }
 
 /**
@@ -41,8 +47,8 @@ export interface CompanyPlan {
  * seriesOne() for one slot exactly; a revolving series lends the same capital more of the time, so cargo count, revenue,
  * servicing and expected loss scale with utilisation while the senior coupon does not.
  */
-export function slotQuarter(benchmark: number = BENCHMARK, utilisation?: number, origFeePct = 0) {
-  const s = seriesOne(benchmark, 2, 1, 2, DEAL, origFeePct)
+export function slotQuarter(benchmark: number = BENCHMARK, utilisation?: number, origFeePct = 0, elPa = 2) {
+  const s = seriesOne(benchmark, 2, 1, elPa, DEAL, origFeePct)
   const k = utilisation === undefined ? 1 : utilisation / s.utilisation
   const cargoUsd = SERIES.cargoUsd
   const cargoes = 2 * k
@@ -67,7 +73,7 @@ export function runPlan(p: CompanyPlan, benchmark: number = BENCHMARK) {
   const rows = p.slots.map((slots, q) => {
     const util = p.utilisation[Math.min(q, p.utilisation.length - 1)]
     // the origination fee comes with the revolving series (series two on); closed-end series one carries none
-    const u = slotQuarter(benchmark, util, util > 0.6 ? p.origFeePct : 0)
+    const u = slotQuarter(benchmark, util, util > 0.6 ? p.origFeePct : 0, p.elPa ?? 2)
     // the company funds as many slots' junior as its first-loss book covers; the rest come from third-party first-loss investors
     const own = Math.min(slots, Math.floor(juniorBook / u.junior + 1e-9))
     const third = slots - own
@@ -77,9 +83,15 @@ export function runPlan(p: CompanyPlan, benchmark: number = BENCHMARK) {
     const mgmt = third * u.note * (p.mgmtFeePa / 100) * (90 / 360)
     const thirdCarry = third * Math.max(0, u.toJunior - mgmt / Math.max(third, 1)) * carry
     const fees = mgmt + thirdCarry + orig
-    const loss = p.lossQuarters.includes(q) ? slotLoss(p.lossPct) : 0
-    // a loss lands on the company's own junior first if it funds any slot; otherwise on a third-party junior
-    const ownLoss = own > 0 ? loss : 0
+    let loss = 0, ownLoss = 0
+    if (p.juniorLossEvents) {
+      // simulated: each event falls on a company-owned slot in proportion to the slots the company funds
+      for (const e of p.juniorLossEvents[q] ?? []) { loss += e; if (slots > 0 && p.rand!() < own / slots) ownLoss += e }
+    } else {
+      loss = p.lossQuarters.includes(q) ? slotLoss(p.lossPct) : 0
+      // a stressed loss lands on the company's own junior first if it funds any slot; otherwise on a third-party junior
+      ownLoss = own > 0 ? loss : 0
+    }
     const opex = p.opex[Math.min(q, p.opex.length - 1)]
     // junior income is distributed at each series' redemption, so it is cash; a loss writes down the first-loss book
     juniorBook -= ownLoss

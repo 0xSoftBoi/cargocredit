@@ -1,7 +1,8 @@
 /**
  * Runs the company model for each raise and checks its identities. `npm run check:company`.
  */
-import { PLANS, runPlan, slotLoss, slotQuarter } from '../src/lib/company.ts'
+import { PLANS, RECOMMENDED, runPlan, slotLoss, slotQuarter } from '../src/lib/company.ts'
+import { LOSS, simulate } from '../src/lib/montecarlo.ts'
 
 const RAMP_SUM = (a: number[]) => a.reduce((x, y) => x + y, 0)
 
@@ -41,6 +42,14 @@ check('with the 0.5% origination fee the junior still earns ≥ 25% p.a. at 85%'
 check('closed-end slotQuarter equals seriesOne for one slot', Math.abs(slotQuarter(undefined, u.utilisation).toJunior - u.toJunior) < 1e-6)
 check('the stress case costs at least the cargo loss (a smaller first-loss book funds fewer own slots after it)', rec.rows.at(-1)!.liquid - stress.rows.at(-1)!.liquid >= slotLoss(30) - 1)
 check('after the loss the company funds one slot fewer', stress.rows.at(-1)!.own === rec.rows.at(-1)!.own - 1)
+
+
+// the simulation, with every draw pinned to the plan's own values and no losses, must reproduce the deterministic plan
+const pinned = simulate({ paths: 3, loss: { ...LOSS, pdPerCargo: 0, fraudPerCargo: 0 }, path: { volumeY3: [210, 210, 210], delay: [[0, 1]], utilisation: [0.85, 0.85, 0.85], opexMult: [1, 1, 1], setup: [500_000, 500_000, 500_000] } })
+const det = runPlan({ ...RECOMMENDED, elPa: 0 })
+check('simulation with pinned draws reproduces the deterministic plan', Math.abs(pinned.minCash.p50 - det.minCash) < 1, `${pinned.minCash.p50} vs ${det.minCash}`)
+const pooled = simulate({ paths: 2000, structure: { pooled: true, insuredShare: 0, premiumPct: 0 } }), single = simulate({ paths: 2000 })
+check('pooling the junior per series lowers the odds of a senior loss', pooled.pSeniorLoss < single.pSeniorLoss)
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed')
 process.exit(failures ? 1 : 0)
