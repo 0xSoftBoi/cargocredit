@@ -14,7 +14,7 @@ import { BENCHMARK, SERIES, deal, seriesOne } from './note.ts'
 import { DEAL } from '../deals/index.ts'
 
 export interface CompanyPlan {
-  /** Slots running in each quarter, from the first quarter after close. */
+  /** Slots running in each quarter; index 0 is the first quarter after close (Q1). */
   slots: number[]
   /** Equity raised at close, USD. */
   raise: number
@@ -30,7 +30,7 @@ export interface CompanyPlan {
   opex: number[]
   /** One-off legal and setup before the first cargo, USD, spent in quarter 0. */
   setup: number
-  /** Quarters in which a cargo loses `lossPct` of its LC value (stress). */
+  /** Quarters (0 = first quarter after close) in which a cargo loses `lossPct` of its LC value (stress). */
   lossQuarters: number[]
   /** LC shortfall on the stressed cargo, % of contract value. */
   lossPct: number
@@ -118,7 +118,7 @@ export const PLANS: Record<string, CompanyPlan> = {
   'US$5m, closed-end (terms today)': { ...closed, raise: 5_000_000, juniorBook: 1_280_000 },
   'US$2m, revolving + 0.5% origination': { ...revolving, raise: 2_000_000, juniorBook: 640_000 },
   'US$5m, revolving + 0.5% origination (recommended)': RECOMMENDED,
-  'US$5m recommended, one bad cargo in Q6': { ...RECOMMENDED, lossQuarters: [6] },
+  'US$5m recommended, one bad cargo in Q7': { ...RECOMMENDED, lossQuarters: [6] },
   'US$5m recommended, growth two quarters late': { ...RECOMMENDED, slots: RAMP_LATE },
   'US$5m recommended, half the volume': { ...RECOMMENDED, slots: RAMP_HALF },
 }

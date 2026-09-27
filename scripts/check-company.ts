@@ -13,15 +13,15 @@ console.log(`stress: a cargo 30% short costs its slot's junior US$${k(slotLoss(3
 
 for (const [name, p] of Object.entries(PLANS)) {
   const r = runPlan(p)
-  console.log(`${name} · own first-loss capacity ${r.ownCapacity} slots · ${r.broke ? `cash runs out in quarter ${r.runwayQuarters}` : `cash lasts all ${p.slots.length} quarters, low point US$${k(r.minCash)}`} · ${r.breakeven >= 0 ? `profitable from quarter ${r.breakeven}` : 'never profitable in the window'}`)
-  console.log('   Q  slots own util  notes   revenue   opex    net     cash  junior  run-rate')
-  for (const x of r.rows) console.log(`  ${String(x.q).padStart(2)}  ${String(x.slots).padStart(4)} ${String(x.own).padStart(3)} ${(x.utilisation * 100).toFixed(0).padStart(3)}% ${k(x.notes).padStart(6)} ${k(x.revenue).padStart(8)} ${k(x.opex).padStart(6)} ${k(x.net).padStart(6)} ${k(x.cash).padStart(7)} ${k(x.juniorBook).padStart(6)} ${k(x.runRate).padStart(8)}`)
+  console.log(`${name} · own first-loss capacity ${r.ownCapacity} slots · ${r.broke ? `cash runs out in Q${r.runwayQuarters + 1}` : `cash lasts all ${p.slots.length} quarters, low point US$${k(r.minCash)}`} · ${r.breakeven >= 0 ? `profitable from Q${r.breakeven + 1}` : 'never profitable in the window'}`)
+  console.log('  Q   slots own util  notes   revenue   opex    net     cash  junior  run-rate')
+  for (const x of r.rows) console.log(`  Q${String(x.q + 1).padEnd(2)}  ${String(x.slots).padStart(4)} ${String(x.own).padStart(3)} ${(x.utilisation * 100).toFixed(0).padStart(3)}% ${k(x.notes).padStart(6)} ${k(x.revenue).padStart(8)} ${k(x.opex).padStart(6)} ${k(x.net).padStart(6)} ${k(x.cash).padStart(7)} ${k(x.juniorBook).padStart(6)} ${k(x.runRate).padStart(8)}`)
   const last = r.rows[r.rows.length - 1]
   check(`${name}: cash + first-loss book reconciles`, Math.abs(last.liquid - (p.raise - p.setup + r.rows.reduce((a, x) => a + x.net, 0))) < 1)
   console.log('')
 }
 
-const two = runPlan(PLANS['US$2m, revolving + 0.5% origination']), five = runPlan(PLANS['US$5m, revolving + 0.5% origination (recommended)']), stress = runPlan(PLANS['US$5m recommended, one bad cargo in Q6'])
+const two = runPlan(PLANS['US$2m, revolving + 0.5% origination']), five = runPlan(PLANS['US$5m, revolving + 0.5% origination (recommended)']), stress = runPlan(PLANS['US$5m recommended, one bad cargo in Q7'])
 check('US$5m owns more first-loss than US$2m', five.ownCapacity > two.ownCapacity)
 check('US$5m outlasts US$2m', five.runwayQuarters >= two.runwayQuarters)
 check('recommended plan never runs out of cash', !five.broke)

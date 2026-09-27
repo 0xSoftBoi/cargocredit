@@ -6,9 +6,9 @@ Read 27 September 2026. Figures are dated and sourced. Where a number comes from
 
 **Raise US$5m. Not less. It only works if two terms change first.** This comes from the company model (`src/lib/company.ts`, `npm run check:company`), which runs the deal model forward quarter by quarter for the company that manages the notes.
 
-**Why the earlier advice to raise US$1.5–2.5m was wrong.** The company has to fund the 20% first-loss tranche under its own notes. After that and about US$0.5m of counsel, US$2m runs out of cash in quarter 2, before series one has repaid. Every US$2m scenario in the model runs out.
+**Why the earlier advice to raise US$1.5–2.5m was wrong.** The company has to fund the 20% first-loss tranche under its own notes. After that and about US$0.5m of counsel, US$2m runs out of cash in Q3, before series one has repaid. Every US$2m scenario in the model runs out.
 
-**Why the terms have to change first.** As designed today, all borrower interest and fees go to the notes, and the company earns 15% of the junior residual: about US$4k per slot per quarter. With closed-end 90-day series, capital is lent out only 59% of the time while the senior coupon runs 100% of it. On those terms even US$5m runs out in quarter 8. Two changes fix it:
+**Why the terms have to change first.** As designed today, all borrower interest and fees go to the notes, and the company earns 15% of the junior residual: about US$4k per slot per quarter. With closed-end 90-day series, capital is lent out only 59% of the time while the senior coupon runs 100% of it. On those terms even US$5m runs out in Q9. Two changes fix it:
 
 1. **Series two onward revolve.** New cargoes refill the facility as old ones repay, so the same capital is lent about 85% of the time.
 2. **The Manager keeps 0.5% of each cargo's LC value as an origination fee.** The market range for this fee is 0.5–1.0% (21-market-data). The junior still earns about 30% a year after it.
@@ -25,19 +25,19 @@ Read 27 September 2026. Figures are dated and sourced. Where a number comes from
 
 | scenario | cash low point | profitable from | revenue run-rate at month 36 |
 |---|---|---|---|
-| Plan | US$829k | quarter 9 | US$3.2m on US$32m of notes |
-| Plan, one cargo 30% short in quarter 6 | US$777k | quarter 10 | US$3.1m |
-| Growth two quarters late | runs out in quarter 9 (month 27) | quarter 11 | US$2.2m |
-| Half the planned volume | runs out in quarter 9 (month 27) | not within 36 months | US$1.7m |
-| Same US$5m on today's closed-end terms | runs out in quarter 8 | never | US$1.1m |
+| Plan | US$829k | Q10 | US$3.2m on US$32m of notes |
+| Plan, one cargo 30% short in Q7 | US$777k | Q11 | US$3.1m |
+| Growth two quarters late | runs out in Q10, after month 27 | Q12 | US$2.2m |
+| Half the planned volume | runs out in Q10, after month 27 | not within 36 months | US$1.7m |
+| Same US$5m on today's closed-end terms | runs out in Q9 | not within 36 months | US$1.1m |
 
-**Series A milestones at month 18 on plan:**
-- US$9.6m of notes outstanding
-- 44 cargoes repaid
-- about US$35m of cargo financed a quarter
-- US$1.3m revenue run-rate
+**Series A milestones at month 18 (end of Q6) on plan:**
+- US$6.4m of notes outstanding
+- 26 cargoes repaid
+- about US$23m of cargo financed that quarter
+- US$0.87m revenue run-rate
 
-The weak scenarios still reach month 18 with nine months of cash left. That margin is what the US$5m buys.
+Each one grows every quarter after that. By month 36 the plan has US$32m of notes and about 240 cargoes repaid. The weak scenarios reach month 18 with cash lasting to month 27, which gives nine months to close a Series A. That margin is what the US$5m buys.
 
 **Structure of the round.** Raise it as equity, and soft-circle US$2.5–3m of series one senior notes next to it, so investors see lending capital as well as a cap table. At a US$20–25m pre-money, US$5m is 17–20% dilution.
 
