@@ -25,8 +25,8 @@
 
 ## Alongside, for the company round (doc 22)
 - **Weeks 1–4:**
-  - Confirm with the Mongolian Stock Exchange and the Ministry of Mining whether private coal can still be sold to Chinese buyers outside a state channel.
-  - Find out how Kazakh grain exporters are paid.
+  - Mongolian counsel confirms that private coal can be sold to Chinese buyers (desk research on 27 Sep 2026 found no law against it), and works out how a facility fits the MSE margin and bank-guarantee rules.
+  - Talk to one Chinese-bank LC issuer in Almaty about Kazakh grain.
 - **Weeks 5–8:** A letter of intent from one volume-corridor trader: a mid-tier Mongolian coal, iron ore or fluorspar trader, or a Kazakh grain or oilseed exporter.
 - **Weeks 9–12:**
   - Term sheet v2: series two revolving, one junior per series, a 0.5% origination fee from series two.
