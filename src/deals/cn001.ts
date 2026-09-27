@@ -58,7 +58,7 @@ export const cn001: DealSpec = {
       { name: 'Tianjin bonded tank terminal', from: 11, to: 20 },
       { name: 'At sea · Tianjin → Busan (eBL)', from: 20, to: 24 },
       { name: 'Discharged · LC presentation and payment', from: 24, to: 33 },
-      { name: 'Conversion to ZCHF · redemption', from: 33, to: 40 },
+      { name: 'Settlement to noteholders · redemption', from: 33, to: 40 },
       { name: 'Extension window to legal final', from: 40, to: 90 },
     ],
     milestones: [
@@ -69,7 +69,7 @@ export const cn001: DealSpec = {
       { key: 'discharge', day: 24, label: 'Discharged at Busan', who: 'discharge terminal' },
       { key: 'present', day: 26, label: 'Documents presented under the LC', who: `SPV → ${P.bank.name}` },
       { key: 'lc', day: 33, label: 'LC paid to the SPV · facility repaid', who: P.bank.name, advance: 0 },
-      { key: 'redeem', day: 40, label: 'Note redeemed · waterfall paid in ZCHF', who: 'note contract' },
+      { key: 'redeem', day: 40, label: 'Note redeemed · waterfall paid in USDT / USDC', who: 'note contract' },
       { key: 'final', day: 90, label: 'Legal final maturity', who: 'term sheet' },
     ],
     lcKey: 'lc', redeemKey: 'redeem',
@@ -87,9 +87,9 @@ export const cn001: DealSpec = {
       sample: `LC 2026-3391 · issuing bank: ${P.bank.name} · applicant: ${P.offtaker.name} · beneficiary ${ISSUER} · USD 100,000 · 100 t rendered animal fat at USD 1,000/t CFR Busan · sight · 2026-09-10` },
   ],
   terms: {
-    advanceCap: 80, advanceInTransit: 40, rate: 14, feePct: 0.75, minDays: 30, juniorPct: 20, spread: 9.5, noteChf: 64_000,
+    advanceCap: 80, advanceInTransit: 40, rate: 14, feePct: 0.75, minDays: 30, juniorPct: 20, spread: 7, noteUsd: 80_000,
     legalFinal: 90, extension: 30, settlementDays: 7, carry: 0.15, minTraderEquity: 0.10, minMarginPct: 5, costsBorneBy: 'issuer',
-    minimumSubscription: 'CHF 5,000 equivalent in ZCHF',
+    minimumSubscription: 'US$5,000 in USDT or USDC',
   },
   costs: {
     attestation: { usd: 2_500, label: 'Attestation (inspector, terminal, carrier, bank)' },

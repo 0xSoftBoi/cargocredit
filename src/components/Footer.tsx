@@ -8,7 +8,7 @@ export default function Footer() {
       <div className="wrap">
         <div>
           <div className="brand" style={{ color: 'var(--ink)', marginBottom: 12 }}><Mark size={24} /> {P.brand.name}</div>
-          <p style={{ maxWidth: '36ch' }}>A protocol for traders to issue CHF notes against a single cargo, priced by signed attestations. First cargo: US${DEAL.contractUsd.toLocaleString('en-CH')} of biofuel feedstock, {DEAL.corridor.origin} → {DEAL.corridor.destination}, for {P.trader.note?.split(';')[0]}.</p>
+          <p style={{ maxWidth: '36ch' }}>A protocol for traders to issue USD notes, subscribed in USDT or USDC, against a single cargo, priced by signed attestations. First cargo: US${DEAL.contractUsd.toLocaleString('en-CH')} of biofuel feedstock, {DEAL.corridor.origin} → {DEAL.corridor.destination}, for {P.trader.note?.split(';')[0]}.</p>
           <p style={{ marginTop: 14, fontSize: 13 }}>{P.brand.name} · Singapore / Hong Kong / Zürich · September 2026</p>
         </div>
         <div>
@@ -17,7 +17,7 @@ export default function Footer() {
             <li><Link to="/desk">For traders · issuance desk</Link></li>
             <li><Link to="/investors">For investors · {DEAL.name}</Link></li>
             <li><Link to="/investors#documents">Documents</Link></li>
-            <li><Link to="/frankencoin">Frankencoin integration</Link></li>
+            <li><Link to="/stablecoins">USDT and USDC subscription</Link></li>
             <li><Link to="/protocol">Protocol</Link></li>
           </ul>
         </div>
@@ -34,7 +34,8 @@ export default function Footer() {
           <h4>Elsewhere</h4>
           <ul>
             <li><Link to={DEAL.contactHref}>{DEAL.contactLabel}</Link></li>
-            <li><a href="https://frankencoin.com" target="_blank" rel="noreferrer">frankencoin.com</a></li>
+            <li><a href="https://tether.to" target="_blank" rel="noreferrer">tether.to</a></li>
+            <li><a href="https://www.circle.com/usdc" target="_blank" rel="noreferrer">circle.com/usdc</a></li>
             <li><a href="https://www.canton.network" target="_blank" rel="noreferrer">canton.network</a></li>
           </ul>
           <p style={{ marginTop: 18, fontSize: 12, color: 'var(--faint)' }}>

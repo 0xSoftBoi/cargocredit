@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 const docs: { t: string; d: string; to: string; s: 'Draft' | 'Counsel review' | 'Published' | 'Built' }[] = [
   { t: 'Term sheet · Cargo Note 001', d: 'Indicative terms, waterfall, covenants, events of default', to: '/docs/11-series-one-term-sheet', s: 'Draft' },
   { t: 'Information memorandum', d: 'Executive summary, corridor, structure, use of proceeds', to: '/docs/00-executive-summary', s: 'Draft' },
-  { t: 'Raise structure', d: 'SPV, tranches, ZCHF subscription and repayment mechanics', to: '/docs/06-raise-structure', s: 'Draft' },
+  { t: 'Raise structure', d: 'SPV, tranches, USDT and USDC subscription and repayment mechanics', to: '/docs/06-raise-structure', s: 'Draft' },
   { t: 'Risk register', d: 'Risks ranked by impact with the mitigation for each', to: '/docs/12-risk-register', s: 'Published' },
   { t: 'Legal framework', d: 'Swiss, Singapore and Hong Kong treatment, exemptions, licensing', to: '/legal', s: 'Counsel review' },
   { t: 'Sanctions counsel brief', d: 'Origin, transit and counterparty screening for the corridor', to: '/docs/14-sanctions-counsel-brief', s: 'Counsel review' },
@@ -33,7 +33,7 @@ export default function Documents() {
         .dlist-d{display:block;font-size:13px;color:var(--muted);margin-top:2px}
         .dlist-s{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:5px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
         .dlist-s.draft{color:var(--amber);border-color:rgba(242,184,75,.4)}
-        .dlist-s.counsel-review{color:var(--chf);border-color:rgba(169,187,220,.4)}
+        .dlist-s.counsel-review{color:var(--coin);border-color:rgba(169,187,220,.4)}
         .dlist-s.published,.dlist-s.built{color:var(--lime);border-color:rgba(227,199,124,.4)}
         @media(max-width:520px){.dlist-row{grid-template-columns:auto minmax(0,1fr)}.dlist-s{grid-column:2;justify-self:start}}
       `}</style>

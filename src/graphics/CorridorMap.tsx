@@ -57,7 +57,7 @@ export default function CorridorMap() {
       {/* nodes */}
       {Object.values(pts).map((p) => {
         const x = px(p.lon), y = py(p.lat)
-        const col = p.k === 'border' ? 'var(--amber)' : p.k === 'mine' ? 'var(--ok)' : p.k === 'buyer' ? 'var(--chf)' : 'var(--muted)'
+        const col = p.k === 'border' ? 'var(--amber)' : p.k === 'mine' ? 'var(--ok)' : p.k === 'buyer' ? 'var(--coin)' : 'var(--muted)'
         const end = p.anchor === 'end'
         return (
           <g key={p.n}>
@@ -72,7 +72,7 @@ export default function CorridorMap() {
         <rect width="330" height="74" rx="10" fill="rgba(11,16,22,0.85)" stroke="var(--line)" />
         <circle cx="16" cy="18" r="5" fill="var(--ok)" /><text x="28" y="22" className="lbl" fontSize="12">plant gate · attestation only, 0%</text>
         <circle cx="16" cy="38" r="5" fill="var(--amber)" /><text x="28" y="42" className="lbl" fontSize="12">border and bonded port · the financing window</text>
-        <circle cx="16" cy="58" r="5" fill="var(--chf)" /><text x="28" y="62" className="lbl" fontSize="12">Korean buyer · LC payable to the SPV</text>
+        <circle cx="16" cy="58" r="5" fill="var(--coin)" /><text x="28" y="62" className="lbl" fontSize="12">Korean buyer · LC payable to the SPV</text>
       </g>
       <text x={W - 20} y={H - 14} textAnchor="end" className="lbl-mono" fill="var(--faint)" fontSize="10">SCHEMATIC · NOT TO SCALE</text>
     </svg>

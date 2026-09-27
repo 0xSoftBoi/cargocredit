@@ -1,8 +1,8 @@
 # Cargo Credit — MVP website
 
-A protocol for traders to issue Swiss-franc notes, subscribed in ZCHF, against a single identified cargo. The advance rate is a function of EIP-712 attestations signed by the parties that issued each document (inspector, terminal, carrier, bank), never by the trader. First cargo: 100 t of biofuel feedstock (rendered animal fat) at US$1,000/t under a US$100,000 LC, Mongolia → Tianjin → Korea, a Hong Kong trader (name withheld until signing). Pure software. Hong Kong, Swiss and Singapore law.
+A protocol for traders to issue US-dollar notes, subscribed in USDT or USDC, against a single identified cargo. The advance rate is a function of EIP-712 attestations signed by the parties that issued each document (inspector, terminal, carrier, bank), never by the trader. First cargo: 100 t of biofuel feedstock (rendered animal fat) at US$1,000/t under a US$100,000 LC, Mongolia → Tianjin → Korea, a Hong Kong trader (name withheld until signing). Pure software. Hong Kong, Swiss and Singapore law.
 
-The deal maths in `src/lib/note.ts` is structured as transactional commodity trade finance: a self-liquidating facility drawn per attestation against a borrowing base, interest ACT/360 on drawn balances with a minimum interest period, one arrangement fee, a note with expected and legal final maturities, a USD/CHF forward priced off SOFR and SARON, and a waterfall. `npm run check:note` prints the base case and checks the accounting identities. The structure is written up in `src/content/docs/19-deal-structure.md`.
+The deal maths in `src/lib/note.ts` is structured as transactional commodity trade finance: a self-liquidating facility drawn per attestation against a borrowing base, interest ACT/360 on drawn balances with a minimum interest period, one arrangement fee, a note with expected and legal final maturities and a senior coupon at SOFR plus a spread, and a waterfall. The LC, the loan and the note are all USD, so there is no FX leg. `npm run check:note` prints the base case and checks the accounting identities. The structure is written up in `src/content/docs/19-deal-structure.md`.
 
 ## What is here
 
@@ -10,7 +10,7 @@ The deal maths in `src/lib/note.ts` is structured as transactional commodity tra
 |---|---|
 | `/` | Landing page: the gap, why on-chain credit failed, thesis, the protocol pipeline, interactive five-attestation advance gauge, three-jurisdiction legal spine, corridor map, money flow, unit economics, competition, roadmap. |
 | `/desk` | Issuance desk. Register a cargo, have simulated attestors (SGS, terminal, carrier, bank) sign each document as EIP-712 typed data with viem, verify signatures and roles against a registry, watch the advance rate move, size the note, check the one-cargo-one-lien registry, export the issuance package. Three fraud checks: forged document, double pledge, self-attestation. |
-| `/frankencoin` | Live reads from Frankencoin on Ethereum mainnet (ZCHF supply, equity, minter reserve, FPS price, savings lead rate) over a public RPC; injected-wallet connect; money flow; cargo note calculator (trade, borrowing base, borrower rate and fee, LC timing, hedge, shortfall → LTV, collateral coverage, all-in cost, trader margin, senior coverage, junior result, break-evens); why the franc; open questions. |
+| `/stablecoins` | Live USDT and USDC supply read from the token contracts on Ethereum mainnet over a public RPC, plus twelve months of history from an archive endpoint; injected-wallet connect (USDT and USDC balances); money flow; cargo note calculator (trade, borrowing base, borrower rate and fee, LC timing, shortfall → LTV, collateral coverage, all-in cost, trader margin, senior coverage, junior result, loss break-even); why these two coins; open questions. `/frankencoin` redirects here. |
 | `/investors` | First issuance: Cargo Note 001 terms, tranche stack, eligibility, abridged risk register, path to series one and the open protocol. |
 | `/docs/:slug` | The research-phase document set rendered from markdown in `src/content/docs`, with a banner noting which sections predate the current plan. |
 
@@ -23,7 +23,7 @@ npm run build    # tsc -b && vite build → dist/
 npm run preview
 ```
 
-No environment variables. Mainnet reads go to `https://ethereum-rpc.publicnode.com`; change `RPC` in `src/lib/frankencoin.ts` to use your own node.
+No environment variables. Mainnet reads go to `https://ethereum-rpc.publicnode.com`; change `RPC` in `src/lib/chain.ts` to use your own node.
 
 ## Deploy
 
@@ -41,9 +41,9 @@ Static single-page app. `vercel.json` and `public/_redirects` route every path t
 
 ```
 src/
-  lib/        issuance.ts (EIP-712 attestations, advance) · note.ts (deal model) · lien.ts (blind lien book) · frankencoin.ts (viem reads, wallet) · docs.ts
-  graphics/   HeroChain · Pipeline · AttestationGauge · Jurisdictions · CorridorMap · Waterfall · TrancheStack · FrankencoinFlow · Roadmap
-  pages/      Home · Desk · Frankencoin · Investors · Docs
+  lib/        issuance.ts (EIP-712 attestations, advance) · note.ts (deal model) · lien.ts (blind lien book) · chain.ts (USDT/USDC viem reads, wallet) · docs.ts
+  graphics/   HeroChain · Pipeline · AttestationGauge · Jurisdictions · CorridorMap · Waterfall · TrancheStack · StablecoinFlow · Roadmap
+  pages/      Home · Desk · Stablecoins · Investors · Protocol · Legal · Docs
   content/    docs/*.md
 ```
 
@@ -53,6 +53,6 @@ The site is a static Vite build served by `server.mjs`, a zero-dependency Node s
 
 - **Railway** reads `railway.json`: build `npm run build`, start `node server.mjs dist`, healthcheck `/healthz`. The `site` service deploys the `claude/frankencoin-mvp-website-jt1wfr` branch on every push.
 - **Vercel / Netlify** can also host `dist/` directly: `vercel.json` and `public/_redirects` carry the SPA rewrite.
-- Fonts are self-hosted from `public/fonts` (latin subsets, OFL). No third-party requests are made except the Ethereum RPC on the Frankencoin page.
+- Fonts are self-hosted from `public/fonts` (latin subsets, OFL). No third-party requests are made except the Ethereum RPC on the stablecoins page.
 
 Local production check: `npm run build && PORT=8080 node server.mjs dist`.

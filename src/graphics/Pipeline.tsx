@@ -1,15 +1,15 @@
 import './graphics.css'
 
 const nodes = [
-  { x: 40, title: 'Trader', sub: 'registers a cargo', tag: 'KYC · HK / SG ENTITY', lines: ['salted cargo commitment', 'requests terms in CHF', 'signs nothing about the cargo'] },
+  { x: 40, title: 'Trader', sub: 'registers a cargo', tag: 'KYC · HK / SG ENTITY', lines: ['salted cargo commitment', 'requests terms in USD', 'signs nothing about the cargo'] },
   { x: 275, title: 'Attestors', sub: 'sign the documents', tag: 'EIP-712 · REGISTERED ROLES', lines: ['inspector · terminal · carrier · bank', 'hash + signature per document', 'one cargo, one lien (registrar)'], hot: true },
   { x: 510, title: 'Protocol', sub: 'prices and issues', tag: 'ETHEREUM · ERC-3643', lines: ['advance from attestations only', 'note minted to verified holders', 'waterfall enforced in code'] },
-  { x: 745, title: 'ZCHF holders', sub: 'subscribe and are repaid', tag: 'FRANKENCOIN · CHF', lines: ['subscribe in ZCHF at par', 'coupon over the lead rate', 'repaid from the offtaker\'s LC'] },
+  { x: 745, title: 'Noteholders', sub: 'subscribe and are repaid', tag: 'USDT · USDC', lines: ['subscribe in USDT or USDC', 'coupon over SOFR', 'repaid from the offtaker\'s LC'] },
 ]
 
 export default function Pipeline() {
   return (
-    <svg className="gfx" viewBox="0 0 960 250" role="img" aria-label="Trader registers a cargo, attestors sign documents, the protocol prices and issues a note, ZCHF holders subscribe and are repaid.">
+    <svg className="gfx" viewBox="0 0 960 250" role="img" aria-label="Trader registers a cargo, attestors sign documents, the protocol prices and issues a note, USDT and USDC holders subscribe and are repaid.">
       {nodes.map((n, i) => (
         <g key={n.title}>
           {i < nodes.length - 1 && (
@@ -31,7 +31,7 @@ export default function Pipeline() {
           ))}
         </g>
       ))}
-      <text x="40" y="238" className="lbl-mono" fill="var(--faint)">TRADERS CANNOT SELF-ATTEST · ATTESTORS ARE PAID PER SIGNED DOCUMENT · NO PROTOCOL TOKEN, FEES IN ZCHF</text>
+      <text x="40" y="238" className="lbl-mono" fill="var(--faint)">TRADERS CANNOT SELF-ATTEST · ATTESTORS ARE PAID PER SIGNED DOCUMENT · NO PROTOCOL TOKEN, FEES IN USDC</text>
     </svg>
   )
 }

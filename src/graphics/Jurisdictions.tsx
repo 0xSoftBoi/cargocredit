@@ -9,16 +9,15 @@ const J = [
       ['Borrower', `${P.trader.name} (${P.trader.where}) borrows under a Singapore-law facility; security is a fixed and floating charge over the cargo, the terminal receipt and the Korean receivable.`],
       ['Perfection', 'Charge registered at the Companies Registry under the Companies Ordinance (Cap. 622) within one month of creation, or it is void against a liquidator.'],
       ['Securities', 'Notes are not offered to the HK public. Any HK holders are professional investors under the SFO; SFC treats tokenised securities as securities with a technology wrapper (Nov 2023 circulars).'],
-      ['Stablecoin', 'ZCHF is not an HK-licensed fiat-referenced stablecoin under the 2025 Stablecoins Ordinance, so the note is never marketed to HK retail.'],
+      ['Stablecoin', 'Neither USDT nor USDC is an HK-licensed fiat-referenced stablecoin under the 2025 Stablecoins Ordinance, so the note is never marketed to HK retail.'],
     ],
   },
   {
-    flag: 'CH', name: 'Switzerland', role: 'The note', col: 'var(--chf)',
+    flag: 'CH', name: 'Switzerland', role: 'Investors', col: 'var(--coin)',
     points: [
-      ['Form', 'A ledger-based security under the DLT Act (CO art. 973d ff., in force 2021): the note token is the security, transferred by ledger entry, no certificate.'],
-      ['Prospectus', 'FinSA art. 36 exemptions: offers under CHF 8m in twelve months, or to fewer than 500 investors, or to professional clients. The first issuance is under CHF 100k.'],
-      ['Currency', 'Denominated in francs; subscribed, serviced and repaid in ZCHF. Frankencoin is a Swiss-governed, over-collateralised stablecoin, not a bank deposit.'],
-      ['Investors', 'Geneva and Zug trade-finance houses, family offices and ZCHF holders. KYC on every wallet; transfers restricted to verified holders (ERC-3643).'],
+      ['Prospectus', 'FinSA art. 36 exemptions: offers under CHF 8m in twelve months, or to fewer than 500 investors, or to professional clients. The first issuance is US$80,000.'],
+      ['Currency', 'Denominated in US dollars; subscribed and repaid in USDT or USDC. Commodity finance in Geneva and Zug is booked in dollars already.'],
+      ['Investors', 'Geneva and Zug trade-finance houses, family offices and crypto-native funds. KYC on every wallet; transfers restricted to verified holders (ERC-3643).'],
     ],
   },
   {

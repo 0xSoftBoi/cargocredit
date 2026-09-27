@@ -18,7 +18,7 @@ const links = [
   { to: '/desk', label: 'For traders' },
   { to: '/investors', label: 'For investors' },
   { to: '/protocol', label: 'Protocol' },
-  { to: '/frankencoin', label: 'Frankencoin' },
+  { to: '/stablecoins', label: 'USDT · USDC' },
   { to: '/legal', label: 'Legal' },
   { to: '/docs', label: 'Docs' },
 ]

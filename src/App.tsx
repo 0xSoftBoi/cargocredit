@@ -1,11 +1,11 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 
 const Desk = lazy(() => import('./pages/Desk'))
-const Frankencoin = lazy(() => import('./pages/Frankencoin'))
+const Stablecoins = lazy(() => import('./pages/Stablecoins'))
 const Docs = lazy(() => import('./pages/Docs'))
 const Investors = lazy(() => import('./pages/Investors'))
 const Protocol = lazy(() => import('./pages/Protocol'))
@@ -41,7 +41,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/protocol" element={<Protocol />} />
           <Route path="/desk" element={<Desk />} />
-          <Route path="/frankencoin" element={<Frankencoin />} />
+          <Route path="/stablecoins" element={<Stablecoins />} />
+          <Route path="/frankencoin" element={<Navigate to="/stablecoins" replace />} />
           <Route path="/investors" element={<Investors />} />
           <Route path="/legal" element={<Legal />} />
           <Route path="/docs" element={<Docs />} />

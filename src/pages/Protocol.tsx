@@ -4,7 +4,7 @@ import Pipeline from '../graphics/Pipeline'
 import AttestationGauge from '../graphics/AttestationGauge'
 import CorridorMap from '../graphics/CorridorMap'
 import Waterfall from '../graphics/Waterfall'
-import FrankencoinFlow from '../graphics/FrankencoinFlow'
+import StablecoinFlow from '../graphics/StablecoinFlow'
 import Roadmap from '../graphics/Roadmap'
 import Jurisdictions from '../graphics/Jurisdictions'
 import { ArtGrid } from '../graphics/art'
@@ -23,7 +23,7 @@ export default function Protocol() {
             <div className="eyebrow">The protocol</div>
             <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Signatures in. <em>Credit out.</em></h1>
             <p className="lede" style={{ marginTop: 22 }}>
-              The trader registers a cargo. Inspectors, terminals, carriers and banks sign the documents they already issue. The protocol prices the advance from those signatures, issues a CHF note to ZCHF holders, and repays it from the offtaker's letter of credit. Same function for every trader, every cargo, every corridor.
+              The trader registers a cargo. Inspectors, terminals, carriers and banks sign the documents they already issue. The protocol prices the advance from those signatures, issues a USD note to USDT and USDC holders, and repays it from the offtaker's letter of credit. Same function for every trader, every cargo, every corridor.
             </p>
             <div className="btn-row" style={{ marginTop: 26 }}>
               <Link to="/desk" className="btn primary">Open the issuance desk</Link>
@@ -100,7 +100,7 @@ export default function Protocol() {
           <div className="grid cols-3" style={{ marginTop: 28 }}>
             <Reveal delay={1}><div className="stat"><div className="num">0%</div><div className="lbl">at the plant gate in Mongolia. Judicial-only enforcement, 18–36 months: attestation only, never relied on</div></div></Reveal>
             <Reveal delay={2}><div className="stat"><div className="num" style={{ color: 'var(--amber)' }}>≤ 80%</div><div className="lbl">in the Tianjin bonded zone under a warehouse receipt, and at sea once an English-law eBL is issued to the SPV's order</div></div></Reveal>
-            <Reveal delay={3}><div className="stat"><div className="num" style={{ color: 'var(--chf)' }}>LC</div><div className="lbl">from the Korean offtaker, payable to the SPV. Collections converted to ZCHF to repay the note</div></div></Reveal>
+            <Reveal delay={3}><div className="stat"><div className="num" style={{ color: 'var(--coin)' }}>LC</div><div className="lbl">from the Korean offtaker, payable to the SPV. Collections paid out in USDT or USDC to repay the note</div></div></Reveal>
           </div>
           <Reveal delay={2}><div style={{ marginTop: 32 }}><CorridorTimeline /></div></Reveal>
           <Reveal delay={2}><p className="lede" style={{ marginTop: 32 }}>
@@ -111,11 +111,11 @@ export default function Protocol() {
 
       <section className="section">
         <div className="wrap">
-          <Reveal><div className="eyebrow chf">Money flow</div>
-            <h2 className="h2">ZCHF in from noteholders. Dollars out to the trader. Won in from Korea. ZCHF back at maturity.</h2></Reveal>
-          <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 'clamp(10px, 2vw, 24px)' }}><Diagram min={760}><FrankencoinFlow /></Diagram></div></Reveal>
+          <Reveal><div className="eyebrow coin">Money flow</div>
+            <h2 className="h2">USDT or USDC in from noteholders. Dollars out to the trader. Dollars in from Korea. The same coin back at maturity.</h2></Reveal>
+          <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 'clamp(10px, 2vw, 24px)' }}><Diagram min={760}><StablecoinFlow /></Diagram></div></Reveal>
           <Reveal delay={2}><div className="btn-row" style={{ marginTop: 24 }}>
-            <Link to="/frankencoin" className="btn chf">Live ZCHF reads and the note calculator</Link>
+            <Link to="/stablecoins" className="btn coin">Live USDT and USDC reads and the note calculator</Link>
           </div></Reveal>
         </div>
       </section>
@@ -129,10 +129,10 @@ export default function Protocol() {
             <div className="card ink" style={{ marginTop: 24 }}>
               <h3>Protocol economics at scale</h3>
               <ul style={{ margin: '10px 0 0', paddingLeft: 18, color: 'var(--muted)', fontSize: 15, display: 'grid', gap: 6 }}>
-                <li>Attestors paid per signed document, in ZCHF, out of the transaction costs the borrower bears</li>
+                <li>Attestors paid per signed document, in USDC, out of the transaction costs the borrower bears</li>
                 <li>Borrower pays 14% p.a. ACT/360 on drawn balances plus a 0.75% arrangement fee per cargo; all of it flows into the note's waterfall</li>
-                <li>Senior coupon lead rate + 9.5%, ACT/365 to redemption · junior 20% minimum, posted by the trader or a sponsor</li>
-                <li>Manager takes 15% of the junior residual and nothing from the senior. No protocol token. Fees, coupons and repayments are all ZCHF</li>
+                <li>Senior coupon SOFR + 7%, ACT/360 to redemption · junior 20% minimum, posted by the trader or a sponsor</li>
+                <li>Manager takes 15% of the junior residual and nothing from the senior. No protocol token. Fees, coupons and repayments are all in USD stablecoins</li>
               </ul>
             </div>
           </Reveal>
@@ -157,12 +157,12 @@ export default function Protocol() {
                   ['Documents signed by issuer', 'hash only', 'tracing', 'no', 'yes, EIP-712 by role'],
                   ['Per-cargo note', 'no', 'no', 'pooled', 'yes, one cargo one note'],
                   ['Advance set without borrower credit', 'n/a', 'n/a', 'no', 'yes'],
-                  ['Currency', 'n/a', 'n/a', 'USD stablecoins', 'CHF · ZCHF'],
+                  ['Currency', 'n/a', 'n/a', 'USD stablecoins', 'USD · USDT / USDC'],
                   ['Lends', 'no', 'no', 'yes', 'yes'],
                 ].map((r) => (
                   <tr key={r[0]}>
                     {r.map((c, j) => (
-                      <td key={j} data-label={['', 'MonetaGo', 'Komgo / Trakk', 'Centrifuge / Maple', 'Cargo Credit'][j]} className={j === 0 ? '' : /^yes|CHF/.test(c) ? 'ok' : c === 'no' ? 'bad' : 'amber'} style={j === 0 ? { fontWeight: 600 } : undefined}>{c}</td>
+                      <td key={j} data-label={['', 'MonetaGo', 'Komgo / Trakk', 'Centrifuge / Maple', 'Cargo Credit'][j]} className={j === 0 ? '' : /^yes|USDT/.test(c) ? 'ok' : c === 'no' ? 'bad' : 'amber'} style={j === 0 ? { fontWeight: 600 } : undefined}>{c}</td>
                     ))}
                   </tr>
                 ))}
@@ -178,14 +178,14 @@ export default function Protocol() {
           <Reveal>
             <div className="eyebrow">Sequence</div>
             <h2 className="h2">One cargo. Then a series. Then anyone.</h2>
-            <p className="muted" style={{ marginTop: 16, maxWidth: '48ch' }}>Counsel in three jurisdictions before a franc is lent. The first issuance is deliberately small: {DEAL.trade.tonnes} t of biofuel feedstock under a US${DEAL.contractUsd.toLocaleString('en-CH')} LC, one trader, one corridor, every signature and every payment published. The protocol opens only on that record.</p>
+            <p className="muted" style={{ marginTop: 16, maxWidth: '48ch' }}>Counsel in three jurisdictions before a dollar is lent. The first issuance is deliberately small: {DEAL.trade.tonnes} t of biofuel feedstock under a US${DEAL.contractUsd.toLocaleString('en-CH')} LC, one trader, one corridor, every signature and every payment published. The protocol opens only on that record.</p>
             <div className="card" style={{ marginTop: 24 }}>
               <h3>Kill criteria, said now</h3>
               <ul style={{ margin: '8px 0 0', paddingLeft: 18, color: 'var(--muted)', fontSize: 14.5, display: 'grid', gap: 6 }}>
                 <li>Counsel cannot define an origin evidence standard the attestors can meet → stop.</li>
                 <li>Attestor fees per cargo cannot get under US$5k at series scale → sell the attestation feed only.</li>
                 <li>No inspector, terminal or bank will sign from a registered key → the market does not want proof; stop before raising.</li>
-                <li>ZCHF holders will not subscribe even at a spread over the lead rate → issue in USD stablecoins instead, same protocol.</li>
+                <li>Stablecoin holders will not subscribe even at SOFR + 7% on a secured, LC-backed note → the market doesn't want the product; stop before series two.</li>
               </ul>
             </div>
           </Reveal>

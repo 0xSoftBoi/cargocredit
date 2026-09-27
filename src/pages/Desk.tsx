@@ -3,10 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 import type { Address, Hex } from 'viem'
 import { DOCS, DOMAIN, advance, attest, cargoId, makeAttestor, short, verify, type Attestation, type Attestor, type Role } from '../lib/issuance'
 import { LienBook, commitment, randomSalt } from '../lib/lien'
-import { fmt, fmtM } from '../lib/frankencoin'
-import { BASE, deal } from '../lib/note'
+import { fmt, fmtM } from '../lib/chain'
+import { BASE, deal, BENCHMARK } from '../lib/note'
 import { DEAL, P } from '../deals'
-import { useLeadRate } from '../lib/useLeadRate'
 import { ArtGrid } from '../graphics/art'
 
 const ROLES: { role: Role; label: string }[] = [
@@ -92,8 +91,8 @@ export default function Desk() {
 
   const valid = Object.fromEntries(Object.entries(atts).map(([k, a]) => [k, a.valid === true && !a.tampered]))
   const adv = advance(valid)
-  const { leadRate, live } = useLeadRate()
-  const terms = deal({ ...BASE, cargoUsd, advanceCap: adv.pct }, leadRate)
+  const benchmark = BENCHMARK
+  const terms = deal({ ...BASE, cargoUsd, advanceCap: adv.pct }, benchmark)
   const drawnNow = adv.pct === 0 ? 0 : Math.min(terms.loan, cargoUsd * (adv.pct / 100))
 
   const pkg = () => JSON.stringify({
@@ -101,7 +100,7 @@ export default function Desk() {
     attestors: attestors?.map((a) => ({ role: a.role, label: a.label, address: a.account.address, provenance: a.provenance })),
     attestations: Object.values(atts).map(({ text, ...a }) => ({ ...a, document: text })),
     advancePct: adv.pct,
-    note: { limitUsd: terms.limit, drawnUsd: drawnNow, totalChf: terms.total, seniorChf: terms.senior, juniorChf: terms.junior, couponPct: terms.coupon, leadRatePct: leadRate, expectedRedemptionDay: terms.redeemDay, legalFinalDay: terms.legalFinal, seniorDueChf: terms.seniorDue, borrowerRatePct: BASE.rate, dayCount: 'ACT/360', arrangementFeePct: BASE.feePct, fxForward: terms.forward },
+    note: { limitUsd: terms.limit, drawnUsd: drawnNow, totalUsd: terms.total, seniorUsd: terms.senior, juniorUsd: terms.junior, couponPct: terms.coupon, sofrPct: benchmark, expectedRedemptionDay: terms.redeemDay, legalFinalDay: terms.legalFinal, seniorDueUsd: terms.seniorDue, borrowerRatePct: BASE.rate, dayCount: 'ACT/360', arrangementFeePct: BASE.feePct, subscriptionTokens: ['USDT', 'USDC'] },
   }, null, 2)
 
   return (
@@ -192,21 +191,21 @@ export default function Desk() {
               <p className="muted small">{adv.why}</p>
             </div>
             <div className="card ink">
-              <div className="eyebrow chf" style={{ marginBottom: 8 }}>4 · Note terms</div>
+              <div className="eyebrow coin" style={{ marginBottom: 8 }}>4 · Note terms</div>
               <dl className="kv">
                 <dt>Facility limit</dt><dd>US${fmt(terms.limit)} <span className="muted small">{adv.pct}% of the LC value</span></dd>
                 <dt>Drawable now</dt><dd>US${fmt(drawnNow)} <span className="muted small">never more than the trader has paid out</span></dd>
-                <dt>Note, total</dt><dd>CHF {fmt(terms.total)} <span className="muted small">at USD/CHF {BASE.usdchf0.toFixed(2)}</span></dd>
-                <dt>Senior in ZCHF</dt><dd>{fmt(terms.senior)}</dd>
-                <dt>Junior first-loss</dt><dd>{fmt(terms.junior)} <span className="muted small">{BASE.juniorPct}%, trader or sponsor</span></dd>
-                <dt>Coupon</dt><dd>{terms.coupon.toFixed(2)}% p.a. <span className="muted small">lead rate {leadRate.toFixed(2)}%{live ? ' live' : ''} + {BASE.spread}% · ACT/365</span></dd>
+                <dt>Note, total</dt><dd>US${fmt(terms.total)} <span className="muted small">in USDT or USDC</span></dd>
+                <dt>Senior</dt><dd>US${fmt(terms.senior)}</dd>
+                <dt>Junior first-loss</dt><dd>US${fmt(terms.junior)} <span className="muted small">{BASE.juniorPct}%, trader or sponsor</span></dd>
+                <dt>Coupon</dt><dd>{terms.coupon.toFixed(2)}% p.a. <span className="muted small">SOFR {benchmark.toFixed(2)}% + {BASE.spread}% · ACT/360</span></dd>
                 <dt>Borrower pays</dt><dd>{BASE.rate}% p.a. ACT/360 <span className="muted small">+ {BASE.feePct}% fee once · {BASE.minDays}-day minimum</span></dd>
-                <dt>Senior due, day {terms.redeemDay}</dt><dd>{fmtM(terms.seniorDue)} ZCHF <span className="muted small">legal final day {terms.legalFinal}</span></dd>
-                <dt>Repaid by</dt><dd>{P.offtaker.short} LC → SPV → ZCHF at the forward {terms.forward.toFixed(4)}</dd>
+                <dt>Senior due, day {terms.redeemDay}</dt><dd>US${fmtM(terms.seniorDue)} <span className="muted small">legal final day {terms.legalFinal}</span></dd>
+                <dt>Repaid by</dt><dd>{P.offtaker.short} LC → SPV → USDT / USDC at par</dd>
               </dl>
               <div className="btn-row" style={{ marginTop: 14 }}>
-                <button className="btn sm chf" disabled={adv.pct === 0} onClick={() => setNarr(adv.pct ? `Subscription opened: ${fmt(terms.senior)} ZCHF senior at ${terms.coupon.toFixed(2)}%, expected ${terms.redeemDay} days, legal final ${terms.legalFinal}, verified holders only. In production this mints ccNOTE and escrows ZCHF until the facility is drawn.` : '')}>Open subscription</button>
-                <Link to="/frankencoin#calculator" className="btn sm ghost">Full calculator</Link>
+                <button className="btn sm coin" disabled={adv.pct === 0} onClick={() => setNarr(adv.pct ? `Subscription opened: US$${fmt(terms.senior)} senior in USDT or USDC at ${terms.coupon.toFixed(2)}%, expected ${terms.redeemDay} days, legal final ${terms.legalFinal}, verified holders only. In production this mints ccNOTE and escrows the stablecoin until the facility is drawn.` : '')}>Open subscription</button>
+                <Link to="/stablecoins#calculator" className="btn sm ghost">Full calculator</Link>
               </div>
             </div>
             <div className="card">

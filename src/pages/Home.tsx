@@ -22,7 +22,7 @@ export default function Home() {
               <div className="eyebrow">Private credit · one cargo at a time</div>
               <h1 className="h-display">Where cargo <em>clears.</em></h1>
               <p className="lede" style={{ marginTop: 24 }}>
-                Senior secured notes against a single identified cargo, issued in Swiss francs and subscribed in ZCHF, underwritten by what independent parties have signed rather than by the borrower's name. Institutional structure, published record, no redemption window.
+                Senior secured notes against a single identified cargo, issued in US dollars and subscribed in USDT or USDC, underwritten by what independent parties have signed rather than by the borrower's name. Institutional structure, published record, no redemption window.
               </p>
               <div className="btn-row" style={{ marginTop: 32 }}>
                 <Link to="/desk" className="btn primary">Issue a cargo note</Link>
@@ -54,8 +54,8 @@ export default function Home() {
       <section className="section tight">
         <div className="wrap">
           <div className="latest">
-            <Link to="/investors"><span className="tag">First issuance · Cargo Note 001</span><b>{DEAL.trade.tonnes} t of biofuel feedstock at US${DEAL.trade.salePerT.toLocaleString('en-CH')}/t, {P.producer.where} to {P.offtaker.where} under a US${DEAL.contractUsd.toLocaleString('en-CH')} LC, funded by a CHF {DEAL.terms.noteChf.toLocaleString('en-CH')} note subscribed in ZCHF</b><span className="muted small">Read the indicative terms →</span></Link>
-            <Link to="/frankencoin"><span className="tag">Frankencoin · live</span><b>ZCHF supply, equity, reserve and the savings lead rate, read from mainnet on every load</b><span className="muted small">See the live reads →</span></Link>
+            <Link to="/investors"><span className="tag">First issuance · Cargo Note 001</span><b>{DEAL.trade.tonnes} t of biofuel feedstock at US${DEAL.trade.salePerT.toLocaleString('en-CH')}/t, {P.producer.where} to {P.offtaker.where} under a US${DEAL.contractUsd.toLocaleString('en-CH')} LC, funded by a US${DEAL.terms.noteUsd.toLocaleString('en-CH')} note subscribed in USDT or USDC</b><span className="muted small">Read the indicative terms →</span></Link>
+            <Link to="/stablecoins"><span className="tag">USDT · USDC · live</span><b>Stablecoin supply read from the token contracts on mainnet on every load, and the note calculator</b><span className="muted small">See the live reads →</span></Link>
             <Link to="/desk?check=forge"><span className="tag">Protocol · demo</span><b>Forge one character of a bill of lading and watch the EIP-712 signature fail in your browser</b><span className="muted small">Run the check →</span></Link>
           </div>
         </div>
@@ -92,9 +92,9 @@ export default function Home() {
             <div className="feature">
               <div className="art"><ArtFlow /></div>
               <div>
-                <h3>Issued in francs, subscribed in ZCHF</h3>
-                <p>Every note is a Swiss ledger-based security, denominated in CHF and subscribed, serviced and repaid in ZCHF at a spread over the Frankencoin lead rate. Dollars go out to the trader against the cargo; the Korean offtaker's letter of credit pays the SPV; francs come back at maturity.</p>
-                <div className="btn-row" style={{ marginTop: 20 }}><Link to="/frankencoin" className="btn sm chf">Size a note</Link></div>
+                <h3>Issued in dollars, subscribed in USDT or USDC</h3>
+                <p>Every note is denominated in US dollars, the currency the trade is already in, and subscribed and repaid in USDT or USDC at a spread over SOFR. Dollars go out to the trader against the cargo; the Korean offtaker's letter of credit pays the SPV; dollars come back at maturity. No currency leg, no forward.</p>
+                <div className="btn-row" style={{ marginTop: 20 }}><Link to="/stablecoins" className="btn sm coin">Size a note</Link></div>
               </div>
             </div>
           </Reveal>
@@ -108,9 +108,9 @@ export default function Home() {
             <p className="lede" style={{ marginTop: 14 }}>The first trader's US$100,000 cargo and a stranger's twentieth are underwritten by the same function. That is what makes it a protocol rather than a fund.</p></Reveal>
           <div className="actions" style={{ marginTop: 40 }}>
             {[
-              ['issue', 'Issue', 'Register a cargo, collect five signed attestations, and issue a CHF note to verified ZCHF holders. Advance up to 80% of assay-adjusted value, set by the signatures and where the cargo sits.', '/desk', 'Open the issuance desk'],
-              ['attest', 'Attest', 'Inspectors, terminals, carriers and banks sign the documents they already issue, from a registered key, and are paid per signature in ZCHF. No integration beyond a wallet.', '/desk#attest', 'See the attestor registry'],
-              ['invest', 'Invest', 'Professional and accredited investors subscribe in ZCHF at par, earn a spread over the Frankencoin lead rate, and are repaid from the offtaker\'s letter of credit. Closed-end, private, and we say so first.', '/investors', 'Investor access'],
+              ['issue', 'Issue', 'Register a cargo, collect five signed attestations, and issue a USD note to verified USDT and USDC holders. Advance up to 80% of assay-adjusted value, set by the signatures and where the cargo sits.', '/desk', 'Open the issuance desk'],
+              ['attest', 'Attest', 'Inspectors, terminals, carriers and banks sign the documents they already issue, from a registered key, and are paid per signature in USDC. No integration beyond a wallet.', '/desk#attest', 'See the attestor registry'],
+              ['invest', 'Invest', 'Professional and accredited investors subscribe in USDT or USDC at par, earn a spread over SOFR, and are repaid from the offtaker\'s letter of credit. Closed-end, private, and we say so first.', '/investors', 'Investor access'],
             ].map(([k, t, d, to, cta]) => (
               <Reveal key={k} delay={1}><Link to={to} className="action"><span className="k">{k}</span><div><h3>{t}</h3><p style={{ marginTop: 10 }}>{d}</p></div><span className="btn sm noarrow" style={{ justifySelf: 'start' }}>{cta} →</span></Link></Reveal>
             ))}
@@ -125,8 +125,8 @@ export default function Home() {
             <h2 className="h2">One note now. A series next. Then anyone's cargo.</h2></Reveal>
           <div className="offers" style={{ marginTop: 36 }}>
             {[
-              { k: 'CN-001', t: 'Cargo Note 001', s: 'Single-cargo senior secured note · CHF', o: 'Seeks to return principal and a coupon of lead rate + 9.50% from one biofuel-feedstock cargo, Mongolia to Korea, repaid the day the offtaker\'s LC pays.', f: [['Size', 'CHF 64,000'], ['Term', '40 d expected · 90 d final'], ['Junior', '20% · founder'], ['Status', 'Pre-launch']], to: '/investors', cta: 'For investors', st: 'amber' },
-              { k: 'Series 1', t: 'Cargo Notes 002–005', s: 'Programme of single-cargo notes · CHF', o: 'Seeks to repeat the first note three to four times on the same corridor with the same attestors, raising CHF 2–3m in ZCHF against the same trader\'s cargoes.', f: [['Size', 'CHF 2–3m'], ['Term', '90-day series · cargo-matched'], ['Junior', '≥ 20% · sponsor'], ['Status', 'After CN-001 repays']], to: '/protocol#roadmap', cta: 'Roadmap', st: '' },
+              { k: 'CN-001', t: 'Cargo Note 001', s: 'Single-cargo senior secured note · USD', o: 'Seeks to return principal and a coupon of SOFR + 7.00% from one biofuel-feedstock cargo, Mongolia to Korea, repaid the day the offtaker\'s LC pays.', f: [['Size', 'US$80,000'], ['Term', '40 d expected · 90 d final'], ['Junior', '20% · founder'], ['Status', 'Pre-launch']], to: '/investors', cta: 'For investors', st: 'amber' },
+              { k: 'Series 1', t: 'Cargo Notes 002–005', s: 'Programme of single-cargo notes · USD', o: 'Seeks to repeat the first note three to four times on the same corridor with the same attestors, raising US$2–3m in USDT and USDC against the same trader\'s cargoes.', f: [['Size', 'US$2–3m'], ['Term', '90-day series · cargo-matched'], ['Junior', '≥ 20% · sponsor'], ['Status', 'After CN-001 repays']], to: '/protocol#roadmap', cta: 'Roadmap', st: '' },
               { k: 'Protocol', t: 'Open issuance', s: 'Any KYC-verified trader · any registered attestor', o: 'Seeks to let a trader anywhere register a cargo, collect signed attestations and issue under the same advance function and waterfall, once the venue is licensed.', f: [['Size', 'Per cargo'], ['Term', 'Cargo-matched'], ['Junior', '≥ 20% · issuer'], ['Status', 'Licence-gated']], to: '/desk', cta: 'For traders', st: 'chf' },
             ].map((c) => (
               <Reveal key={c.k} delay={1}><Link to={c.to} className="offer">

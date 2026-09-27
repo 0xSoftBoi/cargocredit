@@ -1,5 +1,7 @@
 # Academic evidence behind the deal structure
 
+> **Currency change, 27 September 2026.** The notes are now denominated in US dollars and subscribed in USDT or USDC, with the senior coupon at SOFR + 7.00% ACT/360. The LC, the loan and the note are in the same currency, so the CHF forward, the SARON leg and the cross-currency basis described below no longer apply. The model (`src/lib/note.ts`) and the site use the USD structure; the reasoning on franc hedging is kept for the record. See [22-regulation-volumes-raise](/docs/22-regulation-volumes-raise).
+
 An annotated reading of the peer-reviewed literature, one section per element of [19-deal-structure](/docs/19-deal-structure). For each paper: what it finds, and what it changes or confirms in Cargo Note 001. Searched September 2026 across Semantic Scholar, Scopus and SSRN via Consensus; roughly ninety papers screened, the ones below are the ones that bear on a decision we have to make. Working papers are marked as such.
 
 ## 1. Why a letter of credit, and why the lender is the beneficiary

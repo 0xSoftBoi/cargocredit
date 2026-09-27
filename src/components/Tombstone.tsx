@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom'
-import { BASE, deal } from '../lib/note'
+import { BASE, deal, BENCHMARK } from '../lib/note'
 import { DEAL, P } from '../deals'
-import { useLeadRate } from '../lib/useLeadRate'
 
 /** A classic deal tombstone, from the deal spec. */
 export default function Tombstone({ compact = false }: { compact?: boolean }) {
-  const { leadRate } = useLeadRate()
-  const m = deal(BASE, leadRate)
+  const benchmark = BENCHMARK
+  const m = deal(BASE, benchmark)
   const n = (v: number) => Math.round(v).toLocaleString('en-CH')
   return (
     <div className={'tomb' + (compact ? ' compact' : '')}>
@@ -14,15 +13,15 @@ export default function Tombstone({ compact = false }: { compact?: boolean }) {
         <span className="tomb-k">{DEAL.name}</span>
         <span className="tomb-k">Indicative · Private placement</span>
       </div>
-      <div className="tomb-amt">CHF {n(m.total)}</div>
+      <div className="tomb-amt">US${n(m.total)}</div>
       <div className="tomb-sub">Senior Secured Cargo Note · {DEAL.series}</div>
       <dl className="tomb-grid">
         <div><dt>Collateral</dt><dd>{n(m.tonnes)} t {DEAL.trade.commodityShort} · {DEAL.corridor.origin} → {DEAL.corridor.destination}</dd></div>
         <div><dt>Borrower</dt><dd>{P.trader.name} ({P.trader.where})</dd></div>
         <div><dt>Tenor</dt><dd>{m.redeemDay} d expected · {m.legalFinal} d legal final</dd></div>
-        <div><dt>Coupon</dt><dd>Lead rate + {BASE.spread.toFixed(2)}%</dd></div>
-        <div><dt>Senior / Junior</dt><dd>CHF {n(m.senior)} / CHF {n(m.junior)}</dd></div>
-        <div><dt>Repayment</dt><dd>US${n(BASE.cargoUsd)} LC → SPV → ZCHF · {m.collateralCover.toFixed(2)}× covered</dd></div>
+        <div><dt>Coupon</dt><dd>SOFR + {BASE.spread.toFixed(2)}%</dd></div>
+        <div><dt>Senior / Junior</dt><dd>US${n(m.senior)} / US${n(m.junior)}</dd></div>
+        <div><dt>Repayment</dt><dd>US${n(BASE.cargoUsd)} LC → SPV → USDT / USDC · {m.collateralCover.toFixed(2)}× covered</dd></div>
       </dl>
       <div className="tomb-foot">
         <span>Issuer: {P.issuer.name} · {P.issuer.where}</span>

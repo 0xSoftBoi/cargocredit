@@ -1,12 +1,11 @@
 import './graphics.css'
-import { SERIES, unitEconomics } from '../lib/note'
+import { SERIES, unitEconomics, BENCHMARK } from '../lib/note'
 import { DEAL } from '../deals'
-import { useLeadRate } from '../lib/useLeadRate'
 
 /** One cargo at series scale: gross revenue to the note → net before losses, from the deal model. Assumptions, not quotes. */
 export default function Waterfall() {
-  const { leadRate } = useLeadRate()
-  const { series: s } = unitEconomics(leadRate)
+  const benchmark = BENCHMARK
+  const { series: s } = unitEconomics(benchmark)
   const k = (v: number) => v / 1000
   const c = DEAL.costs
   const steps = [

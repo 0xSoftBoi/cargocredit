@@ -10,7 +10,7 @@
 
 **First corridor.** Central Asia → China. Landlocked rail flows where the title document does not exist (rail consignment notes are not documents of title), so the attestation registry is worth more than at sea. Financing window = border dwell in bonded zones (Alashankou, Khorgos, Ganqimaodu).
 
-**Raise.** Series one: US$2–3m senior notes, 90 days, founder-funded junior first-loss (20–25%), 3–4 cargoes, one bonded zone, one inspection operator. Reg D 506(c) with on-chain accredited attestations (SEC CDI 260.40, July 2026) + Reg S. Singapore SPV lender of record.
+**Raise.** Notes in US dollars, subscribed in USDT or USDC, senior coupon SOFR + 7%. Company round: see [22-regulation-volumes-raise](/docs/22-regulation-volumes-raise). Series one: US$2–3m senior notes, 90 days, founder-funded junior first-loss (20–25%), 3–4 cargoes, one bonded zone, one inspection operator. Reg D 506(c) with on-chain accredited attestations (SEC CDI 260.40, July 2026) + Reg S. Singapore SPV lender of record.
 
 **Gating items.** US sanctions counsel (Central Asia transshipment, OFAC) before a cargo is touched; securities counsel on issuer domicile; Singapore counsel on loan and pledge docs.
 

@@ -1,5 +1,7 @@
 # Market data: what the model assumes against what the market says
 
+> **Currency change, 27 September 2026.** The notes are now denominated in US dollars and subscribed in USDT or USDC, with the senior coupon at SOFR + 7.00% ACT/360. The LC, the loan and the note are in the same currency, so the CHF forward, the SARON leg and the cross-currency basis described below no longer apply. The model (`src/lib/note.ts`) and the site use the USD structure; the reasoning on franc hedging is kept for the record. See [22-regulation-volumes-raise](/docs/22-regulation-volumes-raise).
+
 Every priced input in the deal model, the market observation it was checked against, the date and the source. Read 11–13 September 2026. The FX, rate and basis inputs *are* the market data now (the model reads them from `MARKET` in `src/lib/note.ts`). The trade inputs start from the sponsor's stated unit value, US$1,000/t, and section 3 says what the market data does to them.
 
 ## 1. Rates and the franc: live, sourced, in the model

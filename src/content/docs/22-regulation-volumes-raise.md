@@ -1,0 +1,88 @@
+# Regulation, on-chain volumes and a US$5m raise (September 2026)
+
+Read 27 September 2026. Figures are dated and sourced. Where a number comes from a secondary source or is our estimate, the text says so.
+
+## 1. Answer first
+
+**A US$5m equity seed at today's traction is a stretch. A US$5m round split into equity and note capital is fundable.**
+
+- **Equity.** Raise US$1.5–2.5m now to pay for counsel, the first cargo and 18 months of a small team. Comparable seeds: Jia raised US$3m with live loans; Accountable raised US$7.5m before mainnet with Pantera leading. We have one design-partner trader, no funded cargo and no counsel engaged yet.
+- **Note capital.** Take US$2.5–3m of soft-circled commitments to the series one senior notes (USDT/USDC), conditional on Cargo Note 001 repaying. Credix did the same in its Nov 2025 round: R$30m of equity next to R$470m of debt.
+- **When the headline number works.** Once CN-001 has repaid on the record and series one is soft-circled, "US$5m: US$2m equity + US$3m notes" is a story investors are funding in 2026. A US$5m equity-only round before that competes with Tare (US$13.25m, Apollo and Blockchain Capital, a US lending-licence plan) on less.
+
+## 2. What the SEC and CFTC actually changed
+
+Nothing in 2025–26 created a new route for tokenized trade-finance notes. They are debt securities and are sold under Reg S (offshore) and Reg D 506(c) (US accredited). What changed is that those routes got easier to run on-chain, and the tone got friendlier.
+
+| date | action | effect on us |
+|---|---|---|
+| 28 Jan 2026 | SEC staff statement on tokenized securities: a tokenized security is still a security | Our note is a security; Reg S / Reg D as before |
+| 11 Mar 2026 | New SEC–CFTC MOU and joint harmonization initiative | Indirect; the channel for future collateral rules |
+| 17 Mar 2026 | SEC token taxonomy (coordinated with the CFTC); "digital securities" is one category | We are a digital security; no new relief |
+| 21 Jul 2026 | **SEC CDI 260.40**: 506(c) tokenized offerings may verify accreditation by on-chain attestation, under the conditions of the Latham & Watkins no-action letter (Mar 2025) | Directly useful for US holders. The minimums carry over: US$200k for individuals, US$1m for entities |
+| 18 Aug 2026 | Proposed Regulation Crypto Assets, including a US$5m startup exemption | **Excludes tokenized securities.** Not a route for the notes. Our equity round is ordinary Reg D |
+| 17 Sep 2026 | SEC Innovation Exemption for trading tokenized NMS stock | Only covers listed US shares, not our notes; a sign of the SEC's posture |
+| 15 Sep 2026 | CLARITY Act fails Senate cloture 49–50 (60 needed); a motion to reconsider is filed | Policy keeps coming as agency exemptions that can be reversed; do not pitch on legislation |
+| Dec 2025 – Sep 2026 | CFTC Staff Letter 25-39 (tokenized collateral), No-Action Letter 26-05 (Feb 2026: payment stablecoins as futures margin), FAQs updated 24 Sep | Only matters if we hedge cargo price with futures |
+| Feb – Jun 2026 | GENIUS Act rules proposed (OCC, Treasury, FinCEN/OFAC, FDIC); none final | USDT is not a permitted payment stablecoin in the US, so US holders use USDC only |
+| May 2026 | Hong Kong grants its first stablecoin licences, both to HKD issuers | Neither USDT nor USDC is HK-licensed; the notes are for professional investors only in HK |
+| Oct 2025 | MAS BLOOM names trade finance as a first use case for settlement in tokenized deposits and stablecoins | A regulator that wants this use case; worth a conversation |
+
+**Why the notes moved to USDT and USDC.** ZCHF had 30.94m on Ethereum at block 26,067,519 (34.2m across all chains, CHF). Series one at US$3.2m would have been about 9% of the Ethereum float, and the franc added a forward and a −45 bp basis cost to a trade that is paid in dollars. USDT (US$183.7bn) and USDC (US$76.5bn) take both problems away. The price is regulatory: USDT is not MiCA-authorised and not GENIUS-permitted, so it is offered offshore only.
+
+## 3. On-chain volumes
+
+| measure | value | as of | source |
+|---|---|---|---|
+| Tokenized RWAs, "distributed" (transferable between investor wallets, ex-stablecoins) | US$38.6bn | 27 Sep 2026 | rwa.xyz |
+| of which US Treasuries | US$14.7bn (38%) | same | rwa.xyz |
+| of which credit (asset-backed, specialty, corporate, diversified) | about US$7.9bn | same | rwa.xyz |
+| "Represented" (the chain only records the asset; 88% of it is Broadridge DLR repo) | US$358bn | same | rwa.xyz; do not add to headline totals |
+| Growth of the distributed figure | about +25% since May 2026; about 3× in 12 months | | secondary sources; rwa.xyz changed method in Nov 2025, so this is unverified |
+| Stablecoins, all pegs | US$313bn, +6% in 12 months, +80% in 24 | 27 Sep 2026 | DefiLlama |
+| Tokenized trade finance specifically | no tracker reports it; our estimate is well under US$1bn | | estimate |
+| Huma, cumulative payment-financing volume | more than US$14bn | end June 2026 | Huma, Messari |
+| Maple TVL | US$3.0bn | 27 Sep 2026 | DefiLlama |
+| Global trade-finance gap | US$2.5tn; 41% of SME applications rejected | ADB survey, Dec 2025 | ADB |
+
+**What to say in the deck.** On-chain credit is real (about US$8bn transferable, Maple US$3bn, Huma past US$14bn of volume). On-chain *trade finance against physical cargo* is close to zero. Contour shut down in Nov 2023 and Marco Polo went insolvent in Feb 2023. Goldfinch and Centrifuge's trade pools lent against a borrower's word, and the market punished that. The gap is US$2.5tn. Pitch the empty category and the reason it is empty (nobody could prove the cargo), not the RWA total.
+
+## 4. The venture market for this round
+
+- **Money in.** Crypto VC was US$20.3bn in 2025 (Galaxy). H1 2026 was US$10.0bn across 744 deals, on pace for about US$20bn.
+- **Where it went.** In Q2 2026, 78% of capital went to later stages, and the median deal was a record US$4.9m.
+- **Fund supply.** Only five new crypto funds closed in Q2 2026, the fewest since 2019.
+- **Funds that name this category.** Dragonfly's US$650m Fund IV (Feb 2026) names private credit. ParaFi raised US$125m (Mar 2026) for tokenization.
+
+**Comparable 2025–26 rounds:**
+
+| company | date | amount | lead | at the time |
+|---|---|---|---|---|
+| Tare | Sep 2026 | US$13.25m seed | Blockchain Capital (Apollo, Janus Henderson in) | private-credit exchange; US lending licences |
+| Dow Protocol | Aug 2026 | US$10.5m seed | MH Ventures, Animoca and others | receivables advances for merchants |
+| OpenTrade | May 2026 | US$17m | Mercury, Notion (a16z crypto in) | US$200m TVL |
+| Jia | May 2026 | US$3m seed | Coinbase Ventures | live SME lending in Kenya and the Philippines |
+| Midas | Mar 2026 | US$50m Series A | RRE, Creandum | US$1.7bn issued |
+| Credix | Nov 2025 | R$500m (R$30m equity + R$470m FIDC debt) | Patria | R$275m originated in 12 months |
+| Accountable | Oct 2025 | US$7.5m | Pantera | pre-mainnet |
+
+**What a US$5m seed in this space has behind it:** live originations with repayment data, committed lending capital next to the equity, a licence or counsel-backed perimeter, and a team with credit or trade-finance underwriting experience. Expect a post-money valuation around US$20–30m. That is extrapolated from general 2026 seed data; there is no crypto-specific source.
+
+## 5. What gets us to "yes" on US$5m
+
+1. **Sanctions counsel sign-off** on the Mongolia → Tianjin → Busan origin standard (the gating item in 15-ninety-day-plan).
+2. **CN-001 funded and repaid** from the founder junior, with every attestation and the waterfall published. That is the first line of the track record.
+3. **Signed letters from the Inspector and the terminal** to sign per document at US$5k or less per cargo in total (the edge condition in 10-unit-economics).
+4. **US$2.5–3m of series one senior notes soft-circled** in USDT/USDC. That converts the round from equity-only to equity plus notes.
+5. **A second trader or corridor in the pipeline**, so the protocol story does not depend on one borrower.
+
+**Who to approach first** (they appear in the comparable rounds above): Dragonfly, ParaFi, Blockchain Capital, Coinbase Ventures, Framework, Hack VC, Pantera, Hashed Emergent, Animoca, Brevan Howard Digital. For the notes: family offices and trade-finance funds in Geneva, Zug and Singapore.
+
+## Sources
+
+- SEC: [tokenized securities statement, 28 Jan 2026](https://www.sec.gov/newsroom/speeches-statements/corp-fin-statement-tokenized-securities-012826-statement-tokenized-securities) · [SEC–CFTC MOU](https://www.sec.gov/newsroom/press-releases/2026-26-sec-cftc-announce-historic-memorandum-understanding-between-agencies) · [Regulation Crypto Assets proposal](https://www.sec.gov/newsroom/press-releases/2026-76-sec-proposes-new-regulation-crypto-assets) · [Innovation Exemption](https://www.sec.gov/newsroom/press-releases/2026-90-sec-issues-innovation-exemption-facilitate-trading-tokenized-nms-stock-request-comment) · [CDI 260.40 summary (Mondaq)](https://www.mondaq.com/unitedstates/finance/1821502/sec-staff-says-rule-506c-tokenized-offerings-may-use-on-chain-accredited-investor-attestations) · [token taxonomy (Sidley)](https://datamatters.sidley.com/2026/03/24/sec-releases-landmark-interpretation-on-application-of-u-s-securities-laws-to-crypto-assets-in-coordination-with-cftc/)
+- CFTC: [Staff Letter 25-39](https://www.cftc.gov/csl/25-39/download) · [No-Action Letter 26-05](https://www.cftc.gov/csl/26-05/download) · [CoinDesk on the rule sent to White House review](https://www.coindesk.com/policy/2026/09/18/cftc-sends-crypto-rules-to-white-house-to-review-as-congress-stalls-on-clarity-act)
+- CLARITY cloture: [FinTech Weekly](https://www.fintechweekly.com/news/clarity-act-cloture-vote-fails-49-50-september-2026) · GENIUS: [OCC](https://www.occ.treas.gov/news-issuances/news-releases/2026/nr-occ-2026-9.html), [Treasury](https://home.treasury.gov/news/press-releases/sb0435)
+- Asia: [HK stablecoin licences](https://www.crowdfundinsider.com/2026/05/282568-hong-kong-regulated-stablecoin-rollout/) · [MAS BLOOM](https://www.mas.gov.sg/news/media-releases/2025/mas-launches-bloom-initiative-to-extend-settlement-capabilities)
+- Volumes: [rwa.xyz](https://app.rwa.xyz/) · [rwa.xyz distributed vs represented](https://rwa.xyz/blog/a-new-framework-for-tokenized-assets-distributed-and-represented) · [DefiLlama stablecoins](https://stablecoins.llama.fi/stablecoins) · [Frankencoin API](https://api.frankencoin.com/ecosystem/frankencoin/info) · [Messari on Huma](https://messari.io/report/state-of-huma-finance-q4-2025) · [ADB trade-finance gap survey](https://www.adb.org/publications/adb-global-trade-finance-gap-survey) · [Contour shutdown](https://www.ledgerinsights.com/contour-blockchain-trade-finance-network-shutter/)
+- Venture: [Q2 2026 crypto VC](https://news.bitcoin.com/finance/crypto-vc-funding-jumps-31-to-5-7-billion-in-q2-2026/) · [Tare](https://fortune.com/2026/09/16/exclusive-tare-13-million-blockchain-capital-private-credit-transactions-blockchain/) · [Jia](https://www.citybiz.co/article/850325/jia-nabs-3m-led-by-coinbase-ventures-to-shrink-southeast-asias-221b-sme-credit-gap/) · [Credix](https://www.bloomberg.com/news/articles/2025-11-06/btg-patria-among-investors-in-93-million-credix-funding-round) · [Accountable](https://thedefiant.io/news/press-releases/accountable-raises-7-5m-led-by-pantera-capital-to-set-new-standard-for-real-time-financial-verification) · [OpenTrade](https://www.coindesk.com/business/2026/05/06/opentrade-raises-usd17-million-to-expand-stablecoin-yield-infrastructure) · [Midas](https://www.coindesk.com/business/2026/03/30/midas-raises-usd50-million-to-tackle-pain-point-for-tokenized-asset-investors) · [Dragonfly Fund IV](https://cointelegraph.com/news/amid-crypto-vc-shakeout-dragonfly-closes-650m-fund-with-focus-on-real-world-assets) · [ParaFi](https://www.coindesk.com/business/2026/03/24/parafi-defies-crypto-market-downturn-with-usd125-million-raise-for-new-fund-bloomberg)

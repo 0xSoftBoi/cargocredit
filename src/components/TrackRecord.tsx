@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom'
 const AS_OF = '12 September 2026'
 
 const outstanding: [string, string][] = [
-  ['Amount Funded', 'CHF 0'],
+  ['Amount Funded', 'US$0'],
   ['Funded Deals', '0'],
   ['Outstanding WA Coupon', '—'],
   ['Outstanding WA Term', '—'],
@@ -15,15 +15,15 @@ const outstanding: [string, string][] = [
 ]
 const historical: [string, string][] = [
   ['Deals Repaid', '0'],
-  ['Principal Returned', 'CHF 0'],
-  ['Interest Paid', 'CHF 0'],
+  ['Principal Returned', 'US$0'],
+  ['Interest Paid', 'US$0'],
   ['Historical WA Coupon', '—'],
   ['Avg Deal Size', '—'],
   ['Charge Off Rate', '—'],
 ]
 const pipeline: [string, string][] = [
-  ['Pipeline', 'CHF 64,000'],
-  ['Series one target', 'CHF 2–3m'],
+  ['Pipeline', 'US$80,000'],
+  ['Series one target', 'US$2–3m'],
   ['Attestor roles registered', '4'],
 ]
 

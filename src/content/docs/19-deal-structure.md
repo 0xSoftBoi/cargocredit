@@ -1,5 +1,7 @@
 # Deal structure: how a cargo loan is built, and how Cargo Note 001 follows it
 
+> **Currency change, 27 September 2026.** The notes are now denominated in US dollars and subscribed in USDT or USDC, with the senior coupon at SOFR + 7.00% ACT/360. The LC, the loan and the note are in the same currency, so the CHF forward, the SARON leg and the cross-currency basis described below no longer apply. The model (`src/lib/note.ts`) and the site use the USD structure; the reasoning on franc hedging is kept for the record. See [22-regulation-volumes-raise](/docs/22-regulation-volumes-raise).
+
 Research notes, September 2026. This is the structure behind `src/lib/note.ts`, the calculator, the cash-flow chart and the note facts. It replaces the earlier note maths, which had six errors listed at the end. Every number is an assumption until the trader's contract prices replace it; the sources are at the bottom.
 
 ## 1. The shape professional traders use: transactional, self-liquidating

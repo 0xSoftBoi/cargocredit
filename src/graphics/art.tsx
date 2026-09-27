@@ -48,7 +48,7 @@ export function ArtGrid({ accent = 'var(--lime)' }: { accent?: string }) {
   )
 }
 
-/** Bundled sweeping curves converging into one bright channel, meeting a single wave: ZCHF in, dollars out, ZCHF back. */
+/** Bundled sweeping curves converging into one bright channel, meeting a single wave: stablecoins in, dollars out, stablecoins back. */
 export function ArtFlow({ accent = 'var(--violet)' }: { accent?: string }) {
   // three bands of stacked S-curves; the middle band is bright and reaches furthest right, meeting a single wave.
   const band = (cy: number, n: number, bright: boolean, reach: number) =>

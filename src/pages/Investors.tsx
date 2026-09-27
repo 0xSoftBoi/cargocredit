@@ -11,40 +11,39 @@ import Disclaimer from '../components/Disclaimer'
 import CashFlows from '../viz/charts/CashFlows'
 import Diagram from '../components/Diagram'
 import Fold from '../components/Fold'
-import { useLeadRate } from '../lib/useLeadRate'
-import { BASE, MARKET, deal, type Deal } from '../lib/note'
+import { BASE, MARKET, deal, type Deal, BENCHMARK } from '../lib/note'
 import { DEAL, P } from '../deals'
 
 const n = (v: number) => Math.round(v).toLocaleString('en-CH')
-const terms = (m: Deal, leadRate: number): [string, string][] => [
-  ['Instrument', 'Cargo Note 001, a CHF-denominated ledger-based security under the Swiss DLT Act (CO art. 973d ff.), issued as an ERC-3643 token on Ethereum'],
+const terms = (m: Deal, benchmark: number): [string, string][] => [
+  ['Instrument', 'Cargo Note 001, a USD-denominated secured note of the Singapore SPV, issued as an ERC-3643 token on Ethereum'],
   ['The trade', `${n(m.tonnes)} t of ${DEAL.trade.commodity}, bought at ${P.producer.name}'s gate in ${P.producer.where}, railed to ${DEAL.corridor.port} in ${m.units} ${DEAL.trade.unit} containers, shipped to ${DEAL.corridor.destination} and sold to ${P.offtaker.note} at US$${n(BASE.salePerT)}/t CFR under a sight LC for US$${n(BASE.cargoUsd)}. That price is ${Math.abs(m.vsMarker).toFixed(0)}% ${m.vsMarker < 0 ? 'below' : 'above'} the ${DEAL.marker.commodity} marker of US$${n(DEAL.marker.value)}/t (${DEAL.marker.asOf}) and is evidenced by the LC. Landed cost about US$${n(m.landed)} on the public container rail quote and an assumed purchase price; ${P.trader.name} funds at least 10% of it from its own cash`],
-  ['Size', `Note CHF ${n(m.total)}, of which senior CHF ${n(m.senior)} subscribed in ZCHF and junior CHF ${n(m.junior)} (${BASE.juniorPct}%) posted by ${P.founder.name}. At the ${MARKET.usdchf.asOf} ECB reference rate of ${BASE.usdchf0} it funds a facility limit of US$${n(m.limit)} (${(m.ltv * 100).toFixed(0)}% of the LC contract value, capped at 80% and at 90% of landed cost)`],
+  ['Size', `Note US$${n(m.total)}, of which senior US$${n(m.senior)} subscribed in USDT or USDC and junior US$${n(m.junior)} (${BASE.juniorPct}%) posted by ${P.founder.name} in USDC. It funds a facility limit of US$${n(m.limit)} (${(m.ltv * 100).toFixed(0)}% of the LC contract value, capped at 80% and at 90% of landed cost)`],
   ['Facility', `USD, to ${P.trader.name}, self-liquidating. Drawn per attestation: ${m.draws.map((d) => `US$${n(d.amount)} on ${d.stage === 'smgs' ? 'the rail consignment note' : 'the warehouse receipt and assay'} (day ${d.day})`).join(', ')}. Interest ${BASE.rate}% p.a. ACT/360 on drawn balances with a ${BASE.minDays}-day minimum interest period; arrangement fee ${BASE.feePct}% of contract value, once. All-in US$${n(m.allIn)}, ${m.allInPct.toFixed(1)}% of the loan for ${m.loanDays} days`],
   ['Tenor', `Expected redemption day ${m.redeemDay}: the LC pays on day ${m.lcDay} and the note settles a week later. Legal final maturity day ${m.legalFinal}. One 30-day extension if the cargo is in enforcement, disclosed on-chain`],
-  ['Coupon', `Frankencoin lead rate + ${BASE.spread}% (${m.coupon.toFixed(2)}% p.a. at the ${leadRate.toFixed(2)}% lead rate), ACT/365, accruing from closing to the redemption date and paid in ZCHF from collections. No interim redemptions, no secondary liquidity promised`],
+  ['Coupon', `SOFR + ${BASE.spread}% (${m.coupon.toFixed(2)}% p.a. at SOFR of ${benchmark.toFixed(2)}%, ${MARKET.sofr.asOf}), fixed at close, ACT/360, accruing from closing to the redemption date and paid from collections in the coin each holder subscribed in. No interim redemptions, no secondary liquidity promised`],
   ['Borrower', `${P.trader.name}: ${P.trader.note}. Buys in ${P.producer.where}, sells to ${P.offtaker.note} under an LC`],
   ['Lender of record', `${P.issuer.name} (${P.issuer.where}). USD facility to ${P.trader.name} under Singapore law; fixed and floating charge over cargo and receivable registered at the HK Companies Registry`],
-  ['Attestors', `${P.inspector.name} (${P.inspector.note}; inspection and assay), ${P.terminal.name} (tank receipt), ${P.carrier.name} via an MLETR eBL platform (title), ${P.bank.name} (LC). Each signs from a registered key; each paid per document in ZCHF`],
+  ['Attestors', `${P.inspector.name} (${P.inspector.note}; inspection and assay), ${P.terminal.name} (tank receipt), ${P.carrier.name} via an MLETR eBL platform (title), ${P.bank.name} (LC). Each signs from a registered key; each paid per document in USDC`],
   ['Borrowing base', '≤ 80% of contract value in the Tianjin bonded zone or at sea under an eBL to the SPV\'s order; ≤ 40% on rail under a consignment note; 0% at the plant gate. Never more than the trader has actually paid out; never more than 90% of landed cost'],
-  ['Repayment', `Korean offtaker LC payable to the SPV, never through the borrower. The SPV retains principal, interest and fee (US$${n(m.repayDue)} in the base case, covered ${m.collateralCover.toFixed(2)}× by the LC) and releases the remainder to ${P.trader.name}. Collections converted to ZCHF via a licensed Swiss on-ramp`],
-  ['FX', `Loan in USD, note in CHF. At close the SPV sells the expected USD repayment forward for CHF. The forward (${m.forward.toFixed(4)} against spot ${BASE.usdchf0}) is priced off SOFR ${MARKET.sofr.value}%, SARON ${MARKET.saron.value}% and a cross-currency basis of ${MARKET.basisBps.value} bp calibrated to market forward points of ${MARKET.fwdPoints.asOf}; it costs CHF ${n(m.hedgeCost)} and is a stated line. Booked on a date that does not straddle a quarter-end. Any unhedged residue is carried by the junior`],
+  ['Repayment', `Korean offtaker LC payable to the SPV, never through the borrower. The SPV retains principal, interest and fee (US$${n(m.repayDue)} in the base case, covered ${m.collateralCover.toFixed(2)}× by the LC) and releases the remainder to ${P.trader.name}. Collections paid out in USDT or USDC through a licensed on/off-ramp`],
+  ['FX', 'None. The LC, the loan and the note are all in US dollars. Stablecoin risk (a depeg, an issuer freeze) is handled by making the note a dollar claim: a holder can elect the other coin or a bank wire at redemption'],
   ['Waterfall', 'Expenses · senior coupon · senior principal · junior principal · residual 85% junior, 15% manager. Transaction costs (about US$5,000) borne by the issuer for CN-001, for the borrower\'s account from series one'],
-  ['Investor eligibility', 'Switzerland: FinSA art. 36 exemption (offer under CHF 8m). Singapore: SFA s.272A/272B. Hong Kong: professional investors only. US: Reg D 506(c) with on-chain accreditation attestation, or excluded. KYC on every wallet'],
+  ['Investor eligibility', 'Offshore: Reg S. Singapore: SFA s.272A/272B. Hong Kong: professional investors only. Switzerland: FinSA art. 36 exemption. US: Reg D 506(c) with verified accreditation, USDC only, or excluded. KYC on every wallet'],
   ['Sanctions', 'Origin attestation on every lot; no Russian, Iranian or DPRK origin or transit; OFAC/EU/UK/KR screening on all counterparties including Chinese transit parties'],
-  ['Governing law', 'Singapore (facility and notes), Hong Kong (security), Switzerland (form of the security). Disputes: SIAC'],
+  ['Governing law', 'Singapore (facility and notes), Hong Kong (security). Disputes: SIAC'],
 ]
 
 const risks: [string, string, string][] = [
   ['Sanctions exposure', 'fatal', 'counsel before cargo one; origin attestation at the producer\'s gate; screening of Chinese transit and Korean offtake counterparties'],
   ['Attestor collusion with the trader', 'high', 'attestors independent of the borrower; registered keys; two-inspector rule above US$1m; audit rights; published record'],
-  ['FX: USD loan vs CHF note', 'high', 'expected repayment sold forward at close, cost stated; unhedged residue in the junior; break-even shown in the calculator'],
+  ['Stablecoin: depeg or issuer freeze', 'med', 'note is a USD claim, not a coin claim; holder may elect the other coin or a wire; SPV holds stablecoin only in transit; wallets screened'],
   ['Late LC payment', 'med', 'coupon keeps accruing to redemption; borrower pays interest to the day it repays; legal final day 90 plus one 30-day extension'],
   ['Offtaker non-payment', 'high', 'LC or bank guarantee to the SPV; Korean bank pre-check; no payment through the borrower'],
   ['Enforcement in Mongolia (18–36 mo)', 'high', 'plant-gate leg attestation-only; security perfected in HK and at Tianjin; advance 0 until the cargo is bonded'],
   ['Duplicate financing', 'high', 'MonetaGo check + own commitment registry; one cargo, one lien'],
   ['Liquidity mismatch', 'fatal', 'closed-end notes; no redemption window; stated first'],
-  ['ZCHF depth', 'med', 'first issuance is 0.2% of supply; series ≤ 10%; soft-circled in ZCHF before close'],
+  ['Stablecoin regulation', 'med', 'USDT offshore only (not GENIUS-permitted in the US, not MiCA-authorised); USDC for US investors; issuer may stop accepting a coin at the next series'],
   ['Single-borrower concentration', 'high', 'disclosed; junior first-loss; size cap; Korean sale contract assigned'],
   ['Smart-contract risk', 'med', 'minimal contracts: registry, note, escrow, waterfall; audited before series one; no upgradeable proxies holding funds'],
 ]
@@ -53,14 +52,14 @@ const steps: [string, string][] = [
   ['Self-certify', 'Confirm your jurisdiction and investor category. Retail and unverified US persons are not admitted.'],
   ['KYC the wallet', 'Identity, source of funds and sanctions screening by a licensed provider; the wallet is whitelisted on the ERC-3643 note.'],
   ['Read the documents', 'Term sheet, information memorandum, subscription agreement. Counsel-reviewed definitive versions replace the drafts below.'],
-  ['Subscribe in ZCHF', 'Subscribe at par through the issuance desk once five attestations are signed. Allocation closes on the fifth signature.'],
-  ['Paid at redemption', 'The Korean offtaker\'s LC pays the SPV; the SPV keeps what it is owed and releases the rest to the trader; collections convert to ZCHF at the forward; the waterfall pays senior coupon, senior principal, then junior, on-chain.'],
+  ['Subscribe in USDT or USDC', 'Subscribe at par through the issuance desk once five attestations are signed. Allocation closes on the fifth signature.'],
+  ['Paid at redemption', 'The Korean offtaker\'s LC pays the SPV; the SPV keeps what it is owed and releases the rest to the trader; the waterfall pays, in the coin each holder subscribed in, senior coupon, senior principal, then junior, on-chain.'],
 ]
 
 export default function Investors() {
-  const { leadRate } = useLeadRate()
-  const m = deal(BASE, leadRate)
-  const rows = terms(m, leadRate)
+  const benchmark = BENCHMARK
+  const m = deal(BASE, benchmark)
+  const rows = terms(m, benchmark)
   return (
     <main>
       <InvestorGate>
@@ -71,7 +70,7 @@ export default function Investors() {
             <div className="eyebrow">For investors · first issuance</div>
             <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Small on purpose. The point is a <em>clean record.</em></h1>
             <p className="lede" style={{ marginTop: 22 }}>
-              One cargo of biofuel feedstock for {P.trader.note?.split(';')[0]}: {n(m.tonnes)} t of {DEAL.trade.commodityShort.split(',')[0]} at US${n(BASE.salePerT)}/t, {DEAL.corridor.origin} to {DEAL.corridor.destination} via {DEAL.corridor.port}. A CHF {n(m.total)} note subscribed in ZCHF funds a facility of about US${n(m.limit)} against a US$100,000 letter of credit, founder junior beneath, five signed attestations before drawdown, repaid the day the LC pays. Every signature, every payment and the waterfall published.
+              One cargo of biofuel feedstock for {P.trader.note?.split(';')[0]}: {n(m.tonnes)} t of {DEAL.trade.commodityShort.split(',')[0]} at US${n(BASE.salePerT)}/t, {DEAL.corridor.origin} to {DEAL.corridor.destination} via {DEAL.corridor.port}. A US${n(m.total)} note subscribed in USDT or USDC funds a facility of about US${n(m.limit)} against a US$100,000 letter of credit, founder junior beneath, five signed attestations before drawdown, repaid the day the LC pays. Every signature, every payment and the waterfall published.
             </p>
             <div className="btn-row" style={{ marginTop: 28 }}>
               <Link className="btn primary" to={DEAL.contactHref}>Register interest</Link>
@@ -79,9 +78,9 @@ export default function Investors() {
               <a href="#documents" className="btn ghost">Documents</a>
             </div>
             <div className="grid cols-3" style={{ marginTop: 36 }}>
-              <div className="stat"><div className="num" style={{ color: 'var(--chf)', fontSize: 'clamp(24px,2.2vw,30px)' }}>CHF 51.2k</div><div className="lbl">senior in ZCHF, lead rate + 9.5%, expected 40 days, legal final 90</div></div>
+              <div className="stat"><div className="num" style={{ color: 'var(--coin)', fontSize: 'clamp(24px,2.2vw,30px)' }}>US${(m.senior / 1000).toFixed(0)}k</div><div className="lbl">senior in USDT or USDC, SOFR + {BASE.spread}%, expected {m.redeemDay} days, legal final {m.legalFinal}</div></div>
               <div className="stat"><div className="num" style={{ color: 'var(--amber)', fontSize: 'clamp(24px,2.2vw,30px)' }}>{m.collateralCover.toFixed(2)}×</div><div className="lbl">LC cover of everything the borrower owes; 20% founder junior beneath the senior</div></div>
-              <div className="stat"><div className="num" style={{ color: 'var(--ok)', fontSize: 'clamp(24px,2.2vw,30px)' }}>5</div><div className="lbl">signed attestations from four independent parties before a franc is drawn</div></div>
+              <div className="stat"><div className="num" style={{ color: 'var(--ok)', fontSize: 'clamp(24px,2.2vw,30px)' }}>5</div><div className="lbl">signed attestations from four independent parties before a dollar is drawn</div></div>
             </div>
           </div>
           <Reveal delay={1}><DealCard link={false} /></Reveal>
@@ -98,9 +97,9 @@ export default function Investors() {
 
       <section className="section">
         <div className="wrap">
-          <Reveal><div className="eyebrow chf">Cash flows</div>
+          <Reveal><div className="eyebrow coin">Cash flows</div>
             <h2 className="h2">Francs in on day zero. Dollars out as the attestors sign. Francs back the week the LC pays.</h2></Reveal>
-          <Reveal delay={1}><div style={{ marginTop: 28 }}><CashFlows leadRate={leadRate} /></div></Reveal>
+          <Reveal delay={1}><div style={{ marginTop: 28 }}><CashFlows benchmark={benchmark} /></div></Reveal>
         </div>
       </section>
 
@@ -119,7 +118,7 @@ export default function Investors() {
 
       <section className="section">
         <div className="wrap">
-          <Reveal><div className="eyebrow chf">Market context</div>
+          <Reveal><div className="eyebrow coin">Market context</div>
             <h2 className="h2">Where the target sits against what the industry publishes.</h2>
             <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Trade finance is short-dated, self-liquidating and secured by the goods, which is why banks report default rates in basis points. Our coupon is priced for a single borrower, a single cargo and no track record, which is why it sits where direct lending does.</p></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 32 }}><MarketContext /></div></Reveal>
@@ -157,7 +156,7 @@ export default function Investors() {
             <h2 className="h2">Every document, with its real status.</h2>
             <p className="muted" style={{ marginTop: 14, maxWidth: '50ch' }}>Drafts are drafts. Nothing here is definitive until counsel in each jurisdiction has signed off, and the badge will say so when they have.</p>
             <div className="btn-row" style={{ marginTop: 22 }}>
-              <Link to="/frankencoin#calculator" className="btn chf">Note calculator</Link>
+              <Link to="/stablecoins#calculator" className="btn coin">Note calculator</Link>
               <Link to="/desk" className="btn ghost">Issuance desk</Link>
             </div>
           </Reveal>
@@ -197,10 +196,10 @@ export default function Investors() {
         <div className="wrap" style={{ textAlign: 'center' }}>
           <Reveal>
             <h2 className="h2" style={{ margin: '0 auto' }}>Register interest in {DEAL.name}.</h2>
-            <p className="lede" style={{ margin: '18px auto 0', maxWidth: '54ch' }}>CHF 51,200 senior, lead rate + 9.5%, expected 40 days with a 90-day legal final, founder first-loss beneath, an LC that covers the loan {m.collateralCover.toFixed(2)} times, five strangers' signatures on the cargo. Professional and accredited investors only; definitive documents and KYC before any subscription. No liquidity, and we say so first.</p>
+            <p className="lede" style={{ margin: '18px auto 0', maxWidth: '54ch' }}>US${n(m.senior)} senior, SOFR + {BASE.spread}%, expected {m.redeemDay} days with a {m.legalFinal}-day legal final, founder first-loss beneath, an LC that covers the loan {m.collateralCover.toFixed(2)} times, five strangers' signatures on the cargo. Professional and accredited investors only; definitive documents and KYC before any subscription. No liquidity, and we say so first.</p>
             <div className="btn-row" style={{ justifyContent: 'center', marginTop: 26 }}>
               <Link className="btn primary" to={DEAL.contactHref}>{DEAL.contactLabel}</Link>
-              <Link to="/frankencoin" className="btn chf">How ZCHF subscription works</Link>
+              <Link to="/stablecoins" className="btn coin">How USDT and USDC subscription works</Link>
             </div>
             <div style={{ marginTop: 26, display: 'grid', justifyItems: 'center' }}><Disclaimer /></div>
           </Reveal>

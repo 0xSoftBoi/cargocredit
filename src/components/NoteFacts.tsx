@@ -1,6 +1,5 @@
-import { BASE, MARKET, costsUsd, deal } from '../lib/note'
+import { BASE, MARKET, costsUsd, deal, BENCHMARK } from '../lib/note'
 import { DEAL, P } from '../deals'
-import { useLeadRate } from '../lib/useLeadRate'
 
 /**
  * "Note facts" in the fund-facts register managers use on product pages (structure, share class, minimum, distributions,
@@ -8,32 +7,32 @@ import { useLeadRate } from '../lib/useLeadRate'
  * Every value comes from the deal spec and the model.
  */
 export default function NoteFacts() {
-  const { leadRate, live } = useLeadRate()
-  const m = deal(BASE, leadRate)
+  const benchmark = BENCHMARK
+  const m = deal(BASE, benchmark)
   const n = (v: number) => Math.round(v).toLocaleString('en-CH')
   const t = DEAL.terms
   const facts: [string, string][] = [
-    ['Instrument', 'Senior secured cargo note, ledger-based security (CO art. 973d), ERC-3643'],
+    ['Instrument', 'Senior secured cargo note, tokenised, ERC-3643 with transfers restricted to verified holders'],
     ['Structure', 'Closed-end, single-cargo, self-liquidating SPV note. No fund, no pool'],
     ['Asset class', 'Trade finance · commodity cargo · transactional'],
-    ['Denomination', 'CHF · subscribed, serviced and repaid in ZCHF'],
-    ['Note size', `CHF ${n(m.total)}, fixed at issue. Buys a US$${n(m.limit)} facility at the ${MARKET.usdchf.asOf} reference rate of ${BASE.usdchf0} (${Math.round(m.ltv * 100)}% of the US$${n(BASE.cargoUsd)} LC; cap ${t.advanceCap}%, and ${Math.round((1 - t.minTraderEquity) * 100)}% of landed cost)`],
-    ['Senior / junior', `CHF ${n(m.senior)} / CHF ${n(m.junior)} · junior is first loss, held by ${P.founder.name}`],
+    ['Denomination', 'USD · subscribed and repaid in USDT or USDC (USDC only for US investors)'],
+    ['Note size', `US$${n(m.total)}, fixed at issue. Funds a US$${n(m.limit)} facility (${Math.round(m.ltv * 100)}% of the US$${n(BASE.cargoUsd)} LC; cap ${t.advanceCap}%, and ${Math.round((1 - t.minTraderEquity) * 100)}% of landed cost)`],
+    ['Senior / junior', `US$${n(m.senior)} / US$${n(m.junior)} · junior is first loss, held by ${P.founder.name}`],
     ['Collateral', `${n(m.tonnes)} t of ${DEAL.trade.commodityShort} in ${m.units} ${DEAL.trade.unit}s, sold to ${P.offtaker.note} at US$${n(BASE.salePerT)}/t CFR ${DEAL.corridor.destination} under a sight LC (${Math.abs(m.vsMarker).toFixed(0)}% ${m.vsMarker < 0 ? 'below' : 'above'} the ${DEAL.marker.commodity} marker of US$${n(DEAL.marker.value)}/t, ${DEAL.marker.asOf}). Landed cost US$${n(m.landed)}; ${P.trader.name} funds US$${n(m.traderEquity)} of it`],
     ['Borrower', `${P.trader.name}: ${P.trader.note}`],
     ['Facility', `USD, to ${P.trader.name}, drawn per attestation: ${m.draws.map((d) => `US$${n(d.amount)} on day ${d.day}`).join(', ')}. ${t.rate}% p.a. ACT/360 on drawn balances, ${t.minDays}-day minimum interest period, ${t.feePct}% arrangement fee once. LTV ${Math.round(m.ltv * 100)}%, LC covers ${m.collateralCover.toFixed(2)}× what is owed`],
-    ['Target coupon', `Frankencoin lead rate + ${t.spread.toFixed(2)}% p.a., senior · ${m.coupon.toFixed(2)}% at the ${live ? 'live' : 'assumed'} lead rate of ${leadRate.toFixed(2)}%`],
-    ['Benchmark', 'Frankencoin savings lead rate, read from mainnet · coupon accrues ACT/365'],
+    ['Target coupon', `SOFR + ${t.spread.toFixed(2)}% p.a., senior · ${m.coupon.toFixed(2)}% at SOFR of ${benchmark.toFixed(2)}% (${MARKET.sofr.asOf})`],
+    ['Benchmark', 'SOFR, New York Fed, fixed at close · coupon accrues ACT/360'],
     ['Term', `Expected redemption day ${m.redeemDay} (LC paid day ${m.lcDay} plus settlement) · legal final day ${m.legalFinal} · one ${t.extension}-day extension in enforcement, disclosed on-chain`],
-    ['Distributions', 'Principal and coupon at redemption, from the LC collections, converted at the forward booked at close'],
-    ['FX', `USD leg sold forward for CHF at close, priced off SOFR ${MARKET.sofr.value}%, SARON ${MARKET.saron.value}% and a ${MARKET.basisBps.value} bp basis calibrated to market forward points (forward ${m.forward.toFixed(4)} vs spot ${BASE.usdchf0}, cost CHF ${n(m.hedgeCost)}); any unhedged residue sits in the junior`],
+    ['Distributions', 'Principal and coupon at redemption, from the LC collections, in the coin each holder subscribed in'],
+    ['FX', 'None. The LC, the loan and the note are all in US dollars'],
     ['Liquidity', 'None. No redemption window, no secondary market promised'],
     ['Valuation', 'Par until redemption; collateral marked by signed assay and location attestations'],
     ['Minimum subscription', `${t.minimumSubscription} · indicative, subject to counsel`],
     ['Fees', `No management fee. ${P.manager.name} takes ${Math.round(t.carry * 100)}% of any junior residual. Transaction costs (US$${n(costsUsd(DEAL))}: attestation, legal and registry, servicing) borne by ${t.costsBorneBy === 'issuer' ? 'the issuer' : 'the borrower'} for ${DEAL.id}; for the borrower's account from series one`],
     ['Waterfall', `Expenses · senior coupon · senior principal · junior principal · residual ${Math.round((1 - t.carry) * 100)}% junior, ${Math.round(t.carry * 100)}% manager`],
-    ['Eligibility', 'Professional / accredited investors: FinSA art. 36 (CH), SFA s.272A/272B (SG), professional investors (HK), Reg D 506(c) (US)'],
-    ['Subscription', 'KYC on the wallet, then subscribe in ZCHF at par through the issuance desk'],
+    ['Eligibility', 'Professional / accredited investors: Reg S offshore, SFA s.272A/272B (SG), professional investors (HK), FinSA art. 36 (CH), Reg D 506(c) (US, USDC only)'],
+    ['Subscription', 'KYC on the wallet, then subscribe in USDT or USDC at par through the issuance desk'],
     ['Documents', 'Term sheet, information memorandum, subscription agreement, facility agreement, security package: drafts below'],
   ]
   return (

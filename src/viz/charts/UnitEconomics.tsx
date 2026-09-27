@@ -1,13 +1,12 @@
 import Figure from '../Figure'
 import { fmtNum } from '../util'
 import Bars from '../Bars'
-import { unitEconomics } from '../../lib/note'
-import { useLeadRate } from '../../lib/useLeadRate'
+import { unitEconomics, BENCHMARK } from '../../lib/note'
 
 /** Two bridges on the same structure: revenue lines build up, cost lines take away, the net bar closes. */
 export default function UnitEconomics() {
-  const { leadRate } = useLeadRate()
-  const u = unitEconomics(leadRate)
+  const benchmark = BENCHMARK
+  const u = unitEconomics(benchmark)
   const usd = (v: number) => `${v < 0 ? '−' : ''}US$${fmtNum(Math.abs(v))}`
   const panel = (p: typeof u.first) => {
     let run = 0

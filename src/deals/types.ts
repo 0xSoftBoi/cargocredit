@@ -119,8 +119,8 @@ export interface Terms {
   juniorPct: number
   /** Senior spread over the benchmark, % p.a. */
   spread: number
-  /** Note size, CHF, fixed at issue. */
-  noteChf: number
+  /** Note size, USD, fixed at issue. */
+  noteUsd: number
   legalFinal: number
   extension: number
   settlementDays: number

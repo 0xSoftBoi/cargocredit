@@ -23,8 +23,8 @@
   --amber-dim: rgba(242, 184, 75, 0.14);
   --bad: #ff5c5c;
   --bad-dim: rgba(255, 92, 92, 0.14);
-  --chf: #a9bbdc;
-  --chf-dim: rgba(143, 163, 199, 0.16);
+  --coin: #a9bbdc;
+  --coin-dim: rgba(143, 163, 199, 0.16);
   --steel: #4a4a4a;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: "Instrument Serif", "Times New Roman", Georgia, serif;
@@ -71,7 +71,7 @@ code, .mono { font-family: var(--mono); font-size: 0.86em; }
 }
 .eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; }
 .eyebrow.amber { color: var(--amber); }
-.eyebrow.chf { color: var(--chf); }
+.eyebrow.coin { color: var(--coin); }
 .eyebrow.muted { color: var(--muted); }
 .eyebrow.bad { color: var(--bad); }
 
@@ -132,7 +132,7 @@ code, .mono { font-family: var(--mono); font-size: 0.86em; }
 .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
 .pill.amber .dot { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
 .pill.bad .dot { background: var(--bad); box-shadow: 0 0 10px var(--bad); }
-.pill.chf .dot { background: var(--violet); box-shadow: 0 0 10px var(--violet); }
+.pill.coin .dot { background: var(--violet); box-shadow: 0 0 10px var(--violet); }
 
 .btn {
   display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 8px; font-size: 14.5px; letter-spacing: .01em;
@@ -146,8 +146,8 @@ code, .mono { font-family: var(--mono); font-size: 0.86em; }
 .btn:hover::after { transform: translateX(3px); }
 .btn.primary { background: var(--lime); color: #151310; border-color: var(--lime); }
 .btn.primary:hover { background: #edd79a; }
-.btn.chf { background: transparent; color: var(--chf); border-color: rgba(169,187,220,.5); }
-.btn.chf:hover { background: var(--chf-dim); }
+.btn.coin { background: transparent; color: var(--coin); border-color: rgba(169,187,220,.5); }
+.btn.coin:hover { background: var(--coin-dim); }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--ink-2); padding-inline: 8px; }
 .btn.ghost:hover { color: var(--ink); background: transparent; }
 .btn.sm { padding: 8px 14px; font-size: 13.5px; border-radius: 6px; }
@@ -199,7 +199,7 @@ code, .mono { font-family: var(--mono); font-size: 0.86em; }
 }
 
 .footer { border-top: 1px solid var(--line); padding: 56px 0 44px; color: var(--muted); font-size: 14px; background: var(--bg-2); }
-.eyebrow.chf, .btn.chf { }
+.eyebrow.coin, .btn.coin { }
 .table td { font-variant-numeric: tabular-nums; }
 .kv dd { font-variant-numeric: tabular-nums; }
 .footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 28px; }

@@ -4,7 +4,7 @@ import { readStatsLazy as readStats, type Stats } from '../lib/stats-lazy'
 import { BASE, deal } from '../lib/note'
 import { DEAL, P } from '../deals'
 
-const m = deal(BASE, 1)
+const m = deal(BASE)
 const n = (v: number) => Math.round(v).toLocaleString('en-CH')
 const doc = (k: string) => DEAL.documents.find((d) => d.key === k)?.sample.split(' · ')[0] ?? k
 
@@ -14,7 +14,7 @@ const base = [
   ['LIEN', 'commitment 0x22e3…8abf · registered · 90 days'],
   ['SIGNED', `${P.carrier.name} · ${doc('ebl')} · to order of the SPV`],
   ['SIGNED', `${P.bank.name} · ${doc('lc')} · USD ${n(BASE.cargoUsd)} · sight`],
-  ['ADVANCE', `${DEAL.corridor.port} bonded zone · US$${n(m.loan)} drawn · CHF ${n(m.total)} note at USD/CHF ${BASE.usdchf0}`],
+  ['ADVANCE', `${DEAL.corridor.port} bonded zone · US$${n(m.loan)} drawn · US$${n(m.total)} note in USDT / USDC`],
   ['REPAID', `${doc('lc')} paid day ${m.lcDay} · note redeemed day ${m.redeemDay}`],
   ['MARKET', `${DEAL.marker.commodity} ~US$${n(DEAL.marker.value)}/t · cargo at US$${n(BASE.salePerT)}/t`],
   ['REJECTED', 'assay signed by trader key · not a registered inspector'],
@@ -25,7 +25,7 @@ export default function Ticker() {
   const [stats, setStats] = useState<Stats | null>(null)
   useEffect(() => { readStats().then(setStats).catch(() => {}) }, [])
   const items = stats
-    ? [['ZCHF SUPPLY', fmtM(stats.totalSupply)], ['LEAD RATE', stats.leadRatePct.toFixed(2) + '% p.a.'], ['FPS', stats.fpsPrice.toFixed(2) + ' ZCHF'], ...base]
+    ? [['USDT · ETH', fmtM(stats.usdt)], ['USDC · ETH', fmtM(stats.usdc)], ...base]
     : base
   const row = [...items, ...items]
   return (
