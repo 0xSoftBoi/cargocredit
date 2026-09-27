@@ -99,28 +99,36 @@ export function runPlan(p: CompanyPlan, benchmark: number = BENCHMARK) {
 
 /** Team and running costs per quarter: four people for a year, then seven. Counsel, audit and infrastructure on top. */
 export const OPEX = [310_000, 310_000, 330_000, 330_000, 520_000, 520_000, 540_000, 540_000]
+/** Lean: four people for a year, five after. What the recommended plan runs on. */
+export const OPEX_LEAN = [310_000, 310_000, 330_000, 330_000, 380_000, 380_000, 400_000, 400_000]
 
-/** The ramp both raises are tested against: series one (2 slots) after the first cargo, then growth on the same corridor and a second one. */
+/**
+ * Growth ramps, in slots (one US$1.6m note each). A revolving slot finances about US$23m of cargo a year.
+ * RAMP is the original plan (about US$460m a year of cargo by year 3). The EVIDENCE ramps are sized to the addressable
+ * mid-tier flows found in UN Comtrade data (doc 22 §4): Mongolia tallow is about US$2m a year to Korea, so it is the
+ * pilot, and volume has to come from Mongolia minerals to China and Central Asia agriculture and ore, which support
+ * about US$100–380m a year by year 3 at realistic market shares.
+ */
 export const RAMP = [0, 0, 1, 2, 3, 4, 6, 8, 10, 13, 16, 20]
+export const RAMP_EVIDENCE_LOW = [0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5] // about US$115m a year by year 3
+export const RAMP_EVIDENCE_MID = [0, 0, 1, 2, 2, 3, 4, 5, 6, 7, 8, 9] // about US$210m
+export const RAMP_EVIDENCE_HIGH = [0, 0, 1, 2, 3, 4, 6, 7, 9, 11, 13, 16] // about US$370m
 
 /** Closed-end series as designed today: 59% utilisation, no origination fee. */
-const closed = { slots: RAMP, mgmtFeePa: 1, utilisation: [0.589], origFeePct: 0, opex: OPEX, setup: 500_000, lossQuarters: [] as number[], lossPct: 30 }
-/** Series two onward revolve (85% utilisation from quarter 4) and the manager keeps a 0.5% origination fee per cargo. */
+const closed = { slots: RAMP_EVIDENCE_MID, mgmtFeePa: 1, utilisation: [0.589], origFeePct: 0, opex: OPEX_LEAN, setup: 500_000, lossQuarters: [] as number[], lossPct: 30 }
+/** Series two onward revolve (85% utilisation from quarter 5) and the Manager keeps the origination fee in those quarters. */
 const revolving = { ...closed, utilisation: [0.589, 0.589, 0.589, 0.589, 0.85], origFeePct: SERIES_TWO_ORIG_FEE_PCT }
 
-/** Growth two quarters late, and at half the planned volume: the ramps the recommended raise has to survive to Series A. */
-export const RAMP_LATE = RAMP.map((_, i) => (i < 2 ? 0 : RAMP[i - 2]))
-export const RAMP_HALF = RAMP.map((x) => Math.ceil(x / 2))
-
-/** Recommended: US$5m = US$1.28m of the company's own first-loss (four slots) + US$0.5m counsel and setup + US$3.22m to run on. */
+/** Recommended: US$5m = US$1.28m of the company's own first-loss (four slots) + US$0.5m counsel and setup + US$3.22m to run a lean team on, sized to the evidence-mid volume. */
 export const RECOMMENDED: CompanyPlan = { ...revolving, raise: 5_000_000, juniorBook: 1_280_000 }
 
 export const PLANS: Record<string, CompanyPlan> = {
-  'US$2m, closed-end (terms today)': { ...closed, raise: 2_000_000, juniorBook: 640_000 },
-  'US$5m, closed-end (terms today)': { ...closed, raise: 5_000_000, juniorBook: 1_280_000 },
-  'US$2m, revolving + 0.5% origination': { ...revolving, raise: 2_000_000, juniorBook: 640_000 },
-  'US$5m, revolving + 0.5% origination (recommended)': RECOMMENDED,
+  'US$5m recommended: lean, revolving, evidence-mid volume': RECOMMENDED,
+  'US$5m recommended, evidence-low volume': { ...RECOMMENDED, slots: RAMP_EVIDENCE_LOW },
+  'US$5m recommended, evidence-high volume': { ...RECOMMENDED, slots: RAMP_EVIDENCE_HIGH },
   'US$5m recommended, one bad cargo in Q7': { ...RECOMMENDED, lossQuarters: [6] },
-  'US$5m recommended, growth two quarters late': { ...RECOMMENDED, slots: RAMP_LATE },
-  'US$5m recommended, half the volume': { ...RECOMMENDED, slots: RAMP_HALF },
+  'US$5m, seven-person team, evidence-mid volume': { ...RECOMMENDED, opex: OPEX },
+  'US$5m, closed-end (terms today), evidence-mid': { ...closed, raise: 5_000_000, juniorBook: 1_280_000 },
+  'US$2m, lean, revolving, evidence-mid': { ...revolving, raise: 2_000_000, juniorBook: 640_000 },
+  'US$5m, original plan volume (US$460m a year, not supported by trade data)': { ...RECOMMENDED, slots: RAMP, opex: OPEX },
 }
