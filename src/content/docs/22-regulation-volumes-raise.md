@@ -127,6 +127,44 @@ Much of this trade is paid in advance or on open account in yuan, and moves as c
 
 **What this means for the product.** Minerals and grain cargoes on these lanes are bigger than US$2m, often sold on a bank payment undertaking rather than a documentary LC, and move as rail consignments with no document of title. The attestation layer is worth most there (03-first-corridor). The deal model's rules (advance by stage, one lien per cargo, a self-liquidating note) carry over unchanged. The eligibility list and the offtaker payment instrument need a version per commodity.
 
+### Can the product work in these corridors?
+
+**It can, but not as the tallow deal is built.** The note, the attestation layer and the waterfall carry over. Three parts of the structure do not.
+
+**How the flows are paid today:**
+- **Mongolian coal is sold at auction on the Mongolian Stock Exchange** (since Jan 2023). Bidders post a 10% deposit, settlement runs through Mongolian banks in MNT and USD, and ETT stopped new long-term border contracts in Oct 2023.
+- **Buyers can now use a bank guarantee.** Rules revised in Mar 2025 replaced 100% prepayment with partial prepayment plus a bank guarantee. That guarantee runs to the seller.
+- **Kazakh grain is sold to COFCO, SOHO and CITIC under China's wheat quota** (9.6 Mt, 90% of it reserved for state trading). No public source says whether it is paid by LC or in advance, or in CNY or USD.
+
+**What a lender can hold:**
+- None of these routes has a document of title. Rail runs on SMGS consignment notes; coal crosses by truck, 40.8 Mt through Gashuunsukhait–Ganqimaodu in 2025.
+- The only goods a lender can control are those in a bonded or third-party yard at the border.
+
+**Who gets paid:**
+- China's FX regulator, SAFE, requires banks to check that a trade payment is genuine, and Chinese banks delayed many Central Asian CNY payments in 2023–24.
+- A payment from a Chinese buyer to a Singapore SPV that is not the named seller will likely be queried. That last point is our inference.
+
+**Product changes for the volume corridors:**
+1. **Make the seller or LC beneficiary a corridor entity:** the SPV itself, a Mongolian subsidiary, or an Astana International Financial Centre (AIFC) special-purpose company. AIFC has had an investment-token framework since Oct 2024, and AIFC Court judgments are enforced directly in Kazakhstan.
+2. **Payment instrument:** a CNY or USD LC or bank payment undertaking from a first-tier Chinese bank, confirmed or assigned. In Kazakhstan, use Halyk or Bank CenterCredit LCs; IFC's trade finance programme added Bank CenterCredit in Aug 2026. In Mongolia, use the exchange's buyer bank guarantee, assigned to the lender.
+3. **Advance only against goods in a bonded or third-party yard** at the border (Ganqimaodu, Ceke, Dostyk, Altynkol), under a collateral-manager agreement. On rail, name the lender's agent as SMGS consignee.
+4. **CNY settlement at the SPV**, with USDT and USDC used only at note level. The EU's 21st sanctions package (Jul 2026) targets A7A5 and Central Asian banks, including Mongolia's Chinggis Khaan Bank, so screen every bank in the chain.
+5. **Uzbekistan through state or trade-house exporters only.** Its FX repatriation window is moving from 180 to 365 days.
+
+**The pricing gap is real:**
+- Bank of Mongolia's policy rate is 12.5% and banks lend at about 17%.
+- Kazakhstan's base rate is 16.25%, and tenge business loans cost about 23%.
+- DFI trade limits per bank are small: ADB's is about US$9m at Khan Bank.
+
+So a 14% USD facility is competitive. The loans you win are ones banks turned down, which is why the attestation layer and the pooled junior (§7) matter.
+
+**Open, to settle with primary diligence before the Series A:**
+- Kazakh grain payment terms.
+- Mongolian bank trade-finance pricing.
+- Which inspectors are posted at which crossings.
+- Whether a Chinese bank will pay an offshore SPV that is the named seller.
+- An unconfirmed report that Mongolia will move coal exports to full state control from September 2026. If true, that closes the coal corridor to private traders.
+
 ## 5. The venture market for this round
 
 - **Money in.** Crypto VC was US$20.3bn in 2025 (Galaxy). H1 2026 was US$10.0bn across 744 deals, on pace for about US$20bn.
@@ -168,4 +206,5 @@ Much of this trade is paid in advance or on open account in yuan, and moves as c
 - Volumes: [rwa.xyz](https://app.rwa.xyz/) · [rwa.xyz distributed vs represented](https://rwa.xyz/blog/a-new-framework-for-tokenized-assets-distributed-and-represented) · [DefiLlama stablecoins](https://stablecoins.llama.fi/stablecoins) · [Frankencoin API](https://api.frankencoin.com/ecosystem/frankencoin/info) · [Messari on Huma](https://messari.io/report/state-of-huma-finance-q4-2025) · [ADB trade-finance gap survey](https://www.adb.org/publications/adb-global-trade-finance-gap-survey) · [Contour shutdown](https://www.ledgerinsights.com/contour-blockchain-trade-finance-network-shutter/)
 - Valuation: [SVB 2026 crypto outlook (PitchBook data)](https://www.svb.com/industry-insights/fintech/2026-crypto-outlook/) · [Carta, State of Pre-Seed Q2 2026](https://carta.com/data/state-of-pre-seed-q2-2026/) · [Flowjam on Carta seed data](https://www.flowjam.com/blog/seed-round-valuation-2025-complete-founders-guide)
 - Trade flows: [UN Comtrade API](https://comtradeapi.un.org/public/v1/preview/C/A/HS) (reporters Mongolia 496, Korea 410, China 156) · [USDA GAIN on the UCO export rebate](https://www.fas.usda.gov/data/china-uco-export-tax-rebate-terminated) · [Korea SAF mandate (GreenAir)](https://www.greenairnews.com/?p=8125) · [Astana Times on Kazakh copper](https://astanatimes.com/2026/02/global-demand-reshapes-kazakhstans-copper-exports/) · [GTR on the ADB gap survey](https://www.gtreview.com/news/global/trade-finance-gap-stabilises-at-us2-5tn/)
+- Corridors: [MSE coal auctions (Mongolian Mining Journal)](https://www.mongolianminingjournal.com/a/73448) · [ETT ends term contracts (Mysteel)](https://www.mysteel.net/news/5043499-mongolias-ett-ends-term-contracts-for-border-coal-with-china-buyers) · [SAFE notice, Dec 2023](https://www.safe.gov.cn/en/2023/1208/2262.html) · [Gashuunsukhait–Ganqimaodu volumes (Sxcoal)](https://www.sxcoal.com/en/news/detail/2070054699569188865) · [Kazakh grain wagons at the border (Orda)](https://en.orda.kz/china-or-ktz-who-is-to-blame-for-kazakh-grain-wagons-stuck-at-the-border-9412/) · [Bank of Mongolia rate (Xinhua)](https://english.news.cn/asiapacific/20260917/ce8a17805f9c46adb2326e7b6678810b/c.html) · [NBK base rate (BIS)](https://www.bis.org/speeches/20260922-statement-base-rate-national-bank-kazakhstan) · [IFC and Bank CenterCredit](https://www.ifc.org/en/pressroom/2026/ifc-and-bank-centercredit-partner-to-boost-trade-finance-in-kazakhstan) · [ADB TSCFP banks](https://www.adb.org/what-we-do/trade-supply-chain-finance-program/participating-banks) · [EU 21st package](https://www.globaltradeandsanctionslaw.com/eu-21st-sanctions-package-russia/) · [AIFC investment tokens](https://afsa.aifc.kz/afsa-enacts-aifc-investment-token-framework/) · [AIFC Court enforcement](https://court.aifc.kz/en/enforcement) · [Uzbekistan FX rules (Kun.uz)](https://kun.uz/en/news/2026/08/18/uzbekistan-to-ease-currency-rules-and-launch-export-support-system-for-businesses)
 - Venture: [Q2 2026 crypto VC](https://news.bitcoin.com/finance/crypto-vc-funding-jumps-31-to-5-7-billion-in-q2-2026/) · [Tare](https://fortune.com/2026/09/16/exclusive-tare-13-million-blockchain-capital-private-credit-transactions-blockchain/) · [Jia](https://www.citybiz.co/article/850325/jia-nabs-3m-led-by-coinbase-ventures-to-shrink-southeast-asias-221b-sme-credit-gap/) · [Credix](https://www.bloomberg.com/news/articles/2025-11-06/btg-patria-among-investors-in-93-million-credix-funding-round) · [Accountable](https://thedefiant.io/news/press-releases/accountable-raises-7-5m-led-by-pantera-capital-to-set-new-standard-for-real-time-financial-verification) · [OpenTrade](https://www.coindesk.com/business/2026/05/06/opentrade-raises-usd17-million-to-expand-stablecoin-yield-infrastructure) · [Midas](https://www.coindesk.com/business/2026/03/30/midas-raises-usd50-million-to-tackle-pain-point-for-tokenized-asset-investors) · [Dragonfly Fund IV](https://cointelegraph.com/news/amid-crypto-vc-shakeout-dragonfly-closes-650m-fund-with-focus-on-real-world-assets) · [ParaFi](https://www.coindesk.com/business/2026/03/24/parafi-defies-crypto-market-downturn-with-usd125-million-raise-for-new-fund-bloomberg)
