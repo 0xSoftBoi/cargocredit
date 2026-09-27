@@ -4,6 +4,12 @@ A protocol for traders to issue US-dollar notes, subscribed in USDT or USDC, aga
 
 The deal maths in `src/lib/note.ts` is structured as transactional commodity trade finance: a self-liquidating facility drawn per attestation against a borrowing base, interest ACT/360 on drawn balances with a minimum interest period, one arrangement fee, a note with expected and legal final maturities and a senior coupon at SOFR plus a spread, and a waterfall. The LC, the loan and the note are all USD, so there is no FX leg. `npm run check:note` prints the base case and checks the accounting identities. The structure is written up in `src/content/docs/19-deal-structure.md`.
 
+## Company model and the raise
+
+`src/lib/company.ts` runs the notes forward quarter by quarter for the company that manages them: how many notes are running, how much first-loss the company funds from its own balance sheet, the origination fee, operating costs and cash. It prices each raise size against growth ramps sized to UN Comtrade corridor data. `npm run check:company` prints the plans and checks them.
+
+`src/lib/montecarlo.ts` runs 10,000 seeded paths through that model. Each path draws a volume, a launch delay, utilisation, cost overruns and an outcome for every cargo, with losses calibrated to the ICC Trade Register and to the history of commodity fraud. `npm run sim:company` prints the odds: running out of cash, a loss to senior holders, and being ready for a Series A. The case for the raise is written up in `src/content/docs/22-regulation-volumes-raise.md`. CI runs both check scripts.
+
 ## What is here
 
 | Route | What it does |
@@ -21,6 +27,9 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # tsc -b && vite build → dist/
 npm run preview
+npm run check:note     # deal model and its identities
+npm run check:company  # company model, plans and odds
+npm run sim:company    # Monte Carlo report
 ```
 
 No environment variables. Mainnet reads go to `https://ethereum-rpc.publicnode.com`; change `RPC` in `src/lib/chain.ts` to use your own node.

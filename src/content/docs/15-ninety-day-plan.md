@@ -23,8 +23,18 @@
 - Dry run: one cargo financed from founder junior only, end to end, before senior closes.
 - Go / no-go on series one close at day 90.
 
+## Alongside, for the company round (doc 22)
+- **Weeks 1–4:**
+  - Confirm with the Mongolian Stock Exchange and the Ministry of Mining whether private coal can still be sold to Chinese buyers outside a state channel.
+  - Find out how Kazakh grain exporters are paid.
+- **Weeks 5–8:** A letter of intent from one volume-corridor trader: a mid-tier Mongolian coal, iron ore or fluorspar trader, or a Kazakh grain or oilseed exporter.
+- **Weeks 9–12:**
+  - Term sheet v2: series two revolving, one junior per series, a 0.5% origination fee from series two.
+  - Open the equity round: US$5m minimum, US$6m target.
+
 ## Kill criteria (say them now)
 - Sanctions counsel cannot define an origin evidence standard the operator can meet → stop.
 - Attestation cost per cargo cannot get under $5k on real data → the edge is gone; pivot to selling the feed only.
 - No lender will consume the feed even for free → the market doesn't want proof; stop before raising.
 - Trader will not install devices even for a better advance rate → find a different first corridor.
+- Neither the Mongolian minerals corridor nor Kazakh flows can give a lender a payment instrument payable to its SPV or corridor entity → the business stays one pilot-sized corridor; don't raise venture equity on it.

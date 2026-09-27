@@ -42,6 +42,7 @@ const risks: [string, string, string][] = [
   ['Offtaker non-payment', 'high', 'LC or bank guarantee to the SPV; Korean bank pre-check; no payment through the borrower'],
   ['Enforcement in Mongolia (18–36 mo)', 'high', 'plant-gate leg attestation-only; security perfected in HK and at Tianjin; advance 0 until the cargo is bonded'],
   ['Duplicate financing', 'high', 'MonetaGo check + own commitment registry; one cargo, one lien'],
+  ['Cargo fraud', 'high', 'independent signed attestations; one lien per cargo; from series one, one junior per series so a single fraud does not reach the senior'],
   ['Liquidity mismatch', 'fatal', 'closed-end notes; no redemption window; stated first'],
   ['Stablecoin regulation', 'med', 'USDT offshore only (not GENIUS-permitted in the US, not MiCA-authorised); USDC for US investors; issuer may stop accepting a coin at the next series'],
   ['Single-borrower concentration', 'high', 'disclosed; junior first-loss; size cap; Korean sale contract assigned'],
