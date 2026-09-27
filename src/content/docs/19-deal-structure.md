@@ -1,8 +1,6 @@
 # Deal structure: how a cargo loan is built, and how Cargo Note 001 follows it
 
-> **Currency change, 27 September 2026.** The notes are now denominated in US dollars and subscribed in USDT or USDC, with the senior coupon at SOFR + 7.00% ACT/360. The LC, the loan and the note are in the same currency, so the CHF forward, the SARON leg and the cross-currency basis described below no longer apply. The model (`src/lib/note.ts`) and the site use the USD structure; the reasoning on franc hedging is kept for the record. See [22-regulation-volumes-raise](/docs/22-regulation-volumes-raise).
-
-Research notes, September 2026. This is the structure behind `src/lib/note.ts`, the calculator, the cash-flow chart and the note facts. It replaces the earlier note maths, which had six errors listed at the end. Every number is an assumption until the trader's contract prices replace it; the sources are at the bottom.
+Research notes, September 2026. This is the structure behind `src/lib/note.ts`, the calculator, the cash-flow chart and the note facts. It replaces the earlier note maths, whose errors are listed at the end. Every number is an assumption until the trader's contract prices replace it; the sources are at the bottom.
 
 ## 1. The shape professional traders use: transactional, self-liquidating
 
@@ -39,16 +37,16 @@ CN-001's stages, each unlocked by a registered attestor's signature:
 Two further rules, both standard:
 
 - **Never more than the trader has paid out.** The advance funds real disbursements (supplier at loading, rail and handling at Tianjin, ocean freight and insurance at the eBL). The model draws up to the stage cap or the cumulative funding need, whichever is lower. On CN-001: US$40,000 on day 2 against the consignment note, US$40,000 on day 11 against the receipt and assay. Nothing is drawn at the eBL because the cap is already reached.
-- **Trader equity.** The facility is capped at 80% of contract value and at 90% of landed cost, so the trader funds at least 10% of the cargo from its own cash (US$12,300, 13.5% of landed cost, in the base case). A trader with no money in the cargo has no reason to deliver it.
-- **The note is the fixed quantity.** CHF 64,000 is what is issued; what it buys in dollars depends on the spot rate at close (US$78,499 at the 11 September 2026 reference rate of 0.8153). The facility limit is the lowest of that, the advance cap and the equity cap. Anything the limit does not need stays in escrow and comes back at redemption.
+- **Trader equity.** The facility is capped at 80% of contract value and at 90% of landed cost, so the trader funds at least 10% of the cargo from its own cash (US$10,800, 11.9% of landed cost, in the base case). A trader with no money in the cargo has no reason to deliver it.
+- **The note is the fixed quantity.** US$80,000 is what is issued. The facility limit is the lowest of the note, the advance cap (80% of the US$100,000 LC) and the equity cap (90% of landed cost, US$81,720); on CN-001 all US$80,000 is lent. Anything the limit does not need stays in escrow and comes back at redemption.
 
 Metrics that come out of this, in the register lenders use:
 
 | metric | CN-001 base case |
 |---|---|
-| Loan-to-value (loan / LC contract value) | 78.5% |
-| Collateral coverage (LC / everything owed to the SPV) | 1.25× |
-| Trader equity (landed cost − loan) / landed cost | 13.5% |
+| Loan-to-value (loan / LC contract value) | 80.0% |
+| Collateral coverage (LC / everything owed to the SPV) | 1.22× |
+| Trader equity (landed cost − loan) / landed cost | 11.9% |
 
 ## 3. Cost of carry: interest on what is drawn, for the days it is out
 
@@ -57,9 +55,9 @@ Interest accrues on the drawn balance from the day of each drawing to the day th
 | line | CN-001 |
 |---|---|
 | Drawing 1: US$40,000, day 2 → day 33 | 31 days × 14% / 360 = US$482 |
-| Drawing 2: US$38,499, day 11 → day 33 | 22 days, charged as 30 (minimum) = US$449 |
+| Drawing 2: US$40,000, day 11 → day 33 | 22 days, charged as 30 (minimum) = US$467 |
 | Arrangement fee 0.75% × US$100,000 | US$750 |
-| All-in to the borrower | US$1,681 = 2.1% of the peak loan, about 25% p.a. equivalent over 31 days |
+| All-in to the borrower | US$1,699 = 2.1% of the peak loan, about 25% p.a. equivalent over 31 days |
 
 The all-in rate is high because the fee dominates on a one-month loan; that is the reality of short-tenor trade finance and the reason turnover matters more than margin to a trade-finance book. Private-credit trade-finance funds in Asia target 7–9% net to their investors on secured, self-liquidating loans; unbanked mid-tier traders pay well above that. The 14% + 0.75% pricing is a decision, not a market fact, and the calculator lets you move both.
 
@@ -67,60 +65,60 @@ The earlier draft charged the trader 14% for 90 days on money it used for 31, an
 
 ## 4. Two maturities: expected and legal final
 
-A trade-finance note redeems when the cargo pays, not on a calendar date. Term sheets carry an *expected maturity* (here day 40: the LC pays on day 33, five banking days after a compliant presentation on day 26, plus a week to convert and settle) and a *legal final maturity* (day 90) with a defined extension in enforcement (30 days). The senior coupon accrues from closing to the day of redemption, ACT/365 (the Frankencoin savings convention), so noteholders are paid for exactly the days their francs were out and no cash sits idle for 50 days at 10.5%.
+A trade-finance note redeems when the cargo pays, not on a calendar date. Term sheets carry an *expected maturity* (here day 40: the LC pays on day 33, five banking days after a compliant presentation on day 26, plus a week to convert and settle) and a *legal final maturity* (day 90) with a defined extension in enforcement (30 days). The senior coupon is SOFR plus a fixed spread, set at closing, and accrues from closing to the day of redemption on ACT/360, the same convention as the loan, so noteholders are paid for exactly the days their dollars were out and no cash sits idle for 50 days at 10.62%.
 
 | | |
 |---|---|
-| Senior | CHF 51,200 |
-| Coupon | lead rate 1.00% + 9.50% = 10.50% p.a. |
-| Expected redemption | day 40 → coupon CHF 589, senior due CHF 51,789 |
+| Senior | US$64,000 |
+| Coupon | SOFR 3.62% (10 September 2026) + 7.00% = 10.62% p.a., ACT/360 |
+| Expected redemption | day 40 → coupon US$755, senior due US$64,755 |
 | Legal final | day 90 (+30 in enforcement) |
 
 If the LC pays late, the borrower keeps paying interest to the day it repays and the coupon keeps accruing; the calculator's "day the LC pays" slider shows both.
 
-## 5. The currency leg: hedged with a forward, priced off the rates
+## 5. Currency and settlement: dollars throughout
 
-The loan is dollars, the note is francs. The professional answer is not a "buffer" but a forward: at close the SPV sells the expected USD repayment (principal + interest + fee) forward for CHF. The forward rate is the spot rate adjusted by the interest differential:
+The LC pays dollars, the loan is in dollars and the note is in dollars, so there is no currency leg to hedge and no forward, rate differential or basis in the cash flows.
 
-    forward = spot × (1 + r_CHF × T) / (1 + r_USD × T)
+- **Subscription.** Notes are subscribed and repaid in USDT or USDC. US persons subscribe in USDC only: USDT is not a permitted payment stablecoin under the GENIUS Act, and it is not MiCA-authorised, so it is offered offshore only ([22-regulation-volumes-raise](/docs/22-regulation-volumes-raise)).
+- **Off-ramp.** The SPV converts subscriptions to dollars before the first drawing (redemption with the issuer or a regulated OTC desk), funds the drawings by wire, and at redemption converts the LC proceeds back into the coin each holder subscribed in. Conversion costs are not yet in the model; they are a series expense and will be quoted by the off-ramp before series one.
+- **Depeg or freeze.** The note is a US-dollar claim on the SPV, not a claim to a quantity of coin. If the coin trades below par at redemption, or the issuer freezes an address, the SPV still owes the dollar amount, and the holder may elect the other coin or a bank wire to a verified account. The SPV holds coin only on the day of subscription and the day of payout, which is as short as the exposure can be made.
 
-With SOFR at 3.62%, SARON at −0.06% and a −45 bp basis (September 2026, see below), a 40-day forward on USD/CHF 0.8153 is 0.8116: the hedge costs about CHF 299 (0.46%) on CN-001, and that cost is a line in the cash flows. Unhedged, a 14.5% fall in the dollar would impair the senior; hedged, the note sits on the forward and the dollar can do what it likes. The junior carries any residue (for example if the LC pays less than the hedged notional and the forward is closed out at spot).
-
-One correction from the literature: covered interest parity has not held since 2008, so the market forward sits off the rate-differential forward by the *cross-currency basis*, which for CHF against the dollar is usually negative and widens sharply over quarter-ends (see [20-academic-evidence](/docs/20-academic-evidence), section 5). The model carries the basis as an input, calibrated at −45 bp to the market forward points of 11 September 2026 ([21-market-data](/docs/21-market-data)), and the rule is: book the forward at close, on a date that does not straddle a quarter-end.
+The notes were first designed in Swiss francs and subscribed in ZCHF (Frankencoin). That was dropped on 27 September 2026: ZCHF had about 31m on Ethereum, so series one would have been about 9% of the supply, and the franc put a forward and a −45 bp cross-currency basis cost on a trade that is paid in dollars ([21-market-data](/docs/21-market-data)).
 
 ## 6. The waterfall
 
-At redemption the SPV has converted what it received. It pays, in order: (1) expenses, (2) senior coupon, (3) senior principal, (4) junior principal, (5) the residual 85% to the junior and 15% to the manager as carry. Interest before principal is the securitisation convention; for a single bullet note the order within the senior does not change who gets paid, but it is the order counsel will draft.
+At redemption the SPV holds the LC proceeds in dollars. It pays, in order: (1) expenses, (2) senior coupon, (3) senior principal, (4) junior principal, (5) the residual 85% to the junior and 15% to the manager as carry. Interest before principal is the securitisation convention; for a single bullet note the order within the senior does not change who gets paid, but it is the order counsel will draft.
 
-CN-001 base case, in CHF:
+CN-001 base case, in US$:
 
 | | |
 |---|---|
-| Received (US$80,180 at the forward 0.8116) | 65,072 |
-| Transaction costs, borne by the issuer for the first cargo | −4,077 |
-| Senior coupon | −589 |
-| Senior principal | −51,200 |
-| Junior principal (CHF 12,800 subscribed) | −9,206 |
+| Received (loan repaid from the LC: principal, interest and fee) | 81,699 |
+| Transaction costs, borne by the issuer for the first cargo | −5,000 |
+| Senior coupon | −755 |
+| Senior principal | −64,000 |
+| Junior principal (US$16,000 subscribed) | −11,944 |
 | Residual / carry | 0 |
 
-Senior coverage is 118%. The junior loses 28% and the founder, who is the junior, pays about CHF 3,600 for a published repayment record. That is on purpose and it is said on the page. From series one the transaction costs are for the borrower's account and deducted from the advance, as they are in every bank facility; at the US$2m series size the same structure returns about 3.4% to the junior in 40 days.
+Senior coverage is 118%. The junior loses 25% and the founder, who is the junior, pays about US$4,100 for a published repayment record. The LC would have to fall 30% short before the senior loses a dollar. That is on purpose and it is said on the page. From series one the transaction costs are for the borrower's account and deducted from the advance, as they are in every bank facility; at the US$2m series size the same structure returns about 5.0% to the junior in 40 days (about 46% p.a.).
 
 ## 7. Series one, aggregated honestly
 
-The earlier unit-economics note counted seven US$1.4m loans against US$3.2m of capital in 90 days, which does not fit. The model's version: CHF 2.61m of notes (senior 2.086m, junior 0.522m) fund two US$1.6m facilities at a time; four US$2m cargoes over a 90-day series, two turns. Figures from `npm run check:note`, September 2026 market inputs.
+The earlier unit-economics note counted seven US$1.4m loans against US$3.2m of capital in 90 days, which does not fit. The model's version: US$3.2m of notes (senior US$2.56m, junior US$0.64m) fund two US$1.6m facilities at a time; four US$2m cargoes over a 90-day series, two turns. Figures from `npm run check:note`, September 2026 market inputs.
 
 | | |
 |---|---|
 | Revenue to the notes (interest + fees, 4 cargoes) | US$135,900 |
-| Senior coupon, 10.5% × 90/365 on CHF 2.086m | CHF 54,000 |
+| Senior coupon, 10.62% × 90/360 on US$2.56m | US$68,000 |
 | Servicing kept by the note, 4 × US$1,000 | US$4,000 |
 | Expected loss provision, 2% p.a. on average outstanding | US$9,400 |
-| To the junior before carry | CHF 45,800 |
-| Manager carry 15% | CHF 6,900 |
-| Junior net | CHF 39,000 = 7.5% for 90 days, about 30% p.a. |
+| To the junior before carry | US$54,500 |
+| Manager carry 15% | US$8,200 |
+| Junior net | US$46,300 = 7.2% for 90 days, about 29% p.a. |
 | Capital utilisation (average loan / capital) | 59% |
 
-Utilisation is the number to watch: the notes pay 10.5% for 90 days while each loan is out for 31. A revolving series, or notes that close as cargoes are attested, is how a real programme fixes that, and it is the design question for series two.
+Utilisation is the number to watch: the notes pay 10.62% for 90 days while each loan is out for 31. A revolving series, or notes that close as cargoes are attested, is how a real programme fixes that, and it is the design question for series two.
 
 ## 8. What was wrong before
 
@@ -129,7 +127,7 @@ Utilisation is the number to watch: the notes pay 10.5% for 90 days while each l
 3. **The arrangement fee charged twice** ("0.75% × 2 turns") on one cargo. Once.
 4. **Collections equal to the loan.** The model treated repayment as the whole collection; the LC is US$100,000, the SPV keeps US$81,699 and the trader's margin is real money that goes back to the trader.
 5. **No trade behind the loan.** There was no purchase price, freight or margin, so nothing checked whether the trader could afford the finance or had any money in the cargo. Now the landed cost, the trader's equity and its net margin are computed and shown.
-6. **The dollar leg left to a "buffer".** Now a forward priced off SOFR and SARON, with its cost stated; and the break-even move shown for the unhedged case.
+6. **A currency mismatch left to a "buffer".** The loan was in dollars and the note in francs, with nothing but a buffer between them; a later draft hedged it with a forward. Now the note is in dollars like the LC and the loan, and there is no mismatch to hedge.
 7. **Three different fee schedules** on three pages (1% issuer fee, 0.5% + 10%, 1% + 15%). Now one: no management fee, 15% carry on the junior residual, transaction costs borne by the issuer for CN-001 and by the borrower thereafter.
 8. **Capital and deployments that did not fit** in series one. Now four cargoes, two at a time, with utilisation shown.
 
@@ -144,8 +142,8 @@ The model's inputs, in the order they change the answer: the sale contract and L
 - ICC Academy, "A comprehensive introduction to commodity trade finance"; Erste Group, "Structured trade finance"; Reed Smith, "Unlocking capital in transit": borrowing-base mechanics and advance-rate ranges (60–85% of eligible value, receivables under LC at the top, goods in transit under non-title documents at the bottom).
 - Biofuel feedstock markers: Chinese UCO about US$1,080/t (Q4 2025 to Q1 2026, market reports; Argus publishes UCO RED bulk China fob assessments); Northeast Asia biodiesel US$1.28/kg (August 2026, procurementresource.com); US tallow US$1,467/t (March 2026, IMARC). RBC Capital Markets, "Fuel without the fossils: monetising yak fat from Mongolia" (2020); Greengrass Land, Mongolian grass-fed animal-fat feedstock; a major Korean refiner's tallow and UCO procurement (2026 market commentary).
 - For the record, the pellet reading the earlier drafts used: Bioenergy Insight, "Wood pellet import prices rise 7% in South Korea in June" (2025), US$122/t CIF; Argus, cfr Gwangyang US$140.45/t (June 2026).
-- FRED / New York Fed, SOFR 3.62% (10 September 2026); SNB, policy rate 0.00% and SARON −0.04% (September 2026).
-- Frankencoin savings module, `currentRatePPM()` read from mainnet: 1.00% p.a. (13 September 2026); ZCHF supply 31.1m.
+- FRED / New York Fed, SOFR 3.62% (10 September 2026), the senior coupon's benchmark.
+- DefiLlama stablecoins API (27 September 2026): USDT US$183.7bn, USDC US$76.5bn in circulation. For the record, ZCHF supply when the franc design was dropped: 30.94m on Ethereum (block 26,067,519).
 - Horizon Capital, Asian Trade Finance fund: 7–9% p.a. target on secured, self-liquidating commodity loans (the investor-side benchmark for the senior).
 - Mongolia rail: Logistics Cluster Mongolia railway assessment; forwarder quotes for Tianjin ↔ Ulaanbaatar containers (US$3,000 / 20′ northbound; southbound bulk assumed at US$35/t including transloading). Ocean: Drewry WCI April 2026 US$2,309/FEU global; intra-Asia short lanes well below that.
 

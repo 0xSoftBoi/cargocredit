@@ -26,5 +26,7 @@ jobs:
         run: npm run lint
       - name: Note maths
         run: npm run check:note
+      - name: Company maths
+        run: npm run check:company
       - name: Typecheck and build
         run: npm run build

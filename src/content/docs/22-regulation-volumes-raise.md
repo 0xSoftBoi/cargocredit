@@ -4,11 +4,42 @@ Read 27 September 2026. Figures are dated and sourced. Where a number comes from
 
 ## 1. Answer first
 
-**A US$5m equity seed at today's traction is a stretch. A US$5m round split into equity and note capital is fundable.**
+**Raise US$5m. Not less. It only works if two terms change first.** This comes from the company model (`src/lib/company.ts`, `npm run check:company`), which runs the deal model forward quarter by quarter for the company that manages the notes.
 
-- **Equity.** Raise US$1.5–2.5m now to pay for counsel, the first cargo and 18 months of a small team. Comparable seeds: Jia raised US$3m with live loans; Accountable raised US$7.5m before mainnet with Pantera leading. We have one design-partner trader, no funded cargo and no counsel engaged yet.
-- **Note capital.** Take US$2.5–3m of soft-circled commitments to the series one senior notes (USDT/USDC), conditional on Cargo Note 001 repaying. Credix did the same in its Nov 2025 round: R$30m of equity next to R$470m of debt.
-- **When the headline number works.** Once CN-001 has repaid on the record and series one is soft-circled, "US$5m: US$2m equity + US$3m notes" is a story investors are funding in 2026. A US$5m equity-only round before that competes with Tare (US$13.25m, Apollo and Blockchain Capital, a US lending-licence plan) on less.
+**Why the earlier advice to raise US$1.5–2.5m was wrong.** The company has to fund the 20% first-loss tranche under its own notes. After that and about US$0.5m of counsel, US$2m runs out of cash in quarter 2, before series one has repaid. Every US$2m scenario in the model runs out.
+
+**Why the terms have to change first.** As designed today, all borrower interest and fees go to the notes, and the company earns 15% of the junior residual: about US$4k per slot per quarter. With closed-end 90-day series, capital is lent out only 59% of the time while the senior coupon runs 100% of it. On those terms even US$5m runs out in quarter 8. Two changes fix it:
+
+1. **Series two onward revolve.** New cargoes refill the facility as old ones repay, so the same capital is lent about 85% of the time.
+2. **The Manager keeps 0.5% of each cargo's LC value as an origination fee.** The market range for this fee is 0.5–1.0% (21-market-data). The junior still earns about 30% a year after it.
+
+**Use of the US$5m:**
+
+| use | amount | why |
+|---|---|---|
+| Company-owned first-loss | US$1.28m | the junior under the first four US$1.6m slots; it earns the junior's return (34% p.a. gross at 59% utilisation) |
+| Counsel and setup | US$0.5m | sanctions, securities, Singapore facility and pledge documents (06-raise-structure: "mid-six figures") |
+| Operating | US$3.22m | four people for a year, then seven, plus audit and infrastructure: US$310–540k a quarter |
+
+**What the plan does, per the model:**
+
+| scenario | cash low point | profitable from | revenue run-rate at month 36 |
+|---|---|---|---|
+| Plan | US$829k | quarter 9 | US$3.2m on US$32m of notes |
+| Plan, one cargo 30% short in quarter 6 | US$777k | quarter 10 | US$3.1m |
+| Growth two quarters late | runs out in quarter 9 (month 27) | quarter 11 | US$2.2m |
+| Half the planned volume | runs out in quarter 9 (month 27) | not within 36 months | US$1.7m |
+| Same US$5m on today's closed-end terms | runs out in quarter 8 | never | US$1.1m |
+
+**Series A milestones at month 18 on plan:**
+- US$9.6m of notes outstanding
+- 44 cargoes repaid
+- about US$35m of cargo financed a quarter
+- US$1.3m revenue run-rate
+
+The weak scenarios still reach month 18 with nine months of cash left. That margin is what the US$5m buys.
+
+**Structure of the round.** Raise it as equity, and soft-circle US$2.5–3m of series one senior notes next to it, so investors see lending capital as well as a cap table. At a US$20–25m pre-money, US$5m is 17–20% dilution.
 
 ## 2. What the SEC and CFTC actually changed
 
@@ -68,13 +99,14 @@ Nothing in 2025–26 created a new route for tokenized trade-finance notes. They
 
 **What a US$5m seed in this space has behind it:** live originations with repayment data, committed lending capital next to the equity, a licence or counsel-backed perimeter, and a team with credit or trade-finance underwriting experience. Expect a post-money valuation around US$20–30m. That is extrapolated from general 2026 seed data; there is no crypto-specific source.
 
-## 5. What gets us to "yes" on US$5m
+## 5. What to have before the first meeting
 
-1. **Sanctions counsel sign-off** on the Mongolia → Tianjin → Busan origin standard (the gating item in 15-ninety-day-plan).
-2. **CN-001 funded and repaid** from the founder junior, with every attestation and the waterfall published. That is the first line of the track record.
-3. **Signed letters from the Inspector and the terminal** to sign per document at US$5k or less per cargo in total (the edge condition in 10-unit-economics).
-4. **US$2.5–3m of series one senior notes soft-circled** in USDT/USDC. That converts the round from equity-only to equity plus notes.
-5. **A second trader or corridor in the pipeline**, so the protocol story does not depend on one borrower.
+1. **Term changes written down.** A one-page change to the term sheet: series two revolves, the Manager keeps a 0.5% origination fee, and the company funds first-loss from its balance sheet. The company model already assumes all three.
+2. **Sanctions counsel engaged** on the Mongolia → Tianjin → Busan origin standard (the gating item in 15-ninety-day-plan). "Engaged with a scope letter" is enough for a first meeting. "Signed off" is needed before close.
+3. **Letters from the Inspector and the terminal**: they will sign per document, and total attestation cost per cargo stays at US$5k or less (the edge condition in 10-unit-economics).
+4. **Soft-circled senior note capital.** US$2.5–3m of series one senior notes in USDT/USDC, subject to CN-001 repaying.
+5. **CN-001 funded from the founder junior**, with every attestation published. If it repays before the round closes, lead with that line.
+6. **A second trader or corridor in the pipeline**, so the story does not depend on one borrower.
 
 **Who to approach first** (they appear in the comparable rounds above): Dragonfly, ParaFi, Blockchain Capital, Coinbase Ventures, Framework, Hack VC, Pantera, Hashed Emergent, Animoca, Brevan Howard Digital. For the notes: family offices and trade-finance funds in Geneva, Zug and Singapore.
 
