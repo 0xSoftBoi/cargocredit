@@ -16,7 +16,7 @@
  *     note is actually redeemed.
  *  5. Currency. The LC, the loan and the note are all USD. Holders subscribe in USDT or USDC and are repaid in the
  *     coin they subscribed in; the SPV converts at par through a licensed on/off-ramp. There is no FX leg to hedge.
- *  6. Waterfall at redemption: expenses, senior interest, senior principal, junior principal, residual split
+ *  6. Waterfall at redemption: expenses, senior interest, senior principal, the Manager's origination fee, junior principal, residual split
  *     junior / manager.
  *
  * Every figure is an assumption until the trader's contract prices replace it. Nothing here is a quote.
@@ -44,6 +44,8 @@ export interface DealInputs {
   advanceCap: number
   rate: number
   feePct: number
+  /** Manager's origination fee, % of contract value, paid after senior principal. */
+  origFeePct: number
   minDays: number
   juniorPct: number
   spread: number
@@ -67,15 +69,22 @@ export function baseInputs(spec: DealSpec = DEAL): DealInputs {
   const t = spec.terms
   return {
     cargoUsd: spec.contractUsd, salePerT: spec.trade.salePerT, landedPerT: landedPerT(spec), noteUsd: t.noteUsd,
-    advanceCap: t.advanceCap, rate: t.rate, feePct: t.feePct, minDays: t.minDays, juniorPct: t.juniorPct, spread: t.spread,
+    advanceCap: t.advanceCap, rate: t.rate, feePct: t.feePct, origFeePct: t.origFeePct, minDays: t.minDays, juniorPct: t.juniorPct, spread: t.spread,
     loss: 0, lcDay: lcDayOf(spec), costsBorneBy: t.costsBorneBy,
   }
 }
 
-/** A series-scale cargo of the same deal: US$2m, costs for the borrower's account. */
+/**
+ * The Manager's origination fee, % of each cargo's LC value, from series two on. Series two revolves (capital lent about
+ * 85% of the time), which is what pays for it: on a closed-end series at 59% the fee would leave an outside junior about
+ * 8% a year, so series one and the first cargo carry none. See src/lib/company.ts.
+ */
+export const SERIES_TWO_ORIG_FEE_PCT = 0.5
+
+/** A series-one cargo of the same deal: US$2m, costs for the borrower's account, no origination fee. */
 export function seriesInputs(spec: DealSpec = DEAL, cargoUsd = 2_000_000): DealInputs {
   const b = baseInputs(spec)
-  return { ...b, cargoUsd, noteUsd: defaultNote(cargoUsd, b.advanceCap), costsBorneBy: 'borrower' }
+  return { ...b, cargoUsd, noteUsd: defaultNote(cargoUsd, b.advanceCap), costsBorneBy: 'borrower', origFeePct: 0 }
 }
 
 export const BASE = baseInputs(DEAL)
@@ -165,6 +174,8 @@ export function deal(i: DealInputs, benchmark: number = BENCHMARK, spec: DealSpe
   const seniorInterestPaid = Math.min(avail, seniorInterest); avail -= seniorInterestPaid
   const seniorPrincipalPaid = Math.min(avail, senior); avail -= seniorPrincipalPaid
   const seniorPaid = seniorInterestPaid + seniorPrincipalPaid
+  const origFee = i.cargoUsd * (i.origFeePct / 100)
+  const origFeePaid = Math.min(avail, origFee); avail -= origFeePaid
   const juniorPrincipalPaid = Math.min(avail, junior); avail -= juniorPrincipalPaid
   const residual = Math.max(0, avail)
   const managerCarry = residual * terms.carry
@@ -179,7 +190,7 @@ export function deal(i: DealInputs, benchmark: number = BENCHMARK, spec: DealSpe
   const ltv = loan / i.cargoUsd
   const collateralCover = repayDue > 0 ? i.cargoUsd / repayDue : 0
   const traderEquityPct = landed > 0 ? traderEquity / landed : 0
-  const minUsd = seniorDue + expenses - unlent + borrowerCosts
+  const minUsd = seniorDue + expenses - unlent + borrowerCosts // the origination fee sits below the senior, so it does not move the senior's break-even
   const lossBreakeven = Math.max(0, (1 - minUsd / i.cargoUsd) * 100)
 
   return {
@@ -189,7 +200,7 @@ export function deal(i: DealInputs, benchmark: number = BENCHMARK, spec: DealSpe
     collections, repaid, lenderShortfall, borrowerRemainder, traderNet, traderNetPct: (traderNet / i.cargoUsd) * 100, usdToNote,
     total, unlent, senior, junior, coupon, seniorInterest, seniorDue,
     cashIn,
-    expenses, expensesPaid, afterExpenses, seniorInterestPaid, seniorPrincipalPaid, seniorPaid, juniorPrincipalPaid, residual, managerCarry, juniorBack, juniorReturn, juniorReturnPa, seniorCover,
+    expenses, expensesPaid, afterExpenses, seniorInterestPaid, seniorPrincipalPaid, seniorPaid, origFee, origFeePaid, juniorPrincipalPaid, residual, managerCarry, juniorBack, juniorReturn, juniorReturnPa, seniorCover,
     allIn, allInPct: loan > 0 ? (allIn / loan) * 100 : 0, allInPa, ltv, collateralCover, lossBreakeven,
   }
 }
@@ -216,6 +227,7 @@ export function cashFlows(benchmark: number = BENCHMARK, spec: DealSpec = DEAL) 
     { day: m.redeemDay, label: 'Transaction costs', sub: `five signatures and the paperwork, borne by ${b.costsBorneBy === 'issuer' ? 'the issuer' : 'the borrower'}`, value: -m.expensesPaid },
     { day: m.redeemDay, label: 'Senior coupon', sub: `${m.coupon.toFixed(2)}% p.a. × ${m.redeemDay}/360`, value: -m.seniorInterestPaid },
     { day: m.redeemDay, label: 'Senior principal', sub: 'in the coin subscribed, at par', value: -m.seniorPrincipalPaid },
+    { day: m.redeemDay, label: 'Manager origination fee', sub: `${b.origFeePct}% of the LC value, paid only after senior principal`, value: -m.origFeePaid },
     { day: m.redeemDay, label: 'Junior principal and residual', sub: `what is left after the senior, less ${P.manager.name}'s ${Math.round(spec.terms.carry * 100)}% of any residual`, value: -m.juniorBack },
   ]
   if (m.managerCarry > 0) flows.push({ day: m.redeemDay, label: 'Manager carry', sub: `${Math.round(spec.terms.carry * 100)}% of the residual`, value: -m.managerCarry })
@@ -255,8 +267,8 @@ export function unitEconomics(benchmark: number = BENCHMARK, spec: DealSpec = DE
 }
 
 /** Series one, aggregated: n cargoes of the series size, run two at a time over one legal-final period. */
-export function seriesOne(benchmark: number = BENCHMARK, cargoes = 4, concurrent = 2, expectedLossPa = 2, spec: DealSpec = DEAL) {
-  const s = seriesInputs(spec)
+export function seriesOne(benchmark: number = BENCHMARK, cargoes = 4, concurrent = 2, expectedLossPa = 2, spec: DealSpec = DEAL, origFeePct = 0) {
+  const s = { ...seriesInputs(spec), origFeePct }
   const m = deal(s, benchmark, spec)
   const days = spec.terms.legalFinal
   const total = m.total * concurrent
@@ -266,11 +278,12 @@ export function seriesOne(benchmark: number = BENCHMARK, cargoes = 4, concurrent
   const servicingUsd = spec.costs.servicing.usd * cargoes
   const avgOutstanding = (m.draws.reduce((a, d) => a + d.amount * d.days, 0) * cargoes) / days
   const expectedLossUsd = avgOutstanding * (expectedLossPa / 100) * (days / 360)
-  const toJunior = revenueUsd - seniorCoupon - servicingUsd - expectedLossUsd
+  const origFeeUsd = s.cargoUsd * (s.origFeePct / 100) * cargoes
+  const toJunior = revenueUsd - seniorCoupon - servicingUsd - expectedLossUsd - origFeeUsd
   const carry = Math.max(0, toJunior) * spec.terms.carry
   const juniorNet = toJunior - carry
   return {
-    cargoes, concurrent, total, senior, junior, coupon: m.coupon, seniorCoupon, revenueUsd, servicingUsd, avgOutstanding, expectedLossPa, expectedLossUsd,
+    cargoes, concurrent, total, senior, junior, coupon: m.coupon, seniorCoupon, revenueUsd, servicingUsd, origFeeUsd, avgOutstanding, expectedLossPa, expectedLossUsd,
     toJunior, carry, juniorNet, juniorReturn: (juniorNet / junior) * 100, juniorReturnPa: (juniorNet / junior) * 100 * (365 / days),
     utilisation: avgOutstanding / total,
   }

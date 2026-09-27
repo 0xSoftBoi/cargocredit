@@ -113,6 +113,8 @@ export interface Terms {
   rate: number
   /** Arrangement fee, % of contract value, once. */
   feePct: number
+  /** Origination fee to the Manager on this deal, % of contract value, once per cargo (none on CN-001 or closed-end series one; SERIES_TWO_ORIG_FEE_PCT once series revolve). Paid from collections after senior principal and before the junior, so it is cut before a senior holder loses anything. */
+  origFeePct: number
   /** Minimum interest period per drawing, days. */
   minDays: number
   /** Junior first-loss, % of the note. */

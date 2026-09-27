@@ -10,7 +10,7 @@
  *
  * Every number here is an assumption for planning a raise, not a forecast. `npm run check:company` prints the plan.
  */
-import { BENCHMARK, SERIES, deal, seriesOne } from './note.ts'
+import { BENCHMARK, SERIES, SERIES_TWO_ORIG_FEE_PCT, deal, seriesOne } from './note.ts'
 import { DEAL } from '../deals/index.ts'
 
 export interface CompanyPlan {
@@ -24,7 +24,7 @@ export interface CompanyPlan {
   mgmtFeePa: number
   /** Share of time the note capital is lent out, by quarter; the last value repeats. Closed-end 90-day series run at 59%. */
   utilisation: number[]
-  /** Origination fee kept by the manager, % of each cargo's LC value, paid out of the note's revenue (proposal). */
+  /** Origination fee kept by the Manager, % of each cargo's LC value, charged in quarters where the series revolves (series two on). */
   origFeePct: number
   /** Opex per quarter, USD: team, counsel, audit, infrastructure. Index = quarter; the last value repeats. */
   opex: number[]
@@ -42,12 +42,12 @@ export interface CompanyPlan {
  * servicing and expected loss scale with utilisation while the senior coupon does not.
  */
 export function slotQuarter(benchmark: number = BENCHMARK, utilisation?: number, origFeePct = 0) {
-  const s = seriesOne(benchmark, 2, 1)
+  const s = seriesOne(benchmark, 2, 1, 2, DEAL, origFeePct)
   const k = utilisation === undefined ? 1 : utilisation / s.utilisation
-  const cargoUsd = 2_000_000
+  const cargoUsd = SERIES.cargoUsd
   const cargoes = 2 * k
   const revenueUsd = s.revenueUsd * k
-  const origFee = cargoes * cargoUsd * (origFeePct / 100)
+  const origFee = s.origFeeUsd * k
   const toJunior = revenueUsd - s.seniorCoupon - (s.servicingUsd + s.expectedLossUsd) * k - origFee
   return { note: s.total, senior: s.senior, junior: s.junior, toJunior, origFee, cargoes, revenueUsd, seniorCoupon: s.seniorCoupon, utilisation: s.utilisation * k, cargoUsd }
 }
@@ -65,7 +65,9 @@ export function runPlan(p: CompanyPlan, benchmark: number = BENCHMARK) {
   let juniorBook = p.juniorBook
   let repaid = 0
   const rows = p.slots.map((slots, q) => {
-    const u = slotQuarter(benchmark, p.utilisation[Math.min(q, p.utilisation.length - 1)], p.origFeePct)
+    const util = p.utilisation[Math.min(q, p.utilisation.length - 1)]
+    // the origination fee comes with the revolving series (series two on); closed-end series one carries none
+    const u = slotQuarter(benchmark, util, util > 0.6 ? p.origFeePct : 0)
     // the company funds as many slots' junior as its first-loss book covers; the rest come from third-party first-loss investors
     const own = Math.min(slots, Math.floor(juniorBook / u.junior + 1e-9))
     const third = slots - own
@@ -104,7 +106,7 @@ export const RAMP = [0, 0, 1, 2, 3, 4, 6, 8, 10, 13, 16, 20]
 /** Closed-end series as designed today: 59% utilisation, no origination fee. */
 const closed = { slots: RAMP, mgmtFeePa: 1, utilisation: [0.589], origFeePct: 0, opex: OPEX, setup: 500_000, lossQuarters: [] as number[], lossPct: 30 }
 /** Series two onward revolve (85% utilisation from quarter 4) and the manager keeps a 0.5% origination fee per cargo. */
-const revolving = { ...closed, utilisation: [0.589, 0.589, 0.589, 0.589, 0.85], origFeePct: 0.5 }
+const revolving = { ...closed, utilisation: [0.589, 0.589, 0.589, 0.589, 0.85], origFeePct: SERIES_TWO_ORIG_FEE_PCT }
 
 /** Growth two quarters late, and at half the planned volume: the ramps the recommended raise has to survive to Series A. */
 export const RAMP_LATE = RAMP.map((_, i) => (i < 2 ? 0 : RAMP[i - 2]))

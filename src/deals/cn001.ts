@@ -8,7 +8,7 @@ import type { DealSpec, Parties } from './types.ts'
 
 const P: Parties = {
   brand: { name: 'Cargo Credit', short: 'Cargo Credit' },
-  manager: { name: 'the Manager', short: 'Manager', note: 'the operating entity behind the protocol; earns carry only' },
+  manager: { name: 'the Manager', short: 'Manager', note: 'the operating entity behind the protocol; earns an origination fee after the senior, and carry' },
   issuer: { name: 'the Issuer SPV', short: 'Issuer SPV', where: 'Singapore', note: 'lender of record, LC beneficiary, holder of the security and the eBL' },
   founder: { name: 'the founder', short: 'founder' },
   trader: { name: 'the Trader', short: 'Trader (HK)', where: 'Hong Kong', note: 'a Hong Kong biofuel trader; identity withheld until the facility is signed' },
@@ -87,7 +87,7 @@ export const cn001: DealSpec = {
       sample: `LC 2026-3391 · issuing bank: ${P.bank.name} · applicant: ${P.offtaker.name} · beneficiary ${ISSUER} · USD 100,000 · 100 t rendered animal fat at USD 1,000/t CFR Busan · sight · 2026-09-10` },
   ],
   terms: {
-    advanceCap: 80, advanceInTransit: 40, rate: 14, feePct: 0.75, minDays: 30, juniorPct: 20, spread: 7, noteUsd: 80_000,
+    advanceCap: 80, advanceInTransit: 40, rate: 14, feePct: 0.75, origFeePct: 0, minDays: 30, juniorPct: 20, spread: 7, noteUsd: 80_000,
     legalFinal: 90, extension: 30, settlementDays: 7, carry: 0.15, minTraderEquity: 0.10, minMarginPct: 5, costsBorneBy: 'issuer',
     minimumSubscription: 'US$5,000 in USDT or USDC',
   },

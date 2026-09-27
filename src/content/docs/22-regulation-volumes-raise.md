@@ -39,7 +39,12 @@ Read 27 September 2026. Figures are dated and sourced. Where a number comes from
 
 Each one grows every quarter after that. By month 36 the plan has US$32m of notes and about 240 cargoes repaid. The weak scenarios reach month 18 with cash lasting to month 27, which gives nine months to close a Series A. That margin is what the US$5m buys.
 
-**Structure of the round.** Raise it as equity, and soft-circle US$2.5–3m of series one senior notes next to it, so investors see lending capital as well as a cap table. At a US$20–25m pre-money, US$5m is 17–20% dilution.
+**Structure and price of the round.** Raise it as equity, and soft-circle US$2.5–3m of series one senior notes next to it, so investors see lending capital as well as a cap table. US$5m is a normal size for this round, not a stretch:
+
+- The median crypto venture check in 2025 was US$5m, and the median crypto seed valuation was US$34m (PitchBook, via SVB).
+- The all-sector median seed in Q2 2026 was US$4.1m at a US$24m post-money, about 18% dilution (Carta).
+
+Aim for a US$25–30m post-money, which is 17–20% dilution. Before CN-001 repays, expect to be priced toward the all-sector median rather than the crypto one.
 
 ## 2. What the SEC and CFTC actually changed
 
@@ -97,7 +102,7 @@ Nothing in 2025–26 created a new route for tokenized trade-finance notes. They
 | Credix | Nov 2025 | R$500m (R$30m equity + R$470m FIDC debt) | Patria | R$275m originated in 12 months |
 | Accountable | Oct 2025 | US$7.5m | Pantera | pre-mainnet |
 
-**What a US$5m seed in this space has behind it:** live originations with repayment data, committed lending capital next to the equity, a licence or counsel-backed perimeter, and a team with credit or trade-finance underwriting experience. Expect a post-money valuation around US$20–30m. That is extrapolated from general 2026 seed data; there is no crypto-specific source.
+**What a US$5m seed in this space has behind it:** live originations with repayment data, committed lending capital next to the equity, a licence or counsel-backed perimeter, and a team with credit or trade-finance underwriting experience. See section 1 for the price.
 
 ## 5. What to have before the first meeting
 
@@ -117,4 +122,5 @@ Nothing in 2025–26 created a new route for tokenized trade-finance notes. They
 - CLARITY cloture: [FinTech Weekly](https://www.fintechweekly.com/news/clarity-act-cloture-vote-fails-49-50-september-2026) · GENIUS: [OCC](https://www.occ.treas.gov/news-issuances/news-releases/2026/nr-occ-2026-9.html), [Treasury](https://home.treasury.gov/news/press-releases/sb0435)
 - Asia: [HK stablecoin licences](https://www.crowdfundinsider.com/2026/05/282568-hong-kong-regulated-stablecoin-rollout/) · [MAS BLOOM](https://www.mas.gov.sg/news/media-releases/2025/mas-launches-bloom-initiative-to-extend-settlement-capabilities)
 - Volumes: [rwa.xyz](https://app.rwa.xyz/) · [rwa.xyz distributed vs represented](https://rwa.xyz/blog/a-new-framework-for-tokenized-assets-distributed-and-represented) · [DefiLlama stablecoins](https://stablecoins.llama.fi/stablecoins) · [Frankencoin API](https://api.frankencoin.com/ecosystem/frankencoin/info) · [Messari on Huma](https://messari.io/report/state-of-huma-finance-q4-2025) · [ADB trade-finance gap survey](https://www.adb.org/publications/adb-global-trade-finance-gap-survey) · [Contour shutdown](https://www.ledgerinsights.com/contour-blockchain-trade-finance-network-shutter/)
+- Valuation: [SVB 2026 crypto outlook (PitchBook data)](https://www.svb.com/industry-insights/fintech/2026-crypto-outlook/) · [Carta, State of Pre-Seed Q2 2026](https://carta.com/data/state-of-pre-seed-q2-2026/) · [Flowjam on Carta seed data](https://www.flowjam.com/blog/seed-round-valuation-2025-complete-founders-guide)
 - Venture: [Q2 2026 crypto VC](https://news.bitcoin.com/finance/crypto-vc-funding-jumps-31-to-5-7-billion-in-q2-2026/) · [Tare](https://fortune.com/2026/09/16/exclusive-tare-13-million-blockchain-capital-private-credit-transactions-blockchain/) · [Jia](https://www.citybiz.co/article/850325/jia-nabs-3m-led-by-coinbase-ventures-to-shrink-southeast-asias-221b-sme-credit-gap/) · [Credix](https://www.bloomberg.com/news/articles/2025-11-06/btg-patria-among-investors-in-93-million-credix-funding-round) · [Accountable](https://thedefiant.io/news/press-releases/accountable-raises-7-5m-led-by-pantera-capital-to-set-new-standard-for-real-time-financial-verification) · [OpenTrade](https://www.coindesk.com/business/2026/05/06/opentrade-raises-usd17-million-to-expand-stablecoin-yield-infrastructure) · [Midas](https://www.coindesk.com/business/2026/03/30/midas-raises-usd50-million-to-tackle-pain-point-for-tokenized-asset-investors) · [Dragonfly Fund IV](https://cointelegraph.com/news/amid-crypto-vc-shakeout-dragonfly-closes-650m-fund-with-focus-on-real-world-assets) · [ParaFi](https://www.coindesk.com/business/2026/03/24/parafi-defies-crypto-market-downturn-with-usd125-million-raise-for-new-fund-bloomberg)

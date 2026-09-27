@@ -130,7 +130,7 @@ export default function Protocol() {
               <h3>Protocol economics at scale</h3>
               <ul style={{ margin: '10px 0 0', paddingLeft: 18, color: 'var(--muted)', fontSize: 15, display: 'grid', gap: 6 }}>
                 <li>Attestors paid per signed document, in USDC, out of the transaction costs the borrower bears</li>
-                <li>Borrower pays 14% p.a. ACT/360 on drawn balances plus a 0.75% arrangement fee per cargo; all of it flows into the note's waterfall</li>
+                <li>Borrower pays 14% p.a. ACT/360 on drawn balances plus a 0.75% arrangement fee per cargo; all of it flows into the note's waterfall. From series two the Manager takes 0.5% of each LC value, paid after senior principal</li>
                 <li>Senior coupon SOFR + 7%, ACT/360 to redemption · junior 20% minimum, posted by the trader or a sponsor</li>
                 <li>Manager takes 15% of the junior residual and nothing from the senior. No protocol token. Fees, coupons and repayments are all in USD stablecoins</li>
               </ul>

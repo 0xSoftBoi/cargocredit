@@ -29,7 +29,7 @@ export default function NoteFacts() {
     ['Liquidity', 'None. No redemption window, no secondary market promised'],
     ['Valuation', 'Par until redemption; collateral marked by signed assay and location attestations'],
     ['Minimum subscription', `${t.minimumSubscription} · indicative, subject to counsel`],
-    ['Fees', `No management fee. ${P.manager.name} takes ${Math.round(t.carry * 100)}% of any junior residual. Transaction costs (US$${n(costsUsd(DEAL))}: attestation, legal and registry, servicing) borne by ${t.costsBorneBy === 'issuer' ? 'the issuer' : 'the borrower'} for ${DEAL.id}; for the borrower's account from series one`],
+    ['Fees', `No management fee. No origination fee on ${DEAL.id} or series one; 0.5% of LC value from series two, paid after the senior. ${P.manager.name} takes ${Math.round(t.carry * 100)}% of any junior residual. Transaction costs (US$${n(costsUsd(DEAL))}: attestation, legal and registry, servicing) borne by ${t.costsBorneBy === 'issuer' ? 'the issuer' : 'the borrower'} for ${DEAL.id}; for the borrower's account from series one`],
     ['Waterfall', `Expenses · senior coupon · senior principal · junior principal · residual ${Math.round((1 - t.carry) * 100)}% junior, ${Math.round(t.carry * 100)}% manager`],
     ['Eligibility', 'Professional / accredited investors: Reg S offshore, SFA s.272A/272B (SG), professional investors (HK), FinSA art. 36 (CH), Reg D 506(c) (US, USDC only)'],
     ['Subscription', 'KYC on the wallet, then subscribe in USDT or USDC at par through the issuance desk'],

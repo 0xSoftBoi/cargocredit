@@ -2,7 +2,7 @@
  * Runs the deal model and checks its accounting identities. `npm run check:note`.
  * Prints the base-case figures the site quotes, so copy and model can be compared by eye.
  */
-import { BASE as CN001, AT_MARKER as CN001_AT_MARKER, SERIES as SERIES_CARGO, BENCHMARK, cashFlows, deal, seriesOne, unitEconomics, coverageCurve } from '../src/lib/note.ts'
+import { BASE as CN001, AT_MARKER as CN001_AT_MARKER, SERIES as SERIES_CARGO, SERIES_TWO_ORIG_FEE_PCT, BENCHMARK, cashFlows, deal, seriesOne, unitEconomics, coverageCurve } from '../src/lib/note.ts'
 import { DEAL } from '../src/deals/index.ts'
 const MK = DEAL.marker
 
@@ -68,6 +68,16 @@ const so = seriesOne(lead)
 console.log(`\nSeries one · ${so.cargoes} cargoes, ${so.concurrent} at a time`)
 console.log(`  capital US$${f(so.total)} (senior ${f(so.senior)}, junior ${f(so.junior)}) · revenue US$${f(so.revenueUsd)} · senior coupon US$${f(so.seniorCoupon)} · EL ${so.expectedLossPa}% p.a. = US$${f(so.expectedLossUsd)} · utilisation ${f(so.utilisation * 100)}%`)
 console.log(`  to junior US$${f(so.toJunior)} · carry US$${f(so.carry)} · junior net US$${f(so.juniorNet)} = ${f(so.juniorReturn, 1)}% for 90 days (${f(so.juniorReturnPa, 0)}% p.a.)`)
+
+
+// the Manager's origination fee: paid after senior principal, so it never reduces senior coverage and is cut first in a loss
+const withFee = deal({ ...SERIES_CARGO, origFeePct: SERIES_TWO_ORIG_FEE_PCT }, lead)
+check('origination fee = contract value × rate', near(withFee.origFee, SERIES_CARGO.cargoUsd * SERIES_TWO_ORIG_FEE_PCT / 100, 1e-6))
+check('origination fee does not change what the senior is paid', near(withFee.seniorPaid, s.seniorPaid, 1e-6) && near(withFee.seniorCover, s.seniorCover, 1e-9))
+check('origination fee comes out of the junior', near(s.juniorBack + s.managerCarry - (withFee.juniorBack + withFee.managerCarry), withFee.origFeePaid, 1e-6))
+const deep = deal({ ...SERIES_CARGO, origFeePct: SERIES_TWO_ORIG_FEE_PCT, loss: 40 }, lead)
+check('in a loss past the junior the origination fee is not paid', deep.seniorCover < 1 && deep.origFeePaid === 0)
+check('waterfall conserves cash with the fee', near(withFee.expensesPaid + withFee.seniorPaid + withFee.origFeePaid + withFee.juniorPrincipalPaid + withFee.residual, withFee.cashIn, 1e-6))
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed')
 process.exit(failures ? 1 : 0)
