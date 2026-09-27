@@ -2,7 +2,7 @@
  * Runs the company model for each raise and checks its identities. `npm run check:company`.
  */
 import { PLANS, RECOMMENDED, runPlan, slotLoss, slotQuarter } from '../src/lib/company.ts'
-import { LOSS, simulate } from '../src/lib/montecarlo.ts'
+import { LOSS, LOSS_STRESS, simulate } from '../src/lib/montecarlo.ts'
 
 const RAMP_SUM = (a: number[]) => a.reduce((x, y) => x + y, 0)
 
@@ -50,6 +50,19 @@ const det = runPlan({ ...RECOMMENDED, elPa: 0 })
 check('simulation with pinned draws reproduces the deterministic plan', Math.abs(pinned.minCash.p50 - det.minCash) < 1, `${pinned.minCash.p50} vs ${det.minCash}`)
 const pooled = simulate({ paths: 2000, structure: { pooled: true, insuredShare: 0, premiumPct: 0 } }), single = simulate({ paths: 2000 })
 check('pooling the junior per series lowers the odds of a senior loss', pooled.pSeniorLoss < single.pSeniorLoss)
+
+
+// the odds, on loss inputs calibrated to the ICC Trade Register and commodity-fraud history (seeded, so stable)
+const POOLED = { pooled: true, insuredShare: 0, premiumPct: 0 }
+const base = simulate({ paths: 4000, structure: POOLED }), basePerCargo = simulate({ paths: 4000 })
+const stressPooled = simulate({ paths: 4000, structure: POOLED, loss: LOSS_STRESS })
+check('pooled junior keeps senior-loss odds under 10% on base losses', base.pSeniorLoss < 0.10, `${base.pSeniorLoss}`)
+check('a junior per cargo leaves senior-loss odds above 20% on base losses', basePerCargo.pSeniorLoss > 0.20, `${basePerCargo.pSeniorLoss}`)
+check('pooled junior keeps senior-loss odds under a third on stress losses', stressPooled.pSeniorLoss < 0.33, `${stressPooled.pSeniorLoss}`)
+check('US$5m lean runs out of cash by month 24 in under 5% of paths', base.pOutOfCash24 < 0.05, `${base.pOutOfCash24}`)
+check('US$4.5m runs out by month 24 in over 10% of paths: US$5m is the floor', simulate({ paths: 4000, structure: POOLED, plan: { ...RECOMMENDED, raise: 4_500_000 } }).pOutOfCash24 > 0.10)
+check('US$6m runs out by month 36 in under 5% of paths', simulate({ paths: 4000, structure: POOLED, plan: { ...RECOMMENDED, raise: 6_000_000 } }).pOutOfCash36 < 0.05)
+check('a first cargo on time makes month-18 Series A readiness likely (>75%)', base.readyByDelay[0] > 0.75, `${base.readyByDelay[0]}`)
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed')
 process.exit(failures ? 1 : 0)

@@ -4,7 +4,7 @@ Read 27 September 2026. Figures are dated and sourced. Where a number comes from
 
 ## 1. Answer first
 
-**Raise US$5m. Run a lean team on it. Treat tallow as the pilot, and plan for volume from Mongolian minerals and Central Asian flows.** This comes from the company model (`src/lib/company.ts`, `npm run check:company`), which runs the deal model forward quarter by quarter. Its growth ramps are sized to UN Comtrade trade data, not to a target.
+**Raise at least US$5m and aim for US$6m. Run a lean team. Pool the junior per series. Plan the Series A for months 21–24.** Treat tallow as the pilot, and plan for volume from Mongolian minerals and Central Asian flows. This comes from the company model (`src/lib/company.ts`, `npm run check:company`) and a 10,000-path Monte Carlo over it (`npm run sim:company`, §7). The growth ramps are sized to UN Comtrade trade data and the losses to the ICC Trade Register and commodity-fraud history.
 
 ### What the trade data says (§4)
 
@@ -33,6 +33,7 @@ On today's closed-end terms US$5m is never profitable.
 | Company-owned first-loss: the junior under four US$1.6m slots, earning the junior's return | US$1.28m |
 | Counsel and setup: sanctions, securities, Singapore facility and pledge documents | US$0.5m |
 | Operating: four people in year one, five after (US$310–400k a quarter) | US$3.22m |
+| With US$6m: a further US$1m of runway, which keeps out-of-cash odds under 2% to month 36 if the Series A slips (§7) | +US$1m |
 
 ### What the model shows
 
@@ -47,7 +48,7 @@ On today's closed-end terms US$5m is never profitable.
 
 **Hiring rule:** stay at four or five people until the high-volume ramp is visible. Hire with the Series A, not with the seed.
 
-### Series A proof at month 18, mid volume
+### Series A proof, mid volume (reached at month 18 if the first cargo is on time; plan the raise for months 21–24)
 
 - US$4.8m of notes outstanding
 - 20 cargoes repaid, with a published loss and delay record
@@ -197,6 +198,62 @@ So a 14% USD facility is competitive. The loans you win are ones banks turned do
 
 **Who to approach first** (they appear in the comparable rounds above): Dragonfly, ParaFi, Blockchain Capital, Coinbase Ventures, Framework, Hack VC, Pantera, Hashed Emergent, Animoca, Brevan Howard Digital. For the notes: family offices and trade-finance funds in Geneva, Zug and Singapore.
 
+## 7. The odds: Monte Carlo over the company model
+
+`src/lib/montecarlo.ts` runs 10,000 seeded paths through the same `runPlan()` as the tables in §1. Each path draws:
+
+- **Volume by year 3:** triangular between US$115m, 210m and 370m a year, the evidence ramps in §4.
+- **Launch delay:** 0 to 3 quarters, with probabilities 40 / 30 / 20 / 10%.
+- **Revolving utilisation:** 70–92%, mode 85%.
+- **Overruns:** opex at 0.95–1.3× the plan; counsel and setup at US$0.4–0.8m.
+- **An outcome for every cargo:** repaid, an ordinary default, or a fraud. The losses are calibrated below.
+
+A loss is what the LC falls short of what the cargo owes the SPV. The junior takes it first; anything beyond the junior is a senior loss.
+
+**Loss calibration:**
+
+| | base | stress | evidence |
+|---|---|---|---|
+| Ordinary default, per cargo | 0.33% (about 3% a year) | 0.9% | ICC Trade Register: long-run obligor defaults on trade loans 0.76%, import LCs 0.37%, scaled up for mid-tier non-bank lending |
+| Loss when it defaults | about 20% of the loan | about 35% | ICC drawn LGD 17–23% for LCs and trade loans (2000–2020) |
+| Fraud, per cargo | 0.13% | 0.5% | no public frequency; "up to 1% of deals" is cited second-hand |
+| Loss on a fraud | about 85% of the loan | 100% | Agritrade about 80%, Hin Leong about 93% unrecovered, Trafigura nickel about 98% |
+
+The base case works out to about 1.8% a year of expected loss on the average book, close to the 2% the deterministic plan deducts. The stress case is about 7%.
+
+**Results for US$5m on a lean team** (10,000 paths):
+
+| | junior per cargo (as the note is built) | **junior pooled per series** |
+|---|---|---|
+| Senior holders lose money within 36 months, base losses | 29% | **4.4%** |
+| Same, stress losses | 77% | 23% |
+| Out of cash by month 24 | 1.4% | 1.4% |
+| Out of cash by month 36 | 30% | 31% |
+| Series A-ready at month 18 | 30% | 43% |
+| Series A-ready at month 24 | | 77% |
+
+"Series A-ready" means all of: at least 16 cargoes repaid, no senior loss, a revenue run-rate of US$0.4m or more, and cash left six months later.
+
+**What the numbers say:**
+
+1. **Pool the junior.** A junior per cargo is about 16% of that cargo's LC. One fraud, or one default that leaves more than about 34% of the LC unpaid, goes straight through it to the senior. That is how Goldfinch and Centrifuge's trade pools lost senior money. One junior per series absorbs the same event. The series one term sheet now says so.
+2. **Fraud is the risk that matters, and credit insurance does not cover it.** Insuring 90% of ordinary defaults at 0.35% of LC value hardly moves senior-loss odds (4.4% to 3.9%) and costs cash (out of cash by month 36 rises from 31% to 38%). What lowers fraud odds is the product itself: independent signed attestations, one lien per cargo checked against MonetaGo, and advances only against goods in controlled yards.
+3. **Timing is the Series A risk.** With the first cargo on time, 88% of paths are Series A-ready at month 18. One quarter late, 27%. Two quarters late, none. So plan the Series A for months 21–24, and treat counsel and the first cargo as the critical path.
+4. **Size of the raise:**
+
+| raise | out of cash by month 24 | by month 36 | cash low point, 5th percentile |
+|---|---|---|---|
+| US$4.5m | 24% | 61% | −US$1.21m |
+| **US$5m** | **1.4%** | 31% | −US$0.71m |
+| **US$6m** | 0% | **1.5%** | +US$0.29m |
+| US$7m | 0% | 0% | +US$1.29m |
+
+US$4.5m falls off a cliff; US$5m is the floor. US$6m covers a Series A that slips past month 24.
+
+5. **A seven-person team runs out by month 36 in 90% of paths.** US$2m runs out in every path.
+
+`npm run check:company` asserts these results on 4,000 seeded paths, so a change to the model that moves them fails CI.
+
 ## Sources
 
 - SEC: [tokenized securities statement, 28 Jan 2026](https://www.sec.gov/newsroom/speeches-statements/corp-fin-statement-tokenized-securities-012826-statement-tokenized-securities) · [SEC–CFTC MOU](https://www.sec.gov/newsroom/press-releases/2026-26-sec-cftc-announce-historic-memorandum-understanding-between-agencies) · [Regulation Crypto Assets proposal](https://www.sec.gov/newsroom/press-releases/2026-76-sec-proposes-new-regulation-crypto-assets) · [Innovation Exemption](https://www.sec.gov/newsroom/press-releases/2026-90-sec-issues-innovation-exemption-facilitate-trading-tokenized-nms-stock-request-comment) · [CDI 260.40 summary (Mondaq)](https://www.mondaq.com/unitedstates/finance/1821502/sec-staff-says-rule-506c-tokenized-offerings-may-use-on-chain-accredited-investor-attestations) · [token taxonomy (Sidley)](https://datamatters.sidley.com/2026/03/24/sec-releases-landmark-interpretation-on-application-of-u-s-securities-laws-to-crypto-assets-in-coordination-with-cftc/)
@@ -207,4 +264,5 @@ So a 14% USD facility is competitive. The loans you win are ones banks turned do
 - Valuation: [SVB 2026 crypto outlook (PitchBook data)](https://www.svb.com/industry-insights/fintech/2026-crypto-outlook/) · [Carta, State of Pre-Seed Q2 2026](https://carta.com/data/state-of-pre-seed-q2-2026/) · [Flowjam on Carta seed data](https://www.flowjam.com/blog/seed-round-valuation-2025-complete-founders-guide)
 - Trade flows: [UN Comtrade API](https://comtradeapi.un.org/public/v1/preview/C/A/HS) (reporters Mongolia 496, Korea 410, China 156) · [USDA GAIN on the UCO export rebate](https://www.fas.usda.gov/data/china-uco-export-tax-rebate-terminated) · [Korea SAF mandate (GreenAir)](https://www.greenairnews.com/?p=8125) · [Astana Times on Kazakh copper](https://astanatimes.com/2026/02/global-demand-reshapes-kazakhstans-copper-exports/) · [GTR on the ADB gap survey](https://www.gtreview.com/news/global/trade-finance-gap-stabilises-at-us2-5tn/)
 - Corridors: [MSE coal auctions (Mongolian Mining Journal)](https://www.mongolianminingjournal.com/a/73448) · [ETT ends term contracts (Mysteel)](https://www.mysteel.net/news/5043499-mongolias-ett-ends-term-contracts-for-border-coal-with-china-buyers) · [SAFE notice, Dec 2023](https://www.safe.gov.cn/en/2023/1208/2262.html) · [Gashuunsukhait–Ganqimaodu volumes (Sxcoal)](https://www.sxcoal.com/en/news/detail/2070054699569188865) · [Kazakh grain wagons at the border (Orda)](https://en.orda.kz/china-or-ktz-who-is-to-blame-for-kazakh-grain-wagons-stuck-at-the-border-9412/) · [Bank of Mongolia rate (Xinhua)](https://english.news.cn/asiapacific/20260917/ce8a17805f9c46adb2326e7b6678810b/c.html) · [NBK base rate (BIS)](https://www.bis.org/speeches/20260922-statement-base-rate-national-bank-kazakhstan) · [IFC and Bank CenterCredit](https://www.ifc.org/en/pressroom/2026/ifc-and-bank-centercredit-partner-to-boost-trade-finance-in-kazakhstan) · [ADB TSCFP banks](https://www.adb.org/what-we-do/trade-supply-chain-finance-program/participating-banks) · [EU 21st package](https://www.globaltradeandsanctionslaw.com/eu-21st-sanctions-package-russia/) · [AIFC investment tokens](https://afsa.aifc.kz/afsa-enacts-aifc-investment-token-framework/) · [AIFC Court enforcement](https://court.aifc.kz/en/enforcement) · [Uzbekistan FX rules (Kun.uz)](https://kun.uz/en/news/2026/08/18/uzbekistan-to-ease-currency-rules-and-launch-export-support-system-for-businesses)
+- Losses: [ICC Trade Register 2022 summary](https://library.iccwbo.org/content/tfb/pdf/ICC_Trade_Register_Report_2022_Summary_vFii.pdf) · [ICC 2019](https://iccwbo.org/news-publications/news/icc-trade-register-affirms-trade-finances-decade-long-low-risk-profile/) · [GTR on the 2025 Register](https://www.gtreview.com/news/global/distribution-a-necessity-as-capital-charges-creep-up-icc-trade-register/) · [Agritrade (GTR)](https://www.gtreview.com/news/asia/analysis-little-hope-for-banks-caught-up-in-agritrade-collapse/) · [Trafigura nickel (GTR)](https://www.gtreview.com/news/global/in-depth-trafigura-wins-blockbuster-us500mn-nickel-fraud-claim-against-prateek-gupta/) · [Hin Leong](https://uk.finance.yahoo.com/news/singapore-oil-trader-hin-leong-071311932.html) · [Stenn](https://www.financialinstitutionsnews.com/2025/02/14/stenn-fintech-collapse-whats-happened-so-far/) · [Radiant World (GTR)](https://www.gtreview.com/news/global/radiant-world-the-allegations-creditors-and-what-happens-next/) · [Goldfinch defaults (Protos)](https://protos.com/goldfinch-africa-lending-dream-ends-in-defaults-and-99-8-token-crash/) · [Maple 2022](https://finance.yahoo.com/news/maple-finances-54m-sour-debt-035326041.html)
 - Venture: [Q2 2026 crypto VC](https://news.bitcoin.com/finance/crypto-vc-funding-jumps-31-to-5-7-billion-in-q2-2026/) · [Tare](https://fortune.com/2026/09/16/exclusive-tare-13-million-blockchain-capital-private-credit-transactions-blockchain/) · [Jia](https://www.citybiz.co/article/850325/jia-nabs-3m-led-by-coinbase-ventures-to-shrink-southeast-asias-221b-sme-credit-gap/) · [Credix](https://www.bloomberg.com/news/articles/2025-11-06/btg-patria-among-investors-in-93-million-credix-funding-round) · [Accountable](https://thedefiant.io/news/press-releases/accountable-raises-7-5m-led-by-pantera-capital-to-set-new-standard-for-real-time-financial-verification) · [OpenTrade](https://www.coindesk.com/business/2026/05/06/opentrade-raises-usd17-million-to-expand-stablecoin-yield-infrastructure) · [Midas](https://www.coindesk.com/business/2026/03/30/midas-raises-usd50-million-to-tackle-pain-point-for-tokenized-asset-investors) · [Dragonfly Fund IV](https://cointelegraph.com/news/amid-crypto-vc-shakeout-dragonfly-closes-650m-fund-with-focus-on-real-world-assets) · [ParaFi](https://www.coindesk.com/business/2026/03/24/parafi-defies-crypto-market-downturn-with-usd125-million-raise-for-new-fund-bloomberg)

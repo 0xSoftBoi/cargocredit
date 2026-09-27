@@ -13,7 +13,7 @@ export default function NoteFacts() {
   const t = DEAL.terms
   const facts: [string, string][] = [
     ['Instrument', 'Senior secured cargo note, tokenised, ERC-3643 with transfers restricted to verified holders'],
-    ['Structure', 'Closed-end, single-cargo, self-liquidating SPV note. No fund, no pool'],
+    ['Structure', 'Closed-end, single-cargo, self-liquidating SPV note. From series one, notes cover several cargoes with one junior for the series'],
     ['Asset class', 'Trade finance · commodity cargo · transactional'],
     ['Denomination', 'USD · subscribed and repaid in USDT or USDC (USDC only for US investors)'],
     ['Note size', `US$${n(m.total)}, fixed at issue. Funds a US$${n(m.limit)} facility (${Math.round(m.ltv * 100)}% of the US$${n(BASE.cargoUsd)} LC; cap ${t.advanceCap}%, and ${Math.round((1 - t.minTraderEquity) * 100)}% of landed cost)`],

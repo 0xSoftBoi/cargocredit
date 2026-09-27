@@ -31,16 +31,38 @@ export const tri = (r: () => number, lo: number, m: number, hi: number) => {
   return u < c ? lo + Math.sqrt(u * (hi - lo) * (m - lo)) : hi - Math.sqrt((1 - u) * (hi - lo) * (hi - m))
 }
 
-/** Per-cargo credit outcomes. Calibrated in doc 22 §7 against trade-finance loss data. */
-export const LOSS = {
-  /** Probability a cargo defaults for ordinary reasons (offtaker or trader failure, quality dispute), per cargo. */
-  pdPerCargo: 0.01,
+/**
+ * Per-cargo credit outcomes (doc 22 §7). A shortfall is the share of the LC value that goes unpaid; with an 80% advance
+ * a shortfall s costs the note owed − LC × (1 − s), so s ≈ 0.34 is a 20% loss on the loan and s ≈ 0.86 an 85% loss.
+ *
+ * Base: ordinary defaults at 3% a year for a mid-tier borrower (ICC Trade Register long-run defaults for trade loans are
+ * 0.76% obligor-weighted, scaled up for mid-tier non-bank lending), about 0.33% per 40-day cargo, with loss-given-default
+ * around 20% of the loan (ICC drawn LGD 17–23%). Frauds at 0.13% per cargo losing about 85% of the loan
+ * (Agritrade ≈80%, Trafigura nickel ≈98%, Hin Leong ≈93% unrecovered). Stress: defaults 0.9% per cargo losing about 35%,
+ * frauds 0.5% per cargo losing everything.
+ */
+export interface LossInputs {
+  /** Probability a cargo defaults for ordinary reasons (offtaker or trader failure, quality dispute). */
+  pdPerCargo: number
   /** LC shortfall on an ordinary default, share of LC value: triangular lo / mode / hi. */
-  defaultShortfall: [0.1, 0.25, 0.5] as const,
-  /** Probability a cargo is a fraud (fictitious, duplicate or substituted), per cargo. */
-  fraudPerCargo: 0.002,
-  /** Shortfall on a fraud, share of LC value. */
-  fraudShortfall: [0.7, 0.95, 1.0] as const,
+  defaultShortfall: readonly [number, number, number]
+  /** Probability a cargo is a fraud (fictitious, duplicate or substituted). */
+  fraudPerCargo: number
+  /** LC shortfall on a fraud. */
+  fraudShortfall: readonly [number, number, number]
+}
+
+export const LOSS: LossInputs = {
+  pdPerCargo: 0.0033,
+  defaultShortfall: [0.18, 0.28, 0.6],
+  fraudPerCargo: 0.0013,
+  fraudShortfall: [0.75, 0.86, 1.0],
+}
+export const LOSS_STRESS: LossInputs = {
+  pdPerCargo: 0.009,
+  defaultShortfall: [0.25, 0.45, 0.7],
+  fraudPerCargo: 0.005,
+  fraudShortfall: [0.9, 1.0, 1.0],
 }
 
 /** Uncertainty in the plan itself. */
@@ -59,7 +81,7 @@ export const PATH = {
 
 export interface PathResult {
   broke: boolean; brokeBy24: boolean; minCash: number; seniorLoss: number; defaults: number; frauds: number
-  repaid18: number; runRate18: number; runRate36: number; opex36: number; volumeY3: number; seriesAReady: boolean
+  repaid18: number; runRate18: number; delay: number; repaid24: number; runRate24: number; seriesAReady24: boolean; runRate36: number; opex36: number; volumeY3: number; seriesAReady: boolean
 }
 
 /** How the notes are structured against loss. */
@@ -73,7 +95,7 @@ export interface Structure {
 }
 export const STRUCTURE_TODAY: Structure = { pooled: false, insuredShare: 0, premiumPct: 0 }
 
-export interface SimOptions { paths?: number; seed?: number; plan?: CompanyPlan; loss?: typeof LOSS; path?: typeof PATH; structure?: Structure }
+export interface SimOptions { paths?: number; seed?: number; plan?: CompanyPlan; loss?: LossInputs; path?: typeof PATH; structure?: Structure }
 
 export function simulate(o: SimOptions = {}) {
   const N = o.paths ?? 10_000, r = rng(o.seed ?? 20260927), plan = o.plan ?? RECOMMENDED, L = o.loss ?? LOSS, P = o.path ?? PATH, S = o.structure ?? STRUCTURE_TODAY
@@ -118,7 +140,8 @@ export function simulate(o: SimOptions = {}) {
     const m18 = res.rows[5]
     results.push({
       broke: res.broke, brokeBy24: res.rows.slice(0, 8).some((x) => x.cash < 0), minCash: res.minCash,
-      seniorLoss, defaults, frauds, repaid18: m18.cargoesRepaid, runRate18: m18.runRate, runRate36: res.rows.at(-1)!.runRate,
+      seniorLoss, defaults, frauds, delay, repaid18: m18.cargoesRepaid, runRate18: m18.runRate, repaid24: res.rows[7].cargoesRepaid, runRate24: res.rows[7].runRate,
+      seriesAReady24: res.rows[7].cargoesRepaid >= 16 && seniorLoss === 0 && res.rows[7].runRate >= 400_000 && res.rows[9].cash > 0, runRate36: res.rows.at(-1)!.runRate,
       opex36: res.rows.at(-1)!.opex * 4, volumeY3: res.rows.at(-1)!.volume * 4,
       // Series A-ready at month 18: a real record, no senior loss, revenue moving, and cash to get through a raise
       seriesAReady: m18.cargoesRepaid >= 16 && seniorLoss === 0 && m18.runRate >= 400_000 && res.rows[7].cash > 0,
@@ -133,6 +156,9 @@ export function simulate(o: SimOptions = {}) {
     pOutOfCash24: share((x) => x.brokeBy24),
     pSeniorLoss: share((x) => x.seniorLoss > 0),
     pSeriesAReady18: share((x) => x.seriesAReady),
+    pSeriesAReady24: share((x) => x.seriesAReady24),
+    readyByDelay: [0, 1, 2, 3].map((d) => { const g = results.filter((x) => x.delay === d); return g.length ? g.filter((x) => x.seriesAReady).length / g.length : 0 }),
+    failRecord18: share((x) => x.repaid18 < 16), failRunRate18: share((x) => x.runRate18 < 400_000),
     pBreakEvenRunRate36: share((x) => x.runRate36 >= x.opex36 * 0.95),
     minCash: { p5: pct(mins, 0.05), p25: pct(mins, 0.25), p50: pct(mins, 0.5) },
     runRate36: { p10: pct(results.map((x) => x.runRate36), 0.1), p50: pct(results.map((x) => x.runRate36), 0.5), p90: pct(results.map((x) => x.runRate36), 0.9) },

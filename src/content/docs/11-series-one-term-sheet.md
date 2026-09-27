@@ -19,6 +19,7 @@ Eligibility Criteria (per cargo):
 5. Offtaker LC or bank guarantee payable to the SPV; MonetaGo duplicate-financing check clear.
 Advance: ≤ 80% of the lower of LC contract value and assay-adjusted value in a bonded zone or at sea under a title document to the SPV's order; ≤ 40% in transit under a non-title transport document; 0% otherwise. Never more than 90% of landed cost: the borrower funds at least 10% of each cargo. LC must cover ≥ 1.15× everything owed to the SPV on the cargo.
 Concentration: no single cargo > 40% of series; single borrower permitted in Series 1 (disclosed).
+Cross-collateralisation: one junior per series. The junior absorbs a loss on any cargo in the series before any senior loss. A junior per cargo is only about 16% of that cargo's LC value, so one fraud reaches the senior. In the Monte Carlo (npm run sim:company), a junior per cargo gives senior holders a loss within 36 months in 29% of paths on base losses (77% on stress); pooling per series cuts that to 4% (23% on stress).
 
 Waterfall at redemption: (1) expenses, (2) senior coupon, (3) senior principal, (4) junior principal, (5) residual: 85% junior / 15% manager.
 Manager origination fee: none on series one. From series two (revolving) the Manager receives 0.5% of each cargo's LC value, paid from collections after senior principal and before junior principal, so it is cut before a senior holder loses anything.
