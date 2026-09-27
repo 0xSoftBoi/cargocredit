@@ -87,7 +87,7 @@ export default function Protocol() {
         <div className="wrap">
           <Reveal><div className="eyebrow amber">Legal spine</div>
             <h2 className="h2">Three jurisdictions, one note. Each does the job it is best at.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Hong Kong for the trader and the security. Switzerland for the note and the currency. Singapore for the lender, the documents and enforcement. Indicative; counsel in each place signs off before the first cargo.</p></Reveal>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Hong Kong for the trader and the security. Switzerland for professional investors. Singapore for the lender, the documents and enforcement. Indicative; counsel in each place signs off before the first cargo.</p></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 36 }}><Jurisdictions /></div></Reveal>
         </div>
       </section>
@@ -178,7 +178,7 @@ export default function Protocol() {
           <Reveal>
             <div className="eyebrow">Sequence</div>
             <h2 className="h2">One cargo. Then a series. Then anyone.</h2>
-            <p className="muted" style={{ marginTop: 16, maxWidth: '48ch' }}>Counsel in three jurisdictions before a dollar is lent. The first issuance is deliberately small: {DEAL.trade.tonnes} t of biofuel feedstock under a US${DEAL.contractUsd.toLocaleString('en-CH')} LC, one trader, one corridor, every signature and every payment published. The protocol opens only on that record.</p>
+            <p className="muted" style={{ marginTop: 16, maxWidth: '48ch' }}>Counsel in three jurisdictions before a dollar is lent. The first issuance is deliberately small: {DEAL.trade.tonnes} t of biofuel feedstock under a US${DEAL.contractUsd.toLocaleString('en-US')} LC, one trader, one corridor, every signature and every payment published. The protocol opens only on that record.</p>
             <div className="card" style={{ marginTop: 24 }}>
               <h3>Kill criteria, said now</h3>
               <ul style={{ margin: '8px 0 0', paddingLeft: 18, color: 'var(--muted)', fontSize: 14.5, display: 'grid', gap: 6 }}>

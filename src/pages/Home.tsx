@@ -54,7 +54,7 @@ export default function Home() {
       <section className="section tight">
         <div className="wrap">
           <div className="latest">
-            <Link to="/investors"><span className="tag">First issuance · Cargo Note 001</span><b>{DEAL.trade.tonnes} t of biofuel feedstock at US${DEAL.trade.salePerT.toLocaleString('en-CH')}/t, {P.producer.where} to {P.offtaker.where} under a US${DEAL.contractUsd.toLocaleString('en-CH')} LC, funded by a US${DEAL.terms.noteUsd.toLocaleString('en-CH')} note subscribed in USDT or USDC</b><span className="muted small">Read the indicative terms →</span></Link>
+            <Link to="/investors"><span className="tag">First issuance · Cargo Note 001</span><b>{DEAL.trade.tonnes} t of biofuel feedstock at US${DEAL.trade.salePerT.toLocaleString('en-US')}/t, {P.producer.where} to {P.offtaker.where} under a US${DEAL.contractUsd.toLocaleString('en-US')} LC, funded by a US${DEAL.terms.noteUsd.toLocaleString('en-US')} note subscribed in USDT or USDC</b><span className="muted small">Read the indicative terms →</span></Link>
             <Link to="/stablecoins"><span className="tag">USDT · USDC · live</span><b>Stablecoin supply read from the token contracts on mainnet on every load, and the note calculator</b><span className="muted small">See the live reads →</span></Link>
             <Link to="/desk?check=forge"><span className="tag">Protocol · demo</span><b>Forge one character of a bill of lading and watch the EIP-712 signature fail in your browser</b><span className="muted small">Run the check →</span></Link>
           </div>
@@ -83,7 +83,7 @@ export default function Home() {
               <div className="art"><ArtPlanes /></div>
               <div>
                 <h3>One cargo, one lien, one note</h3>
-                <p>A salted commitment goes on-chain; the cargo description does not. A registrar rejects a second lien on a live commitment with "already pledged" and nothing else. Each note is closed-end and term-matched to its cargo, so there is no redemption window to break.</p>
+                <p>A salted commitment goes on-chain; the cargo description does not. A registrar rejects a second lien on a live commitment with "already pledged" and nothing else. No note has a redemption window to break: the first is term-matched to its cargo, and later series pay principal only at legal final.</p>
                 <div className="btn-row" style={{ marginTop: 20 }}><Link to="/desk#lien" className="btn sm">Try the double pledge</Link></div>
               </div>
             </div>
@@ -126,8 +126,8 @@ export default function Home() {
           <div className="offers" style={{ marginTop: 36 }}>
             {[
               { k: 'CN-001', t: 'Cargo Note 001', s: 'Single-cargo senior secured note · USD', o: 'Seeks to return principal and a coupon of SOFR + 7.00% from one biofuel-feedstock cargo, Mongolia to Korea, repaid the day the offtaker\'s LC pays.', f: [['Size', 'US$80,000'], ['Term', '40 d expected · 90 d final'], ['Junior', '20% · founder'], ['Status', 'Pre-launch']], to: '/investors', cta: 'For investors', st: 'amber' },
-              { k: 'Series 1', t: 'Cargo Notes 002–005', s: 'Several cargoes, one pooled junior · USD', o: 'Seeks to repeat the first note three to four times on the same corridor with the same attestors, raising US$2–3m in USDT and USDC against the same trader\'s cargoes.', f: [['Size', 'US$2–3m'], ['Term', '90-day series · cargo-matched'], ['Junior', '≥ 20% · sponsor'], ['Status', 'After CN-001 repays']], to: '/protocol#roadmap', cta: 'Roadmap', st: '' },
-              { k: 'Protocol', t: 'Open issuance', s: 'Any KYC-verified trader · any registered attestor', o: 'Seeks to let a trader anywhere register a cargo, collect signed attestations and issue under the same advance function and waterfall, once the venue is licensed.', f: [['Size', 'Per cargo'], ['Term', 'Cargo-matched'], ['Junior', '≥ 20% · issuer'], ['Status', 'Licence-gated']], to: '/desk', cta: 'For traders', st: 'chf' },
+              { k: 'Series 1', t: 'Cargo Notes 002–005', s: 'Several cargoes, one pooled junior · USD', o: 'Seeks to repeat the first note three to four times on the same corridor with the same attestors, raising US$2–3m in USDT and USDC against the same trader\'s cargoes.', f: [['Size', 'US$2–3m senior'], ['Term', '90-day series · cargo-matched'], ['Junior', '≥ 20% · founder, pooled'], ['Status', 'After CN-001 repays']], to: '/protocol#roadmap', cta: 'Roadmap', st: '' },
+              { k: 'Protocol', t: 'Open issuance', s: 'Any KYC-verified trader · any registered attestor', o: 'Seeks to let a trader anywhere register a cargo, collect signed attestations and issue under the same advance function and waterfall, once the venue is licensed.', f: [['Size', 'Per cargo'], ['Term', 'Cargo-matched'], ['Junior', '≥ 20% · issuer'], ['Status', 'Licence-gated']], to: '/desk', cta: 'For traders', st: 'coin' },
             ].map((c) => (
               <Reveal key={c.k} delay={1}><Link to={c.to} className="offer">
                 <div className="offer-top"><span className="k">{c.k}</span><span className={'pill ' + c.st}><span className="dot" />{c.f[3][1]}</span></div>
@@ -162,7 +162,7 @@ export default function Home() {
         <div className="wrap">
           <Reveal><div className="eyebrow amber">Legal spine</div>
             <h2 className="h2">Three jurisdictions, one note. Each does the job it is best at.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Hong Kong for the trader and the security. Switzerland for the note and the currency. Singapore for the lender, the documents and enforcement. Indicative; counsel in each place signs off before the first cargo.</p></Reveal>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Hong Kong for the trader and the security. Switzerland for professional investors. Singapore for the lender, the documents and enforcement. Indicative; counsel in each place signs off before the first cargo.</p></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 36 }}><Jurisdictions /></div></Reveal>
           <Reveal delay={2}><div className="btn-row" style={{ marginTop: 28 }}>
             <Link to="/legal" className="btn">The full legal framework</Link>

@@ -44,13 +44,13 @@ Static single-page app. `vercel.json` and `public/_redirects` route every path t
 2. A signature counts only if the signer is registered for the document's role. The trader is never an attestor.
 3. Advance: assay and payment instrument are required; eBL or bonded warehouse receipt → 80%; consignment note only → 40%; otherwise 0. Never more than the trader has paid out, never more than 90% of landed cost.
 4. One cargo, one lien: a salted commitment registry rejects a second live lien with "already pledged" and nothing else.
-5. Closed-end notes that redeem when the LC pays; legal final at day 90. There is no redemption path before that.
+5. No redemption window. Cargo Note 001 and series one are closed-end and redeem when the LC pays, with legal final at day 90. From series two the series revolve and pay principal at legal final.
 
 ## Layout
 
 ```
 src/
-  lib/        issuance.ts (EIP-712 attestations, advance) · note.ts (deal model) · lien.ts (blind lien book) · chain.ts (USDT/USDC viem reads, wallet) · docs.ts
+  lib/        issuance.ts (EIP-712 attestations, advance) · note.ts (deal model) · company.ts (company model) · montecarlo.ts (odds) · lien.ts (blind lien book) · chain.ts (USDT/USDC viem reads, wallet) · docs.ts
   graphics/   HeroChain · Pipeline · AttestationGauge · Jurisdictions · CorridorMap · Waterfall · TrancheStack · StablecoinFlow · Roadmap
   pages/      Home · Desk · Stablecoins · Investors · Protocol · Legal · Docs
   content/    docs/*.md

@@ -3,12 +3,12 @@
  * yields, next to our own target. Figures are the sources' figures; ours is a target, not a return.
  */
 const rows: { v: string; l: string; src: string; href: string; date: string; ours?: boolean }[] = [
-  { v: 'Lead + 9.50%', l: 'Target senior coupon, Cargo Note 001', src: 'Cargo Credit', href: '/investors#facts', date: 'Indicative, not a return', ours: true },
+  { v: 'SOFR + 7.00%', l: 'Target senior coupon, Cargo Note 001 (10.62% at SOFR of 3.62%)', src: 'Cargo Credit', href: '/investors#facts', date: 'Indicative, not a return', ours: true },
   { v: '0.02%', l: 'Exposure-weighted default rate, export letters of credit', src: 'ICC Trade Register 2024', href: 'https://www.tradefinanceglobal.com/posts/2024-icc-trade-register-report-positively-upbeat-despite-global-trade-goods-slowdown/', date: '2023 data · 22 banks · US$25.7tn' },
   { v: '0.06%', l: 'Default rate, short-term import/export loans, the highest product studied', src: 'ICC Trade Register 2024', href: 'https://www.gtreview.com/news/global/distribution-a-necessity-as-capital-charges-creep-up-icc-trade-register/', date: '2023 data' },
   { v: '10.4%', l: 'Interest income, Cliffwater Direct Lending Index (total return 9.3%)', src: 'Cliffwater CDLI', href: 'https://www.cliffwater.com/files/docs/CliffwaterPressRelease_CDLI_2025_Results.pdf', date: 'Calendar 2025' },
   { v: '2.30%', l: 'Default rate, asset-based deals; charge-off rate 0.42%', src: 'Percent track record', href: 'https://percent.com/our-track-record-of-performance', date: 'As of June 30, 2026' },
-  { v: 'US$1.5tn', l: 'Global trade-finance gap; 40% in Asia-Pacific; 74% of rejected applications from SMEs and mid-caps', src: 'ADB Trade Finance Gaps, Growth and Jobs Survey', href: 'https://consensus.app/papers/details/e60f7c6dc4eb5de68ef2679ffb530483/', date: 'DiCaprio et al., 2016–2019' },
+  { v: 'US$2.5tn', l: 'Global trade-finance gap, about 10% of global trade; 41% of SME applications rejected', src: 'ADB Global Trade Finance Gap Survey', href: 'https://www.adb.org/publications/adb-global-trade-finance-gap-survey', date: 'December 2025' },
   { v: '57%', l: 'Trade-finance applications rejected in the CAREC region (includes Mongolia); almost half stop seeking finance', src: 'Kim, Lee and Tan, ADB', href: 'https://consensus.app/papers/details/636c47e8a9825e6fb31cb045847c64c8/', date: '2018 data · working paper' },
 ]
 

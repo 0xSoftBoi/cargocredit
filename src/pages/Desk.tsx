@@ -213,7 +213,7 @@ export default function Desk() {
               <p style={{ color: 'var(--ink-2)', minHeight: 60, fontSize: 14.5 }}>{narr || 'Sign the documents to see the protocol respond.'}</p>
             </div>
             <div className="card">
-              <div className="eyebrow muted" style={{ marginBottom: 8 }}>Attestor registry</div>
+              <div className="eyebrow muted" style={{ marginBottom: 8 }} id="attest">Attestor registry</div>
               <ul className="log">
                 {attestors?.map((a) => (
                   <li key={a.role}><span><b>{a.label}</b> <span className="muted small">{a.role === 'trader' ? '· not an attestor' : '· ' + a.role}</span></span><span className="muted small mono">{short(a.account.address, 6)}</span></li>

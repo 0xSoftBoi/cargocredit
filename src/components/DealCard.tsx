@@ -11,7 +11,7 @@ export default function DealCard({ link = true }: { link?: boolean }) {
   const m = deal(BASE, benchmark)
   const funded = 0
   const pct = Math.round((funded / m.senior) * 100)
-  const n = (v: number) => Math.round(v).toLocaleString('en-CH')
+  const n = (v: number) => Math.round(v).toLocaleString('en-US')
   return (
     <div className="deal">
       <div className="deal-top">
@@ -36,7 +36,7 @@ export default function DealCard({ link = true }: { link?: boolean }) {
         <div><dt>Distributions</dt><dd>At redemption, in the coin subscribed · no FX leg</dd></div>
       </dl>
       <div className="deal-fund">
-        <div className="deal-fund-row"><span>Funded</span><span className="mono">US${funded.toLocaleString('en-CH')} of {n(m.senior)} · {pct}%</span></div>
+        <div className="deal-fund-row"><span>Funded</span><span className="mono">US${funded.toLocaleString('en-US')} of {n(m.senior)} · {pct}%</span></div>
         <div className="deal-bar"><span style={{ width: `${Math.max(pct, 0)}%` }} /></div>
       </div>
       <div className="deal-foot">

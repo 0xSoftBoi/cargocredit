@@ -8,7 +8,7 @@
 
 **What is different.** (1) Collateral is a specific, identified cargo, not a receivable. (2) Five attestations per cargo — pledge filing, transport document, independent assay, device-signed location/seal, offtaker payment instrument — set the advance rate; the borrower's credit does not. (3) Repayment is routed from the offtaker to the SPV, never through the borrower. (4) Closed-end, term-matched series; no redemption window. (5) Every party sees only its own contracts (Canton).
 
-**First corridor.** Central Asia → China. Landlocked rail flows where the title document does not exist (rail consignment notes are not documents of title), so the attestation registry is worth more than at sea. Financing window = border dwell in bonded zones (Alashankou, Khorgos, Ganqimaodu).
+**Corridors.** The pilot is tallow (biofuel feedstock) from Mongolia to Korea via Tianjin, about US$2m a year, which proves the protocol. Volume comes from mid-tier flows into China: Mongolian coal, ore and fluorspar, and Kazakh grain and ore (22-regulation-volumes-raise §4). The research below was written for Central Asia → China. Landlocked rail flows where the title document does not exist (rail consignment notes are not documents of title), so the attestation registry is worth more than at sea. Financing window = border dwell in bonded zones (Alashankou, Khorgos, Ganqimaodu).
 
 **Raise.**
 - **Notes:** in US dollars, subscribed in USDT or USDC, senior coupon SOFR + 7%, one junior per series.

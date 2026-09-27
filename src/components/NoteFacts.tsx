@@ -9,7 +9,7 @@ import { DEAL, P } from '../deals'
 export default function NoteFacts() {
   const benchmark = BENCHMARK
   const m = deal(BASE, benchmark)
-  const n = (v: number) => Math.round(v).toLocaleString('en-CH')
+  const n = (v: number) => Math.round(v).toLocaleString('en-US')
   const t = DEAL.terms
   const facts: [string, string][] = [
     ['Instrument', 'Senior secured cargo note, tokenised, ERC-3643 with transfers restricted to verified holders'],

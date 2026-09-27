@@ -14,11 +14,15 @@ const Legal = lazy(() => import('./pages/Legal'))
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
-    if (hash) {
+    if (!hash) { window.scrollTo({ top: 0 }); return }
+    // lazy pages mount after this runs, so wait up to three seconds for the anchor to exist
+    let tries = 0
+    const id = window.setInterval(() => {
       const el = document.querySelector(hash)
-      if (el) { el.scrollIntoView({ behavior: 'smooth' }); return }
-    }
-    window.scrollTo({ top: 0 })
+      if (el) { el.scrollIntoView({ behavior: 'smooth' }); window.clearInterval(id) }
+      else if (++tries > 30) window.clearInterval(id)
+    }, 100)
+    return () => window.clearInterval(id)
   }, [pathname, hash])
   return null
 }

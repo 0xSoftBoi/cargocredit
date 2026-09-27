@@ -25,5 +25,5 @@ export function ticks(lo: number, hi: number, n = 5): number[] {
   for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(Number(v.toFixed(10)))
   return out
 }
-export const fmtNum = (v: number, d = 0) => v.toLocaleString('en-CH', { maximumFractionDigits: d, minimumFractionDigits: d })
+export const fmtNum = (v: number, d = 0) => v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d })
 export const fmtCompact = (v: number) => Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : Math.abs(v) >= 1e3 ? (v / 1e3).toFixed(Math.abs(v) >= 1e4 ? 0 : 1) + 'k' : fmtNum(v)

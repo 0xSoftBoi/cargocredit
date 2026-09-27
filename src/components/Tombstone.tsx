@@ -6,7 +6,7 @@ import { DEAL, P } from '../deals'
 export default function Tombstone({ compact = false }: { compact?: boolean }) {
   const benchmark = BENCHMARK
   const m = deal(BASE, benchmark)
-  const n = (v: number) => Math.round(v).toLocaleString('en-CH')
+  const n = (v: number) => Math.round(v).toLocaleString('en-US')
   return (
     <div className={'tomb' + (compact ? ' compact' : '')}>
       <div className="tomb-top">

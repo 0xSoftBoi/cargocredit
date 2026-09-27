@@ -5,7 +5,7 @@ import { BASE, deal } from '../lib/note'
 import { DEAL, P } from '../deals'
 
 const m = deal(BASE)
-const n = (v: number) => Math.round(v).toLocaleString('en-CH')
+const n = (v: number) => Math.round(v).toLocaleString('en-US')
 const doc = (k: string) => DEAL.documents.find((d) => d.key === k)?.sample.split(' · ')[0] ?? k
 
 const base = [

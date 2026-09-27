@@ -217,7 +217,7 @@ export function cashFlows(benchmark: number = BENCHMARK, spec: DealSpec = DEAL) 
   const b = baseInputs(spec)
   const m = deal(b, benchmark, spec)
   const P = spec.parties
-  const usd = (v: number) => `US$${Math.round(v).toLocaleString('en-CH')}`
+  const usd = (v: number) => `US$${Math.round(v).toLocaleString('en-US')}`
   const stageLabel = (key: string) => spec.corridor.milestones.find((x) => x.key === key)?.label.split(' · ')[0].toLowerCase() ?? key
   const flows = [
     { day: 0, label: 'Senior subscription', sub: 'USDT or USDC from noteholders at par', value: m.senior },

@@ -5,8 +5,9 @@ export default function TrancheStack() {
     ['1', 'Expenses (issuer-borne on CN-001)'],
     ['2', 'Senior coupon, SOFR + 7%, to redemption'],
     ['3', 'Senior principal, in USDT or USDC'],
-    ['4', 'Junior principal'],
-    ['5', 'Residual: 85% junior / 15% manager'],
+    ['4', 'Manager fee, 0.5% from series two'],
+    ['5', 'Junior principal'],
+    ['6', 'Residual: 85% junior / 15% manager'],
   ]
   return (
     <svg className="gfx" viewBox="0 0 640 370" role="img" aria-label="Capital stack: USD senior notes above founder-funded junior first-loss; waterfall at maturity.">
@@ -33,7 +34,7 @@ export default function TrancheStack() {
       <g transform="translate(330 20)">
         <text x="0" y="0" className="lbl-mono" fill="var(--faint)">WATERFALL AT MATURITY</text>
         {water.map(([n, t], i) => (
-          <g key={n} transform={`translate(0 ${20 + i * 46})`}>
+          <g key={n} transform={`translate(0 ${20 + i * 40})`}>
             <line x1="14" y1={i === 0 ? 14 : -18} x2="14" y2="14" stroke="#fff" strokeOpacity="0.2" />
             <circle cx="14" cy="14" r="13" fill="none" stroke={i < 3 ? 'var(--coin)' : 'var(--amber)'} strokeOpacity="0.9" />
             <text x="14" y="18" textAnchor="middle" className="mono" fontSize="12" fill="var(--ink)">{n}</text>
@@ -42,7 +43,7 @@ export default function TrancheStack() {
         ))}
         <text x="0" y="280" className="lbl" fontSize="12.5">Redeems when the LC pays (expected day 40);</text>
         <text x="0" y="298" className="lbl" fontSize="12.5">legal final day 90, one 30-day extension in</text>
-        <text x="0" y="316" className="lbl" fontSize="12.5">enforcement. Loss, delay and FX data published.</text>
+        <text x="0" y="316" className="lbl" fontSize="12.5">enforcement. Loss and delay data published.</text>
       </g>
     </svg>
   )

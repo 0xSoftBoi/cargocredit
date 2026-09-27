@@ -1,7 +1,7 @@
 # Raise structure
 
 ## Principles
-- Closed-end, fixed-term (90-day) series. No redemption window. Lenders are paid when the offtaker pays.
+- Fixed-term (90-day) series with no redemption window. Series one is closed-end and lenders are paid when the offtaker pays. From series two the series revolve (see below).
 - Two tranches: founder-funded junior first-loss 20–25%; senior sold on-chain in USDT or USDC.
 - One junior per series, not per cargo. A junior per cargo is about 16% of that cargo's LC, so one fraud reaches the senior. In the Monte Carlo, pooling cuts senior-loss odds within 36 months from 29% to 4% on base losses (doc 22 §7).
 - Series one is closed-end. From series two the series revolve: repaid cargoes are replaced inside the note, with a target of about 85% utilisation. The Manager's 0.5% origination fee starts with series two and is paid after senior principal.

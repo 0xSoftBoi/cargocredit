@@ -118,7 +118,7 @@ The earlier unit-economics note counted seven US$1.4m loans against US$3.2m of c
 | Junior net | US$46,300 = 7.2% for 90 days, about 29% p.a. |
 | Capital utilisation (average loan / capital) | 59% |
 
-Utilisation is the number to watch: the notes pay 10.62% for 90 days while each loan is out for 31. A revolving series, or notes that close as cargoes are attested, is how a real programme fixes that, and it is the design question for series two.
+Utilisation is the number to watch: the notes pay 10.62% for 90 days while each loan is out for 31. A revolving series fixes that, and series two revolves: repaid cargoes are replaced inside the note until a reinvestment end date, targeting about 85% utilisation (11-series-one-term-sheet, 22-regulation-volumes-raise).
 
 ## 8. What was wrong before
 
@@ -128,7 +128,7 @@ Utilisation is the number to watch: the notes pay 10.62% for 90 days while each 
 4. **Collections equal to the loan.** The model treated repayment as the whole collection; the LC is US$100,000, the SPV keeps US$81,699 and the trader's margin is real money that goes back to the trader.
 5. **No trade behind the loan.** There was no purchase price, freight or margin, so nothing checked whether the trader could afford the finance or had any money in the cargo. Now the landed cost, the trader's equity and its net margin are computed and shown.
 6. **A currency mismatch left to a "buffer".** The loan was in dollars and the note in francs, with nothing but a buffer between them; a later draft hedged it with a forward. Now the note is in dollars like the LC and the loan, and there is no mismatch to hedge.
-7. **Three different fee schedules** on three pages (1% issuer fee, 0.5% + 10%, 1% + 15%). Now one: no management fee, 15% carry on the junior residual, transaction costs borne by the issuer for CN-001 and by the borrower thereafter.
+7. **Three different fee schedules** on three pages (1% issuer fee, 0.5% + 10%, 1% + 15%). Now one: no management fee; a 0.5% origination fee to the Manager from series two, paid after senior principal; 15% carry on the junior residual; transaction costs borne by the issuer for CN-001 and by the borrower thereafter.
 8. **Capital and deployments that did not fit** in series one. Now four cargoes, two at a time, with utilisation shown.
 
 ## 9. What the trader needs to give us

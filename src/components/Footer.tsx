@@ -8,7 +8,7 @@ export default function Footer() {
       <div className="wrap">
         <div>
           <div className="brand" style={{ color: 'var(--ink)', marginBottom: 12 }}><Mark size={24} /> {P.brand.name}</div>
-          <p style={{ maxWidth: '36ch' }}>A protocol for traders to issue USD notes, subscribed in USDT or USDC, against a single cargo, priced by signed attestations. First cargo: US${DEAL.contractUsd.toLocaleString('en-CH')} of biofuel feedstock, {DEAL.corridor.origin} → {DEAL.corridor.destination}, for {P.trader.note?.split(';')[0]}.</p>
+          <p style={{ maxWidth: '36ch' }}>A protocol for traders to issue USD notes, subscribed in USDT or USDC, against a single cargo, priced by signed attestations. First cargo: US${DEAL.contractUsd.toLocaleString('en-US')} of biofuel feedstock, {DEAL.corridor.origin} → {DEAL.corridor.destination}, for {P.trader.note?.split(';')[0]}.</p>
           <p style={{ marginTop: 14, fontSize: 13 }}>{P.brand.name} · Singapore / Hong Kong / Zürich · September 2026</p>
         </div>
         <div>

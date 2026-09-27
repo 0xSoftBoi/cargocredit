@@ -14,7 +14,7 @@ import Fold from '../components/Fold'
 import { BASE, MARKET, deal, type Deal, BENCHMARK } from '../lib/note'
 import { DEAL, P } from '../deals'
 
-const n = (v: number) => Math.round(v).toLocaleString('en-CH')
+const n = (v: number) => Math.round(v).toLocaleString('en-US')
 const terms = (m: Deal, benchmark: number): [string, string][] => [
   ['Instrument', 'Cargo Note 001, a USD-denominated secured note of the Singapore SPV, issued as an ERC-3643 token on Ethereum'],
   ['The trade', `${n(m.tonnes)} t of ${DEAL.trade.commodity}, bought at ${P.producer.name}'s gate in ${P.producer.where}, railed to ${DEAL.corridor.port} in ${m.units} ${DEAL.trade.unit} containers, shipped to ${DEAL.corridor.destination} and sold to ${P.offtaker.note} at US$${n(BASE.salePerT)}/t CFR under a sight LC for US$${n(BASE.cargoUsd)}. That price is ${Math.abs(m.vsMarker).toFixed(0)}% ${m.vsMarker < 0 ? 'below' : 'above'} the ${DEAL.marker.commodity} marker of US$${n(DEAL.marker.value)}/t (${DEAL.marker.asOf}) and is evidenced by the LC. Landed cost about US$${n(m.landed)} on the public container rail quote and an assumed purchase price; ${P.trader.name} funds at least 10% of it from its own cash`],
@@ -99,7 +99,7 @@ export default function Investors() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow coin">Cash flows</div>
-            <h2 className="h2">Francs in on day zero. Dollars out as the attestors sign. Francs back the week the LC pays.</h2></Reveal>
+            <h2 className="h2">USDT or USDC in on day zero. Dollars out as the attestors sign. The same coin back the week the LC pays.</h2></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 28 }}><CashFlows benchmark={benchmark} /></div></Reveal>
         </div>
       </section>
