@@ -8,6 +8,7 @@ import { LienRegistry } from "./LienRegistry.sol";
 import { AttestationRegistry } from "./AttestationRegistry.sol";
 import { CargoNote } from "./CargoNote.sol";
 import { IZKAdvanceVerifier } from "./interfaces/IZKAdvanceVerifier.sol";
+import { LPRegistry } from "./LPRegistry.sol";
 
 /**
  * @title AdvanceController
@@ -34,6 +35,7 @@ contract AdvanceController is AccessControl {
     LienRegistry public immutable lienRegistry;
     AttestationRegistry public immutable attestationRegistry;
     IZKAdvanceVerifier public zkVerifier; // optional; zero address = direct mode
+    LPRegistry public lpRegistry; // optional; zero address = open subscriptions
 
     CargoNote public seniorNote;
     CargoNote public juniorNote;
@@ -97,6 +99,14 @@ contract AdvanceController is AccessControl {
     }
 
     /**
+     * @notice Set the LP registry for subscription gating.
+     * Zero address = open subscriptions (single-deal mode).
+     */
+    function setLPRegistry(address registry) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        lpRegistry = LPRegistry(registry);
+    }
+
+    /**
      * @notice Current advance rate (0-100) from verified attestations.
      * @dev Mirrors the MVP logic in src/lib/issuance.ts advance().
      */
@@ -137,11 +147,15 @@ contract AdvanceController is AccessControl {
 
     /**
      * @notice Subscribe to notes with USDT. Mints senior + junior notes.
+     * @dev If an LP registry is set, only approved LPs can subscribe.
      * @param seniorAmount Senior notes to mint, @param juniorAmount Junior notes
      * @param usdtIn USDT subscribed (must cover face value)
      */
     function subscribe(uint256 seniorAmount, uint256 juniorAmount, uint256 usdtIn) external {
         require(address(seniorNote) != address(0), "notes not deployed");
+        if (address(lpRegistry) != address(0)) {
+            lpRegistry.requireLP(msg.sender);
+        }
         uint256 required = (seniorAmount + juniorAmount) * seniorNote.faceValue();
         require(usdtIn >= required, "insufficient USDT");
         usdt.safeTransferFrom(msg.sender, address(this), usdtIn);
