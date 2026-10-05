@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import { SafeERC20 } from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import { AccessControl } from "@openzeppelin/contracts/access/AccessControl.sol";
+import { LienRegistry } from "./LienRegistry.sol";
+import { AttestationRegistry } from "./AttestationRegistry.sol";
+import { CargoNote } from "./CargoNote.sol";
+import { IZKAdvanceVerifier } from "./interfaces/IZKAdvanceVerifier.sol";
+
+/**
+ * @title AdvanceController
+ * @notice Controls USDT advances against verified attestations for a single cargo.
+ * @dev The borrowing base: advance % is a function of verified attestations.
+ * - assay + LC required, always
+ * - eBL or bonded receipt → 80% (title proven)
+ * - consignment note only → 40% (carriage proven, not title)
+ * - never more than the trader has paid out, never more than 90% of landed cost
+ *
+ * Two modes for advance verification:
+ * 1. Direct: attestations verified on-chain via AttestationRegistry
+ * 2. ZK: a zero-knowledge proof attests to a valid attestation set without
+ *    revealing cargo details (see IZKAdvanceVerifier)
+ */
+contract AdvanceController is AccessControl {
+    using SafeERC20 for IERC20;
+
+    bytes32 public constant OPERATOR_ROLE = keccak256("OPERATOR_ROLE");
+
+    /// @notice USDT on Ethereum mainnet
+    IERC20 public immutable usdt;
+
+    LienRegistry public immutable lienRegistry;
+    AttestationRegistry public immutable attestationRegistry;
+    IZKAdvanceVerifier public zkVerifier; // optional; zero address = direct mode
+
+    CargoNote public seniorNote;
+    CargoNote public juniorNote;
+
+    bytes32 public immutable cargo;
+    uint256 public immutable landedCost; // in USDT (6 decimals)
+    uint256 public immutable paidOut;    // what the trader has paid, in USDT
+
+    uint256 public constant ADVANCE_CAP = 80;     // eBL / receipt
+    uint256 public constant ADVANCE_TRANSIT = 40; // consignment note only
+    uint256 public constant MAX_LTV = 90;         // never more than 90% of landed
+
+    uint256 public drawn; // USDT drawn by trader
+
+    event Drawdown(address indexed trader, uint256 amount, uint256 totalDrawn);
+    event NotesIssued(address indexed subscriber, uint256 senior, uint256 junior, uint256 usdtIn);
+    event Redeemed(address indexed holder, uint256 usdtOut);
+
+    error ExceedsAdvance(uint256 requested, uint256 maxAdvance);
+    error ExceedsPaidOut();
+    error NoLien();
+
+    constructor(
+        address usdt_,
+        address lienRegistry_,
+        address attestationRegistry_,
+        bytes32 cargo_,
+        uint256 landedCost_,
+        uint256 paidOut_
+    ) {
+        usdt = IERC20(usdt_);
+        lienRegistry = LienRegistry(lienRegistry_);
+        attestationRegistry = AttestationRegistry(attestationRegistry_);
+        cargo = cargo_;
+        landedCost = landedCost_;
+        paidOut = paidOut_;
+        _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
+        _grantRole(OPERATOR_ROLE, msg.sender);
+    }
+
+    /**
+     * @notice Deploy the note tokens for this cargo. Called once by operator.
+     */
+    function deployNotes(
+        string calldata seniorName, string calldata seniorSymbol,
+        string calldata juniorName, string calldata juniorSymbol,
+        uint256 faceValue, uint64 legalFinal
+    ) external onlyRole(OPERATOR_ROLE) {
+        require(address(seniorNote) == address(0), "notes deployed");
+        seniorNote = new CargoNote(seniorName, seniorSymbol, cargo, faceValue, legalFinal);
+        juniorNote = new CargoNote(juniorName, juniorSymbol, cargo, faceValue, legalFinal);
+        seniorNote.grantRole(seniorNote.MINTER_ROLE(), address(this));
+        juniorNote.grantRole(juniorNote.MINTER_ROLE(), address(this));
+    }
+
+    /**
+     * @notice Set the ZK verifier. Zero address disables ZK mode.
+     */
+    function setZKVerifier(address verifier) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        zkVerifier = IZKAdvanceVerifier(verifier);
+    }
+
+    /**
+     * @notice Current advance rate (0-100) from verified attestations.
+     * @dev Mirrors the MVP logic in src/lib/issuance.ts advance().
+     */
+    function advanceRate() public view returns (uint256) {
+        bool assay = attestationRegistry.hasAttestation(cargo, "assay");
+        bool lc = attestationRegistry.hasAttestation(cargo, "lc");
+        if (!assay || !lc) return 0;
+        if (attestationRegistry.hasAttestation(cargo, "ebl")) return ADVANCE_CAP;
+        if (attestationRegistry.hasAttestation(cargo, "receipt")) return ADVANCE_CAP;
+        if (attestationRegistry.hasAttestation(cargo, "smgs")) return ADVANCE_TRANSIT;
+        return 0;
+    }
+
+    /**
+     * @notice Maximum USDT advanceable right now.
+     */
+    function maxAdvance() public view returns (uint256) {
+        uint256 byRate = (landedCost * advanceRate()) / 100;
+        uint256 byLtv = (landedCost * MAX_LTV) / 100;
+        uint256 cap = byRate < byLtv ? byRate : byLtv;
+        // Never more than the trader has paid out
+        return cap < paidOut ? cap : paidOut;
+    }
+
+    /**
+     * @notice Draw USDT against the advance. Requires a live lien.
+     * @param to Trader address receiving USDT
+     * @param amount USDT amount (6 decimals)
+     */
+    function drawdown(address to, uint256 amount) external onlyRole(OPERATOR_ROLE) {
+        if (lienRegistry.lienHolder(cargo) == address(0)) revert NoLien();
+        uint256 max = maxAdvance();
+        if (drawn + amount > max) revert ExceedsAdvance(drawn + amount, max);
+        drawn += amount;
+        usdt.safeTransfer(to, amount);
+        emit Drawdown(to, amount, drawn);
+    }
+
+    /**
+     * @notice Subscribe to notes with USDT. Mints senior + junior notes.
+     * @param seniorAmount Senior notes to mint, @param juniorAmount Junior notes
+     * @param usdtIn USDT subscribed (must cover face value)
+     */
+    function subscribe(uint256 seniorAmount, uint256 juniorAmount, uint256 usdtIn) external {
+        require(address(seniorNote) != address(0), "notes not deployed");
+        uint256 required = (seniorAmount + juniorAmount) * seniorNote.faceValue();
+        require(usdtIn >= required, "insufficient USDT");
+        usdt.safeTransferFrom(msg.sender, address(this), usdtIn);
+        if (seniorAmount > 0) seniorNote.mint(msg.sender, seniorAmount);
+        if (juniorAmount > 0) juniorNote.mint(msg.sender, juniorAmount);
+        emit NotesIssued(msg.sender, seniorAmount, juniorAmount, usdtIn);
+    }
+
+    /**
+     * @notice Verify advance via ZK proof instead of on-chain attestations.
+     * @dev The proof attests: "a valid attestation set exists for `cargo`,
+     * yielding advance rate `rate`" — without revealing cargo details.
+     * @param proof ZK proof bytes, @param rate Claimed advance rate (0-100)
+     */
+    function verifyAdvanceZK(bytes calldata proof, uint256 rate) external view returns (bool) {
+        require(address(zkVerifier) != address(0), "ZK not enabled");
+        require(rate <= 100, "rate > 100");
+        bytes32[] memory inputs = new bytes32[](2);
+        inputs[0] = cargo;
+        inputs[1] = bytes32(rate);
+        return zkVerifier.verifyProof(proof, inputs);
+    }
+}
