@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import { ERC20 } from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import { AccessControl } from "@openzeppelin/contracts/access/AccessControl.sol";
+import { INoteTransferHook } from "./interfaces/INoteTransferHook.sol";
 
 /**
  * @title CargoNote
@@ -22,6 +23,8 @@ contract CargoNote is ERC20, AccessControl {
     uint64 public immutable legalFinal;
     /// @notice Cargo commitment this note is secured against
     bytes32 public immutable cargo;
+    /// @notice Pluggable transfer restriction hook (zero address = unrestricted)
+    INoteTransferHook public hook;
 
     error PastLegalFinal();
 
@@ -50,6 +53,20 @@ contract CargoNote is ERC20, AccessControl {
      */
     function burn(address from, uint256 amount) external onlyRole(MINTER_ROLE) {
         _burn(from, amount);
+    }
+
+    /**
+     * @notice Set the transfer restriction hook. Admin only.
+     */
+    function setHook(address hook_) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        hook = INoteTransferHook(hook_);
+    }
+
+    function _update(address from, address to, uint256 value) internal override {
+        if (address(hook) != address(0)) {
+            hook.onTransfer(address(this), from, to, value);
+        }
+        super._update(from, to, value);
     }
 
     function decimals() public pure override returns (uint8) {

@@ -135,7 +135,7 @@ contract AdvanceControllerTest is Test {
     }
 
     function test_subscribe_mintsNotes() public {
-        controller.deployNotes("Senior 001", "SNR001", "Junior 001", "JNR001", 1e6, uint64(block.timestamp + 90 days));
+        controller.deployNotes("Senior 001", "SNR001", "Junior 001", "JNR001", 1e6, uint64(block.timestamp + 90 days), 800, address(0xFEE));
         address sub = address(0x5B5C);
         usdt.mint(sub, 100_000e6);
         vm.startPrank(sub);

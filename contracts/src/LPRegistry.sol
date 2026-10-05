@@ -2,6 +2,8 @@
 pragma solidity ^0.8.24;
 
 import { AccessControl } from "@openzeppelin/contracts/access/AccessControl.sol";
+import { EIP712 } from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
+import { ECDSA } from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 
 /**
  * @title LPRegistry
@@ -9,8 +11,13 @@ import { AccessControl } from "@openzeppelin/contracts/access/AccessControl.sol"
  * @dev Two tiers: ACCREDITED (individual accredited investors) and INSTITUTION.
  * Off-chain KYC/accreditation verification + waitlist; on-chain registration is the gate.
  */
-contract LPRegistry is AccessControl {
+contract LPRegistry is AccessControl, EIP712 {
     bytes32 public constant APPROVER_ROLE = keccak256("APPROVER_ROLE");
+
+    /// @notice EIP-712 typehash for gasless approvals (nonce'd — cf. Goldfinch UID,
+    /// fixes the replay-after-revocation caveat in Ondo's KYCRegistry pattern)
+    bytes32 private constant APPROVE_LP_TYPEHASH =
+        keccak256("ApproveLP(address lp,uint8 tier,string jurisdiction,uint256 nonce,uint256 deadline)");
 
     enum Tier { NONE, ACCREDITED, INSTITUTION }
 
@@ -23,14 +30,19 @@ contract LPRegistry is AccessControl {
 
     mapping(address => LP) private lps;
     address[] private lpList;
+    /// @notice Per-approver nonce for gasless approvals
+    mapping(address => uint256) public nonces;
 
     event LPApproved(address indexed lp, Tier tier, string jurisdiction);
     event LPDeactivated(address indexed lp);
 
     error NotApprovedLP();
     error AlreadyRegistered();
+    error NotApprover();
+    error BadNonce();
+    error Expired();
 
-    constructor() {
+    constructor() EIP712("CargoCredit", "1") {
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         _grantRole(APPROVER_ROLE, msg.sender);
     }
@@ -45,6 +57,39 @@ contract LPRegistry is AccessControl {
         external
         onlyRole(APPROVER_ROLE)
     {
+        _approveLP(lp, tier, jurisdiction);
+    }
+
+    /**
+     * @notice Gasless approval: an approver signs off-chain, anyone submits.
+     * @dev Nonce is passed explicitly and checked (Goldfinch UID pattern) —
+     * a revoked approver's signature cannot be replayed after revocation.
+     */
+    function approveLPViaSignature(
+        address lp,
+        Tier tier,
+        string calldata jurisdiction,
+        uint256 nonce,
+        uint256 deadline,
+        bytes calldata signature
+    ) external {
+        if (block.timestamp > deadline) revert Expired();
+        bytes32 digest = _hashTypedDataV4(keccak256(abi.encode(
+            APPROVE_LP_TYPEHASH,
+            lp,
+            uint8(tier),
+            keccak256(bytes(jurisdiction)),
+            nonce,
+            deadline
+        )));
+        address signer = ECDSA.recover(digest, signature);
+        if (!hasRole(APPROVER_ROLE, signer)) revert NotApprover();
+        if (nonces[signer] != nonce) revert BadNonce();
+        nonces[signer] = nonce + 1;
+        _approveLP(lp, tier, jurisdiction);
+    }
+
+    function _approveLP(address lp, Tier tier, string calldata jurisdiction) internal {
         if (tier == Tier.NONE) revert("tier required");
         if (lps[lp].approvedAt != 0) revert AlreadyRegistered();
         lps[lp] = LP({ tier: tier, jurisdiction: jurisdiction, approvedAt: uint64(block.timestamp), active: true });

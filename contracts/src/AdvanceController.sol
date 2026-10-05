@@ -50,13 +50,46 @@ contract AdvanceController is AccessControl {
 
     uint256 public drawn; // USDT drawn by trader
 
+    // --- First-loss cover (Maple-style) ---
+    /// @notice Issuer of this cargo (posts first-loss cover)
+    address public issuer;
+    /// @notice USDT posted by the issuer as first-loss cover (most junior)
+    uint256 public firstLossCover;
+
+    // --- Note economics ---
+    /// @notice Senior coupon, basis points per annum (ACT/365)
+    uint256 public couponRateBps;
+    /// @notice When the notes were issued (coupon accrual start)
+    uint64 public closedAt;
+    /// @notice 15% residual recipient (manager); 85% goes to junior holders
+    address public feeRecipient;
+
+    // --- Redemption / waterfall ---
+    /// @notice When redemption was triggered (coupon accrual end); 0 = not triggered
+    uint64 public redeemedAt;
+    /// @notice Waterfall settled once
+    bool public settled;
+    uint256 public totalSeniorPaid;
+    uint256 public totalJuniorPaid;
+    uint256 public totalJuniorResidual;
+    uint256 public coverReturnable;
+    uint256 public feeShare;
+    mapping(address => bool) public hasClaimed;
+    bool public coverClaimed;
+    bool public feeClaimed;
+
     event Drawdown(address indexed trader, uint256 amount, uint256 totalDrawn);
     event NotesIssued(address indexed subscriber, uint256 senior, uint256 junior, uint256 usdtIn);
-    event Redeemed(address indexed holder, uint256 usdtOut);
+    event CoverFunded(address indexed issuer, uint256 amount);
+    event RedemptionTriggered(uint64 at);
+    event Settled(uint256 seniorPaid, uint256 juniorPaid, uint256 coverReturned, uint256 residual);
+    event Claimed(address indexed holder, uint256 amount);
 
     error ExceedsAdvance(uint256 requested, uint256 maxAdvance);
     error ExceedsPaidOut();
     error NoLien();
+    error AlreadyTriggered();
+    error NotTriggered();
 
     constructor(
         address usdt_,
@@ -82,13 +115,37 @@ contract AdvanceController is AccessControl {
     function deployNotes(
         string calldata seniorName, string calldata seniorSymbol,
         string calldata juniorName, string calldata juniorSymbol,
-        uint256 faceValue, uint64 legalFinal
+        uint256 faceValue, uint64 legalFinal,
+        uint256 couponRateBps_, address feeRecipient_
     ) external onlyRole(OPERATOR_ROLE) {
         require(address(seniorNote) == address(0), "notes deployed");
         seniorNote = new CargoNote(seniorName, seniorSymbol, cargo, faceValue, legalFinal);
         juniorNote = new CargoNote(juniorName, juniorSymbol, cargo, faceValue, legalFinal);
         seniorNote.grantRole(seniorNote.MINTER_ROLE(), address(this));
         juniorNote.grantRole(juniorNote.MINTER_ROLE(), address(this));
+        couponRateBps = couponRateBps_;
+        feeRecipient = feeRecipient_;
+        closedAt = uint64(block.timestamp);
+    }
+
+    /**
+     * @notice Record the issuer's first-loss cover. Called once by the factory
+     * after pulling cover USDT from the issuer (Maple-style atomic funding).
+     */
+    function setCover(address issuer_, uint256 cover_) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        require(issuer == address(0), "cover set");
+        issuer = issuer_;
+        firstLossCover = cover_;
+        emit CoverFunded(issuer_, cover_);
+    }
+
+    /**
+     * @notice Attach the transfer restriction hook to both note tokens.
+     */
+    function setNoteHook(address hook_) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        require(address(seniorNote) != address(0), "notes not deployed");
+        seniorNote.setHook(hook_);
+        juniorNote.setHook(hook_);
     }
 
     /**
@@ -137,6 +194,7 @@ contract AdvanceController is AccessControl {
      * @param amount USDT amount (6 decimals)
      */
     function drawdown(address to, uint256 amount) external onlyRole(OPERATOR_ROLE) {
+        if (redeemedAt != 0) revert AlreadyTriggered();
         if (lienRegistry.lienHolder(cargo) == address(0)) revert NoLien();
         uint256 max = maxAdvance();
         if (drawn + amount > max) revert ExceedsAdvance(drawn + amount, max);
@@ -153,6 +211,7 @@ contract AdvanceController is AccessControl {
      */
     function subscribe(uint256 seniorAmount, uint256 juniorAmount, uint256 usdtIn) external {
         require(address(seniorNote) != address(0), "notes not deployed");
+        if (redeemedAt != 0) revert AlreadyTriggered();
         if (address(lpRegistry) != address(0)) {
             lpRegistry.requireLP(msg.sender);
         }
@@ -177,5 +236,118 @@ contract AdvanceController is AccessControl {
         inputs[0] = cargo;
         inputs[1] = bytes32(rate);
         return zkVerifier.verifyProof(proof, inputs);
+    }
+
+    // ------------------------------------------------------------------
+    // Redemption waterfall — coded seniority (none of the surveyed RWA
+    // protocols code this on-chain; everywhere else it is manager
+    // discretion). Loss absorption order, most junior first:
+    //   issuer first-loss cover → junior notes → senior notes
+    // Residual: 85% to junior holders pro-rata, 15% to feeRecipient.
+    // ------------------------------------------------------------------
+
+    /**
+     * @notice Trigger redemption (e.g. LC paid, or legal final reached).
+     * Stops coupon accrual and freezes new subscriptions/drawdowns.
+     */
+    function triggerRedemption() external onlyRole(OPERATOR_ROLE) {
+        if (redeemedAt != 0) revert AlreadyTriggered();
+        redeemedAt = uint64(block.timestamp);
+        emit RedemptionTriggered(redeemedAt);
+    }
+
+    /**
+     * @notice Senior obligation: principal + coupon from close to redemption.
+     */
+    function seniorOwed() public view returns (uint256) {
+        if (redeemedAt == 0) revert NotTriggered();
+        uint256 principal = seniorNote.totalSupply() * seniorNote.faceValue();
+        uint256 daysElapsed = (redeemedAt - closedAt) / 1 days;
+        uint256 coupon = (principal * couponRateBps * daysElapsed) / (10_000 * 365);
+        return principal + coupon;
+    }
+
+    /**
+     * @notice Junior obligation: principal (junior takes the residual).
+     */
+    function juniorOwed() public view returns (uint256) {
+        return juniorNote.totalSupply() * juniorNote.faceValue();
+    }
+
+    /**
+     * @notice Run the waterfall once. Anyone can call after redemption.
+     * @dev Pays from the controller's whole USDT balance (collections +
+     * un-drawn subscriptions + cover). Cover absorbs the first loss because
+     * it is paid out last.
+     */
+    function settle() external {
+        if (redeemedAt == 0) revert NotTriggered();
+        require(!settled, "settled");
+        settled = true;
+
+        uint256 available = usdt.balanceOf(address(this));
+        uint256 sOwed = seniorOwed();
+        uint256 jOwed = juniorOwed();
+
+        totalSeniorPaid = sOwed < available ? sOwed : available;
+        available -= totalSeniorPaid;
+        totalJuniorPaid = jOwed < available ? jOwed : available;
+        available -= totalJuniorPaid;
+        coverReturnable = firstLossCover < available ? firstLossCover : available;
+        available -= coverReturnable;
+        totalJuniorResidual = (available * 85) / 100;
+        feeShare = available - totalJuniorResidual;
+
+        emit Settled(totalSeniorPaid, totalJuniorPaid, coverReturnable, available);
+    }
+
+    /**
+     * @notice Claim a holder's waterfall payout. Burns their notes.
+     */
+    function claim() external {
+        require(settled, "not settled");
+        require(!hasClaimed[msg.sender], "claimed");
+        hasClaimed[msg.sender] = true;
+
+        uint256 sBal = seniorNote.balanceOf(msg.sender);
+        uint256 jBal = juniorNote.balanceOf(msg.sender);
+        uint256 payout;
+
+        uint256 sSupply = seniorNote.totalSupply();
+        uint256 jSupply = juniorNote.totalSupply();
+        if (sSupply > 0 && sBal > 0) {
+            payout += (totalSeniorPaid * sBal) / sSupply;
+            seniorNote.burn(msg.sender, sBal);
+        }
+        if (jSupply > 0 && jBal > 0) {
+            payout += (totalJuniorPaid * jBal) / jSupply;
+            payout += (totalJuniorResidual * jBal) / jSupply;
+            juniorNote.burn(msg.sender, jBal);
+        }
+
+        usdt.safeTransfer(msg.sender, payout);
+        emit Claimed(msg.sender, payout);
+    }
+
+    /**
+     * @notice Issuer reclaims un-consumed first-loss cover.
+     */
+    function claimCover() external {
+        require(settled, "not settled");
+        require(msg.sender == issuer, "not issuer");
+        require(!coverClaimed, "claimed");
+        coverClaimed = true;
+        usdt.safeTransfer(issuer, coverReturnable);
+    }
+
+    /**
+     * @notice Manager claims the 15% residual fee share.
+     */
+    function claimFee() external {
+        require(settled, "not settled");
+        require(msg.sender == feeRecipient, "not fee recipient");
+        require(!feeClaimed, "claimed");
+        feeClaimed = true;
+        usdt.safeTransfer(feeRecipient, feeShare);
     }
 }

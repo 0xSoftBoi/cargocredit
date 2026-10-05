@@ -2,24 +2,36 @@
 pragma solidity ^0.8.24;
 
 import { AccessControl } from "@openzeppelin/contracts/access/AccessControl.sol";
+import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import { SafeERC20 } from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import { LienRegistry } from "./LienRegistry.sol";
 import { AttestationRegistry } from "./AttestationRegistry.sol";
 import { AdvanceController } from "./AdvanceController.sol";
 import { IssuerRegistry } from "./IssuerRegistry.sol";
 import { LPRegistry } from "./LPRegistry.sol";
+import { NoteTransferHook } from "./NoteTransferHook.sol";
 
 /**
  * @title CargoFactory
  * @notice Deploys new cargo deals for registered issuers. The marketplace entry point.
- * @dev Each cargo gets its own AdvanceController + senior/junior CargoNotes.
- * The factory tracks all cargos for the open marketplace view.
+ * @dev Each cargo gets its own AdvanceController + senior/junior CargoNotes +
+ * a NoteTransferHook. The factory tracks all cargos for the open marketplace view.
+ *
+ * Maple-style: the issuer's first-loss cover is pulled atomically at creation —
+ * skin in the game is not optional. The issuer is sovereign over their deal:
+ * they receive admin + operator roles and the factory renounces its own.
  */
 contract CargoFactory is AccessControl {
-    IERC20Like public immutable usdt;
+    using SafeERC20 for IERC20;
+
+    IERC20 public immutable usdt;
     LienRegistry public immutable lienRegistry;
     AttestationRegistry public immutable attestationRegistry;
     IssuerRegistry public immutable issuerRegistry;
     LPRegistry public immutable lpRegistry;
+
+    /// @notice Minimum first-loss cover, bps of landed cost (Maple: ~2% floor)
+    uint256 public constant MIN_COVER_BPS = 200;
 
     struct CargoDeal {
         address controller;
@@ -36,10 +48,12 @@ contract CargoFactory is AccessControl {
         address indexed issuer,
         address controller,
         address seniorNote,
-        address juniorNote
+        address juniorNote,
+        uint256 cover
     );
 
     error CargoExists();
+    error CoverTooLow(uint256 bps, uint256 minBps);
 
     constructor(
         address usdt_,
@@ -48,7 +62,7 @@ contract CargoFactory is AccessControl {
         address issuerRegistry_,
         address lpRegistry_
     ) {
-        usdt = IERC20Like(usdt_);
+        usdt = IERC20(usdt_);
         lienRegistry = LienRegistry(lienRegistry_);
         attestationRegistry = AttestationRegistry(attestationRegistry_);
         issuerRegistry = IssuerRegistry(issuerRegistry_);
@@ -61,7 +75,9 @@ contract CargoFactory is AccessControl {
      * @param cargo Cargo commitment (bytes32)
      * @param landedCost Landed cost in USDT (6 decimals)
      * @param paidOut What the trader has paid, in USDT
-     * @param seniorName/Senior symbol, junior name/symbol, face value, legal final
+     * @param coverBps First-loss cover in bps of landed cost (min 200)
+     * @param couponRateBps Senior coupon, bps p.a.
+     * @param feeRecipient Receives the 15% residual fee share
      */
     function createCargo(
         bytes32 cargo,
@@ -70,10 +86,14 @@ contract CargoFactory is AccessControl {
         string calldata seniorName, string calldata seniorSymbol,
         string calldata juniorName, string calldata juniorSymbol,
         uint256 faceValue,
-        uint64 legalFinal
+        uint64 legalFinal,
+        uint256 coverBps,
+        uint256 couponRateBps,
+        address feeRecipient
     ) external returns (address controller) {
         issuerRegistry.requireIssuer(msg.sender);
         if (controllerForCargo[cargo] != address(0)) revert CargoExists();
+        if (coverBps < MIN_COVER_BPS) revert CoverTooLow(coverBps, MIN_COVER_BPS);
 
         AdvanceController c = new AdvanceController(
             address(usdt),
@@ -83,13 +103,32 @@ contract CargoFactory is AccessControl {
             landedCost,
             paidOut
         );
-        c.deployNotes(seniorName, seniorSymbol, juniorName, juniorSymbol, faceValue, legalFinal);
+        c.deployNotes(
+            seniorName, seniorSymbol, juniorName, juniorSymbol,
+            faceValue, legalFinal, couponRateBps, feeRecipient
+        );
 
         // Wire the LP registry into the controller for subscription gating
         c.setLPRegistry(address(lpRegistry));
 
-        // Transfer admin to the issuer so they operate their own deal
+        // Maple-style: pull first-loss cover from the issuer atomically
+        uint256 cover = (landedCost * coverBps) / 10_000;
+        usdt.safeTransferFrom(msg.sender, address(c), cover);
+        c.setCover(msg.sender, cover);
+
+        // Centrifuge-style: per-cargo transfer hook, issuer manages it
+        NoteTransferHook hook = new NoteTransferHook(address(lpRegistry));
+        hook.setMode(address(c.seniorNote()), NoteTransferHook.Mode.FULLY_RESTRICTED);
+        hook.setMode(address(c.juniorNote()), NoteTransferHook.Mode.FULLY_RESTRICTED);
+        c.setNoteHook(address(hook));
+        hook.grantRole(hook.MANAGER_ROLE(), msg.sender);
+        hook.renounceRole(hook.DEFAULT_ADMIN_ROLE(), address(this));
+        hook.renounceRole(hook.MANAGER_ROLE(), address(this));
+
+        // Issuer sovereign over their deal; factory steps away
+        c.grantRole(c.DEFAULT_ADMIN_ROLE(), msg.sender);
         c.grantRole(c.OPERATOR_ROLE(), msg.sender);
+        c.renounceRole(c.DEFAULT_ADMIN_ROLE(), address(this));
 
         controller = address(c);
         controllerForCargo[cargo] = controller;
@@ -100,7 +139,7 @@ contract CargoFactory is AccessControl {
             createdAt: uint64(block.timestamp)
         }));
 
-        emit CargoCreated(cargo, msg.sender, controller, address(c.seniorNote()), address(c.juniorNote()));
+        emit CargoCreated(cargo, msg.sender, controller, address(c.seniorNote()), address(c.juniorNote()), cover);
     }
 
     function dealCount() external view returns (uint256) {
@@ -118,9 +157,4 @@ contract CargoFactory is AccessControl {
         for (uint256 i = offset; i < end; i++) out[i - offset] = deals[i];
         return out;
     }
-}
-
-// Minimal IERC20 interface for the factory (avoids OZ import weight here)
-interface IERC20Like {
-    function totalSupply() external view returns (uint256);
 }
