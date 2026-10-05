@@ -4,34 +4,40 @@ pragma solidity ^0.8.24;
 /**
  * @title IZKAdvanceVerifier
  * @notice Interface for the zero-knowledge advance proof verifier.
- * @dev Implemented by a Noir/Honk verifier contract generated from the
- * `advance` circuit. The circuit proves, without revealing cargo details:
+ * @dev Implemented by the Honk verifier contract generated from the
+ * `advance` Noir circuit (`circuits/advance`). The circuit proves, without
+ * revealing cargo details or the attestation set:
  *
  * Private inputs:
- *   - cargo details (trader, commodity, quantity, route, salt)
- *   - document texts and their hashes
- *   - attestor signatures + public keys
- *   - attestor role registry merkle proofs
+ *   - attestor signatures + public keys (secp256k1)
+ *   - attestation fields (docType, docHash, role, issuedAt, expiry)
+ *   - attestor registry Merkle proofs (directional)
  *
- * Public inputs:
- *   - cargo commitment (bytes32)
- *   - advance rate (0-100)
+ * Public inputs (67 field elements, in order):
+ *   [0..32]  cargo_commitment bytes (keccak commitment, each byte a field)
+ *   [32]     registry_root (Poseidon Merkle root of (address, role) leaves)
+ *   [33..65] domain_separator bytes (EIP-712 domain, each byte a field)
+ *   [65]     now (prover timestamp, unix seconds)
+ *   [66]     advance_rate (0-100)
  *
  * The circuit constrains:
- *   1. Each signature is a valid ECDSA signature over the EIP-712
- *      Attestation struct for the claimed cargo/docType/docHash/role
- *   2. Each signer is in the role registry (merkle proof) for the
- *      document's required role
- *   3. The advance rate is correctly computed from the attested doc set:
+ *   1. Each signature is a valid ECDSA signature over the recomputed EIP-712
+ *      digest (not an arbitrary hash) — binds cargo, docType, docHash,
+ *      role, issuedAt
+ *   2. Each signer is in the registry for the document's required role,
+ *      via directional Merkle proof against the PUBLIC root; the leaf
+ *      binds the FULL public key: leaf = poseidon(address(pubkey), role)
+ *   3. Freshness: issued_at <= now <= expiry for every attestation
+ *   4. No attestation counted twice
+ *   5. The advance rate follows protocol rules:
  *      assay + LC required; eBL/receipt -> 80; consignment -> 40; else 0
- *   4. The cargo commitment matches keccak256 of the private cargo details
  */
 interface IZKAdvanceVerifier {
     /**
-     * @param proof ZK proof bytes (Honk proof)
-     * @param publicInputs [cargoCommitment, advanceRate]
+     * @param _proof ZK proof bytes (Honk proof)
+     * @param _publicInputs 67 field elements in the layout above
      */
-    function verifyProof(bytes calldata proof, bytes32[] calldata publicInputs)
+    function verify(bytes calldata _proof, bytes32[] calldata _publicInputs)
         external
         view
         returns (bool);

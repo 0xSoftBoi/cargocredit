@@ -43,10 +43,29 @@ contract AdvanceController is AccessControl {
     bytes32 public immutable cargo;
     uint256 public immutable landedCost; // in USDT (6 decimals)
     uint256 public immutable paidOut;    // what the trader has paid, in USDT
+    /// @notice EIP-712 domain separator of the attestation registry (for ZK proofs)
+    bytes32 public immutable domainSeparator;
 
     uint256 public constant ADVANCE_CAP = 80;     // eBL / receipt
     uint256 public constant ADVANCE_TRANSIT = 40; // consignment note only
     uint256 public constant MAX_LTV = 90;         // never more than 90% of landed
+
+    // --- ZK advance rate (wired to the Honk verifier) ---
+    /// @notice Anchored attestor-registry Merkle root. The ZK circuit proves
+    /// membership against this root as a PUBLIC input. Admin updates it when
+    /// attestors are added/removed; proofs against a stale root are rejected,
+    /// which is the attestor-revocation mechanism for the ZK path.
+    bytes32 public attestorRegistryRoot;
+    /// @notice Last verified ZK advance rate (0-100)
+    uint256 public zkRate;
+    /// @notice When the recorded ZK rate expires; 0 = none recorded
+    uint64 public zkRateExpiresAt;
+    /// @notice Max age of a proof's `now` timestamp at submission (replay bound)
+    uint256 public constant PROOF_MAX_AGE = 1 days;
+    /// @notice How long a verified ZK rate stays authoritative
+    uint256 public constant ZK_RATE_VALIDITY = 7 days;
+    /// @notice Number of public inputs the advance circuit expects
+    uint256 public constant ZK_PUBLIC_INPUTS = 67;
 
     uint256 public drawn; // USDT drawn by trader
 
@@ -84,6 +103,8 @@ contract AdvanceController is AccessControl {
     event RedemptionTriggered(uint64 at);
     event Settled(uint256 seniorPaid, uint256 juniorPaid, uint256 coverReturned, uint256 residual);
     event Claimed(address indexed holder, uint256 amount);
+    event AttestorRegistryRootUpdated(bytes32 indexed root);
+    event ZKRateSubmitted(uint256 indexed rate, uint64 expiresAt);
 
     error ExceedsAdvance(uint256 requested, uint256 maxAdvance);
     error ExceedsPaidOut();
@@ -105,6 +126,7 @@ contract AdvanceController is AccessControl {
         cargo = cargo_;
         landedCost = landedCost_;
         paidOut = paidOut_;
+        domainSeparator = AttestationRegistry(attestationRegistry_).domainSeparator();
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         _grantRole(OPERATOR_ROLE, msg.sender);
     }
@@ -164,10 +186,16 @@ contract AdvanceController is AccessControl {
     }
 
     /**
-     * @notice Current advance rate (0-100) from verified attestations.
-     * @dev Mirrors the MVP logic in src/lib/issuance.ts advance().
+     * @notice Current advance rate (0-100).
+     * @dev ZK path takes precedence while a verified rate is fresh: in ZK
+     * mode attestations may never touch the chain, so there is nothing to
+     * read directly. Falls back to live on-chain attestations otherwise.
+     * Staleness is bounded: proofs expire (PROOF_MAX_AGE at submission,
+     * ZK_RATE_VALIDITY afterwards) and attestor revocation is enforced by
+     * rotating attestorRegistryRoot, which rejects older proofs.
      */
     function advanceRate() public view returns (uint256) {
+        if (block.timestamp < zkRateExpiresAt) return zkRate;
         bool assay = attestationRegistry.hasAttestation(cargo, "assay");
         bool lc = attestationRegistry.hasAttestation(cargo, "lc");
         if (!assay || !lc) return 0;
@@ -224,18 +252,78 @@ contract AdvanceController is AccessControl {
     }
 
     /**
-     * @notice Verify advance via ZK proof instead of on-chain attestations.
-     * @dev The proof attests: "a valid attestation set exists for `cargo`,
-     * yielding advance rate `rate`" — without revealing cargo details.
-     * @param proof ZK proof bytes, @param rate Claimed advance rate (0-100)
+     * @notice Anchor the attestor-registry Merkle root for the ZK path.
+     * @dev The root commits to (address, role) leaves built off-chain from
+     * the registered attestors: leaf = poseidon(address, roleId). Rotate it
+     * whenever attestors are added or removed — proofs against the old root
+     * stop verifying, which revokes their authority.
      */
-    function verifyAdvanceZK(bytes calldata proof, uint256 rate) external view returns (bool) {
+    function setAttestorRegistryRoot(bytes32 root) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        require(root != bytes32(0), "zero root");
+        attestorRegistryRoot = root;
+        emit AttestorRegistryRootUpdated(root);
+    }
+
+    /**
+     * @notice Submit a ZK advance proof. Permissionless: the proof is the
+     * authorization. A valid proof records its rate until ZK_RATE_VALIDITY.
+     * @dev Public input layout (67 fields): [0..32] cargo bytes,
+     * [32] registry root, [33..65] domain separator bytes, [65] now,
+     * [66] advance rate. Replay protection:
+     *   - cargo binding: proof must be for THIS controller's cargo
+     *     (cross-cargo replay impossible — cargo is inside every signed struct)
+     *   - root binding: proof must use the CURRENT anchored root
+     *     (rotation revokes old proofs)
+     *   - domain binding: proof must use this registry's EIP-712 domain
+     *   - freshness: proof `now` within PROOF_MAX_AGE of block.timestamp,
+     *     and the recorded rate expires after ZK_RATE_VALIDITY
+     * @param proof Honk proof bytes, @param publicInputs 67 circuit public inputs
+     */
+    function submitZKProof(bytes calldata proof, bytes32[] calldata publicInputs) external {
         require(address(zkVerifier) != address(0), "ZK not enabled");
+        require(publicInputs.length == ZK_PUBLIC_INPUTS, "bad public inputs");
+
+        // 1. Cargo binding — cross-cargo replay impossible
+        require(_fieldsToBytes32(publicInputs, 0) == cargo, "cargo mismatch");
+
+        // 2. Root binding — attestor revocation via rotation
+        require(attestorRegistryRoot != bytes32(0), "root not set");
+        require(publicInputs[32] == attestorRegistryRoot, "stale registry root");
+
+        // 3. Domain binding
+        require(_fieldsToBytes32(publicInputs, 33) == domainSeparator, "domain mismatch");
+
+        // 4. Freshness — proof `now` is the prover's timestamp
+        uint256 proofNow = uint256(publicInputs[65]);
+        require(proofNow <= block.timestamp, "proof from future");
+        require(block.timestamp - proofNow <= PROOF_MAX_AGE, "proof stale");
+
+        // 5. Rate sanity
+        uint256 rate = uint256(publicInputs[66]);
         require(rate <= 100, "rate > 100");
-        bytes32[] memory inputs = new bytes32[](2);
-        inputs[0] = cargo;
-        inputs[1] = bytes32(rate);
-        return zkVerifier.verifyProof(proof, inputs);
+
+        // 6. The proof itself
+        require(zkVerifier.verify(proof, publicInputs), "bad ZK proof");
+
+        // 7. Record with bounded validity
+        zkRate = rate;
+        zkRateExpiresAt = uint64(block.timestamp + ZK_RATE_VALIDITY);
+        emit ZKRateSubmitted(rate, zkRateExpiresAt);
+    }
+
+    /**
+     * @dev Reconstruct a bytes32 from 32 public-input field elements
+     * (each a single byte, big-endian). The circuit declares these as u8,
+     * so a proof over out-of-range values cannot verify.
+     */
+    function _fieldsToBytes32(bytes32[] calldata inputs, uint256 offset)
+        internal
+        pure
+        returns (bytes32 out)
+    {
+        for (uint256 i = 0; i < 32; i++) {
+            out |= bytes32(uint256(inputs[offset + i]) << (8 * (31 - i)));
+        }
     }
 
     // ------------------------------------------------------------------
