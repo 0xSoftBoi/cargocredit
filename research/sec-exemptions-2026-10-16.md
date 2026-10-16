@@ -1,311 +1,262 @@
-# SEC exemptions for the cargo notes — research memo v2
+# SEC exemptions for the cargo notes — research memo v3
 
 TO: Founder
 FROM: Clanker
-DATE: 2026-10-16 (v2 — rebuilt from primary sources after your "do better")
+DATE: 2026-10-16 (v3)
 RE: Which registration exemptions fit the USDT cargo notes, and what each demands operationally
 
-Method: v1 leaned on SEC summary pages and law-firm blogs. This version
-starts from the rule text itself — 17 CFR 230.506, 230.501(a), 230.506(d)
-(read via Cornell LII's eCFR copy; eCFR blocks programmatic access) — the
-March 2025 no-action letter as corroborated across six firms (Dechert,
-Linklaters, Kirkland, King & Spalding, Mondaq, Crowell), the BlockFi order
-reporting, and *Reves* itself. It also adds the three analyses v1 missed:
-the Investment Company Act vehicle question, the broker-dealer/platform
-question, and the crypto-specific precedent. **Not legal advice. Counsel
-must bless every conclusion before any offer or sale.**
+What v3 adds over v2: (1) the Ondo template — the closest live
+precedent, mapped element-by-element to this architecture; (2) Reg S
+worked through operationally (categories, the 40-day debt compliance
+period, and what "temporary global security" means for a token);
+(3) the ICA deep cut — §2(a)(32) applied to the notes' redemption,
+the loan-vs-security asset question, and a 3(c)(1)/3(c)(5)(A)/3(c)(7)
+decision tree; (4) the piece v2 never built — the compliance
+requirements mapped onto the actual code, which surfaced two real gaps
+(minimums unenforced anywhere; the verification file lives in ephemeral
+SQLite); (5) a 10b-5 comms scrub checklist for the site.
 
-Scope: offering to institutions, individual accredited investors, and
-QEPs — not retail. Every category below is an eligible 506(c) purchaser;
-what varies is the verification file.
+Method: rule text (17 CFR 230.506, 230.501(a), 230.506(d), 15 USC
+80a-2(a)(32)) read directly; the March 2025 no-action letter via
+seven-firm corroboration (Dechert, Linklaters, Kirkland, King &
+Spalding, Mondaq, Crowell, Orrick); Reg S via the SEC's adopting
+release; Ondo via multiple 2025–2026 reports. **Not legal advice.**
 
 ## Bottom line
 
-1. **The notes are securities — and crypto precedent says so directly.**
-   BlockFi's interest accounts ($100M SEC + state settlement, Feb 2022)
-   were deemed unregistered securities on facts close to ours: pooled
-   crypto, promised yield, marketed as investments. *Reves* points the
-   same way on all four factors.
-2. **Rule 506(c) is the US exemption.** The public site is general
-   solicitation, which kills 506(b). Read the rule: 506(c) requires (i)
-   all purchasers accredited (501(a) bakes in reasonable belief),
-   (ii) *reasonable steps to verify*, (iii) Reg D general conditions,
-   plus Form D, bad-actor clearance, and state notices.
-3. **The March 2025 no-action letter is the operating path:** $200k
-   minimum (individuals) / $1M (entities, binding commitments count) +
-   written reps naming the specific 501(a) category + no third-party
-   financing of the minimum + no contrary knowledge. No tax returns, no
-   bank statements. Special look-through rule for 501(a)(8) entities.
-4. **The vehicle question is now on the table** (v1 missed it): each
-   per-cargo vehicle must either not be an investment company or fit
-   3(c)(1) (≤100 owners) or 3(c)(5)(A) (trade receivables, 55% test).
-   Counsel's analysis, framed below.
-5. **The "marketplace" framing raises a broker-dealer question**
-   (Exchange Act §15(a)) that v1 never asked. Flagged, not answered.
+1. **Ondo already did this.** OUSG: 3(c)(7) fund, Rule 506(c), qualified
+   purchasers + verified accredited, Cayman wrapper, on-chain KYCRegistry
+   with **EIP-712 typed signatures** — the same architecture as
+   LPRegistry. USDY: Reg S only, no US persons. Ondo then bought a
+   BD+ATS+transfer agent (Oasis Pro) and got a multi-year SEC
+   investigation closed without charges (late 2025). The template exists;
+   the memo below maps it onto this system.
+2. **Two gaps in the code, found by mapping law to implementation:**
+   (a) the no-action letter's minimum-investment method requires the
+   minimum as a *term of the offering* — `subscribe()` enforces no
+   minimum today; (b) the verification file (applications, reps,
+   Sumsub results) lives in Railway-local SQLite — ephemeral, and
+   already flagged. Both need fixing before any live offer.
+3. **ICA: the decision tree is now explicit** — 3(c)(1) vs 3(c)(5)(A)
+   vs 3(c)(7), with §2(a)(32) applied to the notes' redemption honestly
+   (it cuts both ways; counsel decides).
+4. 506(c) for the US, Reg S Category 3 for offshore (40-day debt
+   compliance period), Form D, bad actor, state notices — as v2.
 
-## 1. Are the notes securities? Start with BlockFi, back with Reves
+## 1. The notes are securities — BlockFi, Reves, Howey
 
-**BlockFi, Feb 2022 — the crypto-native precedent.** The SEC and 32
-states settled for $100M over BlockFi Interest Accounts. The order's
-theory, as widely reported: BlockFi promised a variable interest rate for
-loaned crypto, pooled investors' assets, exercised sole discretion over
-how to generate the yield, and marketed the accounts as investments —
-violating Securities Act §§5(a) and 5(c). The SEC also charged Investment
-Company Act violations and ordered BlockFi to attempt to come within the
-ICA within 60 days. 407,030 US investors. Gensler: "crypto markets must
-comply with time-tested securities laws."
+**BlockFi (Feb 2022, $100M, SEC + 32 states).** Promised variable
+interest on loaned crypto, pooled assets, sole discretion over yield
+generation, marketed as investments — §§5(a)/5(c) violations *plus*
+Investment Company Act charges, with a 60-day ICA-compliance order.
+407,030 US investors. The cargo notes rhyme: USDT in, discretionary
+vehicle (attestation-gated advances, waterfall, cover), expected coupon
++ residual, yield marketing. Differences (fixed tenor, lien + cover,
+accredited-only) go to the *exemption*, not the threshold question.
 
-Map it to the cargo notes: LPs deposit USDT, the vehicle exercises
-discretion (attestation-gated advances, waterfall, cover), LPs expect
-coupon + residual from the vehicle's efforts, and the site markets yields,
-tiers, and the waterfall. The differences (fixed tenor, over-
-collateralization via lien + cover, accredited-only) go to the
-*exemption*, not to whether the instrument is a security. A court would
-not need *Reves* to get here — but *Reves* agrees:
+**Reves** (*Reves v. Ernst & Young*, 494 U.S. 56 (1990)): presumption
+every note is a security; four factors — investment motive both sides,
+broad public distribution as investments, reasonable expectation of an
+investment, no alternative regulatory scheme — all point one way. The
+§3(a)(3) ≤9-month exclusion is for *commercial paper*, not investment
+notes.
 
-*Reves v. Ernst & Young*, 494 U.S. 56 (1990) — every note is presumed a
-security unless it strongly resembles a recognized non-security
-(commercial paper, consumer notes, etc.), tested on four factors:
+**Howey** (for completeness — the SEC usually pleads both): investment
+of money (USDT), common enterprise (per-cargo vehicle), expectation of
+profits (coupon + residual), from the efforts of others (issuer/operator
+runs attestations, advances, settlement). Satisfied on the face of the
+design.
 
-1. **Motivation:** issuer raises capital for the facility; LP buys for
-   coupon + residual. Investment on both sides.
-2. **Plan of distribution:** public website, broad audience, sold as
-   investments — "common trading for speculation or investment."
-3. **Reasonable expectations:** the site sells "senior and junior USDT
-   notes, backed by signed cargo documents." A reasonable person reads
-   *investment*.
-4. **Alternative scheme:** collateral (lien, cover) is not a *regulatory*
-   scheme. Nothing displaces the securities laws.
+**Planning assumption: securities. Counsel confirms; then exemptions.**
 
-The <9-month argument fails: §3(a)(3)'s ≤9-month exclusion is read as
-covering *commercial paper* (prime quality, current transactions), not
-investment notes sold to the public. A ~90-day cargo note marketed for
-yield is not commercial paper because it is short.
+## 2. The Ondo template — element-by-element mapping
 
-**Planning assumption: securities. Exemption required. Counsel confirms.**
+| Ondo (live, SEC-cleared) | CargoCredit equivalent | Status |
+|---|---|---|
+| OUSG: 3(c)(7) fund, Rule 506(c), QPs + verified accredited | Per-cargo vehicle, Rule 506(c), institutions/accredited/QEPs | ICA prong still open (§5) |
+| USDY: Regulation S only, no US persons | Reg S tranche for non-US LPs | To build (§4) |
+| KYCRegistry: EIP-712 typed signatures, per-transfer checks, sanctions screening | LPRegistry + nonce'd EIP-712 approvals + NoteTransferHook | Built; Sumsub/sanctions via Sumsub watchlists |
+| Acquired Oasis Pro: SEC-registered BD + ATS + transfer agent (Oct 2025) | — | The BD answer Ondo bought; our §7 option set |
+| SEC multi-year investigation closed, no charges (late 2025) | — | Independent evidence the dual-track structure survives scrutiny |
 
-## 2. The exemption menu
+Ondo's lesson: the exemptions are the product structure, not paperwork
+after the fact — and the regulator questions (ICA vehicle, BD status)
+were answered structurally, not argued away.
 
-| Exemption | General solicitation? | Who can buy | Cap | Fit |
-|---|---|---|---|---|
-| **506(c)** | Yes | Accredited only, *verified* — 506(c)(2)(i)–(ii) | None | **US purchasers — the fit** |
-| 506(b) | **No** | Accredited (excluded from count) + ≤35 others per 90 days | None | Out: the site is general solicitation |
-| Reg S | Yes (offshore only) | Non-US persons; no directed selling efforts into the US | None | Companion for non-US purchasers |
-| 504 | Varies | Anyone, but state registration applies | $10M/12mo | Too small; state burden |
-| Reg A Tier 2 | Yes | Anyone | $75M | SEC qualification = mini-IPO; disproportionate now |
-| 4(a)(2) | No | Case-by-case | None | Same solicitation problem as 506(b) |
+## 3. Rule 506(c) — operating requirements (rule text + no-action)
 
-**Why 506(b) is out:** 506(b) offerings are "subject to limitation on
-manner of offering" — no general solicitation (230.502(c)). The
-marketplace page, public waitlists, yield/waterfall marketing: the SEC's
-own examples of general solicitation are advertisements and internet
-media. There is no reading where the current site is not soliciting.
+**Purchasers** — 506(c)(2)(i): all accredited under 501(a) (reasonable
+belief baked into the definition). Relevant categories: (a)(1)
+regulated entities; (a)(3) $5M+ entities; (a)(5) $1M net worth
+individuals; (a)(6) $200k/$300k income; (a)(8) all-owner-accredited
+entities; (a)(9) $5M+ investments entities; (a)(12)–(13) $5M+ family
+offices. QEPs clear these a fortiori.
 
-## 3. Operating Rule 506(c) — from the rule text
+**Verification** — 506(c)(2)(ii), "reasonable steps." The rule's
+non-exclusive methods (A)–(E): IRS forms; bank/brokerage + consumer
+report; BD/IA/attorney/CPA confirmation letter; pre-2013 506(b)
+purchasers; 5-year re-verification by rep. Plus the **March 2025
+no-action method**: $200k individuals / $1M entities (binding
+commitments count); written reps **naming the specific 501(a)
+category** + no third-party financing of the minimum; no contrary
+knowledge; special per-owner minimums for 501(a)(8) entities.
 
-**Purchasers** — 506(c)(2)(i): all purchasers are accredited investors
-as defined in 501(a) (which includes the issuer's reasonable belief).
-Current 501(a) categories relevant here: regulated entities (banks,
-broker-dealers, insurers, registered funds) under (a)(1); $5M+ entities
-not formed to buy the securities under (a)(3); $1M net worth individuals
-(primary residence excluded) under (a)(5); $200k/$300k income individuals
-under (a)(6); $5M+ trusts under (a)(7); all-owner-accredited entities
-under (a)(8); $5M+ investments entities under (a)(9); qualifying
-credentials (a)(10); knowledgeable employees (a)(11); $5M+ family offices
-(a)(12)–(13). QEPs clear these thresholds a fortiori (see §3b, v1).
+**Form D** (Rule 503): EDGAR, 15 days from first sale, no fee, public,
+annual amendments. **Bad actor** (506(d)): full covered-person sweep —
+issuer, officers, 20%+ holders, promoters, pooled-vehicle managers,
+compensated solicitors — with the reasonable-care factual-inquiry
+exception; pre-2013 events disclosed under 506(e). **State**: covered
+securities, notice + fees only. **Resale**: restricted securities
+(transfer hook). **Anti-fraud**: 10b-5 over everything (§8). **Integration**:
+6-month safe harbor; per-cargo offerings counsel to confirm.
 
-**Verification** — 506(c)(2)(ii): "reasonable steps to verify." The rule
-lists non-exclusive, non-mandatory safe methods: (A) IRS forms for
-income; (B) bank/brokerage statements + consumer report for net worth;
-(C) confirmation letter from a registered broker-dealer, SEC-registered
-adviser, licensed attorney, or CPA; (D) pre-Sept-2013 506(b) purchasers;
-(E) re-verification within 5 years by written rep. The issuer is *not
-required* to use these — they are examples.
+## 4. Regulation S — the offshore tranche, worked through
 
-The **March 12, 2025 Corp Fin no-action letter** (plus two same-day
-CDIs) adds the operative method for this offering — corroborated across
-Dechert, Linklaters, Kirkland, King & Spalding, Mondaq, Crowell:
+Rules 903 (issuer safe harbor) / 904 (resale). Two conditions always:
+the offer/sale is *offshore*, and no *directed selling efforts* into the
+US. Then the category:
 
-1. Minimum investment: **$200k natural persons / $1M legal entities**
-   (binding capital commitments count);
-2. Written reps: (i) accredited status **naming the specific 501(a)
-   category relied on**, (ii) the minimum is not third-party-financed for
-   this investment;
-3. No actual knowledge of contrary facts.
-4. Special case — 501(a)(8) entities (accredited only via owners):
-   $200k minimum per equity owner (if fewer than five natural persons)
-   or the $1M entity minimum, with per-owner no-financing reps.
+- **Category 2**: debt of a reporting issuer or a non-reporting
+  *foreign* issuer — 40-day distribution compliance period (DCP),
+  offering restrictions, distributor notices.
+- **Category 3**: everything else. For **debt**: 40-day DCP, no sales
+  to US persons during the DCP, offering restrictions, **plus** the
+  securities must be represented by a *temporary global security* not
+  exchangeable for definitive form until the DCP expires and beneficial
+  ownership is certified as non-US.
 
-No tax returns. No bank statements. No professional letters. Market
-context for why this matters: July 2022–June 2023, issuers raised $2.7T
-under 506(b) vs $169B under 506(c) — verification friction was the
-bottleneck, and this letter is the first substantial staff guidance on
-it in a decade.
+The per-cargo issuer here is most plausibly a **non-reporting domestic**
+entity → **Category 3 debt**. The "temporary global security" mechanic
+was written for Euroclear/Clearstream bearer notes; for ERC-20s the
+functional equivalent is: transfer restrictions coded (the hook) +
+purchaser certifications of non-US beneficial ownership + no US
+marketing of the tranche. Counsel must bless that equivalence — it is
+an argument, not a given. Anti-fraud applies to Reg S offerings too.
+Reg S and 506(c) can run concurrently (separate tranches, no
+integration threat when each complies).
 
-**Form D** — Rule 503: file on EDGAR within 15 calendar days of first
-sale (first irrevocable commitment); no SEC fee; public; amend annually
-if the offering runs past 12 months. Staff view: not a *condition* of
-the exemption (see Rule 507 for consequences), but late filing invites
-state-notice exposure — file on time.
+## 5. The ICA deep cut — the vehicle, honestly analyzed
 
-**Bad actor** — 506(d), read in full. No exemption if any *covered
-person* has a disqualifying event: the issuer, predecessors, affiliated
-issuers; directors, executive officers, officers participating in the
-offering, GPs/managing members; 20%+ voting holders; promoters;
-investment managers of pooled vehicles; compensated solicitors (and
-their control persons/officers). Events: 10-yr (5-yr for issuers)
-felony/misdemeanor convictions tied to securities/false filings/BD
-conduct; 5-yr court injunctions; final orders barring association or
-based on fraud violations (10-yr); SEC bars/suspensions; 5-yr SEC
-cease-and-desist on scienter-based fraud or §5; SRO expulsion; stop
-orders on filings; USPS false-representation orders. **Reasonable-care
-exception** (d)(2)(iv): no disqualification if the issuer did not know
-and could not have known *after factual inquiry* — so run the checks and
-document them. Pre-Sept-2013 events are excluded (but must be *disclosed*
-in writing to purchasers under 506(e)).
+**Is the vehicle an investment company?** §3(a)(1)(C): holds
+"investment securities" >40% of assets. The vehicle's assets: the USDT
+advance to the trader (a commercial loan — loans are generally not
+"securities"), USDT awaiting deployment (cash), the lien (security
+interest, not a security held). If the balance sheet is loans + cash,
+it may not be an investment company at all. But documentation matters
+— if the advance is papered as a *note*, the analysis shifts. Counsel
+runs this on the actual deal docs.
 
-**State law** — 506 securities are "covered securities" (Securities Act
-§18): no state registration, but states may require notice filings and
-fees. Budget for both.
+**If it is, three doors:**
 
-**Resale** — 506(c) paper is restricted securities. The NoteTransferHook
-is the on-chain expression of this — keep it, and state the restriction
-in the subscription terms in plain language.
+- **3(c)(1)**: ≤100 beneficial owners. With $1M minimums and per-cargo
+  vehicles, this is the natural fit — the standard private-fund path.
+- **3(c)(5)(A)**: "primarily engaged" in acquiring obligations
+  representing the sales price of merchandise. Trade-finance receivables
+  are the textbook case; staff reads "primarily engaged" as ≥55% of
+  assets in the activity — a vehicle ~100% deployed in the trade advance
+  plausibly clears it. **The caveat, analyzed**: 3(c)(5) requires the
+  person not be "engaged in the business of issuing redeemable
+  securities." §2(a)(32): a redeemable security is one where the holder,
+  on presentation, gets approximately their proportionate share of net
+  assets in cash. The notes' claim()-after-settle *resembles* that —
+  pro-rata USDT. Counterarguments: the notes are term instruments
+  (~90 days), redemption is a gated lifecycle event not a holder put,
+  "short-term paper" is carved out of the definition, and the 3(c)(5)
+  language targets open-end fund structures. Both readings are live;
+  counsel decides, and 3(c)(1) is the fallback.
+- **3(c)(7)**: the Ondo door — unlimited owners, but every US purchaser
+  must be a *qualified purchaser* ($5M investments individuals / $25M
+  entities), a much smaller universe than accredited. Available if a
+  cargo ever needs >100 LPs.
 
-**Anti-fraud (10b-5 / §17(a))** — applies to everything, including the
-website. Every yield figure, waterfall description, and risk claim must
-be accurate — which is why the copy now tracks the contracts line by
-line.
+## 6. Compliance-to-code mapping — what the law requires of the system
 
-**Integration** — offerings >6 months apart are generally not integrated
-(Rule 502(a) safe harbor); closer offerings face a five-factor test.
-Each cargo's notes are plausibly a separate offering (different cargo,
-terms, investor set) — counsel should bless the per-cargo treatment and
-the Form D cadence it implies.
+| Legal requirement | Current control | Gap / action |
+|---|---|---|
+| 506(c): all purchasers accredited | LPRegistry tiers; `requireLP` in `subscribe()` | Tier assignment is manual review — fine, but **record the 501(a) basis per LP** |
+| Verification: reasonable steps | Sumsub (cargo-kyb/cargo-kyc + watchlists) → manual /review → `relay-approvals.mjs` → on-chain approval | **No subscription agreement yet** — the no-action reps (501(a) category, no third-party financing) have nowhere to live. Draft it. |
+| Minimum investment ($1M/$200k) | — | **NOT ENFORCED ANYWHERE.** `subscribe()` accepts any amount ≥ face value. The minimum must be a term of the offering: enforce in contract, server, or agreement — pick one, counsel confirms it counts. |
+| Verification file / record-keeping | SQLite applications table | **Ephemeral on Railway** (already flagged). The file — application, Sumsub result, reps, reviewer decision — must be durable and retrievable. |
+| 506(c) vs Reg S routing | Waitlist captures `jurisdiction` (required) | Captured but **not routed** — no US/non-US tranche split in the flow yet. |
+| Form D | — | Manual; first sale = first `subscribe()` per cargo. Calendar it per cargo. |
+| Bad actor | — | Manual; founder (hardware-wallet approver), officers, 20%+ holders are covered persons. Run + document before first sale. |
+| Transfer restrictions | NoteTransferHook | Exists — confirm it rejects non-approved recipients (test it as a compliance control, not just code). |
+| 10b-5 comms | Site copy | Contract-accurate after PR #5 fixes; needs the securities scrub (§8). |
 
-## 3b. QEPs — where they fit (from v1, kept)
+The two structural gaps — minimums and the verification file — are the
+v3 findings that matter most. Everything else is process.
 
-QEP is a **CFTC** concept (Rule 4.7 "registration lite" for commodity
-pools/CTAs restricted to QEPs). Portfolio requirement, doubled ~2024:
-**$4M in securities/investments or $400K in futures margin** (or a
-combination); certain entities (QPs, $5M+ pools directed by a QEP)
-qualify without it. A QEP clears accredited thresholds easily, so QEPs
-are eligible 506(c) purchasers a fortiori — no separate QEP test needed
-for the securities exemption. QEP status only becomes *load-bearing* if
-the vehicle were a commodity pool (trading futures/options/swaps). The
-notes are debt-like securities, so that looks unlikely — counsel
-question, flagged not assumed.
+## 7. Broker-dealer — factors and the option set (flagged, not concluded)
 
-## 4. The vehicle question — Investment Company Act (new in v2)
+Exchange Act §15(a): anyone *effecting transactions* in securities
+generally must register as a broker-dealer. Factors: soliciting
+purchasers, handling funds/securities, transaction-based compensation,
+discretionary order handling. Cutting away: non-custodial smart-contract
+settlement, issuer selling its own securities (the per-cargo issuer is
+not a BD for its own offering). The live questions: the marketplace
+operator's role, and whether the 15% manager residual or any protocol
+fee is transaction-based compensation. Ondo's answer was structural —
+buy the BD+ATS. The option set here: (a) keep the operator strictly an
+issuer's-agent/technology provider, (b) partner with a registered BD/ATS
+for the marketplace layer, (c) acquire. **Counsel analyzes before the
+marketplace intermediates a live offering.**
 
-BlockFi is the warning: the SEC charged ICA violations *alongside* the
-Securities Act charges and ordered BlockFi to attempt ICA compliance
-within 60 days. The 506(c) analysis covers the *offering*; the ICA
-covers the *vehicle*. Each per-cargo vehicle (AdvanceController + notes)
-must be analyzed:
+## 8. Comms scrub checklist — 10b-5 applied to the site
 
-- **Is it an investment company?** ICA §3(a)(1)(C): owns "investment
-  securities" >40% of total assets (excl. government securities/cash).
-  The vehicle's assets are the USDT advance to the trader — a commercial
-  loan, and loans are generally not "securities." If the vehicle holds
-  loans rather than securities, it may not be an investment company at
-  all. But the analysis is fact-specific (what exactly the advance is
-  documented as), and counsel must run it.
-- **If it is, the exclusions:** (i) **3(c)(1)** — ≤100 beneficial
-  owners. With $1M minimums and per-cargo vehicles, staying under 100
-  is natural; this is the standard private-fund path. (ii) **3(c)(5)(A)**
-  — persons "primarily engaged" in acquiring "notes, drafts,
-  acceptances, open accounts receivable and other obligations
-  representing part or all of the sales price of merchandise." Trade
-  finance receivables are the textbook case, and staff reads "primarily
-  engaged" as ≥55% of assets in the qualifying activity — a per-cargo
-  vehicle whose assets are ~100% the trade advance plausibly clears it.
-  **Caveat:** 3(c)(5) requires the person not be "engaged in the
-  business of issuing redeemable securities" — the notes *have*
-  redemption rights (triggerRedemption → settle → claim), so counsel
-  must read that limitation against the design.
+- No promissory yield language ("earn X%") without the conditions and
+  risks adjacent.
+- "Backed by" claims must match the lien/cover mechanics exactly
+  (cover absorbs first loss *because* paid last — already fixed).
+- Every offering page needs: not registered with the SEC, restricted
+  securities, accredited/QP-only, risk of loss, illiquidity.
+- The empty marketplace state must not imply live offerings.
+- Preserve the contract-accuracy discipline from PR #5 — 10b-5 cares
+  about misleading *impressions*, not just false sentences.
 
-This is the single biggest open item in the memo. It does not block the
-506(c) conclusion, but nothing should be offered until counsel places
-each vehicle under 3(a)(1)(C), 3(c)(1), or 3(c)(5)(A).
+## 9. Counsel confirmation checklist (v3)
 
-## 5. The platform question — broker-dealer (new in v2, flagged)
-
-Operating a "marketplace" where securities change hands can trigger
-Exchange Act §15(a) broker-dealer registration — the question is whether
-the operator *effects transactions* in securities. Factors cutting
-toward BD status: soliciting purchasers, handling funds/securities,
-transaction-based compensation. Factors cutting away: non-custodial
-smart-contract settlement, no discretionary order handling. The 15%
-residual to the manager and any protocol fees need to be examined for
-transaction-based compensation. The SEC's crypto-platform enforcement
-history makes this a live question, not a theoretical one. **Counsel
-must analyze the operator's role before the marketplace intermediates a
-live offering.** No conclusion offered here.
-
-## 6. What this means for the product
-
-1. **Minimum tickets:** $1M entities / $200k individuals under the
-   no-action-letter path (reps name the 501(a) category; no third-party
-   financing; binding commitments count). Below those, the rule's
-   (A)–(C) methods per investor. Counsel blesses the file — in writing,
-   before launch.
-2. **Sumsub mapping:** keep both levels. `cargo-kyb` for institutions
-   (UBO/representative KYC inside it via `COMPANY_BENEFICIARIES`);
-   `cargo-kyc` for individual accredited investors with the
-   `ACCREDITED_INVESTOR` docSet + manual review. Sumsub verifies
-   identity; *accreditation* verification is the separate 506(c) file.
-3. **Keep the ACCREDITED tier in LPRegistry.** All three purchaser
-   categories are already supported; nothing to strip.
-4. **Per-cargo offering treatment:** drives Form D cadence and the
-   integration analysis — counsel to confirm.
-
-## 7. Counsel confirmation checklist (expanded)
-
-- [ ] Securities conclusion: BlockFi/Reves — notes are securities;
-      §3(a)(3) unavailable.
-- [ ] **ICA vehicle analysis: 3(a)(1)(C) vs 3(c)(1) vs 3(c)(5)(A) —
-      the biggest open item.**
-- [ ] **Broker-dealer analysis of the marketplace operator role (§15(a)).**
-- [ ] 506(c) selected; 506(b) unavailable given public marketing.
-- [ ] Verification file blessed: no-action-letter minimums vs. rule
-      (A)–(C) methods; subscription docs capture the required reps
-      (specific 501(a) category, no third-party financing).
-- [ ] Commodity-pool analysis (CFTC) — confirm QEP-only treatment not
-      required.
-- [ ] Issuer identity per Form D; per-cargo vs program offering;
-      integration across cargoes.
-- [ ] Bad-actor checks run with documented factual inquiry; pre-2013
-      disclosures if any.
-- [ ] Reg S procedures for non-US purchasers; no directed selling
-      efforts into the US.
-- [ ] State notice filings + fee budget.
-- [ ] Subscription docs: restricted-securities legend, risk factors,
-      illiquidity disclosure, verification reps.
+- [ ] Securities conclusion (BlockFi/Reves/Howey); §3(a)(3) unavailable.
+- [ ] **ICA: 3(a)(1)(C) asset analysis on the deal docs; then
+      3(c)(1) vs 3(c)(5)(A) vs 3(c)(7). Biggest open item.**
+- [ ] **Broker-dealer analysis of the operator (§15(a)); compensation
+      review (15% residual, any protocol fee).**
+- [ ] 506(c) selected; 506(b) out (public marketing).
+- [ ] Verification file: no-action minimums vs rule (A)–(C);
+      subscription agreement drafted with the required reps;
+      **minimums enforced** (contract/server/agreement).
+- [ ] **Verification records made durable** (not Railway-local SQLite).
+- [ ] Reg S: Category 3 debt confirmed; 40-day DCP procedure; token
+      equivalent of global-security/certification blessed; US/non-US
+      routing in the flow.
+- [ ] CFTC: confirm no commodity-pool treatment (QEP-only not required).
+- [ ] ERISA: plan-assets 25% test if benefit-plan investors participate.
+- [ ] Form D cadence per cargo; integration across cargoes.
+- [ ] Bad-actor factual inquiry run + documented; 506(e) disclosures.
+- [ ] State notices + fees; subscription docs (legend, risks,
+      illiquidity, reps).
 
 ## Sources — primary first
 
-- 17 CFR 230.506 (rule text) —
+- 17 CFR 230.506 / 230.501 / 230.506(d) (rule text) —
   https://www.law.cornell.edu/cfr/text/17/230.506
-- 17 CFR 230.501(a) (accredited definition) —
-  https://www.law.cornell.edu/cfr/text/17/230.501
-- *Reves v. Ernst & Young*, 494 U.S. 56 (1990) —
-  https://en.wikisource.org/wiki/Reves_v._Ernst_%26_Young_(494_U.S._56)/Opinion_of_the_Court
-- SEC exempt-offerings overview / Form D pages (sec.gov, primary
-  summaries) — https://www.SEC.gov/resources-small-businesses/exempt-offerings
-- No-action letter (Mar. 12, 2025) + CDIs, as reported by Dechert —
+- 15 USC 80a-2(a)(32) (redeemable security) —
+  https://uscode.house.gov/view.xhtml?req=(title:15%20section:80a-2%20edition:prelim)
+- Reg S adopting release (categories, DCP) —
+  https://www.sec.gov/rules-regulations/1998/02/offshore-offers-sales-regulation-s-effective-date-60-days-after-publication-federal-register
+- No-action letter + CDIs (Mar. 12, 2025) via Dechert —
   https://www.dechert.com/knowledge/onpoint/2025/3/rule-506-c--interpretive-guidance.html/1742537090537 ;
   Kirkland — http://www.kirkland.com/publications/kirkland-aim/2025/03/sec-no-action-letter-opens-the-door-wider-on-rule-506c-offerings ;
-  King & Spalding — https://www.kslaw.com/insights/articles/sec-staff-no-action-letter-eases-rule-506c-accredited-investor-verification
-- BlockFi $100M settlement (SEC + 32 states, Feb 2022) — NASAA:
+  K&S — https://www.kslaw.com/insights/articles/sec-staff-no-action-letter-eases-rule-506c-accredited-investor-verification ;
+  Orrick — https://www.Orrick.com/en/Insights/2025/03/SEC-Issues-Guidance-on-Use-of-Minimum-Investment-Amounts-for-Verifying-Accredited-Investor-Status
+- BlockFi $100M (SEC + 32 states) — NASAA:
   https://www.nasaa.org/62000/nasaa-and-sec-announce-100-million-settlement-with-blockfi-lending-llc/
+- Ondo structure/regulatory stack —
+  https://blockeden.xyz/blog/2025/11/26/ondo-finance-emerges-as-the-leading-crypto-native-platform-for-tokenized-securities/ ;
+  https://Coinpaprika.com/education/ondo-usdy-vs-ousg-two-tokenized-treasury-yields-explained/
 - ICA 3(c)(5) scope (Ropes & Gray) —
-  https://preprod.ropesgray.com/-/media/files/articles/2024/07/202407_investment_lawyer_article.pdf ;
-  fintech ICA challenges (Mayer Brown) —
-  https://www.jdsupra.com/post/fileServer.aspx?fName=88753f72-8501-4139-80bd-6064fbe7b3e2.pdf
-- QEP definition (CFTC Rule 4.7 amendments) — Willkie:
+  https://preprod.ropesgray.com/-/media/files/articles/2024/07/202407_investment_lawyer_article.pdf
+- QEP (CFTC 4.7) — Willkie:
   https://complianceconcourse.willkie.com/articles/cftc-raises-qualification-threshold-in-rule-4-7/
-- Sumsub agent skills (docSet reference) —
-  https://github.com/sumsub/agent-skills/blob/HEAD/skills/sumsub-analyze-regulation/SKILL.md
+- Sumsub docSets — https://github.com/sumsub/agent-skills/blob/HEAD/skills/sumsub-analyze-regulation/SKILL.md
 
 *Not legal advice. Nothing is offered or sold on the basis of this memo.*
