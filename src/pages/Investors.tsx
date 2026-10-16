@@ -8,7 +8,7 @@ import Fold from '../components/Fold'
 
 const risks: [string, string, string][] = [
   ['Smart-contract risk — contracts are unaudited', 'high', 'no audit has been performed on the contracts. The code is open for review but must not be treated as production-hardened; audit before any real funds.'],
-  ['Attestor failure or collusion', 'high', 'attestors are independent of the borrower, sign from registered keys, and are paid per signature; attestations are recorded on-chain and auditable.'],
+  ['Attestor failure or collusion', 'high', 'attestors are independent of the borrower and sign from registered keys; every attestation is recorded on-chain and auditable. A compromised attestor key is a real risk — key registration and revocation are the control.'],
   ['Single-cargo concentration', 'high', 'every note is backed by one cargo, not a pool. Diversification across cargoes is the LP\'s, not the note\'s.'],
   ['Offtaker non-payment', 'high', 'advances are priced against attested documents and priced conservatively; first-loss cover sits ahead of the notes.'],
   ['Enforcement risk', 'high', 'security is perfected per cargo under local counsel\'s direction; cross-border enforcement can be slow and uncertain.'],
@@ -44,7 +44,7 @@ export default function Investors() {
             <div className="grid cols-3" style={{ marginTop: 36 }}>
               <div className="stat"><div className="num" style={{ fontSize: 'clamp(24px,2.2vw,30px)' }}>USDT</div><div className="lbl">senior and junior notes, denominated and subscribed in USDT</div></div>
               <div className="stat"><div className="num" style={{ fontSize: 'clamp(24px,2.2vw,30px)' }}>200 bps</div><div className="lbl">first-loss cover posted by the issuer at creation, ahead of every note</div></div>
-              <div className="stat"><div className="num" style={{ fontSize: 'clamp(24px,2.2vw,30px)' }}>85 / 15</div><div className="lbl">residual split after the waterfall clears — junior/senior, then the split</div></div>
+              <div className="stat"><div className="num" style={{ fontSize: 'clamp(24px,2.2vw,30px)' }}>85 / 15</div><div className="lbl">residual split after the waterfall clears — 85% to junior holders, 15% to the manager</div></div>
             </div>
           </Reveal>
         </div>
@@ -100,12 +100,12 @@ export default function Investors() {
         <div className="wrap">
           <Reveal><div className="eyebrow">Economics, per cargo</div>
             <h2 className="h2">Who gets paid, in which order.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Each cargo deploys its own AdvanceController with senior and junior USDT notes. At creation the issuer posts a 200bps first-loss cover. On collection the waterfall pays expenses, then the cover absorbs losses first, then junior principal, then senior coupon and principal; whatever remains is split 85/15 residual.</p></Reveal>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Each cargo deploys its own AdvanceController with senior and junior USDT notes. At creation the issuer posts a 200bps first-loss cover. On collection the waterfall pays in order: senior principal and coupon first, then junior principal, then the issuer's cover back, then the residual — 85% to junior holders pro-rata, 15% to the manager. Because the cover is paid last, losses land there first, then on junior, then on senior.</p></Reveal>
           <Reveal delay={1}><div className="card ink" style={{ padding: 'clamp(12px, 2vw, 24px)', marginTop: 32 }}><Diagram min={620}><Waterfall /></Diagram></div></Reveal>
           <Reveal delay={2}>
             <div className="grid cols-3" style={{ marginTop: 28 }}>
-              <div className="card"><h3>Senior notes</h3><p>USDT-denominated, first claim on collections after the cover. Paid before junior absorbs anything beyond the cover.</p></div>
-              <div className="card"><h3>Junior notes</h3><p>USDT-denominated, absorb losses after the 200bps cover is exhausted. Carry the residual upside.</p></div>
+              <div className="card"><h3>Senior notes</h3><p>USDT-denominated. First claim on collections: principal plus coupon, paid before junior sees anything — and before the cover comes back.</p></div>
+              <div className="card"><h3>Junior notes</h3><p>USDT-denominated. Paid after senior; absorb losses once the 200bps cover is exhausted. Carry the upside: 85% of whatever remains after the waterfall.</p></div>
               <div className="card"><h3>Permissionless redemption</h3><p>After the notes' legal final, anyone can trigger redemption. Funds cannot be locked by an absent operator.</p></div>
             </div>
           </Reveal>

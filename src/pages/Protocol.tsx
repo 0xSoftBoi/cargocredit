@@ -18,7 +18,7 @@ export default function Protocol() {
             <div className="eyebrow">The protocol</div>
             <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Signatures in. <em>Credit out.</em></h1>
             <p className="lede" style={{ marginTop: 22 }}>
-              CargoCredit is an open marketplace on Ethereum. KYB-verified issuers deploy per-cargo advance facilities with senior and junior USDT notes through CargoFactory. Inspectors, terminals, carriers and banks sign the documents they already issue; the protocol prices the advance from those signatures and settles the waterfall on-chain. Same function for every issuer, every cargo, every corridor.
+              CargoCredit is an open marketplace on Ethereum. KYB-verified issuers deploy per-cargo advance facilities with senior and junior USDT notes through CargoFactory. Inspectors, terminals, carriers and banks sign the documents they already issue; the protocol prices the advance from those signatures and settles the waterfall on-chain. Same function for every issuer and every cargo.
             </p>
             <div className="btn-row" style={{ marginTop: 26 }}>
               <Link to="/desk" className="btn primary">Open the issuance desk</Link>
@@ -38,7 +38,7 @@ export default function Protocol() {
           <div className="grid cols-3" style={{ marginTop: 24 }}>
             <Reveal delay={1}><div className="card"><h3>Attestations are signatures</h3><p>Each document is hashed and signed as EIP-712 typed data by the party that issued it, from a key registered to that role. A signature from the wrong role is rejected: the issuer cannot attest to its own cargo.</p></div></Reveal>
             <Reveal delay={2}><div className="card"><h3>One cargo, one lien</h3><p>A registrar keeps salted commitments. A second lien request on a live commitment is rejected with "already pledged" and nothing else. Commitments are also registered into MonetaGo's duplicate-financing check.</p></div></Reveal>
-            <Reveal delay={3}><div className="card"><h3>Same rules for everyone</h3><p>Advance function, eligibility, waterfall and fees live in code. The first issuer's US$100k cargo and a stranger's twentieth are underwritten identically. That is what makes it a protocol rather than a fund.</p></div></Reveal>
+            <Reveal delay={3}><div className="card"><h3>Same rules for everyone</h3><p>Advance function, eligibility, waterfall and fees live in code. The first issuer's cargo and a stranger's twentieth are underwritten identically. That is what makes it a protocol rather than a fund.</p></div></Reveal>
           </div>
         </div>
       </section>
@@ -58,14 +58,14 @@ export default function Protocol() {
             <div className="eyebrow amber">Attestation privacy</div>
             <h2 className="h2">Zero-knowledge per cargo. Optional, priced honestly.</h2>
             <p className="muted" style={{ marginTop: 16, maxWidth: '52ch' }}>
-              Per cargo, the issuer can choose to hide the attestation evidence behind a zero-knowledge proof: the same five gates — quality, location, title, payment — proved in circuit without publishing the documents. Built in Noir, verified on-chain with a Honk verifier.
+              Per cargo, the issuer can choose to hide the attestation evidence behind a zero-knowledge proof: the same gates — assay, letter of credit, bill of lading, warehouse receipt, rail consignment note — proved in circuit without publishing the documents. Built in Noir, verified on-chain with a Honk verifier.
             </p>
             <div className="card" style={{ marginTop: 24 }}>
               <h3>The tradeoff, stated once</h3>
               <ul style={{ margin: '10px 0 0', paddingLeft: 18, color: 'var(--muted)', fontSize: 15, display: 'grid', gap: 6 }}>
                 <li>ZK mode costs roughly US$200 per week per cargo in proof verification gas.</li>
                 <li>Direct attestation mode costs ~30k gas per attestation and every attestation stays on-chain permanently.</li>
-                <li>The protocol therefore defaults to direct mode. ZK is a per-cargo opt-in for evidence the issuer cannot publish.</li>
+                <li>Whether a cargo runs ZK or direct attestation is a per-cargo choice: ZK where the documents cannot be published, direct where they can.</li>
               </ul>
             </div>
           </Reveal>
@@ -99,11 +99,11 @@ export default function Protocol() {
             <div className="eyebrow amber">First-loss cover</div>
             <h2 className="h2">The issuer posts 200 bps before anyone else is asked.</h2>
             <p className="muted" style={{ marginTop: 16, maxWidth: '52ch' }}>
-              At creation the issuer posts a first-loss cover of 200 basis points — 2% of the facility — in USDT, pulled atomically when the cargo deal is created. It is the first layer in the waterfall and it is sovereign to the issuer: the LP notes never absorb a loss the cover could take.
+              At creation the issuer posts a first-loss cover of 200 basis points — 2% of the facility — in USDT, pulled atomically when the cargo deal is created. It is paid out last in the waterfall, which is what makes it first-loss: whatever the notes do not need comes back to the issuer. The LP notes never absorb a loss the cover could take.
             </p>
             <div className="card" style={{ marginTop: 24 }}>
               <h3>Why it is first</h3>
-              <p className="small muted" style={{ margin: '8px 0 0' }}>The cover is the issuer's money at risk before the senior and junior notes. Cover first, then junior, then senior — coded into the AdvanceController, not a covenant in a side letter.</p>
+              <p className="small muted" style={{ margin: '8px 0 0' }}>The cover is the issuer's money at risk before the senior and junior notes: because it is paid last, losses land there first — then on junior, then on senior. Coded into the AdvanceController, not a covenant in a side letter.</p>
             </div>
           </Reveal>
           <Reveal delay={1}><div className="card" style={{ padding: 'clamp(14px, 3vw, 28px)' }}><Diagram min={620}><Waterfall /></Diagram></div></Reveal>
@@ -113,9 +113,9 @@ export default function Protocol() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">The coded waterfall</div>
-            <h2 className="h2">Cover, then junior, then senior. Then an 85/15 residual.</h2>
+            <h2 className="h2">Senior, then junior, then the cover. Then an 85/15 residual.</h2>
             <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>
-              Repayment proceeds through three deterministic steps — <span className="mono">triggerRedemption</span>, then <span className="mono">settle</span>, then <span className="mono">claim</span> — and losses are absorbed in order: the issuer's 200 bps cover first, then the junior note, then the senior note. Whatever remains after all claims settles is split 85/15 to the residual claimant. After the notes' legal final, redemption can be triggered permissionlessly — the protocol does not depend on the operator being online.
+              Repayment proceeds through three deterministic steps — <span className="mono">triggerRedemption</span>, then <span className="mono">settle</span>, then <span className="mono">claim</span> — and pays in order: senior principal and coupon, junior principal, the issuer's cover back, then the residual: 85% to junior holders pro-rata, 15% to the manager. Paying the cover last is what makes it absorb the first loss. After the notes' legal final, redemption can be triggered permissionlessly — the protocol does not depend on the operator being online.
             </p></Reveal>
         </div>
       </section>

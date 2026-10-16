@@ -1,18 +1,20 @@
 import './graphics.css'
 
-/** The redemption waterfall, in the order AdvanceController pays it. Schematic of priority, not of amounts. */
+/** The redemption waterfall, in the order AdvanceController.settle() pays it.
+ *  Schematic of priority, not of amounts. Because the cover is paid last,
+ *  it absorbs the first loss; junior absorbs next; senior last. */
 const steps = [
-  { n: '1', l: 'Issuer first-loss cover · 200 bps', d: 'Posted by the issuer at creation; absorbs the first losses on the cargo.', col: 'var(--amber)' },
-  { n: '2', l: 'Junior notes', d: 'Absorb losses after the cover is exhausted.', col: 'var(--bad)' },
-  { n: '3', l: 'Senior notes', d: 'Paid after the junior; interest before principal, the securitisation convention.', col: 'var(--ok)' },
-  { n: '4', l: 'Residual · 85 / 15', d: 'Whatever remains: 85% to the junior holders, 15% to the manager as carry.', col: 'var(--ink)' },
+  { n: '1', l: 'Senior notes', d: 'Paid first: principal plus coupon accrued to redemption.', col: 'var(--ok)' },
+  { n: '2', l: 'Junior notes', d: 'Paid second: principal. Absorb losses once the cover is exhausted.', col: 'var(--bad)' },
+  { n: '3', l: 'Issuer first-loss cover · 200 bps', d: 'Returned third — whatever the notes did not need comes back to the issuer.', col: 'var(--amber)' },
+  { n: '4', l: 'Residual · 85 / 15', d: 'Whatever remains: 85% to junior holders pro-rata, 15% to the manager.', col: 'var(--ink)' },
 ]
 
 export default function Waterfall() {
   const W = 620, left = 64, bandW = W - left - 24
   const bh = 56, gap = 34, top = 18
   return (
-    <svg className="gfx" viewBox={`0 0 ${W} ${top * 2 + steps.length * bh + (steps.length - 1) * gap + 44}`} role="img" aria-label="Redemption waterfall: issuer first-loss cover, then junior notes, then senior notes, then the 85/15 residual.">
+    <svg className="gfx" viewBox={`0 0 ${W} ${top * 2 + steps.length * bh + (steps.length - 1) * gap + 44}`} role="img" aria-label="Redemption waterfall: senior notes, then junior notes, then the issuer first-loss cover, then the 85/15 residual.">
       {steps.map((s, i) => {
         const y = top + i * (bh + gap)
         return (

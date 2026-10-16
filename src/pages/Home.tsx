@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import AttestationGauge from '../graphics/AttestationGauge'
-import Jurisdictions from '../graphics/Jurisdictions'
 import { ArtFlow, ArtGrid, ArtHero, ArtPlanes } from '../graphics/art'
 import TrackRecord from '../components/TrackRecord'
 import Disclaimer from '../components/Disclaimer'
@@ -54,7 +53,7 @@ export default function Home() {
               ['01 · Attest', 'Inspectors, terminals, carriers and banks sign the documents they already issue as EIP-712 typed data, from registered keys. A signature from the wrong role is rejected before it reaches pricing.'],
               ['02 · Advance', 'Advances are drawn per attestation against the cargo, up to 80% of contract value — never more than the borrower has actually paid out. Optional ZK privacy per cargo via Noir/Honk, about $200/week in gas; direct attestation mode otherwise.'],
               ['03 · Notes', 'The issuer deploys a per-cargo AdvanceController plus senior and junior USDT notes via CargoFactory, posting a 200bps first-loss cover at creation. KYC-verified LPs subscribe in USDT.'],
-              ['04 · Redeem', 'The waterfall pays cover, then junior, then senior, then 85/15 residual. After the notes’ legal final, redemption is permissionless — anyone can trigger it.'],
+              ['04 · Redeem', 'The waterfall pays senior, then junior, then the cover back, then the 85/15 residual. After the notes’ legal final, redemption is permissionless — anyone can trigger it.'],
             ].map(([t, d], i) => (
               <Reveal key={t} delay={((i % 4) + 1) as 1 | 2 | 3 | 4}>
                 <div className="card" style={{ height: '100%' }}>
@@ -86,7 +85,7 @@ export default function Home() {
             {[
               ['issuer', 'Issuers', 'Institutions only. Pass KYB, deploy per-cargo AdvanceController and senior/junior notes through CargoFactory, post 200bps first-loss cover at creation.', '/waitlist', 'Join the issuer waitlist'],
               ['lp', 'Liquidity providers', 'Accredited investors and institutions. Pass KYC, subscribe in USDT, paid cover → junior → senior, then 85/15 residual.', '/waitlist/lp', 'Join the LP waitlist'],
-              ['attestor', 'Attestors', 'Inspectors, terminals, carriers and banks sign documents from registered keys in the issuance desk demo. Register a key, sign, get paid per signature.', '/desk', 'Open the issuance desk'],
+              ['attestor', 'Attestors', 'Inspectors, terminals, carriers and banks sign the documents they already issue as EIP-712 typed data, from keys registered to their role. Try it in the desk demo.', '/desk', 'Open the issuance desk'],
             ].map(([k, t, d, to, cta]) => (
               <Reveal key={k} delay={1}><Link to={to} className="action"><span className="k">{k}</span><div><h3>{t}</h3><p style={{ marginTop: 10 }}>{d}</p></div><span className="btn sm noarrow" style={{ justifySelf: 'start' }}>{cta} →</span></Link></Reveal>
             ))}
@@ -140,20 +139,6 @@ export default function Home() {
       {/* TRACK RECORD */}
       <section className="section tight">
         <div className="wrap"><Reveal><Fold summary="Track record" hint="no notes issued yet"><TrackRecord /></Fold></Reveal></div>
-      </section>
-
-      {/* LAW */}
-      <section className="section">
-        <div className="wrap">
-          <Reveal><div className="eyebrow amber">Legal spine</div>
-            <h2 className="h2">Three jurisdictions, one note. Each does the job it is best at.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Hong Kong for the trader and the security. Switzerland for the note. Singapore for the lender, the documents and enforcement. Indicative; counsel in each place signs off before the first cargo.</p></Reveal>
-          <Reveal delay={1}><div style={{ marginTop: 36 }}><Jurisdictions /></div></Reveal>
-          <Reveal delay={2}><div className="btn-row" style={{ marginTop: 28 }}>
-            <Link to="/legal" className="btn">The full legal framework</Link>
-            <Link to="/protocol" className="btn ghost">The corridor, the economics, the roadmap</Link>
-          </div></Reveal>
-        </div>
       </section>
 
       {/* HONEST STATUS */}
