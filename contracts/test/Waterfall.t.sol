@@ -213,4 +213,27 @@ contract WaterfallTest is Test {
         vm.expectRevert(AdvanceController.AlreadyTriggered.selector);
         controller.drawdown(trader, 1e6);
     }
+
+    /// @notice Liveness: anyone can trigger redemption after legal final
+    /// (notes' legalFinal = +180d in setUp); before that it reverts.
+    function test_redemption_permissionlessAfterLegalFinal() public {
+        address stranger = address(0xBEEF);
+
+        vm.prank(stranger);
+        vm.expectRevert("before legal final");
+        controller.triggerRedemptionAfterLegalFinal();
+
+        vm.warp(block.timestamp + 181 days);
+        vm.prank(stranger);
+        controller.triggerRedemptionAfterLegalFinal();
+        assertEq(controller.redeemedAt(), block.timestamp);
+
+        // Second trigger reverts, whichever path
+        vm.prank(stranger);
+        vm.expectRevert(AdvanceController.AlreadyTriggered.selector);
+        controller.triggerRedemptionAfterLegalFinal();
+        vm.prank(issuerA);
+        vm.expectRevert(AdvanceController.AlreadyTriggered.selector);
+        controller.triggerRedemption();
+    }
 }

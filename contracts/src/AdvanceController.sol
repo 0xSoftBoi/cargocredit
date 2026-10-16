@@ -339,6 +339,23 @@ contract AdvanceController is AccessControl {
      * Stops coupon accrual and freezes new subscriptions/drawdowns.
      */
     function triggerRedemption() external onlyRole(OPERATOR_ROLE) {
+        _triggerRedemption();
+    }
+
+    /**
+     * @notice Permissionless redemption trigger once the notes' legal final
+     * maturity has passed.
+     * @dev Liveness backstop: if the operator disappears, anyone can start
+     * redemption after legal final so subscribed USDT cannot lock forever.
+     * Before legal final, only the operator can trigger.
+     */
+    function triggerRedemptionAfterLegalFinal() external {
+        require(address(seniorNote) != address(0), "notes not deployed");
+        require(block.timestamp >= seniorNote.legalFinal(), "before legal final");
+        _triggerRedemption();
+    }
+
+    function _triggerRedemption() internal {
         if (redeemedAt != 0) revert AlreadyTriggered();
         redeemedAt = uint64(block.timestamp);
         emit RedemptionTriggered(redeemedAt);
