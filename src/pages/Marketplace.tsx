@@ -50,7 +50,7 @@ export default function Marketplace() {
               </div>
               <div className="card">
                 <h3>Capital to deploy?</h3>
-                <p className="muted">Subscribe to cargo notes in USDT. Accredited investors and institutions.</p>
+                <p className="muted">Subscribe to cargo notes in USDT. Accredited investors and institutions; $200k / $1M minimums. Unregistered, restricted securities — risk of loss.</p>
                 <p><Link className="btn" to="/waitlist/lp">Join the LP waitlist</Link></p>
               </div>
             </div>

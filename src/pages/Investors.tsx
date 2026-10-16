@@ -136,13 +136,14 @@ export default function Investors() {
             <h2 className="h2">Who can subscribe.</h2></Reveal>
           <div className="grid cols-3" style={{ marginTop: 32 }}>
             {[
-              ['Accredited or institution', 'Individuals must meet their jurisdiction\'s accredited-investor test; funds, family offices and corporates must pass suitability review. Retail is not admitted.'],
+              ['Accredited or institution', 'Individuals must meet their jurisdiction\'s accredited-investor test; funds, family offices and corporates must pass suitability review. Minimum subscription $200,000 (individuals) / $1,000,000 (institutions). Retail is not admitted.'],
               ['KYC\'d and approved', 'Waitlist → Sumsub KYC → manual review → on-chain approval. Only approved wallets can subscribe. Sumsub is not live yet.'],
               ['USDT at par', 'Subscriptions are denominated and settled in USDT, at par, through the marketplace. Closed-end: no redemption window, no secondary liquidity promised.'],
             ].map(([t, d], i) => (
               <Reveal key={t} delay={((i % 3) + 1) as 1 | 2 | 3}><div className="card" style={{ height: '100%' }}><h3>{t}</h3><p>{d}</p></div></Reveal>
             ))}
           </div>
+          <Reveal delay={2}><p className="small muted" style={{ marginTop: 16 }}>The notes are securities that have not been registered with the SEC. Offered in the US under Rule 506(c) to verified accredited investors and offshore under Regulation S. Restricted securities — no public market. Risk of loss, including total loss.</p></Reveal>
         </div>
       </section>
 
