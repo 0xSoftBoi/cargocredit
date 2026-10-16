@@ -1,58 +1,80 @@
-# Cargo Credit — MVP website
+# CargoCredit
 
-A protocol for traders to issue Swiss-franc notes, subscribed in ZCHF, against a single identified cargo. The advance rate is a function of EIP-712 attestations signed by the parties that issued each document (inspector, terminal, carrier, bank), never by the trader. First cargo: 100 t of biofuel feedstock (rendered animal fat) at US$1,000/t under a US$100,000 LC, Mongolia → Tianjin → Korea, a Hong Kong trader (name withheld until signing). Pure software. Hong Kong, Swiss and Singapore law.
+Open marketplace for on-chain commodity trade finance on **Ethereum mainnet**.
+Institutions join as issuers (KYB), accredited investors and institutions join as
+LPs, and each cargo gets its own advance controller plus senior/junior
+**USDT-denominated** notes. Advances are priced from EIP-712 document
+attestations signed by the parties that issued them (inspector, terminal,
+carrier, bank) — never by the trader — with a zero-knowledge path that proves a
+valid attestation set without revealing cargo details.
 
-The deal maths in `src/lib/note.ts` is structured as transactional commodity trade finance: a self-liquidating facility drawn per attestation against a borrowing base, interest ACT/360 on drawn balances with a minimum interest period, one arrangement fee, a note with expected and legal final maturities, a USD/CHF forward priced off SOFR and SARON, and a waterfall. `npm run check:note` prints the base case and checks the accounting identities. The structure is written up in `src/content/docs/19-deal-structure.md`.
+## Layout
 
-## What is here
+```
+contracts/          Foundry protocol: registries, CargoFactory, AdvanceController,
+                    CargoNote, NoteTransferHook, ZK verifier wiring (see contracts/README.md)
+  script/           Deploy.s.sol — full marketplace stack deployment
+  test/             48 forge tests, all passing
+  verifier/         Generated Honk verifier (separate Foundry project: via_ir=false)
+circuits/advance    Noir 1.0 circuit: attestations → advance rate (9 nargo tests passing)
+src/                Web app (Vite + React): landing, protocol, marketplace,
+                    issuer/LP waitlists, issuance desk, docs
+research/           RWA code archaeology (Centrifuge/Ondo/Maple/Goldfinch patterns)
+                    and the waitlist → KYB/KYC → on-chain registration spec
+server.mjs          Zero-dependency static server for the built site
+```
 
-| Route | What it does |
-|---|---|
-| `/` | Landing page: the gap, why on-chain credit failed, thesis, the protocol pipeline, interactive five-attestation advance gauge, three-jurisdiction legal spine, corridor map, money flow, unit economics, competition, roadmap. |
-| `/desk` | Issuance desk. Register a cargo, have simulated attestors (SGS, terminal, carrier, bank) sign each document as EIP-712 typed data with viem, verify signatures and roles against a registry, watch the advance rate move, size the note, check the one-cargo-one-lien registry, export the issuance package. Three fraud checks: forged document, double pledge, self-attestation. |
-| `/frankencoin` | Live reads from Frankencoin on Ethereum mainnet (ZCHF supply, equity, minter reserve, FPS price, savings lead rate) over a public RPC; injected-wallet connect; money flow; cargo note calculator (trade, borrowing base, borrower rate and fee, LC timing, hedge, shortfall → LTV, collateral coverage, all-in cost, trader margin, senior coverage, junior result, break-evens); why the franc; open questions. |
-| `/investors` | First issuance: Cargo Note 001 terms, tranche stack, eligibility, abridged risk register, path to series one and the open protocol. |
-| `/docs/:slug` | The research-phase document set rendered from markdown in `src/content/docs`, with a banner noting which sections predate the current plan. |
+## Protocol in one paragraph
+
+A registered issuer calls `CargoFactory.createCargo()` — first-loss cover
+(min 200 bps, Maple-style) is pulled atomically, so skin in the game is not
+optional. Approved LPs subscribe in USDT and receive senior/junior notes. The
+operator draws USDT to the trader against the advance (assay + LC required;
+80% on title via eBL/bonded receipt, 40% on rail consignment note; capped at
+90% LTV and at paid-out), only while a live lien exists in the blind-commitment
+registry. On redemption the coded waterfall pays senior principal + coupon,
+then junior principal, then un-consumed cover back to the issuer, then the
+residual 85/15 to junior holders and the manager. Transfer restrictions
+(Centrifuge-style hook, checked on every transfer including secondary) keep
+notes inside the approved-LP set. Full docs in `contracts/README.md`.
 
 ## Run
 
 ```sh
+# Protocol
+cd contracts && forge test
+
+# Circuit
+cd circuits/advance && nargo test
+
+# Web app
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # tsc -b && vite build → dist/
 npm run preview
 ```
 
-No environment variables. Mainnet reads go to `https://ethereum-rpc.publicnode.com`; change `RPC` in `src/lib/frankencoin.ts` to use your own node.
+No environment variables for the web app. Mainnet reads on the Frankencoin
+page go to `https://ethereum-rpc.publicnode.com`.
 
 ## Deploy
 
-Static single-page app. `vercel.json` and `public/_redirects` route every path to `index.html` for Vercel, Cloudflare Pages and Netlify.
+The site is a static Vite build served by `server.mjs` (brotli/gzip
+precompression, immutable hashed assets, SPA fallback, `/healthz`).
+`railway.json` builds with `npm run build` and serves `dist/`; `vercel.json`
+and `public/_redirects` carry the SPA rewrite for Vercel/Netlify/Cloudflare.
 
-## Protocol rules encoded on the desk
+Protocol deployment: `contracts/script/Deploy.s.sol` (see `contracts/README.md`
+for the verifier and post-deploy role handoff).
 
-1. Attestations are EIP-712 signatures over `keccak256(document)` with a domain of `CargoCredit / 1`. Any wallet can verify them.
-2. A signature counts only if the signer is registered for the document's role. The trader is never an attestor.
-3. Advance: assay and payment instrument are required; eBL or bonded warehouse receipt → 80%; consignment note only → 40%; otherwise 0. Never more than the trader has paid out, never more than 90% of landed cost.
-4. One cargo, one lien: a salted commitment registry rejects a second live lien with "already pledged" and nothing else.
-5. Closed-end notes that redeem when the LC pays; legal final at day 90. There is no redemption path before that.
+## Status and open decisions
 
-## Layout
-
-```
-src/
-  lib/        issuance.ts (EIP-712 attestations, advance) · note.ts (deal model) · lien.ts (blind lien book) · frankencoin.ts (viem reads, wallet) · docs.ts
-  graphics/   HeroChain · Pipeline · AttestationGauge · Jurisdictions · CorridorMap · Waterfall · TrancheStack · FrankencoinFlow · Roadmap
-  pages/      Home · Desk · Frankencoin · Investors · Docs
-  content/    docs/*.md
-```
-
-## Deployment
-
-The site is a static Vite build served by `server.mjs`, a zero-dependency Node server that precompresses text assets (brotli and gzip), marks hashed `/assets` and fonts immutable for a year, never caches `index.html`, falls back to `index.html` for client-side routes, returns a real 404 for missing assets, and exposes `/healthz`.
-
-- **Railway** reads `railway.json`: build `npm run build`, start `node server.mjs dist`, healthcheck `/healthz`. The `site` service deploys the `claude/frankencoin-mvp-website-jt1wfr` branch on every push.
-- **Vercel / Netlify** can also host `dist/` directly: `vercel.json` and `public/_redirects` carry the SPA rewrite.
-- Fonts are self-hosted from `public/fonts` (latin subsets, OFL). No third-party requests are made except the Ethereum RPC on the Frankencoin page.
-
-Local production check: `npm run build && PORT=8080 node server.mjs dist`.
+- Contracts: 48/48 forge tests, 9/9 nargo tests, web build green. **Not audited.**
+- The `/waitlist` and `/waitlist/lp` pages are front-end only — applications go
+  nowhere yet. `research/waitlist-kyb-spec.md` maps the full KYB/KYC → EIP-712
+  approval flow; the provider pick, approver-key custody, and manual-vs-auto
+  review are founder decisions.
+- ZK mode costs ~3.9M gas per proof (~$200/week of validity at 20 gwei) vs ~30k
+  gas per direct attestation: gate per cargo on whether attestation privacy is
+  worth it (founder decision).
+- Counsel reads on §1960 (managed wallets) and EU CASP come before real funds.
