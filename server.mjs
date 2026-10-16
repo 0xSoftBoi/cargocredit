@@ -3,10 +3,16 @@
 // - Hashed files under /assets are immutable for a year; index.html is never cached.
 // - Unknown paths fall back to index.html (SPA routes); unknown /assets paths are a real 404.
 // - Sends the security headers a static site should send.
+// - Also hosts the waitlist onboarding API (/api/...) backed by node:sqlite.
+//   Sumsub calls are optional: without SUMSUB_* env the API still stores
+//   applications and reports {sumsub: "not_configured"}.
 import { createServer } from 'node:http'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, extname, resolve } from 'node:path'
+import { readdirSync, readFileSync, statSync, mkdirSync } from 'node:fs'
+import { join, extname, resolve, dirname } from 'node:path'
 import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
+import { DatabaseSync } from 'node:sqlite'
+import { randomBytes } from 'node:crypto'
+import { createApplicant, createSdkToken, verifyWebhook, configured as sumsubConfigured, LEVELS } from './server/sumsub.mjs'
 
 const ROOT = resolve(process.argv[2] ?? 'dist')
 const PORT = Number(process.env.PORT ?? 8080)
@@ -61,10 +67,247 @@ function send(req, res, entry, status = 200) {
   res.end(body)
 }
 
+// ---------------------------------------------------------------------------
+// Waitlist onboarding API (SQLite via node:sqlite, zero extra deps)
+// ---------------------------------------------------------------------------
+
+const DB_PATH = resolve(process.env.WAITLIST_DB ?? 'data/waitlist.sqlite')
+let db = null
+try {
+  mkdirSync(dirname(DB_PATH), { recursive: true })
+  db = new DatabaseSync(DB_PATH)
+  db.exec(`CREATE TABLE IF NOT EXISTS applications (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,               -- 'issuer' | 'lp'
+    wallet TEXT,                      -- applicant EOA, for on-chain registration
+    company TEXT,
+    contact TEXT,
+    email TEXT,
+    jurisdiction TEXT,
+    volume TEXT,
+    commodity TEXT,
+    tier TEXT,                        -- lp: 'individual' | 'institution'
+    sumsub_applicant_id TEXT,
+    sumsub_review TEXT,               -- JSON: latest applicantReviewed summary
+    status TEXT NOT NULL DEFAULT 'pending',  -- pending|kyc_in_progress|approved|declined|relayed
+    tx_hash TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`)
+  db.exec(`CREATE INDEX IF NOT EXISTS idx_applications_status ON applications(status)`)
+  db.exec(`CREATE INDEX IF NOT EXISTS idx_applications_sumsub ON applications(sumsub_applicant_id)`)
+} catch (err) {
+  console.error(`waitlist: sqlite unavailable at ${DB_PATH}: ${err.message} — API disabled, static site unaffected`)
+}
+
+const nowIso = () => new Date().toISOString()
+const newId = () => 'app_' + randomBytes(12).toString('hex')
+const isAddr = (s) => /^0x[0-9a-fA-F]{40}$/.test(s ?? '')
+const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s ?? '')
+
+function json(res, status, obj) {
+  const body = Buffer.from(JSON.stringify(obj))
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'content-length': body.length, ...SECURITY })
+  res.end(body)
+}
+
+function readBody(req, limit = 1 << 20) {
+  return new Promise((resolve, reject) => {
+    const chunks = []
+    let n = 0
+    req.on('data', (c) => { n += c.length; if (n > limit) { reject(new Error('body too large')); req.destroy() } else chunks.push(c) })
+    req.on('end', () => resolve(Buffer.concat(chunks)))
+    req.on('error', reject)
+  })
+}
+
+function rowToCase(r) {
+  if (!r) return null
+  return { ...r, sumsub_review: r.sumsub_review ? JSON.parse(r.sumsub_review) : null }
+}
+
+/**
+ * POST /api/waitlist — validate, store, and (if Sumsub is configured) create
+ * the Sumsub applicant + mint a WebSDK token. Never loses the application:
+ * a Sumsub failure stores the row as pending and returns 502 with the id.
+ */
+async function handleWaitlist(req, res) {
+  let data
+  try { data = JSON.parse((await readBody(req)).toString('utf8')) }
+  catch { return json(res, 400, { error: 'invalid JSON' }) }
+
+  const kind = data.kind
+  if (kind !== 'issuer' && kind !== 'lp') return json(res, 400, { error: "kind must be 'issuer' or 'lp'" })
+  const contact = String(data.contact ?? '').trim()
+  const email = String(data.email ?? '').trim().toLowerCase()
+  if (!contact) return json(res, 400, { error: 'contact is required' })
+  if (!isEmail(email)) return json(res, 400, { error: 'valid email is required' })
+  const wallet = String(data.wallet ?? '').trim()
+  if (wallet && !isAddr(wallet)) return json(res, 400, { error: 'wallet must be a 0x Ethereum address' })
+  const jurisdiction = String(data.jurisdiction ?? '').trim()
+  if (!jurisdiction) return json(res, 400, { error: 'jurisdiction is required' })
+  const tier = kind === 'lp' ? String(data.tier ?? '').trim() : null
+  if (kind === 'lp' && tier !== 'individual' && tier !== 'institution')
+    return json(res, 400, { error: "tier must be 'individual' or 'institution'" })
+
+  const id = newId()
+  const ts = nowIso()
+  db.prepare(`INSERT INTO applications
+    (id, kind, wallet, company, contact, email, jurisdiction, volume, commodity, tier, status, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`).run(
+    id, kind, wallet || null, String(data.company ?? '').trim() || null, contact, email, jurisdiction,
+    String(data.volume ?? '').trim() || null, String(data.commodity ?? '').trim() || null, tier, ts, ts,
+  )
+
+  if (!sumsubConfigured) {
+    return json(res, 200, { id, status: 'pending', sumsub: 'not_configured' })
+  }
+
+  // Sumsub applicant: KYB (company) for issuers and institutional LPs, KYC (individual) for accredited individuals.
+  const sumsubType = kind === 'issuer' || tier === 'institution' ? 'company' : 'individual'
+  try {
+    const applicant = await createApplicant({
+      externalUserId: id,
+      type: sumsubType,
+      email,
+      companyName: kind === 'issuer' ? String(data.company ?? '').trim() : undefined,
+      country: jurisdiction,
+    })
+    const level = sumsubType === 'company'
+      ? (kind === 'issuer' ? LEVELS.issuer : LEVELS.lpInstitution)
+      : LEVELS.lpIndividual
+    const sdk = await createSdkToken({ externalUserId: id, level })
+    db.prepare(`UPDATE applications SET sumsub_applicant_id = ?, status = 'kyc_in_progress', updated_at = ? WHERE id = ?`)
+      .run(applicant.id, nowIso(), id)
+    return json(res, 200, {
+      id, status: 'kyc_in_progress',
+      sumsub: { applicantId: applicant.id, token: sdk.token, level },
+    })
+  } catch (err) {
+    console.error(`waitlist: sumsub failed for ${id}: ${err.message}`)
+    return json(res, 502, { id, status: 'pending', sumsub: 'error', error: 'verification temporarily unavailable — application saved' })
+  }
+}
+
+/**
+ * POST /api/sumsub/webhook — Sumsub applicantReviewed (and other) events.
+ * Verifies HMAC over the raw body; 401 on bad/missing signature.
+ * Records the review summary; NEVER auto-approves admission — a human
+ * reviewer decides via POST /api/review/cases/:id/decision.
+ */
+async function handleSumsubWebhook(req, res) {
+  const raw = await readBody(req)
+  if (!verifyWebhook(raw, req.headers)) {
+    return json(res, 401, { error: 'bad webhook signature' })
+  }
+  let payload
+  try { payload = JSON.parse(raw.toString('utf8')) }
+  catch { return json(res, 400, { error: 'invalid JSON' }) }
+
+  const type = payload.type
+  const applicantId = payload.applicantId
+  const externalUserId = payload.externalUserId
+  if (type === 'applicantReviewed' && (applicantId || externalUserId)) {
+    const review = {
+      answer: payload.reviewResult?.reviewAnswer ?? payload.reviewStatus?.reviewAnswer ?? null,
+      rejectType: payload.reviewResult?.reviewRejectType ?? null,
+      moderationComment: payload.reviewStatus?.moderationComment ?? null,
+      clientComment: payload.reviewStatus?.clientComment ?? null,
+      at: payload.createdAt ?? nowIso(),
+    }
+    const row = db.prepare(
+      `SELECT * FROM applications WHERE sumsub_applicant_id = ? OR id = ? LIMIT 1`
+    ).get(applicantId ?? null, externalUserId ?? null)
+    if (row) {
+      db.prepare(`UPDATE applications SET sumsub_review = ?, updated_at = ? WHERE id = ?`)
+        .run(JSON.stringify(review), nowIso(), row.id)
+      console.log(`waitlist: sumsub review for ${row.id}: ${review.answer}`)
+    } else {
+      console.log(`waitlist: sumsub review for unknown applicant ${applicantId ?? externalUserId}`)
+    }
+  }
+  return json(res, 200, { ok: true })
+}
+
+/** GET /api/review/cases — internal reviewer dashboard data (newest first). */
+function handleReviewList(_req, res) {
+  const rows = db.prepare(`SELECT * FROM applications ORDER BY created_at DESC`).all()
+  return json(res, 200, { cases: rows.map(rowToCase) })
+}
+
+/**
+ * POST /api/waitlist/:id/token — mint a fresh WebSDK token for an existing
+ * application (WebSDK tokens are short-lived; the widget calls this via
+ * onNeedToken when its token expires mid-flow).
+ */
+async function handleTokenRefresh(req, res, id) {
+  if (!sumsubConfigured) return json(res, 503, { error: 'verification not configured' })
+  const row = db.prepare(`SELECT * FROM applications WHERE id = ?`).get(id)
+  if (!row) return json(res, 404, { error: 'unknown application' })
+  if (!row.sumsub_applicant_id) return json(res, 409, { error: 'no verification started for this application' })
+  const level = row.kind === 'issuer' ? LEVELS.issuer
+    : row.tier === 'institution' ? LEVELS.lpInstitution : LEVELS.lpIndividual
+  try {
+    const sdk = await createSdkToken({ externalUserId: id, level })
+    return json(res, 200, { token: sdk.token })
+  } catch (err) {
+    console.error(`waitlist: token refresh failed for ${id}: ${err.message}`)
+    return json(res, 502, { error: 'could not mint a verification token' })
+  }
+}
+
+/**
+ * POST /api/review/cases/:id/decision {decision: 'approve'|'decline'}
+ * Manual admission gate. Approve requires a wallet (needed for the on-chain
+ * relay) and moves the case to 'approved'; the relayer script then submits
+ * the EIP-712 approval and marks it 'relayed'.
+ */
+async function handleReviewDecision(req, res, id) {
+  let data
+  try { data = JSON.parse((await readBody(req)).toString('utf8')) }
+  catch { return json(res, 400, { error: 'invalid JSON' }) }
+  const decision = data.decision
+  if (decision !== 'approve' && decision !== 'decline') {
+    return json(res, 400, { error: "decision must be 'approve' or 'decline'" })
+  }
+  const row = db.prepare(`SELECT * FROM applications WHERE id = ?`).get(id)
+  if (!row) return json(res, 404, { error: 'unknown application' })
+  if (row.status === 'approved' || row.status === 'declined' || row.status === 'relayed') {
+    return json(res, 409, { error: `already ${row.status}` })
+  }
+  if (decision === 'approve' && !row.wallet) {
+    return json(res, 400, { error: 'wallet address required before approval (needed for on-chain registration)' })
+  }
+  const status = decision === 'approve' ? 'approved' : 'declined'
+  db.prepare(`UPDATE applications SET status = ?, updated_at = ? WHERE id = ?`).run(status, nowIso(), id)
+  console.log(`waitlist: reviewer ${decision}d ${id} (${row.kind})`)
+  return json(res, 200, { id, status })
+}
+
+async function handleApi(req, res) {
+  let path
+  try { path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname) } catch { return json(res, 400, { error: 'bad url' }) }
+  if (!db) return json(res, 503, { error: 'waitlist API unavailable' })
+  try {
+    if (req.method === 'POST' && path === '/api/waitlist') return await handleWaitlist(req, res)
+    if (req.method === 'POST' && path === '/api/sumsub/webhook') return await handleSumsubWebhook(req, res)
+    if (req.method === 'GET' && path === '/api/review/cases') return handleReviewList(req, res)
+    const tok = req.method === 'POST' && path.match(/^\/api\/waitlist\/([A-Za-z0-9_]+)\/token$/)
+    if (tok) return await handleTokenRefresh(req, res, tok[1])
+    const m = req.method === 'POST' && path.match(/^\/api\/review\/cases\/([A-Za-z0-9_]+)\/decision$/)
+    if (m) return await handleReviewDecision(req, res, m[1])
+    return json(res, 404, { error: 'unknown API route' })
+  } catch (err) {
+    console.error(`waitlist: api error on ${path}: ${err.message}`)
+    return json(res, 500, { error: 'internal error' })
+  }
+}
+
 createServer((req, res) => {
-  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { allow: 'GET, HEAD' }); return res.end() }
   let path
   try { path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname) } catch { res.writeHead(400); return res.end() }
+  if (path.startsWith('/api/')) return void handleApi(req, res)
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { allow: 'GET, HEAD' }); return res.end() }
   if (path === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok') }
   if (path.endsWith('/')) path += 'index.html'
   const entry = files.get(path)
@@ -74,4 +317,5 @@ createServer((req, res) => {
 }).listen(PORT, '0.0.0.0', () => {
   const total = [...files.values()].reduce((n, f) => n + f.raw.length, 0)
   console.log(`cargocredit: serving ${files.size} files (${(total / 1024).toFixed(0)} KB) from ${ROOT} on :${PORT}`)
+  console.log(`cargocredit: waitlist API ${db ? `on sqlite ${DB_PATH}` : 'DISABLED (no sqlite)'}, sumsub ${sumsubConfigured ? 'configured' : 'not configured'}`)
 })
