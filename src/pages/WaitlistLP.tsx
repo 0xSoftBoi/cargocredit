@@ -2,21 +2,34 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import Fold from '../components/Fold'
+import SumsubKyc from '../components/SumsubKyc'
+import { useWaitlistSubmit, refreshKycToken } from '../lib/waitlist'
 
 /**
- * LP waitlist: accredited investors and institutions. KYC/accreditation
- * off-chain, then on-chain registration in LPRegistry unlocks subscriptions.
+ * LP waitlist: accredited investors and institutions. Application is stored
+ * server-side, then Sumsub KYC runs in the embedded WebSDK widget. A human
+ * reviewer approves admission; approval registers the wallet in LPRegistry.
  */
 export default function WaitlistLP() {
-  const [form, setForm] = useState({ name: '', email: '', type: '', jurisdiction: '', ticket: '' })
-  const [done, setDone] = useState(false)
+  const [form, setForm] = useState({ name: '', email: '', type: '', jurisdiction: '', wallet: '', ticket: '' })
+  const { state, submit } = useWaitlistSubmit()
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm(f => ({ ...f, [k]: e.target.value }))
 
-  const submit = (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    setDone(true)
+    const tier = form.type === 'Accredited individual investor' ? 'individual' as const : 'institution' as const
+    void submit({
+      kind: 'lp',
+      wallet: form.wallet.trim(),
+      company: form.name.trim(),
+      contact: form.name.trim(),
+      email: form.email.trim(),
+      jurisdiction: form.jurisdiction.trim(),
+      volume: form.ticket,
+      tier,
+    })
   }
 
   return (
@@ -39,7 +52,8 @@ export default function WaitlistLP() {
         <div className="wrap">
           <ol className="steps">
             <li><strong>Apply below.</strong> Choose accredited individual or institution.</li>
-            <li><strong>KYC + accreditation.</strong> Identity, source of funds, sanctions screening, and accreditation verification by a licensed provider.</li>
+            <li><strong>KYC + accreditation.</strong> Identity, sanctions screening, and accreditation verification in the widget below.</li>
+            <li><strong>Human review.</strong> A reviewer checks jurisdiction, sanctions, and tier — identity verification alone does not admit anyone.</li>
             <li><strong>On-chain registration.</strong> Approved LPs are registered in the <code>LPRegistry</code> contract with their tier. Only registered wallets can call <code>subscribe()</code> on a cargo's controller.</li>
             <li><strong>Subscribe.</strong> Browse live cargos on the marketplace and subscribe in USDT. Senior notes get paid first; junior notes take first loss and the residual.</li>
           </ol>
@@ -55,14 +69,24 @@ export default function WaitlistLP() {
         <div className="wrap narrow">
           <Reveal>
             <h2>Join the LP waitlist</h2>
-            {done ? (
+            {state.phase === 'kyc' ? (
+              <SumsubKyc token={state.token} onNeedToken={() => refreshKycToken(state.id)} />
+            ) : state.phase === 'saved' ? (
               <div className="card success">
                 <p><strong>Application received.</strong></p>
-                <p className="muted">We'll be in touch at {form.email} to start KYC and accreditation. Approval registers your wallet in the on-chain LP registry.</p>
+                <p className="muted">
+                  {state.sumsub === 'not_configured'
+                    ? 'Identity verification opens soon — your application is saved and we\'ll email you when KYC starts.'
+                    : 'Verification is temporarily unavailable — your application is saved and we\'ll email you to complete KYC.'}
+                  {' '}Approval registers your wallet in the on-chain LP registry.
+                </p>
                 <p><Link to="/marketplace">Browse the marketplace →</Link></p>
               </div>
             ) : (
-              <form className="form" onSubmit={submit}>
+              <form className="form" onSubmit={onSubmit}>
+                {state.phase === 'error' && (
+                  <div className="card"><p><strong>Something went wrong.</strong></p><p className="muted">{state.message}</p></div>
+                )}
                 <label>Full name / entity name
                   <input required value={form.name} onChange={set('name')} placeholder="Name" />
                 </label>
@@ -80,6 +104,9 @@ export default function WaitlistLP() {
                 <label>Country of residence / incorporation
                   <input required value={form.jurisdiction} onChange={set('jurisdiction')} placeholder="e.g. Switzerland" />
                 </label>
+                <label>Ethereum wallet (for on-chain registration)
+                  <input required value={form.wallet} onChange={set('wallet')} placeholder="0x…" pattern="0x[0-9a-fA-F]{40}" title="A 0x Ethereum address" />
+                </label>
                 <label>Indicative ticket size (USDT)
                   <select value={form.ticket} onChange={set('ticket')} required>
                     <option value="">Select…</option>
@@ -89,8 +116,11 @@ export default function WaitlistLP() {
                     <option>Over 2m</option>
                   </select>
                 </label>
-                <button className="btn primary" type="submit">Apply as LP</button>
+                <button className="btn primary" type="submit" disabled={state.phase === 'submitting'}>
+                  {state.phase === 'submitting' ? 'Submitting…' : 'Apply as LP'}
+                </button>
                 <p className="muted small">Accredited investors and institutions only. Subject to KYC, sanctions screening, and jurisdictional eligibility.</p>
+                <p className="muted small">Operator? <Link to="/review">Open the reviewer dashboard →</Link></p>
               </form>
             )}
           </Reveal>

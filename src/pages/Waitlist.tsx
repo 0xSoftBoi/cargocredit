@@ -2,22 +2,33 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import Fold from '../components/Fold'
+import SumsubKyc from '../components/SumsubKyc'
+import { useWaitlistSubmit, refreshKycToken } from '../lib/waitlist'
 
 /**
- * Issuer waitlist: institutions only. KYB off-chain, then on-chain
- * registration in IssuerRegistry unlocks cargo creation via CargoFactory.
+ * Issuer waitlist: institutions only. Application is stored server-side, then
+ * Sumsub KYB runs in the embedded WebSDK widget. A human reviewer approves
+ * admission; approval registers the wallet in IssuerRegistry on-chain.
  */
 export default function Waitlist() {
-  const [form, setForm] = useState({ company: '', contact: '', email: '', jurisdiction: '', volume: '', commodity: '' })
-  const [done, setDone] = useState(false)
+  const [form, setForm] = useState({ company: '', contact: '', email: '', jurisdiction: '', wallet: '', volume: '', commodity: '' })
+  const { state, submit } = useWaitlistSubmit()
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm(f => ({ ...f, [k]: e.target.value }))
 
-  const submit = (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    // MVP: store locally; production wires to the KYB provider queue.
-    setDone(true)
+    void submit({
+      kind: 'issuer',
+      wallet: form.wallet.trim(),
+      company: form.company.trim(),
+      contact: form.contact.trim(),
+      email: form.email.trim(),
+      jurisdiction: form.jurisdiction.trim(),
+      volume: form.volume,
+      commodity: form.commodity.trim(),
+    })
   }
 
   return (
@@ -40,7 +51,8 @@ export default function Waitlist() {
         <div className="wrap">
           <ol className="steps">
             <li><strong>Apply below.</strong> Institutions only — legal entity, jurisdiction, and trade volume.</li>
-            <li><strong>KYB review.</strong> We verify the company, directors, and sanctions status with a licensed provider. Typically 3–5 business days.</li>
+            <li><strong>KYB verification.</strong> Verify the company, directors, and sanctions status in the widget below. Typically 3–5 business days for the full review.</li>
+            <li><strong>Human review.</strong> A reviewer checks jurisdiction, sanctions, and eligibility — identity verification alone does not admit anyone.</li>
             <li><strong>On-chain registration.</strong> Approved issuers are registered in the <code>IssuerRegistry</code> contract by an approver. Your wallet can then call <code>CargoFactory.createCargo()</code>.</li>
             <li><strong>Issue notes.</strong> Each cargo gets its own advance controller and senior/junior notes. Attestors sign your documents; LPs subscribe in USDT.</li>
           </ol>
@@ -55,14 +67,24 @@ export default function Waitlist() {
         <div className="wrap narrow">
           <Reveal>
             <h2>Join the issuer waitlist</h2>
-            {done ? (
+            {state.phase === 'kyc' ? (
+              <SumsubKyc token={state.token} onNeedToken={() => refreshKycToken(state.id)} />
+            ) : state.phase === 'saved' ? (
               <div className="card success">
                 <p><strong>Application received.</strong></p>
-                <p className="muted">We'll be in touch at {form.email} once your KYB review starts. Approval registers your wallet in the on-chain issuer registry.</p>
+                <p className="muted">
+                  {state.sumsub === 'not_configured'
+                    ? 'Identity verification opens soon — your application is saved and we\'ll email you when KYB starts.'
+                    : 'Verification is temporarily unavailable — your application is saved and we\'ll email you to complete KYB.'}
+                  {' '}Approval registers your wallet in the on-chain issuer registry.
+                </p>
                 <p><Link to="/marketplace">Browse the marketplace →</Link></p>
               </div>
             ) : (
-              <form className="form" onSubmit={submit}>
+              <form className="form" onSubmit={onSubmit}>
+                {state.phase === 'error' && (
+                  <div className="card"><p><strong>Something went wrong.</strong></p><p className="muted">{state.message}</p></div>
+                )}
                 <label>Legal company name
                   <input required value={form.company} onChange={set('company')} placeholder="e.g. Pacific Fuels Pte. Ltd." />
                 </label>
@@ -74,6 +96,9 @@ export default function Waitlist() {
                 </label>
                 <label>Country of incorporation
                   <input required value={form.jurisdiction} onChange={set('jurisdiction')} placeholder="e.g. Singapore" />
+                </label>
+                <label>Ethereum wallet (for on-chain registration)
+                  <input required value={form.wallet} onChange={set('wallet')} placeholder="0x…" pattern="0x[0-9a-fA-F]{40}" title="A 0x Ethereum address" />
                 </label>
                 <label>Annual trade volume (USD)
                   <select value={form.volume} onChange={set('volume')} required>
@@ -87,8 +112,11 @@ export default function Waitlist() {
                 <label>Primary commodity
                   <input value={form.commodity} onChange={set('commodity')} placeholder="e.g. biofuel feedstock, LNG, copper concentrate" />
                 </label>
-                <button className="btn primary" type="submit">Apply as issuer</button>
+                <button className="btn primary" type="submit" disabled={state.phase === 'submitting'}>
+                  {state.phase === 'submitting' ? 'Submitting…' : 'Apply as issuer'}
+                </button>
                 <p className="muted small">Institutions only. Individuals and sole traders are not eligible to issue.</p>
+                <p className="muted small">Operator? <Link to="/review">Open the reviewer dashboard →</Link></p>
               </form>
             )}
           </Reveal>
