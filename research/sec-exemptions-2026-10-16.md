@@ -5,6 +5,13 @@ FROM: Clanker (research, not legal advice — counsel must bless every conclusio
 DATE: 2026-10-16
 RE: Which registration exemptions fit the USDT cargo notes, and what each demands operationally
 
+Scope (founder, 2026-10-16): **institutions only — not a public/retail
+offering.** The analysis below is for an institutional offering. (This
+does not change the securities conclusion or the 506(c) call — public
+*marketing* is still general solicitation regardless of who may buy —
+but it simplifies verification: every purchaser is an entity qualifying
+under Rule 501(a).)
+
 ## Bottom line
 
 1. **The notes are almost certainly securities.** Applied below, the
@@ -88,6 +95,14 @@ or qualifying entities ($5M assets, etc.). Two verification paths:
   third-party-financed for this investment) **+** no actual knowledge of
   contrary facts. No financial documents. This is the path that fits a
   crypto-native subscription flow — **but it sets minimum tickets.**
+  Institutions-only, the relevant minimum is **$1M per entity**, which
+  institutional tickets clear naturally; the $200k individual tier is moot.
+
+  Entity accreditation under Rule 501(a) (regulated entities — banks,
+  funds, insurers — or entities with $5M+ in assets not formed to buy the
+  securities) is documentary: formation docs, AUM statements, regulatory
+  status. Lighter than individual income/net-worth verification, but the
+  506(c) "reasonable steps" duty still attaches — counsel blesses the file.
 
 **Form D.** File on EDGAR within 15 calendar days of first sale (first
 irrevocable commitment). No SEC fee. It is public. Amend annually if the
@@ -116,15 +131,14 @@ line.
 
 ## 4. What this means for the product
 
-1. **Minimum tickets (US):** $200k individuals / $1M entities if you take
-   the no-action-letter path. Below that, you are in classic-verification
-   land (tax docs per investor) — counsel's call whether Sumsub's
-   `ACCREDITED_INVESTOR` check + manual review clears "reasonable steps"
-   without the minimums. Get that answer in writing before launch.
-2. **Sumsub mapping:** `cargo-kyc` (individuals) should include the
-   `ACCREDITED_INVESTOR` docSet; `cargo-kyb` (companies) covers
-   institutional LPs. Sumsub verifies identity; *accreditation* verification
-   is the separate 506(c) question in (1).
+1. **Minimum tickets (US):** $1M per entity under the no-action-letter
+   path (institutional tickets clear this naturally). Below that, classic
+   verification (formation docs, AUM/asset statements, regulatory status)
+   per investor — counsel's call on the exact file.
+2. **Sumsub mapping:** institutions-only means the LP flow is KYB-only —
+   `cargo-kyb` for every LP. The `cargo-kyc` individual level stays in the
+   code but has no LP use (UBO/representative KYC happens inside the KYB
+   flow via `COMPANY_BENEFICIARIES`).
 3. **Non-US LPs:** separate Reg S offering — do not commingle with the
    506(c) flow; the onboarding should route by residency.
 4. **Per-cargo vs program:** each cargo deploys its own notes. Whether
