@@ -1,13 +1,11 @@
 import './graphics.css'
-import { DEAL, P } from '../deals'
 
 const steps = [
-  { t: 'Counsel in three jurisdictions', d: 'Singapore: SPV, facility, small-offer exemption. Hong Kong: the trader\'s security package, charge registration, professional-investor perimeter. Switzerland: ledger-based security under the DLT Act, FinSA exemption, ZCHF mechanics.', c: 'var(--muted)', w: 'Weeks 1–4' },
-  { t: 'Attestor onboarding', d: `${P.inspector.name}, ${P.terminal.name}, an MLETR eBL platform and ${P.bank.name} each get a registered signing key. Fee per signed document.`, c: 'var(--amber)', w: 'Weeks 3–6' },
-  { t: `First issuance: US$${DEAL.contractUsd.toLocaleString('en-CH')} of biofuel feedstock`, d: `One cargo for ${P.trader.name}, ${DEAL.corridor.route}. CHF note subscribed in ZCHF, ${P.founder.name}'s junior beneath, repaid from the Korean LC. Every attestation and the waterfall published.`, c: 'var(--chf)', w: 'Weeks 7–10' },
-  { t: 'Series one', d: 'CHF 2–3m across 3–4 cargoes, same borrower, same corridor, same attestors. Loss, delay and FX record published at close.', c: 'var(--ok)', w: 'Months 4–6' },
-  { t: 'Open the protocol', d: 'Gated on licensing: arranging issuance for other traders is regulated activity in HK (SFO Type 1), Singapore (SFA CMS / RMO) and Switzerland (FinMIA DLT trading facility). With a licensed partner or licence in place, any KYC-verified trader issues under the same advance function and waterfall.', c: 'var(--ok)', w: 'Month 7+ · licence-gated' },
-  { t: 'Scale', d: 'More corridors, more attestors, larger tickets. The attestation dataset bound to loan outcomes is the moat; nobody else has it.', c: 'var(--ink)', w: '' },
+  { t: 'Onboarding pipeline', d: 'Issuers and LPs join the waitlist, complete KYB/KYC, pass manual review, and are approved on-chain into the IssuerRegistry and LPRegistry. Identity verification is not live yet: it is being integrated before the first issuer is onboarded.', c: 'var(--amber)', w: 'In progress' },
+  { t: 'First KYB-verified issuer', d: 'The first approved issuer posts its 200 bps first-loss cover, deploys an AdvanceController with senior and junior USDT notes through the CargoFactory, and registers its attestor signing keys by role.', c: 'var(--lime)', w: 'Next' },
+  { t: 'First notes', d: 'KYC-verified LPs (Accredited and Institution tiers) subscribe in USDT. Advances are drawn against EIP-712 attestations only; the redemption waterfall — cover, then junior, then senior, then the 85/15 residual — is enforced in code.', c: 'var(--lime)', w: 'Next' },
+  { t: 'Open marketplace', d: 'Further KYB-verified issuers deploy their own per-cargo instruments on the same registries, the same advance function and the same waterfall. Every cargo\'s attestations, cover and redemption are published on-chain.', c: 'var(--ok)', w: 'After first redemption' },
+  { t: 'Optional ZK privacy per cargo', d: 'Issuers whose attestations are commercially sensitive can opt into the Noir/Honk privacy mode; direct mode remains the default while the gas cost of privacy (~$200/week per cargo) is being validated against real issuance.', c: 'var(--ok)', w: 'Gated on demand' },
 ]
 
 export default function Roadmap() {
