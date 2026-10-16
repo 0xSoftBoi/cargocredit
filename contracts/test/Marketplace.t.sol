@@ -148,13 +148,13 @@ contract MarketplaceTest is Test {
         controller.subscribe(10_000, 0, 10_000e6);
         vm.stopPrank();
 
-        // Approved LP can subscribe
-        usdt.mint(lp1, 10_000e6);
+        // Approved LP can subscribe (INSTITUTION tier: $1M minimum)
+        usdt.mint(lp1, 1_000_000e6);
         vm.startPrank(lp1);
-        usdt.approve(controllerAddr, 10_000e6);
-        controller.subscribe(10_000, 0, 10_000e6);
+        usdt.approve(controllerAddr, 1_000_000e6);
+        controller.subscribe(1_000_000, 0, 1_000_000e6);
         vm.stopPrank();
-        assertEq(controller.seniorNote().balanceOf(lp1), 10_000);
+        assertEq(controller.seniorNote().balanceOf(lp1), 1_000_000);
     }
 
     function test_deactivatedLPCannotSubscribe() public {
@@ -172,10 +172,10 @@ contract MarketplaceTest is Test {
         address controllerAddr = _createCargo(issuerA, keccak256(unicode"cargo-001"), 90_800e6, 78_499e6);
         AdvanceController controller = AdvanceController(controllerAddr);
 
-        usdt.mint(lp1, 10_000e6);
+        usdt.mint(lp1, 1_000_000e6);
         vm.startPrank(lp1);
-        usdt.approve(controllerAddr, 10_000e6);
-        controller.subscribe(10_000, 0, 10_000e6);
+        usdt.approve(controllerAddr, 1_000_000e6);
+        controller.subscribe(1_000_000, 0, 1_000_000e6);
         // LP -> LP transfer works
         controller.seniorNote().transfer(lp2, 1_000);
         vm.stopPrank();
@@ -193,10 +193,10 @@ contract MarketplaceTest is Test {
         address controllerAddr = _createCargo(issuerA, keccak256(unicode"cargo-001"), 90_800e6, 78_499e6);
         AdvanceController controller = AdvanceController(controllerAddr);
 
-        usdt.mint(lp1, 10_000e6);
+        usdt.mint(lp1, 1_000_000e6);
         vm.startPrank(lp1);
-        usdt.approve(controllerAddr, 10_000e6);
-        controller.subscribe(10_000, 0, 10_000e6);
+        usdt.approve(controllerAddr, 1_000_000e6);
+        controller.subscribe(1_000_000, 0, 1_000_000e6);
         vm.stopPrank();
 
         address hookAddr = address(controller.seniorNote().hook());
