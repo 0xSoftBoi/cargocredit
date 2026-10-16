@@ -13,6 +13,7 @@ const Legal = lazy(() => import('./pages/Legal'))
 const Marketplace = lazy(() => import('./pages/Marketplace'))
 const Waitlist = lazy(() => import('./pages/Waitlist'))
 const WaitlistLP = lazy(() => import('./pages/WaitlistLP'))
+const Review = lazy(() => import('./pages/Review'))
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -50,6 +51,7 @@ export default function App() {
           <Route path="/marketplace" element={<Marketplace />} />
           <Route path="/waitlist" element={<Waitlist />} />
           <Route path="/waitlist/lp" element={<WaitlistLP />} />
+          <Route path="/review" element={<Review />} />
           <Route path="/docs" element={<Docs />} />
           <Route path="/docs/:slug" element={<Docs />} />
           <Route path="*" element={<Home />} />
