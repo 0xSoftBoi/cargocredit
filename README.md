@@ -67,13 +67,55 @@ and `public/_redirects` carry the SPA rewrite for Vercel/Netlify/Cloudflare.
 Protocol deployment: `contracts/script/Deploy.s.sol` (see `contracts/README.md`
 for the verifier and post-deploy role handoff).
 
+## Onboarding (Sumsub)
+
+Issuer KYB and LP KYC run through Sumsub; admission stays a **manual human
+review** (decision 2026-10-16) — Sumsub verifies identity, a reviewer decides
+jurisdiction, sanctions, and tier. The flow:
+
+1. `/waitlist` or `/waitlist/lp` → `POST /api/waitlist` stores the application
+   in SQLite (`data/waitlist.sqlite` via `node:sqlite`, zero new deps).
+2. If Sumsub is configured, the server creates the applicant and mints a
+   short-lived WebSDK token; the page launches the verification widget.
+   Without credentials the application is still stored and the page says so.
+3. Sumsub posts `applicantReviewed` to `POST /api/sumsub/webhook`
+   (HMAC-verified over the raw body, 401 on bad signature). The review is
+   recorded — it never auto-approves admission.
+4. A reviewer approves/declines at the internal `/review` dashboard
+   (not in the main nav; no keys in the browser).
+5. `scripts/relay-approvals.mjs` — **run locally, never on the server** —
+   picks up approved cases, builds the exact EIP-712 typed data the
+   registries expect, and submits `approveIssuerViaSignature` /
+   `approveLPViaSignature`, marking rows relayed with the tx hash.
+
+Env vars:
+
+| Var | Purpose |
+|---|---|
+| `SUMSUB_APP_TOKEN`, `SUMSUB_SECRET_KEY` | Sumsub API credentials (request signing) |
+| `SUMSUB_WEBHOOK_SECRET` | Webhook HMAC secret (optional; defaults to `SUMSUB_SECRET_KEY`) |
+| `SUMSUB_BASE_URL` | API root (default `https://api.sumsub.com`) |
+| `SUMSUB_LEVEL_ISSUER` / `SUMSUB_LEVEL_LP_INDIVIDUAL` / `SUMSUB_LEVEL_LP_INSTITUTION` | Verification level names from the Sumsub dashboard |
+| `WAITLIST_DB` | SQLite path (default `data/waitlist.sqlite`) |
+| `RPC_URL`, `ISSUER_REGISTRY`, `LP_REGISTRY` | Relayer: chain + registry addresses |
+| `APPROVER_KEY` | Relayer direct-signing key — dev/testnet only, **run locally only** |
+| `SUBMITTER_KEY` | Relayer gas key for `--signatures` mode (any funded EOA) |
+
+Key custody (decision 2026-10-16): the approver is the founder's hardware-wallet
+EOA. The registries recover signers with `ECDSA.recover`, so the approver must
+be an EOA (a multisig would need an EIP-1271 change). For hardware-wallet
+signing, run `node scripts/relay-approvals.mjs --external-sign`, sign the
+printed typed data on the device, then re-run with `--signatures <file>`.
+Liveness is recoverable — `DEFAULT_ADMIN` can grant `APPROVER_ROLE` to a new
+key — and revoking a compromised approver kills its un-submitted signatures
+(nonce is per-signer, role checked at submission).
+
 ## Status and open decisions
 
 - Contracts: 48/48 forge tests, 9/9 nargo tests, web build green. **Not audited.**
-- The `/waitlist` and `/waitlist/lp` pages are front-end only — applications go
-  nowhere yet. `research/waitlist-kyb-spec.md` maps the full KYB/KYC → EIP-712
-  approval flow; the provider pick, approver-key custody, and manual-vs-auto
-  review are founder decisions.
+- Onboarding: Sumsub flow built end-to-end (forms → verification → manual
+  review → on-chain relay). Needs a real Sumsub account (credentials above)
+  before it does anything live; no Sumsub account exists yet.
 - ZK mode costs ~3.9M gas per proof (~$200/week of validity at 20 gwei) vs ~30k
   gas per direct attestation: gate per cargo on whether attestation privacy is
   worth it (founder decision).
