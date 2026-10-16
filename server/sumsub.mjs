@@ -61,25 +61,29 @@ async function request(method, pathAndQuery, body) {
 /**
  * Create an applicant. Returns the Sumsub applicant object ({id, ...}).
  * externalUserId is our application id (stable link back to the DB row).
+ * Prefill uses fixedInfo; the widget/level collects the rest (including the
+ * Alpha-3 country — the waitlist form takes free-text jurisdiction, which is
+ * not a valid Sumsub country code, so we intentionally do not prefill it).
  */
-export async function createApplicant({ externalUserId, type, email, phone, companyName, country }) {
-  const body = { externalUserId, type, email, phone }
-  if (type === 'company') {
-    body.info = { companyName, country }
-  } else {
-    body.info = { country }
-  }
-  const level = type === 'company' ? LEVELS.issuer : LEVELS.lpIndividual
+export async function createApplicant({ externalUserId, type, level, email, phone, companyName }) {
+  const fixedInfo = type === 'company' && companyName ? { companyInfo: { companyName } } : null
+  const body = { externalUserId, type, email, phone, ...(fixedInfo ? { fixedInfo } : {}) }
   return request('POST', `/resources/applicants?levelName=${encodeURIComponent(level)}`, body)
 }
 
 /**
  * Mint a short-lived WebSDK access token for an existing applicant.
- * The applicant must already exist (created above or reused).
+ * Follows the official accessTokens/sdk shape: parameters in the JSON body,
+ * not the query string (query params are not accepted for this endpoint).
  */
-export async function createSdkToken({ externalUserId, level }) {
-  const q = `/resources/accessTokens/sdk?userId=${encodeURIComponent(externalUserId)}&levelName=${encodeURIComponent(level)}&ttlInSecs=600`
-  return request('POST', q)
+export async function createSdkToken({ externalUserId, level, email, phone }) {
+  const body = {
+    userId: externalUserId,
+    levelName: level,
+    ttlInSecs: 600,
+    ...(email || phone ? { applicantIdentifiers: { ...(email ? { email } : {}), ...(phone ? { phone } : {}) } } : {}),
+  }
+  return request('POST', '/resources/accessTokens/sdk', body)
 }
 
 /**

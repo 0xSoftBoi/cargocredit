@@ -55,12 +55,14 @@ const SECURITY = {
   'strict-transport-security': 'max-age=31536000; includeSubDomains',
 }
 
-function send(req, res, entry, status = 200) {
+const SUMSUB_PERMISSIONS = 'camera=(self "https://api.sumsub.com"), microphone=(self "https://api.sumsub.com"), geolocation=()'
+
+function send(req, res, entry, status = 200, extraHeaders = {}) {
   const accept = String(req.headers['accept-encoding'] ?? '')
   let body = entry.raw, enc
   if (entry.br && /\bbr\b/.test(accept)) { body = entry.br; enc = 'br' }
   else if (entry.gz && /\bgzip\b/.test(accept)) { body = entry.gz; enc = 'gzip' }
-  const headers = { 'content-type': entry.type, 'content-length': body.length, 'cache-control': entry.cache, vary: 'accept-encoding', ...SECURITY }
+  const headers = { 'content-type': entry.type, 'content-length': body.length, 'cache-control': entry.cache, vary: 'accept-encoding', ...SECURITY, ...extraHeaders }
   if (enc) headers['content-encoding'] = enc
   res.writeHead(status, headers)
   if (req.method === 'HEAD') return res.end()
@@ -165,18 +167,18 @@ async function handleWaitlist(req, res) {
 
   // Sumsub applicant: KYB (company) for issuers and institutional LPs, KYC (individual) for accredited individuals.
   const sumsubType = kind === 'issuer' || tier === 'institution' ? 'company' : 'individual'
+  const level = sumsubType === 'company'
+    ? (kind === 'issuer' ? LEVELS.issuer : LEVELS.lpInstitution)
+    : LEVELS.lpIndividual
   try {
     const applicant = await createApplicant({
       externalUserId: id,
       type: sumsubType,
+      level,
       email,
-      companyName: kind === 'issuer' ? String(data.company ?? '').trim() : undefined,
-      country: jurisdiction,
+      companyName: sumsubType === 'company' ? String(data.company ?? '').trim() || undefined : undefined,
     })
-    const level = sumsubType === 'company'
-      ? (kind === 'issuer' ? LEVELS.issuer : LEVELS.lpInstitution)
-      : LEVELS.lpIndividual
-    const sdk = await createSdkToken({ externalUserId: id, level })
+    const sdk = await createSdkToken({ externalUserId: id, level, email })
     db.prepare(`UPDATE applications SET sumsub_applicant_id = ?, status = 'kyc_in_progress', updated_at = ? WHERE id = ?`)
       .run(applicant.id, nowIso(), id)
     return json(res, 200, {
@@ -248,7 +250,7 @@ async function handleTokenRefresh(req, res, id) {
   const level = row.kind === 'issuer' ? LEVELS.issuer
     : row.tier === 'institution' ? LEVELS.lpInstitution : LEVELS.lpIndividual
   try {
-    const sdk = await createSdkToken({ externalUserId: id, level })
+    const sdk = await createSdkToken({ externalUserId: id, level, email: row.email })
     return json(res, 200, { token: sdk.token })
   } catch (err) {
     console.error(`waitlist: token refresh failed for ${id}: ${err.message}`)
@@ -311,9 +313,12 @@ createServer((req, res) => {
   if (path === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok') }
   if (path.endsWith('/')) path += 'index.html'
   const entry = files.get(path)
-  if (entry) return send(req, res, entry)
+  // HTML pages may host the Sumsub WebSDK, which needs camera/mic; other
+  // assets keep the stricter default policy.
+  const htmlHeaders = entry?.type === 'text/html; charset=utf-8' ? { 'permissions-policy': SUMSUB_PERMISSIONS } : {}
+  if (entry) return send(req, res, entry, 200, htmlHeaders)
   if (path.startsWith('/assets/') || extname(path)) { res.writeHead(404, { 'content-type': 'text/plain', 'cache-control': 'no-cache', ...SECURITY }); return res.end('not found') }
-  return send(req, res, index) // SPA route
+  return send(req, res, index, 200, { 'permissions-policy': SUMSUB_PERMISSIONS }) // SPA route
 }).listen(PORT, '0.0.0.0', () => {
   const total = [...files.values()].reduce((n, f) => n + f.raw.length, 0)
   console.log(`cargocredit: serving ${files.size} files (${(total / 1024).toFixed(0)} KB) from ${ROOT} on :${PORT}`)

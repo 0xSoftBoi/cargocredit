@@ -6,7 +6,9 @@ import { useEffect, useRef, useState } from 'react'
  * back server-side via the Sumsub webhook — finishing the widget only means
  * the applicant submitted their documents.
  */
-const SDK_URL = 'https://static.sumsub.com/websdk/v2/sns_websdk_init.js'
+// Official CDN snippet from the Sumsub WebSDK docs (checked 2026-10-16;
+// the /websdk/v2/sns_websdk_init.js path circulating in older examples 404s).
+const SDK_URL = 'https://static.sumsub.com/idensic/static/sns-websdk-builder.js'
 
 declare global {
   interface Window { snsWebSdk?: any }
@@ -32,6 +34,10 @@ export default function SumsubKyc({ token, onNeedToken }: { token: string; onNee
   const container = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'submitted' | 'error'>('loading')
   const [error, setError] = useState('')
+  // onNeedToken is passed inline by callers; keep it in a ref so the widget
+  // effect below doesn't tear down and rebuild on every parent render.
+  const needToken = useRef(onNeedToken)
+  useEffect(() => { needToken.current = onNeedToken })
 
   useEffect(() => {
     let cancelled = false
@@ -40,7 +46,7 @@ export default function SumsubKyc({ token, onNeedToken }: { token: string; onNee
       .then(() => {
         if (cancelled || !container.current) return
         instance = window.snsWebSdk
-          .init(token, async () => onNeedToken())
+          .init(token, () => needToken.current())
           .withConf({ lang: 'en' })
           .withOptions({ addViewportTag: false, adaptIframeHeight: true })
           .on('idCheck.onStepCompleted', () => { if (!cancelled) setState('submitted') })
@@ -53,7 +59,7 @@ export default function SumsubKyc({ token, onNeedToken }: { token: string; onNee
       })
       .catch((e: Error) => { if (!cancelled) { setError(e.message); setState('error') } })
     return () => { cancelled = true; try { instance?.destroy?.() } catch { /* noop */ } }
-  }, [token, onNeedToken])
+  }, [token])
 
   if (state === 'submitted') {
     return (

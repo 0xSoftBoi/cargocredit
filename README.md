@@ -76,8 +76,13 @@ jurisdiction, sanctions, and tier. The flow:
 1. `/waitlist` or `/waitlist/lp` → `POST /api/waitlist` stores the application
    in SQLite (`data/waitlist.sqlite` via `node:sqlite`, zero new deps).
 2. If Sumsub is configured, the server creates the applicant and mints a
-   short-lived WebSDK token; the page launches the verification widget.
+   short-lived WebSDK token; the page launches the verification widget
+   (official CDN snippet `static.sumsub.com/idensic/static/sns-websdk-builder.js` —
+   the `/websdk/v2/sns_websdk_init.js` path in older examples 404s).
    Without credentials the application is still stored and the page says so.
+   Country prefill: the form takes free-text jurisdiction, which is not a valid
+   Sumsub Alpha-3 country code, so the server only prefills company name/email —
+   the widget collects the country.
 3. Sumsub posts `applicantReviewed` to `POST /api/sumsub/webhook`
    (HMAC-verified over the raw body, 401 on bad signature). The review is
    recorded — it never auto-approves admission.

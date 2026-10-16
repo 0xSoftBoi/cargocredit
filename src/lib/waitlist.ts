@@ -25,7 +25,8 @@ export type SubmitState =
  * POST /api/waitlist, then route by what the server returns:
  * - a Sumsub WebSDK token → run the verification widget
  * - "not_configured"/"error" → application is saved, verification comes later
- * A fresh token can be minted by re-submitting (the server reuses the row).
+ * A fresh token for an existing application comes from
+ * POST /api/waitlist/:id/token (used by the widget's token-refresh callback).
  */
 export function useWaitlistSubmit() {
   const [state, setState] = useState<SubmitState>({ phase: 'form' })
