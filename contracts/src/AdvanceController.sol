@@ -50,6 +50,16 @@ contract AdvanceController is AccessControl {
     uint256 public constant ADVANCE_TRANSIT = 40; // consignment note only
     uint256 public constant MAX_LTV = 90;         // never more than 90% of landed
 
+    // --- Rule 506(c) minimum investments (USDT has 6 decimals) ---
+    /// @notice Minimum subscription for ACCREDITED (individual) LPs: $200,000.
+    /// @dev SEC Division of Corporation Finance no-action letter (Mar. 12, 2025):
+    /// a Rule 506(c) issuer satisfies "reasonable steps to verify" accredited
+    /// status via a minimum-investment method — $200k for natural persons /
+    /// $1M for legal entities, plus written reps and no contrary knowledge.
+    uint256 public constant MIN_INVESTMENT_ACCREDITED = 200_000 * 1e6;
+    /// @notice Minimum subscription for INSTITUTION LPs: $1,000,000 (same letter).
+    uint256 public constant MIN_INVESTMENT_INSTITUTION = 1_000_000 * 1e6;
+
     // --- ZK advance rate (wired to the Honk verifier) ---
     /// @notice Anchored attestor-registry Merkle root. The ZK circuit proves
     /// membership against this root as a PUBLIC input. Admin updates it when
@@ -111,6 +121,7 @@ contract AdvanceController is AccessControl {
     error NoLien();
     error AlreadyTriggered();
     error NotTriggered();
+    error BelowMinimumInvestment(uint256 required, uint256 provided);
 
     constructor(
         address usdt_,
@@ -233,7 +244,10 @@ contract AdvanceController is AccessControl {
 
     /**
      * @notice Subscribe to notes with USDT. Mints senior + junior notes.
-     * @dev If an LP registry is set, only approved LPs can subscribe.
+     * @dev If an LP registry is set, only approved LPs can subscribe, and the
+     * subscription must meet the Rule 506(c) minimum for the LP's tier
+     * (see MIN_INVESTMENT_*). Skipped entirely when no registry is set
+     * (open/demo mode).
      * @param seniorAmount Senior notes to mint, @param juniorAmount Junior notes
      * @param usdtIn USDT subscribed (must cover face value)
      */
@@ -242,6 +256,10 @@ contract AdvanceController is AccessControl {
         if (redeemedAt != 0) revert AlreadyTriggered();
         if (address(lpRegistry) != address(0)) {
             lpRegistry.requireLP(msg.sender);
+            uint256 min = lpRegistry.getLP(msg.sender).tier == LPRegistry.Tier.INSTITUTION
+                ? MIN_INVESTMENT_INSTITUTION
+                : MIN_INVESTMENT_ACCREDITED;
+            if (usdtIn < min) revert BelowMinimumInvestment(min, usdtIn);
         }
         uint256 required = (seniorAmount + juniorAmount) * seniorNote.faceValue();
         require(usdtIn >= required, "insufficient USDT");

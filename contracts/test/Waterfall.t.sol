@@ -31,9 +31,9 @@ contract WaterfallTest is Test {
     address feeRecipient = address(0xFEE);
 
     bytes32 cargo = keccak256(unicode"waterfall-cargo-001");
-    uint256 landedCost = 90_800e6;
-    uint256 paidOut = 78_499e6;
-    uint256 constant COVER_BPS = 500; // 5% -> 4,540 USDT
+    uint256 landedCost = 1_816_000e6;
+    uint256 paidOut = 1_569_980e6;
+    uint256 constant COVER_BPS = 500; // 5% -> 90,800 USDT
     uint256 constant COUPON_BPS = 800; // 8% p.a.
 
     uint256 inspectorKey = 0xA11CE;
@@ -60,7 +60,7 @@ contract WaterfallTest is Test {
         lpRegistry.approveLP(lpSenior, LPRegistry.Tier.INSTITUTION, "Switzerland");
         lpRegistry.approveLP(lpJunior, LPRegistry.Tier.ACCREDITED, "Singapore");
 
-        usdt.mint(issuerA, 100_000e6);
+        usdt.mint(issuerA, 2_000_000e6);
         vm.prank(issuerA);
         usdt.approve(address(factory), type(uint256).max);
 
@@ -72,16 +72,16 @@ contract WaterfallTest is Test {
         );
         controller = AdvanceController(c);
 
-        // LPs subscribe: 50k senior, 10k junior
-        usdt.mint(lpSenior, 50_000e6);
-        usdt.mint(lpJunior, 10_000e6);
+        // LPs subscribe: 1M senior (INSTITUTION minimum), 200k junior (ACCREDITED minimum)
+        usdt.mint(lpSenior, 1_000_000e6);
+        usdt.mint(lpJunior, 200_000e6);
         vm.startPrank(lpSenior);
-        usdt.approve(address(controller), 50_000e6);
-        controller.subscribe(50_000, 0, 50_000e6);
+        usdt.approve(address(controller), 1_000_000e6);
+        controller.subscribe(1_000_000, 0, 1_000_000e6);
         vm.stopPrank();
         vm.startPrank(lpJunior);
-        usdt.approve(address(controller), 10_000e6);
-        controller.subscribe(0, 10_000, 10_000e6);
+        usdt.approve(address(controller), 200_000e6);
+        controller.subscribe(0, 200_000, 200_000e6);
         vm.stopPrank();
 
         // Attestations -> 80% advance; lien; draw 60k to trader
@@ -96,9 +96,9 @@ contract WaterfallTest is Test {
         _attest(carrierKey, "ebl", "carrier");
         lienRegistry.requestLien(cargo, uint64(block.timestamp + 90 days));
         vm.prank(issuerA);
-        controller.drawdown(trader, 60_000e6);
-        // Controller now holds only the 4,540 cover
-        assertEq(usdt.balanceOf(address(controller)), 4_540e6);
+        controller.drawdown(trader, 1_200_000e6);
+        // Controller now holds only the 90,800 cover
+        assertEq(usdt.balanceOf(address(controller)), 90_800e6);
     }
 
     function _attest(uint256 key, string memory docType, string memory role) internal {
@@ -125,17 +125,17 @@ contract WaterfallTest is Test {
         vm.prank(issuerA);
         controller.triggerRedemption();
 
-        // LC payment arrives: 65k collections
-        usdt.mint(address(controller), 65_000e6);
+        // LC payment arrives: 1.3M collections
+        usdt.mint(address(controller), 1_300_000e6);
         controller.settle();
 
-        // Senior owed: 50,000 principal + 90d coupon at 8% = 986.301369 USDT
-        uint256 expectedSenior = 50_000e6 + 986_301_369;
+        // Senior owed: 1,000,000 principal + 90d coupon at 8% = 19,726.027397 USDT
+        uint256 expectedSenior = 1_000_000e6 + 19_726_027_397;
         assertEq(controller.totalSeniorPaid(), expectedSenior);
-        assertEq(controller.totalJuniorPaid(), 10_000e6);
-        assertEq(controller.coverReturnable(), 4_540e6);
+        assertEq(controller.totalJuniorPaid(), 200_000e6);
+        assertEq(controller.coverReturnable(), 90_800e6);
 
-        uint256 expectedResidual = 65_000e6 + 4_540e6 - expectedSenior - 10_000e6 - 4_540e6;
+        uint256 expectedResidual = 1_300_000e6 + 90_800e6 - expectedSenior - 200_000e6 - 90_800e6;
         assertEq(controller.totalJuniorResidual(), (expectedResidual * 85) / 100);
         assertEq(controller.feeShare(), expectedResidual - (expectedResidual * 85) / 100);
 
@@ -147,11 +147,11 @@ contract WaterfallTest is Test {
         balBefore = usdt.balanceOf(lpJunior);
         vm.prank(lpJunior);
         controller.claim();
-        assertEq(usdt.balanceOf(lpJunior) - balBefore, 10_000e6 + (expectedResidual * 85) / 100);
+        assertEq(usdt.balanceOf(lpJunior) - balBefore, 200_000e6 + (expectedResidual * 85) / 100);
 
         vm.prank(issuerA);
         controller.claimCover();
-        assertEq(usdt.balanceOf(issuerA), 100_000e6 - 4_540e6 + 4_540e6);
+        assertEq(usdt.balanceOf(issuerA), 2_000_000e6 - 90_800e6 + 90_800e6);
 
         vm.prank(feeRecipient);
         controller.claimFee();
@@ -162,21 +162,21 @@ contract WaterfallTest is Test {
         assertEq(controller.juniorNote().totalSupply(), 0);
     }
 
-    /// @notice Loss: LC pays only 55k. Cover (4,540) absorbs first, junior takes the rest.
+    /// @notice Loss: LC pays only 1.1M. Cover (90,800) absorbs first, junior takes the rest.
     function test_waterfall_coverAbsorbsFirstLoss() public {
         vm.warp(block.timestamp + 90 days);
         vm.prank(issuerA);
         controller.triggerRedemption();
 
-        usdt.mint(address(controller), 55_000e6);
+        usdt.mint(address(controller), 1_100_000e6);
         controller.settle();
 
-        uint256 expectedSenior = 50_000e6 + 986_301_369;
+        uint256 expectedSenior = 1_000_000e6 + 19_726_027_397;
         assertEq(controller.totalSeniorPaid(), expectedSenior); // senior whole
-        // Junior haircut: available 59,540 - senior 50,986.30 = 8,553.70 of 10,000
-        uint256 expectedJunior = 59_540e6 - expectedSenior;
+        // Junior haircut: available 1,190,800 - senior 1,019,726.03 = 171,073.97 of 200,000
+        uint256 expectedJunior = 1_190_800e6 - expectedSenior;
         assertEq(controller.totalJuniorPaid(), expectedJunior);
-        assertTrue(expectedJunior < 10_000e6);
+        assertTrue(expectedJunior < 200_000e6);
         assertEq(controller.coverReturnable(), 0); // cover fully consumed
         assertEq(controller.totalJuniorResidual(), 0);
         assertEq(controller.feeShare(), 0);
