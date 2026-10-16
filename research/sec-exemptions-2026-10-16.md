@@ -5,12 +5,11 @@ FROM: Clanker (research, not legal advice — counsel must bless every conclusio
 DATE: 2026-10-16
 RE: Which registration exemptions fit the USDT cargo notes, and what each demands operationally
 
-Scope (founder, 2026-10-16): **institutions only — not a public/retail
-offering.** The analysis below is for an institutional offering. (This
-does not change the securities conclusion or the 506(c) call — public
-*marketing* is still general solicitation regardless of who may buy —
-but it simplifies verification: every purchaser is an entity qualifying
-under Rule 501(a).)
+Scope (founder, 2026-10-16): offering to **institutions, individual
+accredited investors, and QEPs** — not retail. (The "institutions only"
+framing was a business simplification, not a legal constraint: every one
+of these categories is an eligible 506(c) purchaser. What varies is the
+verification file each tier needs.)
 
 ## Bottom line
 
@@ -129,16 +128,42 @@ Every yield figure, waterfall description, and risk claim on the site must
 be accurate — which is why the copy now tracks the contracts line by
 line.
 
+## 3b. QEPs — where they fit
+
+QEP (qualified eligible person) is a **CFTC** concept under Rule 4.7 —
+the "registration lite" relief for commodity pools and CTAs whose
+investors are all QEPs. The portfolio requirement (doubled ~2024) is now
+**$4M in securities/investments or $400K in futures margin** (or a
+combination); certain entities (e.g., $5M+ pools directed by a QEP, QPs)
+qualify without it.
+
+For this offering the relevance is narrow:
+
+- A QEP clears accredited-investor thresholds with room to spare ($4M
+  securities vs. $1M net worth), so QEPs are eligible 506(c) purchasers
+  a fortiori. No separate QEP test is needed for the securities exemption.
+- QEP status only becomes *load-bearing* if the vehicle were a commodity
+  pool — i.e., if it traded commodity interests (futures/options/swaps).
+  The notes are debt-like securities (coupon + waterfall), not commodity
+  interests, so that looks unlikely — but it is a counsel question, not
+  an assumption. If counsel ever says "commodity pool," the offering
+  would need to be QEP-only under 4.7, which is a much smaller universe
+  than accredited.
+
 ## 4. What this means for the product
 
-1. **Minimum tickets (US):** $1M per entity under the no-action-letter
-   path (institutional tickets clear this naturally). Below that, classic
-   verification (formation docs, AUM/asset statements, regulatory status)
-   per investor — counsel's call on the exact file.
-2. **Sumsub mapping:** institutions-only means the LP flow is KYB-only —
-   `cargo-kyb` for every LP. The `cargo-kyc` individual level stays in the
-   code but has no LP use (UBO/representative KYC happens inside the KYB
-   flow via `COMPANY_BENEFICIARIES`).
+1. **Minimum tickets (US):** $1M entities / $200k individuals under the
+   no-action-letter path (written reps + no contrary knowledge, no
+   financial docs). Below those, classic verification per investor.
+   Counsel blesses the file either way — get it in writing before launch.
+2. **Sumsub mapping:** keep both levels. `cargo-kyb` for institutions
+   (UBO/representative KYC rides inside it via `COMPANY_BENEFICIARIES`);
+   `cargo-kyc` for individual accredited investors, with the
+   `ACCREDITED_INVESTOR` docSet + manual review as the verification stack.
+   Sumsub verifies identity; *accreditation* verification is the separate
+   506(c) question in (1).
+3. **Keep the ACCREDITED tier in LPRegistry.** The contracts already
+   support all three purchaser categories; nothing needs stripping.
 3. **Non-US LPs:** separate Reg S offering — do not commingle with the
    506(c) flow; the onboarding should route by residency.
 4. **Per-cargo vs program:** each cargo deploys its own notes. Whether
