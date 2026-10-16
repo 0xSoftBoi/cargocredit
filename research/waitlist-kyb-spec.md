@@ -73,6 +73,23 @@ official quotes — enterprise contracts typically run $50k–$200k/yr.
   (or manual EIP-712 signing + relayer script to start).
 - Wire `deactivateIssuer`/LP deactivation into a delisting UI.
 
+## Record-keeping: WAITLIST_DB must be persistent in production
+
+The server honors `WAITLIST_DB` for the SQLite path (default
+`data/waitlist.sqlite`). **In production `WAITLIST_DB` MUST point at a
+persistent Railway volume** — the default path is ephemeral on Railway
+and will be wiped on redeploy.
+
+This is not just ops hygiene: under the Rule 506(c) / Regulation S
+exemption path the `applications` table *is* the verification file —
+per LP it records the specific Rule 501(a) accredited category
+(`accredited_basis`), the reviewer-confirmed offering tranche
+(`tranche`: `506c` | `regs`), reviewer-confirmed US-person status
+(`us_person`), the Sumsub applicant id + review summary, and the
+reviewer's decision. The issuer bears the burden of demonstrating the
+exemption; losing this file loses the exemption's paper trail. Mount the
+volume, point `WAITLIST_DB` at it, and back it up.
+
 ## Regulatory flags (not legal advice)
 
 - Accreditation standards differ by LP jurisdiction; the Tier enum assumes one

@@ -98,6 +98,18 @@ try {
   )`)
   db.exec(`CREATE INDEX IF NOT EXISTS idx_applications_status ON applications(status)`)
   db.exec(`CREATE INDEX IF NOT EXISTS idx_applications_sumsub ON applications(sumsub_applicant_id)`)
+  // Compliance record-keeping columns (Rule 506(c) / Reg S exemption path).
+  // SQLite has no ADD COLUMN IF NOT EXISTS: run each ALTER in a try/catch
+  // and swallow duplicate-column errors so pre-existing DBs migrate in place.
+  for (const ddl of [
+    `ALTER TABLE applications ADD COLUMN accredited_basis TEXT`,  // specific Rule 501(a) category, e.g. '501(a)(5)'
+    `ALTER TABLE applications ADD COLUMN tranche TEXT`,           // '506c' | 'regs', reviewer-confirmed
+    `ALTER TABLE applications ADD COLUMN us_person INTEGER`,      // reviewer-confirmed 0/1, nullable
+  ]) {
+    try { db.exec(ddl) } catch (err) {
+      if (!/duplicate column name/i.test(err.message)) throw err
+    }
+  }
 } catch (err) {
   console.error(`waitlist: sqlite unavailable at ${DB_PATH}: ${err.message} — API disabled, static site unaffected`)
 }
@@ -129,6 +141,17 @@ function rowToCase(r) {
 }
 
 /**
+ * Suggest the offering tranche from the applicant's jurisdiction string.
+ * Suggestion ONLY — the reviewer always confirms `tranche` explicitly at
+ * decision time; nothing here auto-applies.
+ */
+function suggestTranche(jurisdiction) {
+  const j = String(jurisdiction ?? '').toLowerCase()
+  const looksUS = j.includes('united states') || /\busa\b/.test(j) || j.includes('u.s.') || j.includes('america')
+  return looksUS ? '506c' : 'regs'
+}
+
+/**
  * POST /api/waitlist — validate, store, and (if Sumsub is configured) create
  * the Sumsub applicant + mint a WebSDK token. Never loses the application:
  * a Sumsub failure stores the row as pending and returns 502 with the id.
@@ -151,14 +174,17 @@ async function handleWaitlist(req, res) {
   const tier = kind === 'lp' ? String(data.tier ?? '').trim() : null
   if (kind === 'lp' && tier !== 'individual' && tier !== 'institution')
     return json(res, 400, { error: "tier must be 'individual' or 'institution'" })
+  // Optional self-reported accredited-investor basis (LP only); the reviewer
+  // confirms the specific Rule 501(a) category at decision time.
+  const accreditedBasis = kind === 'lp' ? String(data.accredited_basis ?? '').trim().slice(0, 40) || null : null
 
   const id = newId()
   const ts = nowIso()
   db.prepare(`INSERT INTO applications
-    (id, kind, wallet, company, contact, email, jurisdiction, volume, commodity, tier, status, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`).run(
+    (id, kind, wallet, company, contact, email, jurisdiction, volume, commodity, tier, accredited_basis, status, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`).run(
     id, kind, wallet || null, String(data.company ?? '').trim() || null, contact, email, jurisdiction,
-    String(data.volume ?? '').trim() || null, String(data.commodity ?? '').trim() || null, tier, ts, ts,
+    String(data.volume ?? '').trim() || null, String(data.commodity ?? '').trim() || null, tier, accreditedBasis, ts, ts,
   )
 
   if (!sumsubConfigured) {
@@ -237,6 +263,15 @@ function handleReviewList(_req, res) {
   return json(res, 200, { cases: rows.map(rowToCase) })
 }
 
+/** GET /api/review/cases/:id — single case plus a tranche suggestion (suggestion only). */
+function handleReviewDetail(_req, res, id) {
+  const row = db.prepare(`SELECT * FROM applications WHERE id = ?`).get(id)
+  if (!row) return json(res, 404, { error: 'unknown application' })
+  const c = rowToCase(row)
+  c.suggested_tranche = suggestTranche(row.jurisdiction)
+  return json(res, 200, { case: c })
+}
+
 /**
  * POST /api/waitlist/:id/token — mint a fresh WebSDK token for an existing
  * application (WebSDK tokens are short-lived; the widget calls this via
@@ -259,10 +294,13 @@ async function handleTokenRefresh(req, res, id) {
 }
 
 /**
- * POST /api/review/cases/:id/decision {decision: 'approve'|'decline'}
+ * POST /api/review/cases/:id/decision {decision: 'approve'|'decline', tranche?, accredited_basis?, us_person?}
  * Manual admission gate. Approve requires a wallet (needed for the on-chain
  * relay) and moves the case to 'approved'; the relayer script then submits
  * the EIP-712 approval and marks it 'relayed'.
+ * Compliance fields are reviewer-confirmed and optional: `tranche`
+ * ('506c'|'regs'), `accredited_basis` (specific Rule 501(a) category),
+ * `us_person` (0|1). Nothing is auto-applied from the suggestion.
  */
 async function handleReviewDecision(req, res, id) {
   let data
@@ -281,9 +319,28 @@ async function handleReviewDecision(req, res, id) {
     return json(res, 400, { error: 'wallet address required before approval (needed for on-chain registration)' })
   }
   const status = decision === 'approve' ? 'approved' : 'declined'
-  db.prepare(`UPDATE applications SET status = ?, updated_at = ? WHERE id = ?`).run(status, nowIso(), id)
+  const sets = ['status = ?', 'updated_at = ?']
+  const args = [status, nowIso()]
+  if (data.tranche !== undefined) {
+    if (data.tranche !== '506c' && data.tranche !== 'regs')
+      return json(res, 400, { error: "tranche must be '506c' or 'regs'" })
+    sets.push('tranche = ?'); args.push(data.tranche)
+  }
+  if (data.accredited_basis !== undefined) {
+    sets.push('accredited_basis = ?')
+    args.push(String(data.accredited_basis ?? '').trim().slice(0, 40) || null)
+  }
+  if (data.us_person !== undefined) {
+    const up = data.us_person
+    const v = up === true || up === 1 ? 1 : up === false || up === 0 ? 0 : up === null ? null : -1
+    if (v === -1) return json(res, 400, { error: 'us_person must be 0 or 1' })
+    sets.push('us_person = ?'); args.push(v)
+  }
+  args.push(id)
+  db.prepare(`UPDATE applications SET ${sets.join(', ')} WHERE id = ?`).run(...args)
   console.log(`waitlist: reviewer ${decision}d ${id} (${row.kind})`)
-  return json(res, 200, { id, status })
+  const updated = rowToCase(db.prepare(`SELECT * FROM applications WHERE id = ?`).get(id))
+  return json(res, 200, { id, status, tranche: updated.tranche ?? null, accredited_basis: updated.accredited_basis ?? null, us_person: updated.us_person ?? null })
 }
 
 async function handleApi(req, res) {
@@ -294,6 +351,8 @@ async function handleApi(req, res) {
     if (req.method === 'POST' && path === '/api/waitlist') return await handleWaitlist(req, res)
     if (req.method === 'POST' && path === '/api/sumsub/webhook') return await handleSumsubWebhook(req, res)
     if (req.method === 'GET' && path === '/api/review/cases') return handleReviewList(req, res)
+    const det = req.method === 'GET' && path.match(/^\/api\/review\/cases\/([A-Za-z0-9_]+)$/)
+    if (det) return handleReviewDetail(req, res, det[1])
     const tok = req.method === 'POST' && path.match(/^\/api\/waitlist\/([A-Za-z0-9_]+)\/token$/)
     if (tok) return await handleTokenRefresh(req, res, tok[1])
     const m = req.method === 'POST' && path.match(/^\/api\/review\/cases\/([A-Za-z0-9_]+)\/decision$/)
