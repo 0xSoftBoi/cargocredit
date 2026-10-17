@@ -135,15 +135,25 @@ export default function CargoDetail() {
   const { controller } = useParams()
   const { address } = useWallet()
   const valid = !!controller && isAddress(controller)
-  const [terms, setTerms] = useState<Terms | null>(null)
-  const [redemption, setRedemption] = useState<{ stage: number; triggeredAt: bigint; settledAt: bigint; legalFinal: bigint } | null>(null)
-  const [position, setPosition] = useState<{ canClaim: boolean; claimed: boolean; hasNotes: boolean } | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [data, setData] = useState<{
+    terms: Terms
+    redemption: { stage: number; triggeredAt: bigint; settledAt: bigint; legalFinal: bigint }
+    position: { canClaim: boolean; claimed: boolean; hasNotes: boolean } | null
+  } | null>(null)
+  // Tags loaded data with the controller+wallet it was fetched for; loading is
+  // derived (no synchronous setState inside the effect).
+  const [loadedFor, setLoadedFor] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<{ for: string; message: string } | null>(null)
+  // Snapshot once per mount for countdown display (impure Date.now() must not
+  // run during render).
+  const [now] = useState(() => Math.floor(Date.now() / 1000))
+
+  const loadKey = `${controller ?? ''}|${address ?? ''}`
 
   useEffect(() => {
     if (!valid) return
+    const key = loadKey
     let cancelled = false
-    setTerms(null); setError(null)
     ;(async () => {
       try {
         const [t, rs] = await Promise.all([
@@ -151,9 +161,8 @@ export default function CargoDetail() {
           publicClient.readContract({ address: controller as Address, abi: controllerAbi, functionName: 'redemptionStatus' }),
         ])
         if (cancelled) return
-        setTerms(t)
         const s = rs as { stage: number; triggeredAt: bigint; settledAt: bigint; legalFinal: bigint }
-        setRedemption(s)
+        let position: { canClaim: boolean; claimed: boolean; hasNotes: boolean } | null = null
         if (address) {
           const [pos, claimed] = await Promise.all([
             publicClient.readContract({ address: controller as Address, abi: controllerAbi, functionName: 'lpPosition', args: [address] }),
@@ -161,14 +170,24 @@ export default function CargoDetail() {
           ])
           if (cancelled) return
           const p = pos as { seniorBalance: bigint; juniorBalance: bigint; canClaim: boolean }
-          setPosition({ canClaim: p.canClaim, claimed: claimed as boolean, hasNotes: p.seniorBalance > 0n || p.juniorBalance > 0n })
+          position = { canClaim: p.canClaim, claimed: claimed as boolean, hasNotes: p.seniorBalance > 0n || p.juniorBalance > 0n }
         }
+        if (cancelled) return
+        setData({ terms: t, redemption: s, position })
+        setLoadedFor(key)
+        setLoadError(null)
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message.split('\n')[0] : 'Failed to load cargo.')
+        if (!cancelled) setLoadError({ for: key, message: e instanceof Error ? e.message.split('\n')[0] : 'Failed to load cargo.' })
       }
     })()
     return () => { cancelled = true }
-  }, [controller, valid, address])
+  }, [controller, valid, address, loadKey])
+
+  const fresh = valid && loadedFor === loadKey
+  const terms = fresh ? data?.terms ?? null : null
+  const redemption = fresh ? data?.redemption ?? null : null
+  const position = fresh ? data?.position ?? null : null
+  const error = loadError?.for === loadKey ? loadError.message : null
 
   if (!valid) {
     return (
@@ -179,7 +198,6 @@ export default function CargoDetail() {
     )
   }
 
-  const now = Math.floor(Date.now() / 1000)
   const coverBps = terms && terms.landedCost > 0n ? Number((terms.firstLossCover * 10_000n) / terms.landedCost) / 100 : 0
 
   const wfallRows = terms

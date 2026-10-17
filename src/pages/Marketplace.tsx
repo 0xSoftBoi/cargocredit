@@ -31,9 +31,12 @@ const STAGE_LABEL = ['Active', 'Redemption triggered', 'Settled']
 export default function Marketplace() {
   const [deals, setDeals] = useState<DealCard[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Pure env read — safe during render; the effect below stays free of
+  // synchronous setState.
+  const chainConfigured = isChainConfigured()
 
   useEffect(() => {
-    if (!isChainConfigured()) { setDeals([]); return }
+    if (!chainConfigured) return
     let cancelled = false
     ;(async () => {
       try {
@@ -53,7 +56,7 @@ export default function Marketplace() {
       }
     })()
     return () => { cancelled = true }
-  }, [])
+  }, [chainConfigured])
 
   return (
     <main>
@@ -73,16 +76,7 @@ export default function Marketplace() {
 
       <section className="section">
         <div className="wrap">
-          {deals === null && !error ? (
-            <p className="muted mono small">reading deals from mainnet…</p>
-          ) : error ? (
-            <Reveal>
-              <div className="card">
-                <div className="eyebrow bad">Couldn't load deals</div>
-                <p className="muted small mono" style={{ marginBottom: 0 }}>{error}</p>
-              </div>
-            </Reveal>
-          ) : deals!.length === 0 ? (
+          {!chainConfigured || deals?.length === 0 ? (
             <Reveal>
               <div className="card" style={{ textAlign: 'center', padding: 'clamp(32px, 6vw, 72px)' }}>
                 <div className="eyebrow" style={{ justifyContent: 'center' }}>No cargo notes deployed yet</div>
@@ -96,6 +90,15 @@ export default function Marketplace() {
                   <Link className="btn primary" to="/waitlist">Join the issuer waitlist</Link>
                   <Link className="btn" to="/waitlist/lp">Join the LP waitlist</Link>
                 </div>
+              </div>
+            </Reveal>
+          ) : deals === null && !error ? (
+            <p className="muted mono small">reading deals from mainnet…</p>
+          ) : error ? (
+            <Reveal>
+              <div className="card">
+                <div className="eyebrow bad">Couldn't load deals</div>
+                <p className="muted small mono" style={{ marginBottom: 0 }}>{error}</p>
               </div>
             </Reveal>
           ) : (

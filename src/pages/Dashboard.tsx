@@ -38,16 +38,20 @@ const STAGE_LABEL = ['Active', 'Redemption triggered', 'Settled']
  */
 export default function Dashboard() {
   const { address, connecting, error, connect } = useWallet()
-  const [positions, setPositions] = useState<Position[] | null>(null)
-  const [profile, setProfile] = useState<ComplianceProfile | undefined>(undefined)
-  const [notifications, setNotifications] = useState<Notification[] | null | undefined>(undefined)
-  const [loading, setLoading] = useState(false)
-  const [loadError, setLoadError] = useState<string | null>(null)
+  // Loaded data is tagged with the address it was fetched for; `loading` is
+  // derived (no synchronous setState inside the effect) so a wallet switch
+  // never flashes the previous wallet's positions.
+  const [data, setData] = useState<{
+    positions: Position[]
+    profile: ComplianceProfile | undefined
+    notifications: Notification[] | null | undefined
+  } | null>(null)
+  const [loadedFor, setLoadedFor] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<{ for: string; message: string } | null>(null)
 
   useEffect(() => {
     if (!address) return
     let cancelled = false
-    setLoading(true); setLoadError(null); setPositions(null)
     ;(async () => {
       try {
         const [deals, prof, notes] = await Promise.all([
@@ -56,7 +60,6 @@ export default function Dashboard() {
           fetchNotifications(address),
         ])
         if (cancelled) return
-        setProfile(prof); setNotifications(notes)
         const found: Position[] = []
         for (const deal of deals) {
           const [pos, status, settled] = await Promise.all([
@@ -78,15 +81,23 @@ export default function Dashboard() {
             })
           }
         }
-        if (!cancelled) setPositions(found)
+        if (cancelled) return
+        setData({ positions: found, profile: prof, notifications: notes })
+        setLoadedFor(address)
+        setLoadError(null)
       } catch (e) {
-        if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Failed to load positions.')
-      } finally {
-        if (!cancelled) setLoading(false)
+        if (!cancelled) setLoadError({ for: address, message: e instanceof Error ? e.message : 'Failed to load positions.' })
       }
     })()
     return () => { cancelled = true }
   }, [address])
+
+  const fresh = loadedFor === address
+  const positions = fresh ? data?.positions ?? null : null
+  const profile = fresh ? data?.profile : undefined
+  const notifications = fresh ? data?.notifications : undefined
+  const loading = !!address && !fresh && loadError?.for !== address
+  const errorMessage = loadError?.for === address ? loadError.message : null
 
   const markRead = async () => {
     if (!address || !notifications?.length) return
@@ -94,7 +105,9 @@ export default function Dashboard() {
       await fetch(`${API_BASE}/api/notifications/${address}/read`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all: true }),
       })
-      setNotifications(notifications.map((n) => ({ ...n, read: true })))
+      setData((d) => (d && loadedFor === address
+        ? { ...d, notifications: (d.notifications ?? []).map((n) => ({ ...n, read: true })) }
+        : d))
     } catch { /* best-effort */ }
   }
 
@@ -144,10 +157,10 @@ export default function Dashboard() {
             </div>
           ) : loading ? (
             <p className="muted mono small">reading positions from mainnet…</p>
-          ) : loadError ? (
+          ) : errorMessage ? (
             <div className="card">
               <div className="eyebrow bad">Couldn't load positions</div>
-              <p className="muted small mono" style={{ marginBottom: 0 }}>{loadError}</p>
+              <p className="muted small mono" style={{ marginBottom: 0 }}>{errorMessage}</p>
             </div>
           ) : positions && positions.length === 0 ? (
             <div className="card" style={{ textAlign: 'center', padding: 'clamp(32px, 6vw, 64px)' }}>
