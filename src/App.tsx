@@ -10,6 +10,9 @@ const Investors = lazy(() => import('./pages/Investors'))
 const Protocol = lazy(() => import('./pages/Protocol'))
 const Legal = lazy(() => import('./pages/Legal'))
 const Marketplace = lazy(() => import('./pages/Marketplace'))
+const CargoDetail = lazy(() => import('./pages/CargoDetail'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Status = lazy(() => import('./pages/Status'))
 const Waitlist = lazy(() => import('./pages/Waitlist'))
 const WaitlistLP = lazy(() => import('./pages/WaitlistLP'))
 const Review = lazy(() => import('./pages/Review'))
@@ -47,6 +50,9 @@ export default function App() {
           <Route path="/investors" element={<Investors />} />
           <Route path="/legal" element={<Legal />} />
           <Route path="/marketplace" element={<Marketplace />} />
+          <Route path="/marketplace/:controller" element={<CargoDetail />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/status" element={<Status />} />
           <Route path="/waitlist" element={<Waitlist />} />
           <Route path="/waitlist/lp" element={<WaitlistLP />} />
           <Route path="/review" element={<Review />} />

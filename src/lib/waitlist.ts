@@ -18,8 +18,8 @@ export type SubmitState =
   | { phase: 'form' }
   | { phase: 'submitting' }
   | { phase: 'error'; message: string }
-  | { phase: 'kyc'; id: string; token: string }
-  | { phase: 'saved'; id: string; sumsub: 'not_configured' | 'error' }
+  | { phase: 'kyc'; id: string; token: string; statusToken: string | null }
+  | { phase: 'saved'; id: string; sumsub: 'not_configured' | 'error'; statusToken: string | null }
 
 /**
  * POST /api/waitlist, then route by what the server returns:
@@ -51,9 +51,9 @@ export function useWaitlistSubmit() {
       return
     }
     if (body?.sumsub?.token) {
-      setState({ phase: 'kyc', id: body.id, token: body.sumsub.token })
+      setState({ phase: 'kyc', id: body.id, token: body.sumsub.token, statusToken: body.status_token ?? null })
     } else {
-      setState({ phase: 'saved', id: body.id, sumsub: body?.sumsub === 'error' ? 'error' : 'not_configured' })
+      setState({ phase: 'saved', id: body.id, sumsub: body?.sumsub === 'error' ? 'error' : 'not_configured', statusToken: body.status_token ?? null })
     }
   }, [])
 

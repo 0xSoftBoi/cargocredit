@@ -78,6 +78,15 @@ export default function Waitlist() {
                     : 'Verification is temporarily unavailable — your application is saved and we\'ll email you to complete KYB.'}
                   {' '}Approval registers your wallet in the on-chain issuer registry.
                 </p>
+                {state.statusToken ? (
+                  <>
+                    <p className="muted small">Your status token — save it, it's shown only once:</p>
+                    <p className="mono small" style={{ wordBreak: 'break-all', userSelect: 'all' }}>{state.statusToken}</p>
+                    <p><Link className="btn sm" to="/status">Track your application →</Link></p>
+                  </>
+                ) : (
+                  <p className="muted small">You can also <Link to="/status">track your application</Link> once the review queue is live.</p>
+                )}
                 <p><Link to="/marketplace">Browse the marketplace →</Link></p>
               </div>
             ) : (
