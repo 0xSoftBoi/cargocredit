@@ -27,7 +27,7 @@ AttestationRegistry ───────┘                              └─
 | `LienRegistry` | Blind commitments: one live lien per cargo. `requestLien(commitment, until)` rejects a second live lien with `AlreadyPledged` and nothing else. |
 | `AttestationRegistry` | On-chain EIP-712 attestations. `registerAttestor(addr, role)` (registrar-only); `attest(cargo, docType, docHash, role, issuedAt, sig)` verifies the signature and that the signer's registered role matches the document's required role — the trader can never attest its own cargo. `hasAttestation(cargo, docType)` drives the advance function. |
 | `IssuerRegistry` | KYB'd institutions. Deployer holds `APPROVER_ROLE`; `approveIssuer` / `approveIssuerViaSignature` (nonce'd EIP-712, gasless) admit issuers; `deactivateIssuer` / `reactivateIssuer` manage them. |
-| `LPRegistry` | Accredited investors and institutions, two tiers (`ACCREDITED`, `INSTITUTION`). Same approver/signature/deactivation pattern as issuers. |
+| `LPRegistry` | Accredited investors and institutions, two tiers (`ACCREDITED`, `INSTITUTION`). Same approver/signature/deactivation pattern as issuers. `setUSPerson` flags US persons for Reg S tranche enforcement (approver-only; defaults false). |
 
 **Per-cargo stack** (deployed by `CargoFactory.createCargo`, issuer-sovereign):
 
@@ -35,7 +35,7 @@ AttestationRegistry ───────┘                              └─
 |---|---|
 | `AdvanceController` | Borrowing base, USDT drawdowns, subscriptions, first-loss cover, ZK advance rate, coded redemption waterfall. |
 | `CargoNote` × 2 | Senior and junior tranche tokens (ERC-20, 6 decimals to match USDT). Controller is the sole minter/burner. |
-| `NoteTransferHook` | Centrifuge-style transfer restriction, called on every `_update` (including secondary transfers). `FULLY_RESTRICTED` (every holder must be an approved LP) or `FREE_TRANSFER_WITH_FREEZE`. Per-token freeze list. |
+| `NoteTransferHook` | Centrifuge-style transfer restriction, called on every `_update` (including secondary transfers). `FULLY_RESTRICTED` (every holder must be an approved LP) or `FREE_TRANSFER_WITH_FREEZE`. Per-token freeze list. Per-tranche eligibility profiles: `DEFAULT` (any approved LP — pre-profile behavior), `NON_US_ONLY` (Reg S), `ACCREDITED_ONLY` (506(c) individuals), `INSTITUTION_ONLY` — set by the issuer at cargo creation, enforced on top of the mode check. |
 
 **ZK path** (`../circuits/advance` + `verifier/`):
 
@@ -50,7 +50,9 @@ controller falls back to live on-chain attestations.
 
 ## Money flow
 
-1. **Create** — a registered issuer calls `CargoFactory.createCargo(...)`.
+1. **Create** — a registered issuer calls `CargoFactory.createCargo(...)`,
+   choosing a transfer eligibility profile per tranche (e.g. senior =
+   `NON_US_ONLY` for Reg S, junior = `ACCREDITED_ONLY` for 506(c)).
    The factory pulls first-loss cover (min 200 bps of landed cost, Maple-style)
    atomically from the issuer, deploys the controller + notes + hook, wires the
    LP registry, grants the issuer admin/operator roles, and renounces its own.
@@ -79,12 +81,30 @@ Loss absorption order, most junior first: **issuer cover → junior → senior**
 
 Always capped at 90% of landed cost and at the amount the trader paid out.
 
+## Dashboard views (LP portfolio / cargo detail / redemption UX)
+
+Read-only helpers on `AdvanceController` for the frontend (competitor parity):
+
+- `lpPosition(lp)` → senior/junior note balances, post-settle claimable
+  amounts (replicating `claim()`'s pro-rata math exactly), and `canClaim`.
+- `redemptionStatus()` → lifecycle stage (`NONE` / `TRIGGERED` / `SETTLED`)
+  plus `triggeredAt`, `settledAt`, coupon-accrual start and `legalFinal`.
+- `previewWaterfall(usdtIn)` → exactly what `settle()` would record for a
+  hypothetical USDT recovery amount — the pre-subscribe "what do I get if the
+  cargo pays X" simulator. Before redemption is triggered the senior coupon is
+  accrued to the current block ("as if triggered now"). Shares one internal
+  `_waterfall()` with `settle()`, and a fuzz test proves preview == settle on
+  every input (surplus and shortfall branches).
+
+`settle()` also records `settledAt` now; its payout math and `Settled` event
+are unchanged.
+
 ## Build, test, deploy
 
 ```sh
 cd contracts
 forge build
-forge test            # 48 tests, all passing (2026-10-16)
+forge test            # 72 tests, all passing (2026-10-16)
 ```
 
 ```sh

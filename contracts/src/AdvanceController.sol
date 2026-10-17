@@ -98,6 +98,8 @@ contract AdvanceController is AccessControl {
     uint64 public redeemedAt;
     /// @notice Waterfall settled once
     bool public settled;
+    /// @notice When the waterfall was settled; 0 = not settled
+    uint64 public settledAt;
     uint256 public totalSeniorPaid;
     uint256 public totalJuniorPaid;
     uint256 public totalJuniorResidual;
@@ -384,10 +386,7 @@ contract AdvanceController is AccessControl {
      */
     function seniorOwed() public view returns (uint256) {
         if (redeemedAt == 0) revert NotTriggered();
-        uint256 principal = seniorNote.totalSupply() * seniorNote.faceValue();
-        uint256 daysElapsed = (redeemedAt - closedAt) / 1 days;
-        uint256 coupon = (principal * couponRateBps * daysElapsed) / (10_000 * 365);
-        return principal + coupon;
+        return _seniorOwed(redeemedAt);
     }
 
     /**
@@ -395,6 +394,68 @@ contract AdvanceController is AccessControl {
      */
     function juniorOwed() public view returns (uint256) {
         return juniorNote.totalSupply() * juniorNote.faceValue();
+    }
+
+    /**
+     * @dev Senior obligation with an explicit coupon-accrual end. Identical
+     * math to the pre-refactor seniorOwed(); extracted so the dashboard
+     * preview can simulate the waterfall before redemption is triggered
+     * (accruing the coupon to "now") without changing settle()'s behavior.
+     */
+    function _seniorOwed(uint64 accrualEnd) internal view returns (uint256) {
+        uint256 principal = seniorNote.totalSupply() * seniorNote.faceValue();
+        uint256 daysElapsed = (accrualEnd - closedAt) / 1 days;
+        uint256 coupon = (principal * couponRateBps * daysElapsed) / (10_000 * 365);
+        return principal + coupon;
+    }
+
+    /// @notice One run of the coded waterfall, as recorded by settle() and
+    /// simulated by previewWaterfall().
+    struct WaterfallResult {
+        uint256 seniorPaid;    // to senior holders pro-rata
+        uint256 juniorPaid;    // junior principal, pro-rata
+        uint256 coverReturned; // un-consumed first-loss cover back to issuer
+        uint256 juniorResidual;// 85% of the leftover, pro-rata to junior holders
+        uint256 feeShare;      // 15% of the leftover to feeRecipient
+        uint256 seniorOwed;    // senior obligation entering the waterfall
+        uint256 juniorOwed;    // junior obligation entering the waterfall
+    }
+
+    /**
+     * @dev The waterfall math, shared by settle() and previewWaterfall() so
+     * the two can never diverge. Payout order: senior principal + coupon,
+     * junior principal, cover back, residual 85/15. Cover absorbs the first
+     * loss because it is paid out last.
+     */
+    function _waterfall(uint256 available, uint256 sOwed, uint256 jOwed)
+        internal
+        view
+        returns (WaterfallResult memory r)
+    {
+        r.seniorOwed = sOwed;
+        r.juniorOwed = jOwed;
+        r.seniorPaid = sOwed < available ? sOwed : available;
+        available -= r.seniorPaid;
+        r.juniorPaid = jOwed < available ? jOwed : available;
+        available -= r.juniorPaid;
+        r.coverReturned = firstLossCover < available ? firstLossCover : available;
+        available -= r.coverReturned;
+        r.juniorResidual = (available * 85) / 100;
+        r.feeShare = available - r.juniorResidual;
+    }
+
+    /**
+     * @notice Simulate the waterfall without settling it.
+     * @dev Dashboard / pre-subscribe simulator: given a hypothetical USDT
+     * recovery amount (`usdtIn`, e.g. the controller's current balance for
+     * "settle now"), returns exactly what settle() would record. Before
+     * redemption is triggered the senior coupon is accrued to the current
+     * block timestamp ("as if triggered now"). Read-only: settles nothing.
+     * @param usdtIn Hypothetical USDT available to the waterfall (6 decimals)
+     */
+    function previewWaterfall(uint256 usdtIn) external view returns (WaterfallResult memory) {
+        uint64 accrualEnd = redeemedAt == 0 ? uint64(block.timestamp) : redeemedAt;
+        return _waterfall(usdtIn, _seniorOwed(accrualEnd), juniorOwed());
     }
 
     /**
@@ -407,21 +468,17 @@ contract AdvanceController is AccessControl {
         if (redeemedAt == 0) revert NotTriggered();
         require(!settled, "settled");
         settled = true;
+        settledAt = uint64(block.timestamp);
 
-        uint256 available = usdt.balanceOf(address(this));
-        uint256 sOwed = seniorOwed();
-        uint256 jOwed = juniorOwed();
+        WaterfallResult memory r =
+            _waterfall(usdt.balanceOf(address(this)), _seniorOwed(redeemedAt), juniorOwed());
+        totalSeniorPaid = r.seniorPaid;
+        totalJuniorPaid = r.juniorPaid;
+        coverReturnable = r.coverReturned;
+        totalJuniorResidual = r.juniorResidual;
+        feeShare = r.feeShare;
 
-        totalSeniorPaid = sOwed < available ? sOwed : available;
-        available -= totalSeniorPaid;
-        totalJuniorPaid = jOwed < available ? jOwed : available;
-        available -= totalJuniorPaid;
-        coverReturnable = firstLossCover < available ? firstLossCover : available;
-        available -= coverReturnable;
-        totalJuniorResidual = (available * 85) / 100;
-        feeShare = available - totalJuniorResidual;
-
-        emit Settled(totalSeniorPaid, totalJuniorPaid, coverReturnable, available);
+        emit Settled(totalSeniorPaid, totalJuniorPaid, coverReturnable, r.juniorResidual + r.feeShare);
     }
 
     /**
@@ -472,5 +529,77 @@ contract AdvanceController is AccessControl {
         require(!feeClaimed, "claimed");
         feeClaimed = true;
         usdt.safeTransfer(feeRecipient, feeShare);
+    }
+
+    // ------------------------------------------------------------------
+    // Dashboard views — read-only helpers for the LP portfolio dashboard,
+    // cargo detail pages and the redemption flow (competitor parity gaps
+    // #1-#3). All replicate claim()/settle() math exactly; none mutate.
+    // ------------------------------------------------------------------
+
+    /// @notice One LP's position in this cargo.
+    struct LPPosition {
+        uint256 seniorBalance;  // senior notes held
+        uint256 juniorBalance;  // junior notes held
+        uint256 claimableSenior;// USDT claimable from the senior waterfall leg (0 until settled)
+        uint256 claimableJunior;// USDT claimable from junior principal + residual (0 until settled)
+        bool canClaim;         // settled && not yet claimed && holds notes
+    }
+
+    /**
+     * @notice LP portfolio view: balances plus post-settle claimable amounts.
+     * @dev Claimable math replicates claim() exactly (pro-rata of the
+     * recorded waterfall totals). `canClaim` mirrors claim()'s guards; note
+     * the transfer hook can still block the claim burn for frozen or
+     * deactivated wallets (see README known limitations).
+     */
+    function lpPosition(address lp) external view returns (LPPosition memory pos) {
+        pos.seniorBalance = address(seniorNote) == address(0) ? 0 : seniorNote.balanceOf(lp);
+        pos.juniorBalance = address(juniorNote) == address(0) ? 0 : juniorNote.balanceOf(lp);
+        if (settled) {
+            uint256 sSupply = seniorNote.totalSupply();
+            uint256 jSupply = juniorNote.totalSupply();
+            if (sSupply > 0 && pos.seniorBalance > 0) {
+                pos.claimableSenior = (totalSeniorPaid * pos.seniorBalance) / sSupply;
+            }
+            if (jSupply > 0 && pos.juniorBalance > 0) {
+                pos.claimableJunior = (totalJuniorPaid * pos.juniorBalance) / jSupply
+                    + (totalJuniorResidual * pos.juniorBalance) / jSupply;
+            }
+            pos.canClaim =
+                !hasClaimed[lp] && (pos.seniorBalance > 0 || pos.juniorBalance > 0);
+        }
+        return pos;
+    }
+
+    /// @notice Redemption lifecycle stage.
+    enum RedemptionStage {
+        NONE,     // redemption not triggered
+        TRIGGERED,// triggered, waterfall not yet settled
+        SETTLED   // waterfall settled; holders can claim
+    }
+
+    /// @notice Redemption lifecycle snapshot for the cargo detail page.
+    struct RedemptionStatus {
+        RedemptionStage stage;
+        uint64 triggeredAt;       // redeemedAt; 0 if not triggered
+        uint64 settledAt;         // 0 if not settled
+        uint64 couponAccrualStart;// closedAt
+        uint64 legalFinal;        // permissionless trigger opens at this timestamp
+    }
+
+    /**
+     * @notice Where this cargo is in the trigger → settle → claim lifecycle,
+     * with the timestamps the redemption UI needs.
+     */
+    function redemptionStatus() external view returns (RedemptionStatus memory s) {
+        s.stage = settled
+            ? RedemptionStage.SETTLED
+            : (redeemedAt != 0 ? RedemptionStage.TRIGGERED : RedemptionStage.NONE);
+        s.triggeredAt = redeemedAt;
+        s.settledAt = settledAt;
+        s.couponAccrualStart = closedAt;
+        s.legalFinal = address(seniorNote) == address(0) ? 0 : seniorNote.legalFinal();
+        return s;
     }
 }

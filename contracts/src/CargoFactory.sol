@@ -78,6 +78,11 @@ contract CargoFactory is AccessControl {
      * @param coverBps First-loss cover in bps of landed cost (min 200)
      * @param couponRateBps Senior coupon, bps p.a.
      * @param feeRecipient Receives the 15% residual fee share
+     * @param seniorProfile Transfer eligibility profile for the senior tranche
+     * (e.g. NON_US_ONLY for a Reg S senior)
+     * @param juniorProfile Transfer eligibility profile for the junior tranche
+     * (e.g. ACCREDITED_ONLY for a 506(c) junior). DEFAULT preserves the
+     * pre-profile behavior (any approved LP).
      */
     function createCargo(
         bytes32 cargo,
@@ -89,7 +94,9 @@ contract CargoFactory is AccessControl {
         uint64 legalFinal,
         uint256 coverBps,
         uint256 couponRateBps,
-        address feeRecipient
+        address feeRecipient,
+        NoteTransferHook.TrancheProfile seniorProfile,
+        NoteTransferHook.TrancheProfile juniorProfile
     ) external returns (address controller) {
         issuerRegistry.requireIssuer(msg.sender);
         if (controllerForCargo[cargo] != address(0)) revert CargoExists();
@@ -116,10 +123,14 @@ contract CargoFactory is AccessControl {
         usdt.safeTransferFrom(msg.sender, address(c), cover);
         c.setCover(msg.sender, cover);
 
-        // Centrifuge-style: per-cargo transfer hook, issuer manages it
+        // Centrifuge-style: per-cargo transfer hook, issuer manages it.
+        // Per-tranche 506(c)/Reg S eligibility profiles (competitor parity):
+        // e.g. senior = NON_US_ONLY (Reg S), junior = ACCREDITED_ONLY (506(c)).
         NoteTransferHook hook = new NoteTransferHook(address(lpRegistry));
         hook.setMode(address(c.seniorNote()), NoteTransferHook.Mode.FULLY_RESTRICTED);
         hook.setMode(address(c.juniorNote()), NoteTransferHook.Mode.FULLY_RESTRICTED);
+        hook.setTrancheProfile(address(c.seniorNote()), seniorProfile);
+        hook.setTrancheProfile(address(c.juniorNote()), juniorProfile);
         c.setNoteHook(address(hook));
         hook.grantRole(hook.MANAGER_ROLE(), msg.sender);
         hook.renounceRole(hook.DEFAULT_ADMIN_ROLE(), address(this));
