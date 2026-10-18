@@ -41,7 +41,8 @@ contract AdvanceControllerTest is Test {
         attestationRegistry = new AttestationRegistry();
         controller = new AdvanceController(
             address(usdt), address(lienRegistry), address(attestationRegistry),
-            cargo, landedCost, paidOut
+            address(0), address(0), // verifier, lpRegistry
+                        cargo, landedCost, paidOut
         );
 
         inspector = vm.addr(inspectorKey);

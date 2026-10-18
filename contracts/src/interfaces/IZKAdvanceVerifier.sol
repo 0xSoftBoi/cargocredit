@@ -13,12 +13,14 @@ pragma solidity ^0.8.24;
  *   - attestation fields (docType, docHash, role, issuedAt, expiry)
  *   - attestor registry Merkle proofs (directional)
  *
- * Public inputs (67 field elements, in order):
+ * Public inputs (68 field elements, in order):
  *   [0..32]  cargo_commitment bytes (keccak commitment, each byte a field)
  *   [32]     registry_root (Poseidon Merkle root of (address, role) leaves)
  *   [33..65] domain_separator bytes (EIP-712 domain, each byte a field)
  *   [65]     now (prover timestamp, unix seconds)
- *   [66]     advance_rate (0-100)
+ *   [66]     min_issued_at (minimum issued_at across the attestation set;
+ *            0 for the empty set — the contract enforces monotonicity on it)
+ *   [67]     advance_rate (0-100)
  *
  * The circuit constrains:
  *   1. Each signature is a valid ECDSA signature over the recomputed EIP-712
@@ -35,7 +37,7 @@ pragma solidity ^0.8.24;
 interface IZKAdvanceVerifier {
     /**
      * @param _proof ZK proof bytes (Honk proof)
-     * @param _publicInputs 67 field elements in the layout above
+     * @param _publicInputs 68 field elements in the layout above
      */
     function verify(bytes calldata _proof, bytes32[] calldata _publicInputs)
         external

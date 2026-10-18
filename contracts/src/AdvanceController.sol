@@ -28,14 +28,26 @@ contract AdvanceController is AccessControl {
     using SafeERC20 for IERC20;
 
     bytes32 public constant OPERATOR_ROLE = keccak256("OPERATOR_ROLE");
+    /// @notice Emergency role: held by the approver (never the borrower).
+    /// Can instantly pause the ZK path and unfreeze hooks — no timelock.
+    bytes32 public constant EMERGENCY_ROLE = keccak256("EMERGENCY_ROLE");
+
+    /// @notice Delay before admin policy changes take effect (timelock)
+    uint256 public constant ADMIN_DELAY = 48 hours;
 
     /// @notice USDT on Ethereum mainnet
     IERC20 public immutable usdt;
 
     LienRegistry public immutable lienRegistry;
     AttestationRegistry public immutable attestationRegistry;
-    IZKAdvanceVerifier public zkVerifier; // optional; zero address = direct mode
-    LPRegistry public lpRegistry; // optional; zero address = open subscriptions
+    /// @notice ZK verifier, immutable at construction. There is no setter:
+    /// swapping the verifier mid-flight would let whoever holds admin
+    /// silently replace the cryptography. Choose it before LPs subscribe;
+    /// it is visible on-chain from deployment. Zero address = direct mode.
+    IZKAdvanceVerifier public immutable zkVerifier;
+    /// @notice LP registry for subscription gating. Set at construction
+    /// (zero address = open subscriptions); changes are timelocked.
+    LPRegistry public lpRegistry;
 
     CargoNote public seniorNote;
     CargoNote public juniorNote;
@@ -75,9 +87,34 @@ contract AdvanceController is AccessControl {
     /// @notice How long a verified ZK rate stays authoritative
     uint256 public constant ZK_RATE_VALIDITY = 7 days;
     /// @notice Number of public inputs the advance circuit expects
-    uint256 public constant ZK_PUBLIC_INPUTS = 67;
+    uint256 public constant ZK_PUBLIC_INPUTS = 68;
+    /// @notice min_issued_at of the attestation set in the last accepted ZK
+    /// proof (public input [66]). Replacements must be non-decreasing —
+    /// a stale subset proof cannot override a fresher full one. Reset to 0
+    /// on attestor-root rotation (revocation changes the baseline).
+    uint64 public lastZkMinIssuedAt;
 
     uint256 public drawn; // USDT drawn by trader
+
+    // --- Timelocked admin policy changes ---
+    /// @dev Policy setters (LP registry, note hook, attestor root) are
+    /// propose/apply with ADMIN_DELAY so LPs can see changes coming and
+    /// exit before they take effect. Structural wiring at deployment
+    /// (constructor LP registry, one-shot note-hook wiring) is instant.
+    struct PendingAddress {
+        address value;
+        uint64 effectiveAt; // 0 = nothing pending
+    }
+    struct PendingRoot {
+        bytes32 value;
+        uint64 effectiveAt; // 0 = nothing pending
+    }
+    PendingAddress private pendingLPRegistry;
+    PendingAddress private pendingNoteHook;
+    PendingRoot private pendingRoot;
+    /// @notice True once the factory has wired the per-cargo transfer hook.
+    /// One-shot: subsequent hook changes go through the timelock.
+    bool public noteHookWired;
 
     // --- First-loss cover (Maple-style) ---
     /// @notice Issuer of this cargo (posts first-loss cover)
@@ -116,6 +153,12 @@ contract AdvanceController is AccessControl {
     event Settled(uint256 seniorPaid, uint256 juniorPaid, uint256 coverReturned, uint256 residual);
     event Claimed(address indexed holder, uint256 amount);
     event AttestorRegistryRootUpdated(bytes32 indexed root);
+    event AttestorRegistryRootProposed(bytes32 indexed root, uint64 effectiveAt);
+    event LPRegistryProposed(address indexed registry, uint64 effectiveAt);
+    event LPRegistryUpdated(address indexed registry);
+    event NoteHookProposed(address indexed hook, uint64 effectiveAt);
+    event NoteHookUpdated(address indexed hook);
+    event ZKRatePaused(uint64 at);
     event ZKRateSubmitted(uint256 indexed rate, uint64 expiresAt);
 
     error ExceedsAdvance(uint256 requested, uint256 maxAdvance);
@@ -124,11 +167,16 @@ contract AdvanceController is AccessControl {
     error AlreadyTriggered();
     error NotTriggered();
     error BelowMinimumInvestment(uint256 required, uint256 provided);
+    error TimelockNotElapsed(uint64 effectiveAt);
+    error NothingPending();
+    error StaleProof(uint64 minIssuedAt, uint64 lastMinIssuedAt);
 
     constructor(
         address usdt_,
         address lienRegistry_,
         address attestationRegistry_,
+        address zkVerifier_,
+        address lpRegistry_,
         bytes32 cargo_,
         uint256 landedCost_,
         uint256 paidOut_
@@ -136,6 +184,8 @@ contract AdvanceController is AccessControl {
         usdt = IERC20(usdt_);
         lienRegistry = LienRegistry(lienRegistry_);
         attestationRegistry = AttestationRegistry(attestationRegistry_);
+        zkVerifier = IZKAdvanceVerifier(zkVerifier_);
+        lpRegistry = LPRegistry(lpRegistry_);
         cargo = cargo_;
         landedCost = landedCost_;
         paidOut = paidOut_;
@@ -175,27 +225,74 @@ contract AdvanceController is AccessControl {
     }
 
     /**
-     * @notice Attach the transfer restriction hook to both note tokens.
+     * @notice One-shot wiring of the transfer restriction hook, called by the
+     * factory at cargo creation. Later hook changes go through the timelock
+     * (proposeNoteHook/applyNoteHook).
      */
-    function setNoteHook(address hook_) external onlyRole(DEFAULT_ADMIN_ROLE) {
+    function wireNoteHook(address hook_) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        require(!noteHookWired, "hook wired");
+        _setNoteHook(hook_);
+        noteHookWired = true;
+    }
+
+    /**
+     * @notice Propose a new transfer hook. Takes effect after ADMIN_DELAY.
+     */
+    function proposeNoteHook(address hook_) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        require(noteHookWired, "hook not wired");
+        require(hook_ != address(0), "zero hook");
+        pendingNoteHook = PendingAddress({value: hook_, effectiveAt: uint64(block.timestamp + ADMIN_DELAY)});
+        emit NoteHookProposed(hook_, pendingNoteHook.effectiveAt);
+    }
+
+    /**
+     * @notice Apply a proposed hook change once the timelock has elapsed.
+     */
+    function applyNoteHook() external onlyRole(DEFAULT_ADMIN_ROLE) {
+        PendingAddress memory p = pendingNoteHook;
+        if (p.effectiveAt == 0) revert NothingPending();
+        if (block.timestamp < p.effectiveAt) revert TimelockNotElapsed(p.effectiveAt);
+        delete pendingNoteHook;
+        _setNoteHook(p.value);
+        emit NoteHookUpdated(p.value);
+    }
+
+    function _setNoteHook(address hook_) internal {
         require(address(seniorNote) != address(0), "notes not deployed");
         seniorNote.setHook(hook_);
         juniorNote.setHook(hook_);
     }
 
     /**
-     * @notice Set the ZK verifier. Zero address disables ZK mode.
+     * @notice Propose a new LP registry for subscription gating. Takes
+     * effect after ADMIN_DELAY. Zero address = open subscriptions (as today).
      */
-    function setZKVerifier(address verifier) external onlyRole(DEFAULT_ADMIN_ROLE) {
-        zkVerifier = IZKAdvanceVerifier(verifier);
+    function proposeLPRegistry(address registry) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        pendingLPRegistry = PendingAddress({value: registry, effectiveAt: uint64(block.timestamp + ADMIN_DELAY)});
+        emit LPRegistryProposed(registry, pendingLPRegistry.effectiveAt);
     }
 
     /**
-     * @notice Set the LP registry for subscription gating.
-     * Zero address = open subscriptions (single-deal mode).
+     * @notice Apply a proposed LP registry change once the timelock elapsed.
      */
-    function setLPRegistry(address registry) external onlyRole(DEFAULT_ADMIN_ROLE) {
-        lpRegistry = LPRegistry(registry);
+    function applyLPRegistry() external onlyRole(DEFAULT_ADMIN_ROLE) {
+        PendingAddress memory p = pendingLPRegistry;
+        if (p.effectiveAt == 0) revert NothingPending();
+        if (block.timestamp < p.effectiveAt) revert TimelockNotElapsed(p.effectiveAt);
+        delete pendingLPRegistry;
+        lpRegistry = LPRegistry(p.value);
+        emit LPRegistryUpdated(p.value);
+    }
+
+    /**
+     * @notice Emergency pause of the ZK rate path. Instant, no timelock —
+     * that is the point of the emergency role (held by the approver, never
+     * the borrower). Use when the verifier is suspect or a bad proof was
+     * accepted; the direct attestation path keeps working.
+     */
+    function emergencyPauseZK() external onlyRole(EMERGENCY_ROLE) {
+        zkRateExpiresAt = 0;
+        emit ZKRatePaused(uint64(block.timestamp));
     }
 
     /**
@@ -272,24 +369,42 @@ contract AdvanceController is AccessControl {
     }
 
     /**
-     * @notice Anchor the attestor-registry Merkle root for the ZK path.
-     * @dev The root commits to (address, role) leaves built off-chain from
-     * the registered attestors: leaf = poseidon(address, roleId). Rotate it
-     * whenever attestors are added or removed — proofs against the old root
-     * stop verifying, which revokes their authority.
+     * @notice Propose a new attestor-registry Merkle root for the ZK path.
+     * @dev Takes effect after ADMIN_DELAY via applyAttestorRegistryRoot.
+     * Rotate it whenever attestors are added or removed — proofs against the
+     * old root stop verifying, which revokes their authority.
      */
-    function setAttestorRegistryRoot(bytes32 root) external onlyRole(DEFAULT_ADMIN_ROLE) {
+    function proposeAttestorRegistryRoot(bytes32 root) external onlyRole(DEFAULT_ADMIN_ROLE) {
         require(root != bytes32(0), "zero root");
-        attestorRegistryRoot = root;
-        emit AttestorRegistryRootUpdated(root);
+        pendingRoot = PendingRoot({value: root, effectiveAt: uint64(block.timestamp + ADMIN_DELAY)});
+        emit AttestorRegistryRootProposed(root, pendingRoot.effectiveAt);
+    }
+
+    /**
+     * @notice Apply a proposed root rotation once the timelock has elapsed.
+     * @dev Rotation immediately invalidates the recorded ZK rate: the old
+     * rate was proved against a revoked attestor set and must not stay live
+     * until its 7-day expiry. It also resets the freshness baseline
+     * (lastZkMinIssuedAt) — revocation changes what "fresher" means.
+     */
+    function applyAttestorRegistryRoot() external onlyRole(DEFAULT_ADMIN_ROLE) {
+        PendingRoot memory p = pendingRoot;
+        if (p.effectiveAt == 0) revert NothingPending();
+        if (block.timestamp < p.effectiveAt) revert TimelockNotElapsed(p.effectiveAt);
+        delete pendingRoot;
+        attestorRegistryRoot = p.value;
+        zkRateExpiresAt = 0;
+        lastZkMinIssuedAt = 0;
+        emit AttestorRegistryRootUpdated(p.value);
     }
 
     /**
      * @notice Submit a ZK advance proof. Permissionless: the proof is the
      * authorization. A valid proof records its rate until ZK_RATE_VALIDITY.
-     * @dev Public input layout (67 fields): [0..32] cargo bytes,
+     * @dev Public input layout (68 fields): [0..32] cargo bytes,
      * [32] registry root, [33..65] domain separator bytes, [65] now,
-     * [66] advance rate. Replay protection:
+     * [66] min_issued_at of the attestation set (0 = empty set),
+     * [67] advance rate. Replay protection:
      *   - cargo binding: proof must be for THIS controller's cargo
      *     (cross-cargo replay impossible — cargo is inside every signed struct)
      *   - root binding: proof must use the CURRENT anchored root
@@ -297,7 +412,12 @@ contract AdvanceController is AccessControl {
      *   - domain binding: proof must use this registry's EIP-712 domain
      *   - freshness: proof `now` within PROOF_MAX_AGE of block.timestamp,
      *     and the recorded rate expires after ZK_RATE_VALIDITY
-     * @param proof Honk proof bytes, @param publicInputs 67 circuit public inputs
+     *   - content monotonicity: the proof's min_issued_at must be
+     *     non-decreasing vs the last accepted proof — a stale subset proof
+     *     cannot override a fresher full one. (The proof's `now` is
+     *     prover-chosen and attestation content is private, so monotonicity
+     *     has to bind to the public min_issued_at the circuit commits to.)
+     * @param proof Honk proof bytes, @param publicInputs 68 circuit public inputs
      */
     function submitZKProof(bytes calldata proof, bytes32[] calldata publicInputs) external {
         require(address(zkVerifier) != address(0), "ZK not enabled");
@@ -318,16 +438,25 @@ contract AdvanceController is AccessControl {
         require(proofNow <= block.timestamp, "proof from future");
         require(block.timestamp - proofNow <= PROOF_MAX_AGE, "proof stale");
 
-        // 5. Rate sanity
-        uint256 rate = uint256(publicInputs[66]);
+        // 5. Content monotonicity — a stale subset proof cannot override a
+        //    fresher full one. Legitimate downgrades still work: they come
+        //    from newer attestations, so their min_issued_at is >= the last.
+        uint64 minIssuedAt = uint64(uint256(publicInputs[66]));
+        if (minIssuedAt < lastZkMinIssuedAt) {
+            revert StaleProof(minIssuedAt, lastZkMinIssuedAt);
+        }
+
+        // 6. Rate sanity
+        uint256 rate = uint256(publicInputs[67]);
         require(rate <= 100, "rate > 100");
 
-        // 6. The proof itself
+        // 7. The proof itself
         require(zkVerifier.verify(proof, publicInputs), "bad ZK proof");
 
-        // 7. Record with bounded validity
+        // 8. Record with bounded validity
         zkRate = rate;
         zkRateExpiresAt = uint64(block.timestamp + ZK_RATE_VALIDITY);
+        lastZkMinIssuedAt = minIssuedAt;
         emit ZKRateSubmitted(rate, zkRateExpiresAt);
     }
 

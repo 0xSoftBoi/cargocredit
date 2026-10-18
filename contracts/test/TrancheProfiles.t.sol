@@ -30,6 +30,7 @@ contract TrancheProfilesTest is Test {
     CargoFactory factory;
 
     address issuerA = address(0x1A);
+    address approver = address(0xA990);
     address stranger = address(0xBEAD);
     // ACCREDITED individuals: one US person, two non-US
     address lpUS = address(0x501);
@@ -68,7 +69,7 @@ contract TrancheProfilesTest is Test {
     ) internal returns (AdvanceController controller, NoteTransferHook hook) {
         vm.prank(issuerA);
         address c = factory.createCargo(
-            keccak256(abi.encode(seniorProfile, juniorProfile, block.timestamp)),
+            approver, address(0), keccak256(abi.encode(seniorProfile, juniorProfile, block.timestamp)),
             1_000_000e6, 900_000e6,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 180 days),
             500, 800, feeRecipient,
@@ -261,8 +262,8 @@ contract TrancheProfilesTest is Test {
         );
         hook.setTrancheProfile(address(junior), NoteTransferHook.TrancheProfile.INSTITUTION_ONLY);
 
-        // Issuer (hook manager) tightens the junior tranche post-creation...
-        vm.prank(issuerA);
+        // Approver (hook manager) tightens the junior tranche post-creation...
+        vm.prank(approver);
         hook.setTrancheProfile(address(junior), NoteTransferHook.TrancheProfile.INSTITUTION_ONLY);
         assertTrue(
             hook.profileOf(address(junior)) == NoteTransferHook.TrancheProfile.INSTITUTION_ONLY
@@ -282,13 +283,13 @@ contract TrancheProfilesTest is Test {
         CargoNote senior = controller.seniorNote();
         _subscribe(lpSG, controller, 200_000, 0);
 
-        vm.prank(issuerA);
+        vm.prank(approver);
         hook.freeze(address(senior), lpSG);
         vm.prank(lpSG);
         vm.expectRevert(NoteTransferHook.TransferBlocked.selector);
         senior.transfer(lpSG2, 1_000);
 
-        vm.prank(issuerA);
+        vm.prank(approver);
         hook.unfreeze(address(senior), lpSG);
         vm.prank(lpSG);
         senior.transfer(lpSG2, 1_000);
