@@ -1,4 +1,4 @@
-// Smoke test for the Vercel adapter (api/[...all].js).
+// Smoke test for the Vercel adapter (api/index.js).
 // Imports the adapter with the LOCAL sqlite backend (no Turso creds) and
 // exercises it through node:http-compatible mock req/res objects:
 //   - GET /api/healthz -> 200 'ok' (works even with the DB down)
@@ -16,7 +16,7 @@ import { join } from 'node:path'
 process.env.WAITLIST_DB = join(mkdtempSync(join(tmpdir(), 'cc-adapter-smoke-')), 'w.sqlite')
 delete process.env.TURSO_DATABASE_URL
 
-const { default: handler } = await import('../api/[...all].js')
+const { default: handler } = await import('../api/index.js')
 
 function mockReq(method, url, { headers = {}, body } = {}) {
   const req = { method, url, headers, socket: {} }

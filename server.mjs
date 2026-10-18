@@ -3,7 +3,7 @@
 //   - Standalone (`node server.mjs [dist]`): serves precompressed (brotli/gzip)
 //     static files with SPA fallback + /healthz, and hosts /api/... backed by
 //     the DB adapter (Turso when TURSO_DATABASE_URL is set, else local sqlite).
-//   - Vercel serverless (`api/[...all].js`): imports handleApiRequest() below;
+//   - Vercel serverless (`api/index.js`): imports handleApiRequest() below;
 //     static serving is Vercel-native, only /api/* goes through the adapter.
 // Sumsub calls are optional: without SUMSUB_* env the API still stores
 // applications and reports {sumsub: "not_configured"}.
@@ -596,7 +596,7 @@ async function handleNotificationsRead(req, res, wallet, rawBody) {
 /**
  * The full API dispatcher, importable without side effects (no listen, no
  * static serving, DB opened lazily). Used by the standalone server below and
- * by the Vercel adapter in api/[...all].js. req/res are node:http-compatible.
+ * by the Vercel adapter in api/index.js. req/res are node:http-compatible.
  */
 export async function handleApiRequest(req, res) {
   let path
