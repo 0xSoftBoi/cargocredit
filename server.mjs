@@ -161,6 +161,7 @@ function notifyWallet(wallet, type, title, body) {
  * A future indexer (cron or websocket feed of on-chain events) calls this
  * function directly in-process.
  */
+// oxlint-disable-next-line no-unused-vars -- intentional seam for the future chain indexer; see comment above
 function postLifecycleEvent({ wallet, type, title, body }) {
   return notifyWallet(wallet, type, title, body)
 }
