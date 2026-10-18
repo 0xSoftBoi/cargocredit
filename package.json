@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint --deny-warnings",
-    "check:note": "node --experimental-strip-types scripts/check-note.ts",
+    "check:note": "echo 'deal model removed in the marketplace rewrite; no static figures to verify (site figures are protocol constants enforced on-chain)'",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"
