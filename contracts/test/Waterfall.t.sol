@@ -9,6 +9,7 @@ import { IssuerRegistry } from "../src/IssuerRegistry.sol";
 import { LPRegistry } from "../src/LPRegistry.sol";
 import { CargoFactory } from "../src/CargoFactory.sol";
 import { AdvanceController } from "../src/AdvanceController.sol";
+import { NoteTransferHook } from "../src/NoteTransferHook.sol";
 
 contract MockUSDT3 is ERC20 {
     constructor() ERC20("Tether USD", "USDT") {}
@@ -68,7 +69,9 @@ contract WaterfallTest is Test {
         address c = factory.createCargo(
             cargo, landedCost, paidOut,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 180 days),
-            COVER_BPS, COUPON_BPS, feeRecipient
+            COVER_BPS, COUPON_BPS, feeRecipient,
+            NoteTransferHook.TrancheProfile.DEFAULT,
+            NoteTransferHook.TrancheProfile.DEFAULT
         );
         controller = AdvanceController(c);
 

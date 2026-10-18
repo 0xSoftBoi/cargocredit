@@ -67,7 +67,9 @@ contract MarketplaceTest is Test {
         return factory.createCargo(
             cargo, landed, paidOut,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 90 days),
-            COVER_BPS, COUPON_BPS, feeRecipient
+            COVER_BPS, COUPON_BPS, feeRecipient,
+            NoteTransferHook.TrancheProfile.DEFAULT,
+            NoteTransferHook.TrancheProfile.DEFAULT
         );
     }
 
@@ -86,7 +88,9 @@ contract MarketplaceTest is Test {
         factory.createCargo(
             keccak256(unicode"cargo-001"), 90_800e6, 78_499e6,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 90 days),
-            100, COUPON_BPS, feeRecipient
+            100, COUPON_BPS, feeRecipient,
+            NoteTransferHook.TrancheProfile.DEFAULT,
+            NoteTransferHook.TrancheProfile.DEFAULT
         );
     }
 
@@ -96,7 +100,9 @@ contract MarketplaceTest is Test {
         factory.createCargo(
             keccak256(unicode"cargo-001"), 90_800e6, 78_499e6,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 90 days),
-            COVER_BPS, COUPON_BPS, feeRecipient
+            COVER_BPS, COUPON_BPS, feeRecipient,
+            NoteTransferHook.TrancheProfile.DEFAULT,
+            NoteTransferHook.TrancheProfile.DEFAULT
         );
     }
 
@@ -107,7 +113,9 @@ contract MarketplaceTest is Test {
         factory.createCargo(
             keccak256(unicode"cargo-001"), 90_800e6, 78_499e6,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 90 days),
-            COVER_BPS, COUPON_BPS, feeRecipient
+            COVER_BPS, COUPON_BPS, feeRecipient,
+            NoteTransferHook.TrancheProfile.DEFAULT,
+            NoteTransferHook.TrancheProfile.DEFAULT
         );
     }
 
@@ -132,7 +140,9 @@ contract MarketplaceTest is Test {
         factory.createCargo(
             cargo, 90_800e6, 78_499e6,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 90 days),
-            COVER_BPS, COUPON_BPS, feeRecipient
+            COVER_BPS, COUPON_BPS, feeRecipient,
+            NoteTransferHook.TrancheProfile.DEFAULT,
+            NoteTransferHook.TrancheProfile.DEFAULT
         );
     }
 

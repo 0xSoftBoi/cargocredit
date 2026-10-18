@@ -26,6 +26,11 @@ contract LPRegistry is AccessControl, EIP712 {
         string jurisdiction;
         uint64 approvedAt;
         bool active;
+        /// @notice True if the LP is a US person (Reg S tranche enforcement).
+        /// Appended after deployment (not part of approveLP) for backward
+        /// compatibility; the approver sets it from the verified application
+        /// record during onboarding. Defaults to false.
+        bool usPerson;
     }
 
     mapping(address => LP) private lps;
@@ -35,6 +40,7 @@ contract LPRegistry is AccessControl, EIP712 {
 
     event LPApproved(address indexed lp, Tier tier, string jurisdiction);
     event LPDeactivated(address indexed lp);
+    event USPersonFlagSet(address indexed lp, bool isUSPerson);
 
     error NotApprovedLP();
     error AlreadyRegistered();
@@ -92,7 +98,7 @@ contract LPRegistry is AccessControl, EIP712 {
     function _approveLP(address lp, Tier tier, string calldata jurisdiction) internal {
         if (tier == Tier.NONE) revert("tier required");
         if (lps[lp].approvedAt != 0) revert AlreadyRegistered();
-        lps[lp] = LP({ tier: tier, jurisdiction: jurisdiction, approvedAt: uint64(block.timestamp), active: true });
+        lps[lp] = LP({ tier: tier, jurisdiction: jurisdiction, approvedAt: uint64(block.timestamp), active: true, usPerson: false });
         lpList.push(lp);
         emit LPApproved(lp, tier, jurisdiction);
     }
@@ -100,6 +106,21 @@ contract LPRegistry is AccessControl, EIP712 {
     function deactivateLP(address lp) external onlyRole(APPROVER_ROLE) {
         lps[lp].active = false;
         emit LPDeactivated(lp);
+    }
+
+    /**
+     * @notice Flag an LP as a US person (or clear the flag).
+     * @dev Drives the Reg S (`NON_US_ONLY`) tranche profile in
+     * NoteTransferHook. Called by the approver during onboarding from the
+     * verified application record (cf. the waitlist `us_person` field).
+     * Existing approvals keep `usPerson == false`; issuers using a
+     * `NON_US_ONLY` tranche must ensure their LPs are flagged accurately —
+     * the approver role is the trust anchor, as with tier assignment.
+     */
+    function setUSPerson(address lp, bool isUSPerson) external onlyRole(APPROVER_ROLE) {
+        require(lps[lp].approvedAt != 0, "not registered");
+        lps[lp].usPerson = isUSPerson;
+        emit USPersonFlagSet(lp, isUSPerson);
     }
 
     /**
