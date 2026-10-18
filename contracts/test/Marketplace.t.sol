@@ -28,6 +28,7 @@ contract MarketplaceTest is Test {
 
     address issuerA = address(0x1A);
     address issuerB = address(0x1B);
+    address approver = address(0xA990);
     address stranger = address(0xBE);
     address lp1 = address(0x1A2B);
     address lp2 = address(0x2B3C);
@@ -65,7 +66,7 @@ contract MarketplaceTest is Test {
     {
         vm.prank(issuer);
         return factory.createCargo(
-            cargo, landed, paidOut,
+            approver, address(0), cargo, landed, paidOut,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 90 days),
             COVER_BPS, COUPON_BPS, feeRecipient,
             NoteTransferHook.TrancheProfile.DEFAULT,
@@ -86,7 +87,7 @@ contract MarketplaceTest is Test {
         vm.prank(issuerA);
         vm.expectRevert(abi.encodeWithSelector(CargoFactory.CoverTooLow.selector, 100, 200));
         factory.createCargo(
-            keccak256(unicode"cargo-001"), 90_800e6, 78_499e6,
+            approver, address(0), keccak256(unicode"cargo-001"), 90_800e6, 78_499e6,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 90 days),
             100, COUPON_BPS, feeRecipient,
             NoteTransferHook.TrancheProfile.DEFAULT,
@@ -98,7 +99,7 @@ contract MarketplaceTest is Test {
         vm.prank(stranger);
         vm.expectRevert(IssuerRegistry.NotRegisteredIssuer.selector);
         factory.createCargo(
-            keccak256(unicode"cargo-001"), 90_800e6, 78_499e6,
+            approver, address(0), keccak256(unicode"cargo-001"), 90_800e6, 78_499e6,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 90 days),
             COVER_BPS, COUPON_BPS, feeRecipient,
             NoteTransferHook.TrancheProfile.DEFAULT,
@@ -111,7 +112,7 @@ contract MarketplaceTest is Test {
         vm.prank(issuerA);
         vm.expectRevert(IssuerRegistry.NotRegisteredIssuer.selector);
         factory.createCargo(
-            keccak256(unicode"cargo-001"), 90_800e6, 78_499e6,
+            approver, address(0), keccak256(unicode"cargo-001"), 90_800e6, 78_499e6,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 90 days),
             COVER_BPS, COUPON_BPS, feeRecipient,
             NoteTransferHook.TrancheProfile.DEFAULT,
@@ -138,7 +139,7 @@ contract MarketplaceTest is Test {
         vm.prank(issuerB);
         vm.expectRevert(CargoFactory.CargoExists.selector);
         factory.createCargo(
-            cargo, 90_800e6, 78_499e6,
+            approver, address(0), cargo, 90_800e6, 78_499e6,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 90 days),
             COVER_BPS, COUPON_BPS, feeRecipient,
             NoteTransferHook.TrancheProfile.DEFAULT,
@@ -211,8 +212,8 @@ contract MarketplaceTest is Test {
 
         address hookAddr = address(controller.seniorNote().hook());
         address seniorAddr = address(controller.seniorNote());
-        // Issuer is hook manager: freeze lp1
-        vm.prank(issuerA);
+        // Approver is hook manager: freeze lp1
+        vm.prank(approver);
         NoteTransferHook(hookAddr).freeze(seniorAddr, lp1);
 
         CargoNote senior = CargoNote(seniorAddr);
@@ -220,7 +221,7 @@ contract MarketplaceTest is Test {
         vm.expectRevert(NoteTransferHook.TransferBlocked.selector);
         senior.transfer(lp2, 1_000);
 
-        vm.prank(issuerA);
+        vm.prank(approver);
         NoteTransferHook(hookAddr).unfreeze(seniorAddr, lp1);
 
         vm.prank(lp1);

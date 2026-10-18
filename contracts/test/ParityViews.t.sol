@@ -30,6 +30,7 @@ contract ParityViewsTest is Test {
     AdvanceController controller;
 
     address issuerA = address(0x1A);
+    address approver = address(0xA990);
     address lpSenior = address(0x51);
     address lpJunior = address(0x6A);
     address feeRecipient = address(0xFEE);
@@ -58,7 +59,7 @@ contract ParityViewsTest is Test {
         usdt.approve(address(factory), type(uint256).max);
         vm.prank(issuerA);
         address c = factory.createCargo(
-            keccak256(unicode"parity-views-cargo"), LANDED, PAID_OUT,
+            approver, address(0), keccak256(unicode"parity-views-cargo"), LANDED, PAID_OUT,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 180 days),
             COVER_BPS, COUPON_BPS, feeRecipient,
             NoteTransferHook.TrancheProfile.DEFAULT,
@@ -100,7 +101,8 @@ contract ParityViewsTest is Test {
     function test_lpPosition_noNotesDeployed() public {
         AdvanceController bare = new AdvanceController(
             address(usdt), address(lienRegistry), address(attestationRegistry),
-            keccak256(unicode"bare"), LANDED, PAID_OUT
+            address(0), address(0), // verifier, lpRegistry
+                        keccak256(unicode"bare"), LANDED, PAID_OUT
         );
         AdvanceController.LPPosition memory pos = bare.lpPosition(lpSenior);
         assertEq(pos.seniorBalance, 0);
