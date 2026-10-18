@@ -1,5 +1,6 @@
 import { createPublicClient, http, type Address } from 'viem'
 import { mainnet } from 'viem/chains'
+import { reviewerAuthHeaders } from './reviewerAuth'
 
 /**
  * On-chain read layer for the parity frontend (dashboard, cargo detail,
@@ -235,9 +236,11 @@ export type Notification = {
   created_at: string
 }
 
-export async function fetchNotifications(wallet: string): Promise<Notification[] | null> {
+export async function fetchNotifications(wallet: string, signer: Address): Promise<Notification[] | null> {
   try {
-    const r = await fetch(`${API_BASE}/api/notifications/${wallet}`)
+    const url = `${API_BASE}/api/notifications/${wallet}`
+    const headers = await reviewerAuthHeaders({ method: 'GET', url, address: signer })
+    const r = await fetch(url, { headers })
     if (!r.ok) return null
     const j = await r.json()
     return (j.notifications ?? []) as Notification[]

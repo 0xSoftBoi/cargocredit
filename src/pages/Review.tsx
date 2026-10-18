@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
+import { useWallet } from '../lib/wallet'
+import { reviewerAuthHeaders } from '../lib/reviewerAuth'
+import { API_BASE } from '../lib/chain'
 
 /**
  * Internal reviewer dashboard. NOT linked from the main nav — operators reach
@@ -58,30 +61,52 @@ export default function Review() {
   const [error, setError] = useState('')
   const [acting, setActing] = useState<string | null>(null)
   const [filter, setFilter] = useState<string>('needs_review')
+  const { address, connecting, error: walletError, connect } = useWallet()
+
+  /** Signed fetch of the case list. Pure helper: state updates stay with the callers. */
+  const fetchCaseList = useCallback(async (reviewer: `0x${string}`) => {
+    const url = `${API_BASE}/api/review/cases`
+    const headers = await reviewerAuthHeaders({ method: 'GET', url, address: reviewer })
+    const res = await fetch(url, { headers })
+    if (!res.ok) throw new Error(`server responded ${res.status}`)
+    const body = await res.json()
+    return (body.cases ?? []) as Case[]
+  }, [])
 
   const load = useCallback(async () => {
+    if (!address) {
+      setLoading(false)
+      setError('Connect a reviewer wallet to load cases.')
+      return
+    }
     setLoading(true)
     setError('')
     try {
-      const res = await fetch('/api/review/cases')
-      if (!res.ok) throw new Error(`server responded ${res.status}`)
-      const body = await res.json()
-      setCases(body.cases ?? [])
+      setCases(await fetchCaseList(address))
     } catch (e: any) {
       setError(e?.message ?? 'could not load cases')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [address, fetchCaseList])
 
   useEffect(() => {
     let ignore = false
     const run = async () => {
+      if (!address) {
+        if (!ignore) {
+          setLoading(false)
+          setError('Connect a reviewer wallet to load cases.')
+        }
+        return
+      }
+      if (!ignore) {
+        setLoading(true)
+        setError('')
+      }
       try {
-        const res = await fetch('/api/review/cases')
-        if (!res.ok) throw new Error(`server responded ${res.status}`)
-        const body = await res.json()
-        if (!ignore) setCases(body.cases ?? [])
+        const cs = await fetchCaseList(address)
+        if (!ignore) setCases(cs)
       } catch (e: any) {
         if (!ignore) setError(e?.message ?? 'could not load cases')
       } finally {
@@ -90,16 +115,23 @@ export default function Review() {
     }
     void run()
     return () => { ignore = true }
-  }, [])
+  }, [address, fetchCaseList])
 
   const decide = async (c: Case, decision: 'approve' | 'decline') => {
+    if (!address) {
+      alert('Connect a reviewer wallet first.')
+      return
+    }
     if (decision === 'decline' && !window.confirm(`Decline ${c.company ?? c.contact} (${c.id})?`)) return
     setActing(c.id)
     try {
-      const res = await fetch(`/api/review/cases/${c.id}/decision`, {
+      const url = `${API_BASE}/api/review/cases/${c.id}/decision`
+      const reqBody = JSON.stringify({ decision })
+      const headers = await reviewerAuthHeaders({ method: 'POST', url, body: reqBody, address })
+      const res = await fetch(url, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ decision }),
+        headers: { 'content-type': 'application/json', ...headers },
+        body: reqBody,
       })
       const body = await res.json().catch(() => null)
       if (!res.ok) throw new Error(body?.error ?? `server responded ${res.status}`)
@@ -137,6 +169,15 @@ export default function Review() {
           </Reveal>
 
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', margin: '24px 0', flexWrap: 'wrap' }}>
+            {address ? (
+              <span className="mono small muted" title="Reviewer wallet — every request is signed with this address">
+                {address.slice(0, 10)}…{address.slice(-8)}
+              </span>
+            ) : (
+              <button className="btn primary" onClick={() => void connect()} disabled={connecting}>
+                {connecting ? 'Connecting…' : 'Connect reviewer wallet'}
+              </button>
+            )}
             <select value={filter} onChange={e => setFilter(e.target.value)} aria-label="Filter cases">
               <option value="needs_review">Needs review</option>
               <option value="all">All</option>
@@ -152,8 +193,19 @@ export default function Review() {
             <span className="muted small mono">{visible.length} case{visible.length === 1 ? '' : 's'}</span>
           </div>
 
+          {walletError && <div className="card"><p className="muted">{walletError}</p></div>}
           {error && <div className="card"><p><strong>Could not load cases.</strong></p><p className="muted">{error}</p></div>}
 
+          {!address ? (
+            <div className="card">
+              <p><strong>Reviewer sign-in required.</strong></p>
+              <p className="muted">
+                Every request to the review API is signed with your wallet (EIP-191) and the
+                server only accepts signatures from its reviewer allowlist. Connect the
+                reviewer wallet to continue — no keys leave your device.
+              </p>
+            </div>
+          ) : (
           <div className="table-wrap">
             <table className="table">
               <thead>
@@ -216,6 +268,7 @@ export default function Review() {
               </tbody>
             </table>
           </div>
+          )}
 
           <p className="muted small" style={{ marginTop: 24 }}>
             <Link to="/waitlist">← back to the issuer waitlist</Link>

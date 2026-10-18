@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import { useWallet } from '../lib/wallet'
+import { reviewerAuthHeaders } from '../lib/reviewerAuth'
 import {
   API_BASE,
   controllerAbi,
@@ -57,7 +58,7 @@ export default function Dashboard() {
         const [deals, prof, notes] = await Promise.all([
           fetchDeals(),
           fetchComplianceProfile(address),
-          fetchNotifications(address),
+          fetchNotifications(address, address),
         ])
         if (cancelled) return
         const found: Position[] = []
@@ -102,8 +103,11 @@ export default function Dashboard() {
   const markRead = async () => {
     if (!address || !notifications?.length) return
     try {
-      await fetch(`${API_BASE}/api/notifications/${address}/read`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all: true }),
+      const url = `${API_BASE}/api/notifications/${address}/read`
+      const reqBody = JSON.stringify({ all: true })
+      const headers = await reviewerAuthHeaders({ method: 'POST', url, body: reqBody, address })
+      await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: reqBody,
       })
       setData((d) => (d && loadedFor === address
         ? { ...d, notifications: (d.notifications ?? []).map((n) => ({ ...n, read: true })) }
