@@ -73,12 +73,13 @@ official quotes — enterprise contracts typically run $50k–$200k/yr.
   (or manual EIP-712 signing + relayer script to start).
 - Wire `deactivateIssuer`/LP deactivation into a delisting UI.
 
-## Record-keeping: WAITLIST_DB must be persistent in production
+## Record-keeping: the production DB must be Turso
 
-The server honors `WAITLIST_DB` for the SQLite path (default
-`data/waitlist.sqlite`). **In production `WAITLIST_DB` MUST point at a
-persistent Railway volume** — the default path is ephemeral on Railway
-and will be wiped on redeploy.
+In production the API runs on Vercel serverless with a Turso database
+(`TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`). The server still honors
+`WAITLIST_DB` for the local SQLite path (default `data/waitlist.sqlite`), but
+that is dev-only: **in production `TURSO_DATABASE_URL` MUST be set** — a local
+file is ephemeral on serverless and will be wiped between invocations.
 
 This is not just ops hygiene: under the Rule 506(c) / Regulation S
 exemption path the `applications` table *is* the verification file —
