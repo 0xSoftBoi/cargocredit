@@ -14,7 +14,13 @@
 //
 // Public inputs: cargo_commitment ([u8;32] keccak commitment, matches
 //   LienRegistry/AdvanceController), registry_root, domain_separator,
-//   now (block.timestamp, freshness-checked on-chain), advance_rate.
+//   now (block.timestamp, freshness-checked on-chain), min_issued_at (minimum
+//   issued_at across the included attestation set — lets the controller
+//   enforce content-freshness monotonicity across ZK rate updates),
+//   advance_rate.
+//   Empty proofs are REJECTED: a rate-0 ZK submission is never useful (the
+//   direct path yields 0 when no ZK rate is recorded); its only function is
+//   rate-0 griefing against the direct path.
 //
 // Doc type encoding: 1=assay, 2=lc, 3=ebl, 4=receipt, 5=smgs
 // Role encoding:     1=inspector, 2=bank, 3=carrier, 4=terminal
@@ -189,12 +195,17 @@ fn main(
     registry_root: pub Field,
     domain_separator: pub [u8; 32],
     now: pub u64,
+    min_issued_at: pub u64,
     advance_rate: pub u8,
     // Private
     attestations: [Attestation; MAX_ATTESTATIONS],
     num_attestations: u32,
 ) {
     assert(num_attestations <= MAX_ATTESTATIONS, "too many attestations");
+    // Empty proofs are rejected outright: a rate-0 ZK submission can never
+    // serve a legitimate purpose (the direct path yields 0 when no ZK rate
+    // is recorded) and is the rate-0 griefing primitive.
+    assert(num_attestations >= 1, "at least one attestation required");
 
     let mut has_assay = false;
     let mut has_lc = false;
@@ -203,6 +214,10 @@ fn main(
     let mut has_smgs = false;
 
     let mut hashes: [[u8; 32]; MAX_ATTESTATIONS] = [[0; 32]; MAX_ATTESTATIONS];
+
+    // Minimum issued_at across the included attestation set, bound to the
+    // public input. attestations[0] is always included (num >= 1 asserted).
+    let mut min_issued = attestations[0].issued_at;
 
     for _i in 0..MAX_ATTESTATIONS {
         let i = _i as u32;
@@ -266,8 +281,18 @@ fn main(
             if a.doc_type == 5 {
                 has_smgs = true;
             }
+
+            // Track the minimum issued_at over included attestations.
+            if a.issued_at < min_issued {
+                min_issued = a.issued_at;
+            }
         }
     }
+
+    // 4b. The public min_issued_at must equal the true minimum. This binds a
+    // content-freshness signal into the public inputs so the controller can
+    // require non-decreasing content freshness across ZK rate updates.
+    assert(min_issued == min_issued_at, "min_issued_at mismatch");
 
     // 5. No attestation counted twice
     for _i in 0..MAX_ATTESTATIONS {
