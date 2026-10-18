@@ -11,7 +11,8 @@ import { readdirSync, readFileSync, statSync, mkdirSync } from 'node:fs'
 import { join, extname, resolve, dirname } from 'node:path'
 import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
 import { DatabaseSync } from 'node:sqlite'
-import { randomBytes, createHash } from 'node:crypto'
+import { randomBytes, createHash, timingSafeEqual } from 'node:crypto'
+import { recoverAddress, hashMessage } from 'viem'
 import { createApplicant, createSdkToken, verifyWebhook, configured as sumsubConfigured, LEVELS } from './server/sumsub.mjs'
 
 const ROOT = resolve(process.argv[2] ?? 'dist')
@@ -74,6 +75,16 @@ function send(req, res, entry, status = 200, extraHeaders = {}) {
 // ---------------------------------------------------------------------------
 
 const DB_PATH = resolve(process.env.WAITLIST_DB ?? 'data/waitlist.sqlite')
+// Production must never boot against the ephemeral default: Railway wipes
+// data/waitlist.sqlite on every redeploy, and the applications table is the
+// Rule 506(c)/Reg S verification paper trail. The operator must point
+// WAITLIST_DB at a persistent volume.
+if (process.env.NODE_ENV === 'production' && !process.env.WAITLIST_DB) {
+  console.error('cargocredit: REFUSING TO BOOT — NODE_ENV=production but WAITLIST_DB is unset.')
+  console.error('cargocredit: the default data/waitlist.sqlite is ephemeral on Railway; the applications table is the 506(c)/Reg S verification paper trail.')
+  console.error('cargocredit: point WAITLIST_DB at a persistent Railway volume, e.g. WAITLIST_DB=/data/waitlist.sqlite')
+  process.exit(1)
+}
 let db = null
 try {
   mkdirSync(dirname(DB_PATH), { recursive: true })
@@ -127,6 +138,109 @@ try {
   }
 } catch (err) {
   console.error(`waitlist: sqlite unavailable at ${DB_PATH}: ${err.message} — API disabled, static site unaffected`)
+}
+
+// ---------------------------------------------------------------------------
+// Trust architecture: signature-per-request reviewer auth, CORS, rate limits
+// ---------------------------------------------------------------------------
+
+// REVIEWERS = comma-separated 0x addresses (the approver wallets). Every
+// privileged route requires three headers:
+//   x-sig-address:   0x reviewer address (must be in REVIEWERS)
+//   x-sig-timestamp: unix seconds when the message was signed
+//   x-sig:          EIP-191 personal_sign of "{METHOD}\n{path}\n{sha256hex(body)}\n{timestamp}"
+// The server recovers the signer and checks membership + a 300s replay
+// window. No API keys, no sessions, no shared secret to leak. With no
+// REVIEWERS configured, all privileged routes fail closed.
+const REVIEWERS = new Set(
+  String(process.env.REVIEWERS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => /^0x[0-9a-f]{40}$/.test(s))
+)
+const SIG_WINDOW_S = 300
+
+/** Request path as sent on the wire (pathname, no query string) — this exact string is what the signer signs. */
+const canonicalPath = (req) => String(req.url ?? '/').split('?')[0]
+
+/**
+ * Verify reviewer signature auth. Returns the reviewer address, or null
+ * after writing a 401 (no information leakage: the response never says
+ * which check failed).
+ */
+async function requireReviewerAuth(req, res, body) {
+  const fail = (reason) => {
+    console.error(`auth: reviewer auth failed (${canonicalPath(req)}): ${reason}`)
+    json(res, 401, { error: 'unauthorized' })
+    return null
+  }
+  const address = String(req.headers['x-sig-address'] ?? '').toLowerCase()
+  const tsRaw = String(req.headers['x-sig-timestamp'] ?? '')
+  const sig = String(req.headers['x-sig'] ?? '')
+  if (!/^0x[0-9a-f]{40}$/.test(address)) return fail('bad address header')
+  if (!/^\d+$/.test(tsRaw)) return fail('bad timestamp header')
+  if (!/^0x[0-9a-fA-F]+$/.test(sig)) return fail('bad signature header')
+  if (!REVIEWERS.has(address)) return fail('address not in REVIEWERS')
+  const ts = Number(tsRaw)
+  if (Math.abs(Math.floor(Date.now() / 1000) - ts) > SIG_WINDOW_S) return fail('timestamp outside window')
+  const bodyHex = createHash('sha256').update(body ?? Buffer.alloc(0)).digest('hex')
+  const message = `${req.method}\n${canonicalPath(req)}\n${bodyHex}\n${tsRaw}`
+  let recovered
+  try {
+    recovered = (await recoverAddress({ hash: hashMessage(message), signature: sig })).toLowerCase()
+  } catch {
+    return fail('signature recovery failed')
+  }
+  if (recovered !== address) return fail('signature does not match address')
+  return address
+}
+
+// FRONTEND_ORIGIN = comma-separated allowed origins (e.g. the Vercel app
+// URL). Empty = same-origin only: no Access-Control-Allow-Origin is ever
+// sent. Origins are matched exactly; there is no wildcard-with-credentials.
+const FRONTEND_ORIGINS = new Set(
+  String(process.env.FRONTEND_ORIGIN ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+)
+
+function corsHeaders(req) {
+  const origin = req.headers.origin
+  if (typeof origin === 'string' && FRONTEND_ORIGINS.has(origin)) {
+    return { 'access-control-allow-origin': origin, 'vary': 'Origin' }
+  }
+  return { 'vary': 'Origin' }
+}
+
+// In-memory per-IP fixed window (the server is single-process). POST
+// /api/waitlist is the only spammable route that can burn billable Sumsub
+// applicants, so it gets 10/hour/IP; the waitlist form retries are human.
+const RL_WINDOW_MS = 60 * 60 * 1000
+const RL_MAX = 10
+/** @type {Map<string, {count: number, reset: number}>} */
+const rateBuckets = new Map()
+
+function clientIp(req) {
+  const fwd = String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim()
+  return fwd || req.socket?.remoteAddress || 'unknown'
+}
+
+function checkRateLimit(req, res) {
+  const ip = clientIp(req)
+  const nowMs = Date.now()
+  let b = rateBuckets.get(ip)
+  if (!b || nowMs >= b.reset) {
+    if (rateBuckets.size > 10000) for (const [k, v] of rateBuckets) if (nowMs >= v.reset) rateBuckets.delete(k)
+    b = { count: 0, reset: nowMs + RL_WINDOW_MS }
+    rateBuckets.set(ip, b)
+  }
+  b.count += 1
+  if (b.count > RL_MAX) {
+    const retryAfter = Math.ceil((b.reset - nowMs) / 1000)
+    res.writeHead(429, {
+      'content-type': 'application/json; charset=utf-8',
+      'retry-after': String(retryAfter),
+      ...SECURITY, ...corsHeaders(req),
+    })
+    res.end(JSON.stringify({ error: 'rate limit exceeded — try again later' }))
+    return false
+  }
+  return true
 }
 
 const nowIso = () => new Date().toISOString()
@@ -338,9 +452,23 @@ function handleReviewDetail(_req, res, id) {
  * onNeedToken when its token expires mid-flow).
  */
 async function handleTokenRefresh(req, res, id) {
-  if (!sumsubConfigured) return json(res, 503, { error: 'verification not configured' })
   const row = db.prepare(`SELECT * FROM applications WHERE id = ?`).get(id)
   if (!row) return json(res, 404, { error: 'unknown application' })
+  // Applicants aren't reviewers: they prove ownership of their application
+  // with their own status_token (128-bit, unguessable) as a Bearer token.
+  // Compared in constant time against the stored hash.
+  const bearer = String(req.headers.authorization ?? '').match(/^Bearer\s+(\S+)$/i)
+  let ok = false
+  if (bearer?.[1] && row.status_token_hash) {
+    const a = Buffer.from(hashToken(bearer[1]), 'hex')
+    const b = Buffer.from(row.status_token_hash, 'hex')
+    ok = a.length === b.length && timingSafeEqual(a, b)
+  }
+  if (!ok) {
+    console.error(`auth: token refresh denied for ${id}: bad bearer token`)
+    return json(res, 401, { error: 'unauthorized' })
+  }
+  if (!sumsubConfigured) return json(res, 503, { error: 'verification not configured' })
   if (!row.sumsub_applicant_id) return json(res, 409, { error: 'no verification started for this application' })
   const level = row.kind === 'issuer' ? LEVELS.issuer
     : row.tier === 'institution' ? LEVELS.lpInstitution : LEVELS.lpIndividual
@@ -354,17 +482,17 @@ async function handleTokenRefresh(req, res, id) {
 }
 
 /**
- * POST /api/review/cases/:id/decision {decision: 'approve'|'decline', tranche?, accredited_basis?, us_person?}
- * Manual admission gate. Approve requires a wallet (needed for the on-chain
- * relay) and moves the case to 'approved'; the relayer script then submits
- * the EIP-712 approval and marks it 'relayed'.
- * Compliance fields are reviewer-confirmed and optional: `tranche`
- * ('506c'|'regs'), `accredited_basis` (specific Rule 501(a) category),
- * `us_person` (0|1). Nothing is auto-applied from the suggestion.
+ * POST /api/review/cases/:id/decision {decision: 'approve'|'decline', tranche, accredited_basis, us_person}
+ * Manual admission gate (reviewer signature auth, see requireReviewerAuth).
+ * Approve requires a wallet (needed for the on-chain relay) AND the full
+ * compliance record: reviewer-confirmed `tranche` ('506c'|'regs'), the
+ * specific Rule 501(a) `accredited_basis`, and an explicit `us_person`
+ * boolean. A null tranche/basis/us_person is a missing verification record,
+ * not a default — declines keep the looser behavior.
  */
-async function handleReviewDecision(req, res, id) {
+async function handleReviewDecision(req, res, id, rawBody, reviewer) {
   let data
-  try { data = JSON.parse((await readBody(req)).toString('utf8')) }
+  try { data = JSON.parse(rawBody.toString('utf8')) }
   catch { return json(res, 400, { error: 'invalid JSON' }) }
   const decision = data.decision
   if (decision !== 'approve' && decision !== 'decline') {
@@ -381,24 +509,39 @@ async function handleReviewDecision(req, res, id) {
   const status = decision === 'approve' ? 'approved' : 'declined'
   const sets = ['status = ?', 'updated_at = ?']
   const args = [status, nowIso()]
-  if (data.tranche !== undefined) {
-    if (data.tranche !== '506c' && data.tranche !== 'regs')
-      return json(res, 400, { error: "tranche must be '506c' or 'regs'" })
+  if (decision === 'approve') {
+    if (data.tranche !== '506c' && data.tranche !== 'regs') {
+      return json(res, 400, { error: "tranche is required and must be '506c' or 'regs'" })
+    }
+    if (typeof data.accredited_basis !== 'string' || !data.accredited_basis.trim()) {
+      return json(res, 400, { error: 'accredited_basis is required (specific Rule 501(a) category)' })
+    }
+    if (data.us_person !== true && data.us_person !== false) {
+      return json(res, 400, { error: 'us_person is required and must be true or false' })
+    }
     sets.push('tranche = ?'); args.push(data.tranche)
-  }
-  if (data.accredited_basis !== undefined) {
-    sets.push('accredited_basis = ?')
-    args.push(String(data.accredited_basis ?? '').trim().slice(0, 40) || null)
-  }
-  if (data.us_person !== undefined) {
-    const up = data.us_person
-    const v = up === true || up === 1 ? 1 : up === false || up === 0 ? 0 : up === null ? null : -1
-    if (v === -1) return json(res, 400, { error: 'us_person must be 0 or 1' })
-    sets.push('us_person = ?'); args.push(v)
+    sets.push('accredited_basis = ?'); args.push(data.accredited_basis.trim().slice(0, 40))
+    sets.push('us_person = ?'); args.push(data.us_person ? 1 : 0)
+  } else {
+    if (data.tranche !== undefined) {
+      if (data.tranche !== '506c' && data.tranche !== 'regs')
+        return json(res, 400, { error: "tranche must be '506c' or 'regs'" })
+      sets.push('tranche = ?'); args.push(data.tranche)
+    }
+    if (data.accredited_basis !== undefined) {
+      sets.push('accredited_basis = ?')
+      args.push(String(data.accredited_basis ?? '').trim().slice(0, 40) || null)
+    }
+    if (data.us_person !== undefined) {
+      const up = data.us_person
+      const v = up === true || up === 1 ? 1 : up === false || up === 0 ? 0 : up === null ? null : -1
+      if (v === -1) return json(res, 400, { error: 'us_person must be 0 or 1' })
+      sets.push('us_person = ?'); args.push(v)
+    }
   }
   args.push(id)
   db.prepare(`UPDATE applications SET ${sets.join(', ')} WHERE id = ?`).run(...args)
-  console.log(`waitlist: reviewer ${decision}d ${id} (${row.kind})`)
+  console.log(`waitlist: reviewer ${reviewer} ${decision}d ${id} (${row.kind})`)
   const updated = rowToCase(db.prepare(`SELECT * FROM applications WHERE id = ?`).get(id))
   // Seed the notification log: the applicant learns the outcome from their
   // own status page / notification feed, not just email.
@@ -470,10 +613,10 @@ function handleNotifications(_req, res, wallet) {
   return json(res, 200, { notifications: rows.map((r) => ({ ...r, read: !!r.read })) })
 }
 
-/** POST /api/notifications/:wallet/read {ids: [...]} | {all: true} — mark read. */
-async function handleNotificationsRead(req, res, wallet) {
+/** POST /api/notifications/:wallet/read {ids: [...]} | {all: true} — mark read (reviewer signature auth). */
+async function handleNotificationsRead(req, res, wallet, rawBody) {
   let data
-  try { data = JSON.parse((await readBody(req)).toString('utf8')) }
+  try { data = JSON.parse(rawBody.toString('utf8')) }
   catch { return json(res, 400, { error: 'invalid JSON' }) }
   const w = wallet.toLowerCase()
   if (data.all === true) {
@@ -492,25 +635,62 @@ async function handleApi(req, res) {
   let path
   try { path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname) } catch { return json(res, 400, { error: 'bad url' }) }
   if (!db) return json(res, 503, { error: 'waitlist API unavailable' })
+  // CORS: every API response carries Vary: Origin, and Access-Control-Allow-Origin
+  // only when the request Origin exactly matches FRONTEND_ORIGIN. Setting them
+  // here (rather than in each handler) covers every json()/writeHead response.
+  for (const [k, v] of Object.entries(corsHeaders(req))) res.setHeader(k, v)
+  // Preflight: previously 404'd, which browser-blocked every cross-origin
+  // application/json POST from the frontend. 204 with the x-sig-* headers
+  // allowed; a non-matching Origin gets no ACAO and the browser blocks.
+  if (req.method === 'OPTIONS' && path.startsWith('/api/')) {
+    res.writeHead(204, {
+      'access-control-allow-methods': 'GET, POST, OPTIONS',
+      'access-control-allow-headers': 'content-type, authorization, x-sig-address, x-sig-timestamp, x-sig',
+      'access-control-max-age': '86400',
+      ...SECURITY, ...corsHeaders(req),
+    })
+    return res.end()
+  }
   try {
-    if (req.method === 'POST' && path === '/api/waitlist') return await handleWaitlist(req, res)
+    if (req.method === 'POST' && path === '/api/waitlist') {
+      if (!checkRateLimit(req, res)) return
+      return await handleWaitlist(req, res)
+    }
     if (req.method === 'POST' && path === '/api/sumsub/webhook') return await handleSumsubWebhook(req, res)
-    if (req.method === 'GET' && path === '/api/review/cases') return handleReviewList(req, res)
+    if (req.method === 'GET' && path === '/api/review/cases') {
+      if (!await requireReviewerAuth(req, res, Buffer.alloc(0))) return
+      return handleReviewList(req, res)
+    }
     const det = req.method === 'GET' && path.match(/^\/api\/review\/cases\/([A-Za-z0-9_]+)$/)
-    if (det) return handleReviewDetail(req, res, det[1])
+    if (det) {
+      if (!await requireReviewerAuth(req, res, Buffer.alloc(0))) return
+      return handleReviewDetail(req, res, det[1])
+    }
     const tok = req.method === 'POST' && path.match(/^\/api\/waitlist\/([A-Za-z0-9_]+)\/token$/)
     if (tok) return await handleTokenRefresh(req, res, tok[1])
     const m = req.method === 'POST' && path.match(/^\/api\/review\/cases\/([A-Za-z0-9_]+)\/decision$/)
-    if (m) return await handleReviewDecision(req, res, m[1])
+    if (m) {
+      const raw = await readBody(req)
+      const reviewer = await requireReviewerAuth(req, res, raw)
+      if (!reviewer) return
+      return await handleReviewDecision(req, res, m[1], raw, reviewer)
+    }
     const st = req.method === 'GET' && path.match(/^\/api\/status\/([A-Za-z0-9_]+)$/)
     if (st) return handleApplicantStatus(req, res, st[1])
     // Wallet regex validates format; unknown wallets get a 404, never an error dump.
     const lp = req.method === 'GET' && path.match(/^\/api\/lp\/(0x[0-9a-fA-F]{40})$/)
     if (lp) return handleLpProfile(req, res, lp[1])
     const ntf = req.method === 'GET' && path.match(/^\/api\/notifications\/(0x[0-9a-fA-F]{40})$/)
-    if (ntf) return handleNotifications(req, res, ntf[1])
+    if (ntf) {
+      if (!await requireReviewerAuth(req, res, Buffer.alloc(0))) return
+      return handleNotifications(req, res, ntf[1])
+    }
     const ntfRead = req.method === 'POST' && path.match(/^\/api\/notifications\/(0x[0-9a-fA-F]{40})\/read$/)
-    if (ntfRead) return await handleNotificationsRead(req, res, ntfRead[1])
+    if (ntfRead) {
+      const raw = await readBody(req)
+      if (!await requireReviewerAuth(req, res, raw)) return
+      return await handleNotificationsRead(req, res, ntfRead[1], raw)
+    }
     return json(res, 404, { error: 'unknown API route' })
   } catch (err) {
     console.error(`waitlist: api error on ${path}: ${err.message}`)
