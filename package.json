@@ -10,7 +10,8 @@
     "check:note": "echo 'deal model removed in the marketplace rewrite; no static figures to verify (site figures are protocol constants enforced on-chain)'",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:server": "node --test server/server-tests.mjs"
   },
   "dependencies": {
     "marked": "^18.0.12",

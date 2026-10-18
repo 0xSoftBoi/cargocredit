@@ -84,7 +84,7 @@ export default function Home() {
           <div className="actions" style={{ marginTop: 40 }}>
             {[
               ['issuer', 'Issuers', 'Institutions only. Pass KYB, deploy per-cargo AdvanceController and senior/junior notes through CargoFactory, post 200bps first-loss cover at creation.', '/waitlist', 'Join the issuer waitlist'],
-              ['lp', 'Liquidity providers', 'Accredited investors and institutions. Pass KYC, subscribe in USDT, paid cover → junior → senior, then 85/15 residual.', '/waitlist/lp', 'Join the LP waitlist'],
+              ['lp', 'Liquidity providers', 'Accredited investors and institutions. Pass KYC, subscribe in USDT, paid senior → junior → cover back, then 85/15 residual. Cover absorbs the first loss because it is paid last.', '/waitlist/lp', 'Join the LP waitlist'],
               ['attestor', 'Attestors', 'Inspectors, terminals, carriers and banks sign the documents they already issue as EIP-712 typed data, from keys registered to their role. Try it in the desk demo.', '/desk', 'Open the issuance desk'],
             ].map(([k, t, d, to, cta]) => (
               <Reveal key={k} delay={1}><Link to={to} className="action"><span className="k">{k}</span><div><h3>{t}</h3><p style={{ marginTop: 10 }}>{d}</p></div><span className="btn sm noarrow" style={{ justifySelf: 'start' }}>{cta} →</span></Link></Reveal>

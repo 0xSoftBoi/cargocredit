@@ -4,7 +4,7 @@ const nodes = [
   { x: 40, title: 'Issuer', sub: 'deploys a cargo', tag: 'ISSUERREGISTRY · KYB', lines: ['KYB-verified, approved on-chain', 'posts 200 bps first-loss cover', 'deploys AdvanceController + notes via CargoFactory'] },
   { x: 275, title: 'Attestors', sub: 'sign the documents', tag: 'EIP-712 · REGISTERED ROLES', lines: ['inspector · terminal · carrier · bank · registrar', 'hash + signature per document', 'one cargo, one lien'], hot: true },
   { x: 510, title: 'LPs', sub: 'subscribe in USDT', tag: 'LPREGISTRY · ACCREDITED / INSTITUTION', lines: ['KYC-verified, tiered access', 'senior and junior notes, USDT-denominated', 'advances drawn against attestations only'] },
-  { x: 745, title: 'Redemption', sub: 'waterfall in code', tag: 'ADVANCECONTROLLER · USDT', lines: ['cover → junior → senior, then 85/15', 'triggerRedemption → settle → claim', 'permissionless after legal final'] },
+  { x: 745, title: 'Redemption', sub: 'waterfall in code', tag: 'ADVANCECONTROLLER · USDT', lines: ['senior → junior → cover back, then 85/15', 'triggerRedemption → settle → claim', 'permissionless after legal final'] },
 ]
 
 export default function Pipeline() {
