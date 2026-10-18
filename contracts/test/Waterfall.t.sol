@@ -26,6 +26,7 @@ contract WaterfallTest is Test {
     CargoFactory factory;
 
     address issuerA = address(0x1A);
+    address approver = address(0xA990);
     address lpSenior = address(0x51);
     address lpJunior = address(0x6A);
     address trader = address(0x7EAD);
@@ -67,7 +68,7 @@ contract WaterfallTest is Test {
 
         vm.prank(issuerA);
         address c = factory.createCargo(
-            cargo, landedCost, paidOut,
+            approver, address(0), cargo, landedCost, paidOut,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 180 days),
             COVER_BPS, COUPON_BPS, feeRecipient,
             NoteTransferHook.TrancheProfile.DEFAULT,

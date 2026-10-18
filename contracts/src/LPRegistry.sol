@@ -40,6 +40,7 @@ contract LPRegistry is AccessControl, EIP712 {
 
     event LPApproved(address indexed lp, Tier tier, string jurisdiction);
     event LPDeactivated(address indexed lp);
+    event LPReactivated(address indexed lp);
     event USPersonFlagSet(address indexed lp, bool isUSPerson);
 
     error NotApprovedLP();
@@ -106,6 +107,17 @@ contract LPRegistry is AccessControl, EIP712 {
     function deactivateLP(address lp) external onlyRole(APPROVER_ROLE) {
         lps[lp].active = false;
         emit LPDeactivated(lp);
+    }
+
+    /**
+     * @notice Reactivate a previously deactivated LP (mirror of
+     * IssuerRegistry.reactivateIssuer). A deactivated LP's notes cannot move
+     * through the transfer hook — including claim() burns — so deactivation
+     * without a reactivation path would brick funds permanently.
+     */
+    function reactivateLP(address lp) external onlyRole(APPROVER_ROLE) {
+        lps[lp].active = true;
+        emit LPReactivated(lp);
     }
 
     /**

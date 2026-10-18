@@ -18,8 +18,16 @@ import { NoteTransferHook } from "./NoteTransferHook.sol";
  * a NoteTransferHook. The factory tracks all cargos for the open marketplace view.
  *
  * Maple-style: the issuer's first-loss cover is pulled atomically at creation —
- * skin in the game is not optional. The issuer is sovereign over their deal:
- * they receive admin + operator roles and the factory renounces its own.
+ * skin in the game is not optional. Role table at creation (per cargo):
+ *   - controller admin: the issuer (economic control; policy setters are
+ *     timelocked, so LPs see changes coming)
+ *   - controller operator: the issuer (drawdown, redemption trigger); the
+ *     factory renounces its own operator role — it keeps nothing
+ *   - hook admin + manager (freeze): the approver (operational trust anchor),
+ *     never the borrower
+ *   - emergency role (instant ZK pause): the approver
+ * The issuer is sovereign over the deal's economics; lender-adverse powers
+ * (freeze, verifier/root wiring, emergency pause) sit with the approver.
  */
 contract CargoFactory is AccessControl {
     using SafeERC20 for IERC20;
@@ -54,6 +62,7 @@ contract CargoFactory is AccessControl {
 
     error CargoExists();
     error CoverTooLow(uint256 bps, uint256 minBps);
+    error ZeroApprover();
 
     constructor(
         address usdt_,
@@ -72,6 +81,11 @@ contract CargoFactory is AccessControl {
 
     /**
      * @notice Create a new cargo deal. Only registered issuers.
+     * @param approver Operational trust anchor for this cargo: receives the
+     * hook admin + manager (freeze) roles and the controller emergency role.
+     * Must be non-zero. Never the borrower.
+     * @param zkVerifier ZK verifier wired immutably at construction
+     * (zero address = direct mode). Visible on-chain from deployment.
      * @param cargo Cargo commitment (bytes32)
      * @param landedCost Landed cost in USDT (6 decimals)
      * @param paidOut What the trader has paid, in USDT
@@ -85,6 +99,8 @@ contract CargoFactory is AccessControl {
      * pre-profile behavior (any approved LP).
      */
     function createCargo(
+        address approver,
+        address zkVerifier,
         bytes32 cargo,
         uint256 landedCost,
         uint256 paidOut,
@@ -98,6 +114,7 @@ contract CargoFactory is AccessControl {
         NoteTransferHook.TrancheProfile seniorProfile,
         NoteTransferHook.TrancheProfile juniorProfile
     ) external returns (address controller) {
+        if (approver == address(0)) revert ZeroApprover();
         issuerRegistry.requireIssuer(msg.sender);
         if (controllerForCargo[cargo] != address(0)) revert CargoExists();
         if (coverBps < MIN_COVER_BPS) revert CoverTooLow(coverBps, MIN_COVER_BPS);
@@ -106,6 +123,8 @@ contract CargoFactory is AccessControl {
             address(usdt),
             address(lienRegistry),
             address(attestationRegistry),
+            zkVerifier,
+            address(lpRegistry),
             cargo,
             landedCost,
             paidOut
@@ -115,15 +134,12 @@ contract CargoFactory is AccessControl {
             faceValue, legalFinal, couponRateBps, feeRecipient
         );
 
-        // Wire the LP registry into the controller for subscription gating
-        c.setLPRegistry(address(lpRegistry));
-
         // Maple-style: pull first-loss cover from the issuer atomically
         uint256 cover = (landedCost * coverBps) / 10_000;
         usdt.safeTransferFrom(msg.sender, address(c), cover);
         c.setCover(msg.sender, cover);
 
-        // Centrifuge-style: per-cargo transfer hook, issuer manages it.
+        // Centrifuge-style: per-cargo transfer hook, approver manages it.
         // Per-tranche 506(c)/Reg S eligibility profiles (competitor parity):
         // e.g. senior = NON_US_ONLY (Reg S), junior = ACCREDITED_ONLY (506(c)).
         NoteTransferHook hook = new NoteTransferHook(address(lpRegistry));
@@ -131,15 +147,23 @@ contract CargoFactory is AccessControl {
         hook.setMode(address(c.juniorNote()), NoteTransferHook.Mode.FULLY_RESTRICTED);
         hook.setTrancheProfile(address(c.seniorNote()), seniorProfile);
         hook.setTrancheProfile(address(c.juniorNote()), juniorProfile);
-        c.setNoteHook(address(hook));
-        hook.grantRole(hook.MANAGER_ROLE(), msg.sender);
+        c.wireNoteHook(address(hook));
+        // Freeze power sits with the approver, never the borrower. The hook
+        // admin is granted (not renounced to nobody) so the approver can
+        // delegate or rotate managers later.
+        hook.grantRole(hook.DEFAULT_ADMIN_ROLE(), approver);
+        hook.grantRole(hook.MANAGER_ROLE(), approver);
         hook.renounceRole(hook.DEFAULT_ADMIN_ROLE(), address(this));
         hook.renounceRole(hook.MANAGER_ROLE(), address(this));
 
-        // Issuer sovereign over their deal; factory steps away
+        // Issuer sovereign over the deal's economics; factory steps away
+        // completely — including renouncing the operator role it held at
+        // construction (previously retained as a latent privilege).
+        c.grantRole(c.EMERGENCY_ROLE(), approver);
         c.grantRole(c.DEFAULT_ADMIN_ROLE(), msg.sender);
         c.grantRole(c.OPERATOR_ROLE(), msg.sender);
         c.renounceRole(c.DEFAULT_ADMIN_ROLE(), address(this));
+        c.renounceRole(c.OPERATOR_ROLE(), address(this));
 
         controller = address(c);
         controllerForCargo[cargo] = controller;

@@ -30,6 +30,7 @@ contract SubscriptionMinimumsTest is Test {
     AdvanceController controller;
 
     address issuerA = address(0x1A);
+    address approver = address(0xA990);
     address lpAcc = address(0xACC);
     address lpInst = address(0x1A57);
     address feeRecipient = address(0xFEE);
@@ -53,7 +54,7 @@ contract SubscriptionMinimumsTest is Test {
         usdt.approve(address(factory), type(uint256).max);
         vm.prank(issuerA);
         address c = factory.createCargo(
-            keccak256(unicode"minimums-cargo"), 90_800e6, 78_499e6,
+            approver, address(0), keccak256(unicode"minimums-cargo"), 90_800e6, 78_499e6,
             "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 90 days),
             500, 800, feeRecipient,
             NoteTransferHook.TrancheProfile.DEFAULT,
@@ -115,7 +116,8 @@ contract SubscriptionMinimumsTest is Test {
     function test_noRegistrySkipsMinimum() public {
         AdvanceController open = new AdvanceController(
             address(usdt), address(lienRegistry), address(attestationRegistry),
-            keccak256(unicode"open-cargo"), 90_800e6, 78_499e6
+            address(0), address(0), // verifier, lpRegistry
+                        keccak256(unicode"open-cargo"), 90_800e6, 78_499e6
         );
         assertEq(address(open.lpRegistry()), address(0));
         open.deployNotes(
