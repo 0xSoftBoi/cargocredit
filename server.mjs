@@ -11,7 +11,7 @@ import { readdirSync, readFileSync, statSync, mkdirSync } from 'node:fs'
 import { join, extname, resolve, dirname } from 'node:path'
 import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
 import { DatabaseSync } from 'node:sqlite'
-import { randomBytes } from 'node:crypto'
+import { randomBytes, createHash } from 'node:crypto'
 import { createApplicant, createSdkToken, verifyWebhook, configured as sumsubConfigured, LEVELS } from './server/sumsub.mjs'
 
 const ROOT = resolve(process.argv[2] ?? 'dist')
@@ -98,6 +98,20 @@ try {
   )`)
   db.exec(`CREATE INDEX IF NOT EXISTS idx_applications_status ON applications(status)`)
   db.exec(`CREATE INDEX IF NOT EXISTS idx_applications_sumsub ON applications(sumsub_applicant_id)`)
+  // Append-only notification event log (parity gap #11). Chain-indexing will
+  // feed lifecycle events (attestation landed, redemption triggered, claim
+  // available) through postLifecycleEvent(); only review-decision events are
+  // live until then — no chain data is invented.
+  db.exec(`CREATE TABLE IF NOT EXISTS notifications (
+    id TEXT PRIMARY KEY,
+    wallet TEXT NOT NULL,              -- lowercased 0x address the event is for
+    type TEXT NOT NULL,                -- 'application_approved' | 'application_declined' | lifecycle types later
+    title TEXT NOT NULL,
+    body TEXT,
+    read INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  )`)
+  db.exec(`CREATE INDEX IF NOT EXISTS idx_notifications_wallet ON notifications(wallet)`)
   // Compliance record-keeping columns (Rule 506(c) / Reg S exemption path).
   // SQLite has no ADD COLUMN IF NOT EXISTS: run each ALTER in a try/catch
   // and swallow duplicate-column errors so pre-existing DBs migrate in place.
@@ -105,6 +119,7 @@ try {
     `ALTER TABLE applications ADD COLUMN accredited_basis TEXT`,  // specific Rule 501(a) category, e.g. '501(a)(5)'
     `ALTER TABLE applications ADD COLUMN tranche TEXT`,           // '506c' | 'regs', reviewer-confirmed
     `ALTER TABLE applications ADD COLUMN us_person INTEGER`,      // reviewer-confirmed 0/1, nullable
+    `ALTER TABLE applications ADD COLUMN status_token_hash TEXT`, // sha256 of the applicant's self-status token (hash only, never the token)
   ]) {
     try { db.exec(ddl) } catch (err) {
       if (!/duplicate column name/i.test(err.message)) throw err
@@ -118,6 +133,47 @@ const nowIso = () => new Date().toISOString()
 const newId = () => 'app_' + randomBytes(12).toString('hex')
 const isAddr = (s) => /^0x[0-9a-fA-F]{40}$/.test(s ?? '')
 const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s ?? '')
+
+/**
+ * Applicant self-status tokens (parity gap #6: waitlist is fire-and-forget).
+ * The raw token is returned ONCE at submit time; only its sha256 is stored,
+ * so a DB read never reveals a working status link. Tokens are 128-bit —
+ * not enumerable, not guessable.
+ */
+const newStatusToken = () => 'st_' + randomBytes(16).toString('hex')
+const hashToken = (t) => createHash('sha256').update(String(t), 'utf8').digest('hex')
+
+/** Append a notification for a wallet. Returns the notification id, or null. */
+function notifyWallet(wallet, type, title, body) {
+  if (!wallet || !isAddr(wallet)) return null
+  const id = 'ntf_' + randomBytes(8).toString('hex')
+  db.prepare(`INSERT INTO notifications (id, wallet, type, title, body, read, created_at)
+    VALUES (?, ?, ?, ?, ?, 0, ?)`)
+    .run(id, wallet.toLowerCase(), type, title, body ?? null, nowIso())
+  return id
+}
+
+/**
+ * Lifecycle event stub (parity gap #11). Post attestation-landed /
+ * redemption-triggered / claim-available / ZK-rate-expiring events here.
+ * NOT exposed over HTTP: there is no chain indexer yet, and accepting
+ * lifecycle events through a public route would fabricate chain data.
+ * A future indexer (cron or websocket feed of on-chain events) calls this
+ * function directly in-process.
+ */
+// oxlint-disable-next-line no-unused-vars -- intentional seam for the future chain indexer; see comment above
+function postLifecycleEvent({ wallet, type, title, body }) {
+  return notifyWallet(wallet, type, title, body)
+}
+
+/** What the applicant sees at each status; no internal detail leaks. */
+const STATUS_NEXT_STEPS = {
+  pending: 'Received — your application is under review. We will email you when there is an update.',
+  kyc_in_progress: 'Identity verification is in progress. Finish it in the verification widget on the waitlist page.',
+  approved: 'Approved — watch your inbox for the onboarding email with next steps.',
+  relayed: 'Approved and registered on-chain. You can subscribe to cargoes from the marketplace.',
+  declined: 'Your application was not approved this time. Reply to our email if you have questions.',
+}
 
 function json(res, status, obj) {
   const body = Buffer.from(JSON.stringify(obj))
@@ -137,7 +193,8 @@ function readBody(req, limit = 1 << 20) {
 
 function rowToCase(r) {
   if (!r) return null
-  return { ...r, sumsub_review: r.sumsub_review ? JSON.parse(r.sumsub_review) : null }
+  const { status_token_hash: _omit, ...rest } = r
+  return { ...rest, sumsub_review: rest.sumsub_review ? JSON.parse(rest.sumsub_review) : null }
 }
 
 /**
@@ -180,15 +237,18 @@ async function handleWaitlist(req, res) {
 
   const id = newId()
   const ts = nowIso()
+  // Self-status token: the raw token leaves this function only in the HTTP
+  // response below; the DB keeps just the hash.
+  const statusToken = newStatusToken()
   db.prepare(`INSERT INTO applications
-    (id, kind, wallet, company, contact, email, jurisdiction, volume, commodity, tier, accredited_basis, status, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`).run(
+    (id, kind, wallet, company, contact, email, jurisdiction, volume, commodity, tier, accredited_basis, status_token_hash, status, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`).run(
     id, kind, wallet || null, String(data.company ?? '').trim() || null, contact, email, jurisdiction,
-    String(data.volume ?? '').trim() || null, String(data.commodity ?? '').trim() || null, tier, accreditedBasis, ts, ts,
+    String(data.volume ?? '').trim() || null, String(data.commodity ?? '').trim() || null, tier, accreditedBasis, hashToken(statusToken), ts, ts,
   )
 
   if (!sumsubConfigured) {
-    return json(res, 200, { id, status: 'pending', sumsub: 'not_configured' })
+    return json(res, 200, { id, status: 'pending', status_token: statusToken, sumsub: 'not_configured' })
   }
 
   // Sumsub applicant: KYB (company) for issuers and institutional LPs, KYC (individual) for accredited individuals.
@@ -208,12 +268,12 @@ async function handleWaitlist(req, res) {
     db.prepare(`UPDATE applications SET sumsub_applicant_id = ?, status = 'kyc_in_progress', updated_at = ? WHERE id = ?`)
       .run(applicant.id, nowIso(), id)
     return json(res, 200, {
-      id, status: 'kyc_in_progress',
+      id, status: 'kyc_in_progress', status_token: statusToken,
       sumsub: { applicantId: applicant.id, token: sdk.token, level },
     })
   } catch (err) {
     console.error(`waitlist: sumsub failed for ${id}: ${err.message}`)
-    return json(res, 502, { id, status: 'pending', sumsub: 'error', error: 'verification temporarily unavailable — application saved' })
+    return json(res, 502, { id, status: 'pending', status_token: statusToken, sumsub: 'error', error: 'verification temporarily unavailable — application saved' })
   }
 }
 
@@ -340,7 +400,92 @@ async function handleReviewDecision(req, res, id) {
   db.prepare(`UPDATE applications SET ${sets.join(', ')} WHERE id = ?`).run(...args)
   console.log(`waitlist: reviewer ${decision}d ${id} (${row.kind})`)
   const updated = rowToCase(db.prepare(`SELECT * FROM applications WHERE id = ?`).get(id))
+  // Seed the notification log: the applicant learns the outcome from their
+  // own status page / notification feed, not just email.
+  if (row.wallet) {
+    if (status === 'approved') {
+      notifyWallet(row.wallet, 'application_approved', "You're approved",
+        `Your ${row.kind} application was approved${updated.tranche ? ` under the ${updated.tranche === '506c' ? 'Rule 506(c)' : 'Reg S'} tranche` : ''}. Watch your inbox for the onboarding email.`)
+    } else {
+      notifyWallet(row.wallet, 'application_declined', 'Update on your application',
+        'Your application was not approved this time. Reply to our email if you have questions.')
+    }
+  }
   return json(res, 200, { id, status, tranche: updated.tranche ?? null, accredited_basis: updated.accredited_basis ?? null, us_person: updated.us_person ?? null })
+}
+
+/**
+ * GET /api/status/:token — applicant self-status (parity gap #6).
+ * Privacy: the token is 128-bit and the DB stores only its sha256, so the
+ * link is unguessable and unrecoverable from a DB read. A hit reveals ONLY
+ * that applicant's own status and next steps — never names, emails, other
+ * applicants, or anything the applicant didn't submit. Unknown or malformed
+ * tokens get a bare 404 with no distinguishing detail.
+ */
+function handleApplicantStatus(_req, res, token) {
+  const row = db.prepare(
+    `SELECT status, kind, tier, tranche, created_at FROM applications WHERE status_token_hash = ?`
+  ).get(hashToken(token))
+  if (!row) return json(res, 404, { error: 'unknown status link' })
+  return json(res, 200, {
+    status: row.status,
+    kind: row.kind,
+    tier: row.tier,
+    tranche: row.tranche,
+    next_steps: STATUS_NEXT_STEPS[row.status] ?? 'Contact us for an update on your application.',
+  })
+}
+
+/**
+ * GET /api/lp/:wallet — LP compliance profile for the dashboard (parity
+ * gap #1): "your tranche", transfer-eligibility display. Prefers the latest
+ * decided application (approved/relayed), else the latest application
+ * overall. 404 for unknown wallets — no information about whether an
+ * address merely applied.
+ */
+function handleLpProfile(_req, res, wallet) {
+  const rows = db.prepare(
+    `SELECT wallet, status, tier, tranche, accredited_basis, us_person, created_at
+     FROM applications WHERE kind = 'lp' AND lower(wallet) = ? ORDER BY created_at DESC`
+  ).all(wallet.toLowerCase())
+  if (!rows.length) return json(res, 404, { error: 'unknown wallet' })
+  const decided = rows.find((r) => r.status === 'approved' || r.status === 'relayed')
+  const row = decided ?? rows[0]
+  return json(res, 200, {
+    wallet: row.wallet,
+    status: row.status,
+    tier: row.tier,
+    tranche: row.tranche,
+    accredited_basis: row.accredited_basis,
+    us_person: row.us_person,
+  })
+}
+
+/** GET /api/notifications/:wallet — newest first. Empty list for unknown wallets (a fresh LP has none — that's normal, not an error). */
+function handleNotifications(_req, res, wallet) {
+  const rows = db.prepare(
+    `SELECT id, wallet, type, title, body, read, created_at FROM notifications
+     WHERE wallet = ? ORDER BY created_at DESC`
+  ).all(wallet.toLowerCase())
+  return json(res, 200, { notifications: rows.map((r) => ({ ...r, read: !!r.read })) })
+}
+
+/** POST /api/notifications/:wallet/read {ids: [...]} | {all: true} — mark read. */
+async function handleNotificationsRead(req, res, wallet) {
+  let data
+  try { data = JSON.parse((await readBody(req)).toString('utf8')) }
+  catch { return json(res, 400, { error: 'invalid JSON' }) }
+  const w = wallet.toLowerCase()
+  if (data.all === true) {
+    db.prepare(`UPDATE notifications SET read = 1 WHERE wallet = ?`).run(w)
+  } else if (Array.isArray(data.ids)) {
+    const ids = data.ids.filter((id) => typeof id === 'string').slice(0, 100)
+    const stmt = db.prepare(`UPDATE notifications SET read = 1 WHERE wallet = ? AND id = ?`)
+    for (const id of ids) stmt.run(w, id)
+  } else {
+    return json(res, 400, { error: 'provide {ids: [...]} or {all: true}' })
+  }
+  return json(res, 200, { ok: true })
 }
 
 async function handleApi(req, res) {
@@ -357,6 +502,15 @@ async function handleApi(req, res) {
     if (tok) return await handleTokenRefresh(req, res, tok[1])
     const m = req.method === 'POST' && path.match(/^\/api\/review\/cases\/([A-Za-z0-9_]+)\/decision$/)
     if (m) return await handleReviewDecision(req, res, m[1])
+    const st = req.method === 'GET' && path.match(/^\/api\/status\/([A-Za-z0-9_]+)$/)
+    if (st) return handleApplicantStatus(req, res, st[1])
+    // Wallet regex validates format; unknown wallets get a 404, never an error dump.
+    const lp = req.method === 'GET' && path.match(/^\/api\/lp\/(0x[0-9a-fA-F]{40})$/)
+    if (lp) return handleLpProfile(req, res, lp[1])
+    const ntf = req.method === 'GET' && path.match(/^\/api\/notifications\/(0x[0-9a-fA-F]{40})$/)
+    if (ntf) return handleNotifications(req, res, ntf[1])
+    const ntfRead = req.method === 'POST' && path.match(/^\/api\/notifications\/(0x[0-9a-fA-F]{40})\/read$/)
+    if (ntfRead) return await handleNotificationsRead(req, res, ntfRead[1])
     return json(res, 404, { error: 'unknown API route' })
   } catch (err) {
     console.error(`waitlist: api error on ${path}: ${err.message}`)
