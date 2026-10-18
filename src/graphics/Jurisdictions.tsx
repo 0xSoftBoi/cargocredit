@@ -1,33 +1,30 @@
 import './graphics.css'
 import { Link } from 'react-router-dom'
-import { P } from '../deals'
 
 const J = [
   {
-    flag: 'HK', name: 'Hong Kong', role: 'The trader', col: 'var(--amber)',
+    flag: 'HK', name: 'Hong Kong', role: 'The issuance perimeter', col: 'var(--amber)',
     points: [
-      ['Borrower', `${P.trader.name} (${P.trader.where}) borrows under a Singapore-law facility; security is a fixed and floating charge over the cargo, the terminal receipt and the Korean receivable.`],
-      ['Perfection', 'Charge registered at the Companies Registry under the Companies Ordinance (Cap. 622) within one month of creation, or it is void against a liquidator.'],
-      ['Securities', 'Notes are not offered to the HK public. Any HK holders are professional investors under the SFO; SFC treats tokenised securities as securities with a technology wrapper (Nov 2023 circulars).'],
-      ['Stablecoin', 'ZCHF is not an HK-licensed fiat-referenced stablecoin under the 2025 Stablecoins Ordinance, so the note is never marketed to HK retail.'],
+      ['Offerings', 'Notes are not offered to the HK public. Any HK holders are professional investors under the SFO; the SFC treats tokenised securities as securities with a technology wrapper (Nov 2023 circulars).'],
+      ['Security', 'Where a cargo\'s facility takes HK-law security, the charge is registered at the Companies Registry under the Companies Ordinance (Cap. 622) within one month of creation, or it is void against a liquidator.'],
+      ['Licensing', 'Arranging issuance for third-party issuers is regulated activity (SFO Type 1): onboarding HK issuers is gated on a licensed partner or a licence.'],
     ],
   },
   {
-    flag: 'CH', name: 'Switzerland', role: 'The note', col: 'var(--chf)',
+    flag: 'CH', name: 'Switzerland', role: 'The ledger security', col: 'var(--chf)',
     points: [
-      ['Form', 'A ledger-based security under the DLT Act (CO art. 973d ff., in force 2021): the note token is the security, transferred by ledger entry, no certificate.'],
-      ['Prospectus', 'FinSA art. 36 exemptions: offers under CHF 8m in twelve months, or to fewer than 500 investors, or to professional clients. The first issuance is under CHF 100k.'],
-      ['Currency', 'Denominated in francs; subscribed, serviced and repaid in ZCHF. Frankencoin is a Swiss-governed, over-collateralised stablecoin, not a bank deposit.'],
-      ['Investors', 'Geneva and Zug trade-finance houses, family offices and ZCHF holders. KYC on every wallet; transfers restricted to verified holders (ERC-3643).'],
+      ['Form', 'Ledger-based securities under the DLT Act (CO art. 973d ff., in force 2021): the note token is the security, transferred by ledger entry, no certificate.'],
+      ['Prospectus', 'FinSA art. 36 exemptions: offers under CHF 8m in twelve months, or to fewer than 500 investors, or to professional clients.'],
+      ['Investors', 'KYC/AML on every wallet; transfers restricted to verified holders (ERC-3643).'],
     ],
   },
   {
-    flag: 'SG', name: 'Singapore', role: 'The lender', col: 'var(--ok)',
+    flag: 'SG', name: 'Singapore', role: 'The facility law', col: 'var(--ok)',
     points: [
-      ['SPV', `${P.issuer.name} is lender of record, holds the security and the eBL, and is the LC beneficiary. Enforcement party.`],
-      ['Offers', 'SFA s.272A small-offer (≤ S$5m in twelve months) and s.272B private-placement (≤ 50 persons) exemptions for any Singapore holders; MAS tokenisation guide observed, no key shards held.'],
+      ['Facility', 'Advances are made under Singapore-law facility agreements; the issuer is lender of record, holds the security and the eBL, and is the enforcement party.'],
+      ['Offers', 'SFA s.272A small-offer (≤ S$5m in twelve months) and s.272B private-placement (≤ 50 persons) exemptions for any Singapore holders; MAS tokenisation guidance observed.'],
       ['Documents', 'Electronic Transactions Act (2021 amendments, MLETR): an eBL issued on a compliant platform is a document of title. Sale contracts under English or Singapore law; disputes at SIAC.'],
-      ['Sanctions', 'Origin attestation on every lot; OFAC, EU, UK and Korean screening on all counterparties including Chinese transit parties. Counsel signs off before cargo one.'],
+      ['Sanctions', 'Origin attestation on every cargo; OFAC, EU and UK screening on all counterparties. Counsel signs off before the first cargo of any issuer.'],
     ],
   },
 ]

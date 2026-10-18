@@ -3,20 +3,9 @@ import Reveal from '../components/Reveal'
 
 /**
  * Open marketplace: every cargo deal created through CargoFactory.
- * Production reads listDeals() on-chain; the genesis deal is shown statically.
+ * Production reads listDeals() on-chain. No cargo notes have been deployed
+ * yet, so the marketplace reads empty — honestly.
  */
-const deals = [
-  {
-    id: 'CN-001',
-    issuer: 'Inter-Asia Energy',
-    cargo: '100 t biofuel feedstock · Mongolia → Tianjin → Korea',
-    size: 'US$100,000 LC',
-    advance: 'up to 80% on title, 40% on rail',
-    tenor: '~90 days',
-    status: 'Live — accepting LP subscriptions',
-  },
-]
-
 export default function Marketplace() {
   return (
     <main>
@@ -36,26 +25,21 @@ export default function Marketplace() {
 
       <section className="section">
         <div className="wrap">
-          <div className="deal-grid">
-            {deals.map(d => (
-              <Reveal key={d.id}>
-                <article className="card deal-card">
-                  <div className="deal-head">
-                    <span className="mono">{d.id}</span>
-                    <span className="pill live">{d.status}</span>
-                  </div>
-                  <h3>{d.cargo}</h3>
-                  <dl className="facts">
-                    <div><dt>Issuer</dt><dd>{d.issuer}</dd></div>
-                    <div><dt>Size</dt><dd>{d.size}</dd></div>
-                    <div><dt>Advance</dt><dd>{d.advance}</dd></div>
-                    <div><dt>Tenor</dt><dd>{d.tenor}</dd></div>
-                  </dl>
-                  <p><Link to="/investors">View note terms →</Link></p>
-                </article>
-              </Reveal>
-            ))}
-          </div>
+          <Reveal>
+            <div className="card" style={{ textAlign: 'center', padding: 'clamp(32px, 6vw, 72px)' }}>
+              <div className="eyebrow" style={{ justifyContent: 'center' }}>No cargo notes deployed yet</div>
+              <h2 className="h2" style={{ margin: '16px auto 0', maxWidth: '26ch' }}>The marketplace opens when the first issuer deploys.</h2>
+              <p className="muted" style={{ margin: '14px auto 0', maxWidth: '56ch' }}>
+                Production reads <span className="mono">CargoFactory.listDeals()</span> on-chain. Until a KYB-verified
+                issuer deploys a per-cargo AdvanceController and its notes, there is nothing to browse and
+                nothing to subscribe to — and we will not pretend otherwise.
+              </p>
+              <div className="btn-row" style={{ justifyContent: 'center', marginTop: 26 }}>
+                <Link className="btn primary" to="/waitlist">Join the issuer waitlist</Link>
+                <Link className="btn" to="/waitlist/lp">Join the LP waitlist</Link>
+              </div>
+            </div>
+          </Reveal>
 
           <Reveal>
             <div className="cta-row">
@@ -66,7 +50,7 @@ export default function Marketplace() {
               </div>
               <div className="card">
                 <h3>Capital to deploy?</h3>
-                <p className="muted">Subscribe to cargo notes in USDT. Accredited investors and institutions.</p>
+                <p className="muted">Subscribe to cargo notes in USDT. Accredited investors and institutions; $200k / $1M minimums. Unregistered, restricted securities — risk of loss.</p>
                 <p><Link className="btn" to="/waitlist/lp">Join the LP waitlist</Link></p>
               </div>
             </div>

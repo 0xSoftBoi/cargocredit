@@ -7,24 +7,25 @@ import { Link } from 'react-router-dom'
 const AS_OF = '12 September 2026'
 
 const outstanding: [string, string][] = [
-  ['Amount Funded', 'CHF 0'],
-  ['Funded Deals', '0'],
+  ['Amount Funded', 'USDT 0'],
+  ['Cargos Funded', '0'],
   ['Outstanding WA Coupon', '—'],
   ['Outstanding WA Term', '—'],
   ['Default Rate', '—'],
 ]
 const historical: [string, string][] = [
-  ['Deals Repaid', '0'],
-  ['Principal Returned', 'CHF 0'],
-  ['Interest Paid', 'CHF 0'],
+  ['Notes Repaid', '0'],
+  ['Principal Returned', 'USDT 0'],
+  ['Interest Paid', 'USDT 0'],
   ['Historical WA Coupon', '—'],
-  ['Avg Deal Size', '—'],
+  ['Avg Cargo Size', '—'],
   ['Charge Off Rate', '—'],
 ]
-const pipeline: [string, string][] = [
-  ['Pipeline', 'CHF 64,000'],
-  ['Series one target', 'CHF 2–3m'],
-  ['Attestor roles registered', '4'],
+const status: [string, string][] = [
+  ['Notes Issued', '0'],
+  ['Issuer Waitlist', 'Open'],
+  ['KYB/KYC Onboarding', 'Not live yet'],
+  ['Attestor Roles', '5'],
 ]
 
 export default function TrackRecord() {
@@ -47,12 +48,12 @@ export default function TrackRecord() {
           <dl>{historical.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
         <div>
-          <div className="perf-k">Pipeline</div>
-          <dl>{pipeline.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="hi">{v}</dd></div>)}</dl>
+          <div className="perf-k">Marketplace status</div>
+          <dl>{status.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="hi">{v}</dd></div>)}</dl>
         </div>
       </div>
       <p className="small" style={{ color: 'var(--faint)', marginTop: 18, maxWidth: '84ch' }}>
-        Labels follow the twelve Percent publishes for its own track record, so the two can be compared once Cargo Note 001 repays. Every figure will be computed from on-chain subscription and repayment events, not from a spreadsheet. Past performance is no guarantee of future results. <Link to="/docs/18-private-credit-conventions" style={{ textDecoration: 'underline' }}>Research notes</Link>.
+        Labels follow the twelve Percent publishes for its own track record, so the two can be compared once the first notes repay. Every figure will be computed from on-chain subscription and redemption events, not from a spreadsheet. Past performance is no guarantee of future results. <Link to="/docs/18-private-credit-conventions" style={{ textDecoration: 'underline' }}>Research notes</Link>.
       </p>
       <style>{`
         .perf{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-2);padding:clamp(20px,3vw,32px)}

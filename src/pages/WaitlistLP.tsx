@@ -41,8 +41,11 @@ export default function WaitlistLP() {
             <h1>Provide liquidity to cargo notes</h1>
             <p className="lede">
               Accredited investors and institutions can subscribe to cargo notes in
-              USDT and earn senior or junior yield backed by real cargo. Join the
-              waitlist, pass KYC and accreditation, and get access to the marketplace.
+              USDT. Senior notes are paid first from collections; junior notes carry
+              the upside — and the risk. Returns are not promised and loss, including
+              total loss, is possible. Minimum subscription: $200,000 for individuals,
+              $1,000,000 for institutions. Join the waitlist, pass KYC and accreditation,
+              and get access to the marketplace.
             </p>
           </Reveal>
         </div>
@@ -55,12 +58,13 @@ export default function WaitlistLP() {
             <li><strong>KYC + accreditation.</strong> Identity, sanctions screening, and accreditation verification in the widget below.</li>
             <li><strong>Human review.</strong> A reviewer checks jurisdiction, sanctions, and tier — identity verification alone does not admit anyone.</li>
             <li><strong>On-chain registration.</strong> Approved LPs are registered in the <code>LPRegistry</code> contract with their tier. Only registered wallets can call <code>subscribe()</code> on a cargo's controller.</li>
-            <li><strong>Subscribe.</strong> Browse live cargos on the marketplace and subscribe in USDT. Senior notes get paid first; junior notes take first loss and the residual.</li>
+            <li><strong>Subscribe.</strong> Browse live cargos on the marketplace and subscribe in USDT. The waterfall pays senior principal and coupon first, then junior principal, then the issuer's first-loss cover back — so losses land on the cover first, then junior, then senior.</li>
           </ol>
           <p className="muted small">
-            Eligibility mirrors the note terms: Switzerland FinSA art. 36, Singapore SFA
-            s.272A/272B, Hong Kong professional investors, US Reg D 506(c) with
-            on-chain accreditation attestation. Retail is not admitted.
+            US persons: offered under Rule 506(c) — verified accredited investors only,
+            minimums apply. Outside the US: offered under Regulation S where available;
+            eligibility is determined under local law. The notes are unregistered,
+            restricted securities. Retail is not admitted.
           </p>
         </div>
       </Fold>
@@ -110,16 +114,16 @@ export default function WaitlistLP() {
                 <label>Indicative ticket size (USDT)
                   <select value={form.ticket} onChange={set('ticket')} required>
                     <option value="">Select…</option>
-                    <option>Under 100k</option>
-                    <option>100k – 500k</option>
-                    <option>500k – 2m</option>
-                    <option>Over 2m</option>
+                    <option>$200k – $500k</option>
+                    <option>$500k – $1M</option>
+                    <option>$1M – $5M</option>
+                    <option>Over $5M</option>
                   </select>
                 </label>
                 <button className="btn primary" type="submit" disabled={state.phase === 'submitting'}>
                   {state.phase === 'submitting' ? 'Submitting…' : 'Apply as LP'}
                 </button>
-                <p className="muted small">Accredited investors and institutions only. Subject to KYC, sanctions screening, and jurisdictional eligibility.</p>
+                <p className="muted small">Accredited investors and institutions only. Minimum $200,000 (individuals) / $1,000,000 (institutions). Subject to KYC, accreditation verification, sanctions screening, and jurisdictional eligibility. The notes are unregistered securities; risk of loss.</p>
                 <p className="muted small">Operator? <Link to="/review">Open the reviewer dashboard →</Link></p>
               </form>
             )}
