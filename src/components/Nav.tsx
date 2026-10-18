@@ -16,11 +16,13 @@ export function Mark({ size = 28 }: { size?: number }) {
 const links = [
   { to: '/', label: 'Overview' },
   { to: '/marketplace', label: 'Marketplace' },
+  { to: '/dashboard', label: 'Dashboard' },
   { to: '/protocol', label: 'Protocol' },
   { to: '/investors', label: 'For LPs' },
   { to: '/desk', label: 'Attestation demo' },
   { to: '/waitlist', label: 'Issue notes' },
   { to: '/waitlist/lp', label: 'Provide liquidity' },
+  { to: '/status', label: 'Application status' },
   { to: '/legal', label: 'Legal' },
   { to: '/docs', label: 'Docs' },
 ]
