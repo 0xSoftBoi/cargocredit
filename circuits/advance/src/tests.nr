@@ -114,7 +114,7 @@ fn test_advance_80_ebl() {
         blank(),
         blank(),
     ];
-    main(vectors::cargo_commitment(), root, vectors::domain_separator(), NOW, 80, atts, 3);
+    main(vectors::cargo_commitment(), root, vectors::domain_separator(), NOW, 1699990000, 80, atts, 3);
 }
 
 #[test]
@@ -145,14 +145,46 @@ fn test_advance_40_smgs() {
         blank(),
         blank(),
     ];
-    main(vectors::cargo_commitment(), root, vectors::domain_separator(), NOW, 40, atts, 3);
+    main(vectors::cargo_commitment(), root, vectors::domain_separator(), NOW, 1699990000, 40, atts, 3);
 }
 
-#[test]
-fn test_advance_empty_yields_zero() {
+#[test(should_fail_with = "at least one attestation required")]
+fn test_advance_empty_rejected() {
+    // Empty proofs no longer verify: a rate-0 ZK submission is the griefing
+    // primitive (it suppresses the direct path for the full validity window).
     let (_, _, root) = get_path(test_leaves(), 0);
     let atts = [blank(), blank(), blank(), blank(), blank()];
-    main(vectors::cargo_commitment(), root, vectors::domain_separator(), NOW, 0, atts, 0);
+    main(vectors::cargo_commitment(), root, vectors::domain_separator(), NOW, 0, 0, atts, 0);
+}
+
+#[test(should_fail_with = "min_issued_at mismatch")]
+fn test_wrong_min_issued_at_rejected() {
+    // The public min_issued_at must equal the true minimum over the set.
+    let leaves = test_leaves();
+    let (p0, i0, root) = get_path(leaves, 0);
+    let (p1, i1, _) = get_path(leaves, 1);
+    let (p2, i2, _) = get_path(leaves, 2);
+    let atts = [
+        mk_attestation(
+            vectors::att0_doc_type(), vectors::att0_doc_hash(), vectors::att0_role(),
+            vectors::att0_issued_at(), vectors::att0_expiry(),
+            vectors::att0_pubkey_x(), vectors::att0_pubkey_y(), vectors::att0_sig(), p0, i0,
+        ),
+        mk_attestation(
+            vectors::att1_doc_type(), vectors::att1_doc_hash(), vectors::att1_role(),
+            vectors::att1_issued_at(), vectors::att1_expiry(),
+            vectors::att1_pubkey_x(), vectors::att1_pubkey_y(), vectors::att1_sig(), p1, i1,
+        ),
+        mk_attestation(
+            vectors::att2_doc_type(), vectors::att2_doc_hash(), vectors::att2_role(),
+            vectors::att2_issued_at(), vectors::att2_expiry(),
+            vectors::att2_pubkey_x(), vectors::att2_pubkey_y(), vectors::att2_sig(), p2, i2,
+        ),
+        blank(),
+        blank(),
+    ];
+    // True minimum is 1699990000 (att0); claim a later one.
+    main(vectors::cargo_commitment(), root, vectors::domain_separator(), NOW, 1699999999, 80, atts, 3);
 }
 
 #[test]
