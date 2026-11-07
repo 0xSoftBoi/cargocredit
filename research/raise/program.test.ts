@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest'
+import { BASE_TERMS, cargo } from './cargo.ts'
+import { COMPANY_BASE, FEES_TODAY, LOSS_STRESS, RAMPS, cargoRevenue, simulate } from './program.ts'
+
+const T = { ...BASE_TERMS, couponPct: 10.92 } // SOFR 3.92% (NY Fed, 5 Nov 2026) + 7.00%
+const FIXED = { ...FEES_TODAY, protocolFeePct: 0.5, issuerSubscriptionUsd: 60_000 }
+
+describe('one cargo on the contract waterfall', () => {
+  it('collections cover the notes, coupon and cover; the Manager gets 15% of what is left', () => {
+    const c = cargo(T)
+    expect(c.seniorPaid).toBeCloseTo(c.seniorOwed, 4)
+    expect(c.juniorPaid).toBeCloseTo(c.junior, 4)
+    expect(c.coverReturned).toBeCloseTo(c.cover, 4)
+    const residual = c.deposit + c.cover - c.seniorPaid - c.juniorPaid - c.coverReturned
+    expect(c.fee).toBeCloseTo(residual * 0.15, 0)
+  })
+
+  it('a loss hits cover first, then junior, then senior', () => {
+    const small = cargo(T, 0.27) // a little short of what the trader owes
+    expect(small.coverLost).toBeGreaterThan(0)
+    expect(small.seniorLoss).toBe(0)
+    const deep = cargo(T, 0.9)
+    expect(deep.coverReturned).toBe(0)
+    expect(deep.juniorPaid).toBe(0)
+    expect(deep.seniorLoss).toBeGreaterThan(0)
+  })
+
+  it('a thicker junior or more cover moves the senior break-even out', () => {
+    expect(cargo({ ...T, juniorShare: 0.3 }).seniorBreakeven()).toBeGreaterThan(cargo(T).seniorBreakeven())
+    expect(cargo({ ...T, coverBps: 1000 }).seniorBreakeven()).toBeGreaterThan(cargo(T).seniorBreakeven())
+  })
+
+  it('a protocol fee adds 0.5% of LC value per cargo to company revenue', () => {
+    expect(cargoRevenue(T, { ...FEES_TODAY, protocolFeePct: 0.5 }) - cargoRevenue(T, FEES_TODAY)).toBeCloseTo(T.lcUsd * 0.005, 6)
+  })
+})
+
+describe('the program over 36 months (seeded)', () => {
+  const today = simulate({ terms: T, paths: 2000 })
+  const fixed = simulate({ terms: T, paths: 2000, fees: FIXED })
+
+  it('with the fees the contracts charge today, the company runs out of cash by month 36 in almost every path', () => {
+    expect(today.pOutOfCash36).toBeGreaterThan(0.9)
+  })
+  it('even on high volume, the 15% residual alone does not carry a lean team', () => {
+    expect(simulate({ terms: T, paths: 1000, ramp: RAMPS.high }).pOutOfCash36).toBeGreaterThan(0.9)
+  })
+  it('US$5m reaches the month-24 Series A window in nearly every path, whatever the fees', () => {
+    expect(today.pOutOfCash24).toBeLessThan(0.05)
+  })
+  it('with a 0.5% protocol fee and an issuer subscription, US$5m lasts 36 months in nearly every path', () => {
+    expect(fixed.pOutOfCash36).toBeLessThan(0.05)
+  })
+  it('US$4m with the same fees runs out by month 36 more often than US$5m', () => {
+    expect(simulate({ terms: T, paths: 2000, fees: FIXED, company: { ...COMPANY_BASE, raise: 4_000_000 } }).pOutOfCash36).toBeGreaterThan(fixed.pOutOfCash36)
+  })
+  it('senior expected loss on base losses is a small fraction of the coupon', () => {
+    expect(today.seniorElPa).toBeLessThan(T.couponPct / 5)
+  })
+  it('fraud dominates senior risk: 10% cover and a 30% junior cut per-cargo senior-loss odds by under half', () => {
+    const thick = simulate({ terms: { ...T, coverBps: 1000, juniorShare: 0.3 }, paths: 2000 })
+    expect(thick.pSeniorLossPerCargo).toBeGreaterThan(today.pSeniorLossPerCargo * 0.5)
+  })
+  it('stress losses raise senior expected loss several times over', () => {
+    expect(simulate({ terms: T, paths: 2000, loss: LOSS_STRESS }).seniorElPa).toBeGreaterThan(today.seniorElPa * 3)
+  })
+})
