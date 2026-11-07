@@ -1,14 +1,10 @@
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
-import Ticker from '../components/Ticker'
 import AttestationGauge from '../graphics/AttestationGauge'
-import Jurisdictions from '../graphics/Jurisdictions'
 import { ArtFlow, ArtGrid, ArtHero, ArtPlanes } from '../graphics/art'
-import Tombstone from '../components/Tombstone'
 import TrackRecord from '../components/TrackRecord'
 import Disclaimer from '../components/Disclaimer'
 import Fold from '../components/Fold'
-import { DEAL, P } from '../deals'
 
 export default function Home() {
   return (
@@ -19,98 +15,77 @@ export default function Home() {
         <div className="wrap" style={{ position: 'relative', zIndex: 1 }}>
           <div className="split hero-split">
             <div>
-              <div className="eyebrow">Private credit · one cargo at a time</div>
-              <h1 className="h-display">Where cargo <em>clears.</em></h1>
+              <div className="eyebrow">Open marketplace · Ethereum</div>
+              <h1 className="h-display">The open market for <em>cargo-backed credit.</em></h1>
               <p className="lede" style={{ marginTop: 24 }}>
-                Senior secured notes against a single identified cargo, issued in US dollars and subscribed in USDT or USDC, underwritten by what independent parties have signed rather than by the borrower's name. Institutional structure, published record, no redemption window.
+                KYB-verified issuers deploy per-cargo AdvanceController and senior/junior USDT notes through CargoFactory. KYC'd liquidity providers subscribe in USDT. Advances are priced from signed EIP-712 attestations by registered inspectors, terminals, carriers and banks — underwritten by what independent parties signed, not by the borrower's name.
               </p>
               <div className="btn-row" style={{ marginTop: 32 }}>
-                <Link to="/desk" className="btn primary">Issue a cargo note</Link>
-                <Link to={DEAL.contactHref} className="btn">{DEAL.contactLabel}</Link>
+                <Link to="/marketplace" className="btn primary">Browse the marketplace</Link>
+                <Link to="/waitlist" className="btn">Join the issuer waitlist</Link>
               </div>
               <div style={{ marginTop: 40 }}>
-                <div className="mono" style={{ fontSize: 12, letterSpacing: '.14em', color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 10 }}>I want to</div>
+                <div className="mono" style={{ fontSize: 12, letterSpacing: '.14em', color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 10 }}>I am</div>
                 <div className="btn-row">
-                  <Link to="/desk" className="btn sm">Issue</Link>
-                  <Link to="/desk#attest" className="btn sm">Attest</Link>
-                  <Link to="/investors" className="btn sm">Investor access</Link>
-                  <Link to="/protocol" className="btn sm">Understand the protocol</Link>
+                  <Link to="/waitlist" className="btn sm">an issuer</Link>
+                  <Link to="/waitlist/lp" className="btn sm">a liquidity provider</Link>
+                  <Link to="/desk" className="btn sm">an attestor</Link>
+                  <Link to="/investors" className="btn sm">investor access</Link>
                 </div>
               </div>
             </div>
             <Reveal delay={1}>
-              <div className="hero-art">
-                <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)', background: 'var(--bg-2)' }}><ArtHero /></div>
-                <div className="hero-tomb"><Tombstone compact /></div>
-              </div>
+              <div className="hero-art" style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)', background: 'var(--bg-2)' }}><ArtHero /></div>
             </Reveal>
           </div>
         </div>
       </section>
 
-      <Ticker />
-
-      {/* LATEST */}
-      <section className="section tight">
-        <div className="wrap">
-          <div className="latest">
-            <Link to="/investors"><span className="tag">First issuance · Cargo Note 001</span><b>{DEAL.trade.tonnes} t of biofuel feedstock at US${DEAL.trade.salePerT.toLocaleString('en-US')}/t, {P.producer.where} to {P.offtaker.where} under a US${DEAL.contractUsd.toLocaleString('en-US')} LC, funded by a US${DEAL.terms.noteUsd.toLocaleString('en-US')} note subscribed in USDT or USDC</b><span className="muted small">Read the indicative terms →</span></Link>
-            <Link to="/stablecoins"><span className="tag">USDT · USDC · live</span><b>Stablecoin supply read from the token contracts on mainnet on every load, and the note calculator</b><span className="muted small">See the live reads →</span></Link>
-            <Link to="/desk?check=forge"><span className="tag">Protocol · demo</span><b>Forge one character of a bill of lading and watch the EIP-712 signature fail in your browser</b><span className="muted small">Run the check →</span></Link>
-          </div>
-        </div>
-      </section>
-
-      {/* FEATURES */}
+      {/* HOW IT WORKS */}
       <section className="section" style={{ paddingTop: 'clamp(40px, 6vw, 80px)' }}>
         <div className="wrap">
           <Reveal>
-            <h2 className="h2" style={{ maxWidth: '18ch' }}>Underwriting without the <em>trade-offs</em></h2>
-            <p className="lede" style={{ marginTop: 16 }}>Cargo Credit binds the documents a cargo already generates to one lien, one note and one repayment, creating credit for traders the banks abandoned, without giving the lender the trader's book or the trader the lender's trust.</p>
+            <div className="eyebrow">How it works</div>
+            <h2 className="h2" style={{ maxWidth: '20ch' }}>From documents to repayment in <em>four steps.</em></h2>
           </Reveal>
+          <div className="grid cols-4" style={{ marginTop: 36 }}>
+            {[
+              ['01 · Attest', 'Inspectors, terminals, carriers and banks sign the documents they already issue as EIP-712 typed data, from registered keys. A signature from the wrong role is rejected before it reaches pricing.'],
+              ['02 · Advance', 'Advances are drawn per attestation against the cargo, up to 80% of contract value — never more than the borrower has actually paid out. Optional ZK privacy per cargo via Noir/Honk, about $200/week in gas; direct attestation mode otherwise.'],
+              ['03 · Notes', 'The issuer deploys a per-cargo AdvanceController plus senior and junior USDT notes via CargoFactory, posting a 200bps first-loss cover at creation. KYC-verified LPs subscribe in USDT.'],
+              ['04 · Redeem', 'The waterfall pays senior, then junior, then the cover back, then the 85/15 residual. After the notes’ legal final, redemption is permissionless — anyone can trigger it.'],
+            ].map(([t, d], i) => (
+              <Reveal key={t} delay={((i % 4) + 1) as 1 | 2 | 3 | 4}>
+                <div className="card" style={{ height: '100%' }}>
+                  <div style={{ fontFamily: 'var(--display)', fontSize: 34, color: 'var(--lime)', lineHeight: 1 }}>{t.split(' ')[0]}</div>
+                  <h3 style={{ marginTop: 8 }}>{t.split(' · ')[1]}</h3>
+                  <p>{d}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
           <Reveal delay={1}>
-            <div className="feature" style={{ marginTop: 40 }}>
-              <div className="art"><ArtGrid /></div>
-              <div>
-                <h3>Attestations fit for a registered lender</h3>
-                <p>Every document is hashed and signed as EIP-712 typed data by the party that issued it: the inspector, the terminal, the carrier, the bank. A signature from the wrong role is rejected by the protocol before it reaches pricing. The trader signs nothing about its own cargo.</p>
-                <div className="btn-row" style={{ marginTop: 20 }}><Link to="/desk" className="btn sm">Sign five documents</Link></div>
-              </div>
-            </div>
-          </Reveal>
-          <Reveal delay={1}>
-            <div className="feature rev">
-              <div className="art"><ArtPlanes /></div>
-              <div>
-                <h3>One cargo, one lien, one note</h3>
-                <p>A salted commitment goes on-chain; the cargo description does not. A registrar rejects a second lien on a live commitment with "already pledged" and nothing else. No note has a redemption window to break: the first is term-matched to its cargo, and later series pay principal only at legal final.</p>
-                <div className="btn-row" style={{ marginTop: 20 }}><Link to="/desk#lien" className="btn sm">Try the double pledge</Link></div>
-              </div>
-            </div>
-          </Reveal>
-          <Reveal delay={1}>
-            <div className="feature">
-              <div className="art"><ArtFlow /></div>
-              <div>
-                <h3>Issued in dollars, subscribed in USDT or USDC</h3>
-                <p>Every note is denominated in US dollars, the currency the trade is already in, and subscribed and repaid in USDT or USDC at a spread over SOFR. Dollars go out to the trader against the cargo; the Korean offtaker's letter of credit pays the SPV; dollars come back at maturity. No currency leg, no forward.</p>
-                <div className="btn-row" style={{ marginTop: 20 }}><Link to="/stablecoins" className="btn sm coin">Size a note</Link></div>
-              </div>
+            <div style={{ marginTop: 36 }}>
+              <div className="eyebrow muted">Advance function, live demo</div>
+              <p className="muted" style={{ marginTop: 10, maxWidth: '60ch' }}>Signed attestations set the advance rate. The borrower's credit does not appear anywhere in this function.</p>
+              <div style={{ marginTop: 24 }}><AttestationGauge /></div>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* ACTIONS */}
+      {/* PARTICIPANTS */}
       <section className="section">
         <div className="wrap">
-          <Reveal><h2 className="h2">The same rules for <em>every trader</em></h2>
-            <p className="lede" style={{ marginTop: 14 }}>The first trader's US$100,000 cargo and a stranger's twentieth are underwritten by the same function. That is what makes it a protocol rather than a fund.</p></Reveal>
+          <Reveal>
+            <div className="eyebrow">Participants</div>
+            <h2 className="h2">Three roles. One registry.</h2>
+          </Reveal>
           <div className="actions" style={{ marginTop: 40 }}>
             {[
-              ['issue', 'Issue', 'Register a cargo, collect five signed attestations, and issue a USD note to verified USDT and USDC holders. Advance up to 80% of assay-adjusted value, set by the signatures and where the cargo sits.', '/desk', 'Open the issuance desk'],
-              ['attest', 'Attest', 'Inspectors, terminals, carriers and banks sign the documents they already issue, from a registered key, and are paid per signature in USDC. No integration beyond a wallet.', '/desk#attest', 'See the attestor registry'],
-              ['invest', 'Invest', 'Professional and accredited investors subscribe in USDT or USDC at par, earn a spread over SOFR, and are repaid from the offtaker\'s letter of credit. Closed-end, private, and we say so first.', '/investors', 'Investor access'],
+              ['issuer', 'Issuers', 'Institutions only. Pass KYB, deploy per-cargo AdvanceController and senior/junior notes through CargoFactory, post 200bps first-loss cover at creation.', '/waitlist', 'Join the issuer waitlist'],
+              ['lp', 'Liquidity providers', 'Accredited investors and institutions. Pass KYC, subscribe in USDT, paid senior → junior → cover back, then 85/15 residual. Cover absorbs the first loss because it is paid last.', '/waitlist/lp', 'Join the LP waitlist'],
+              ['attestor', 'Attestors', 'Inspectors, terminals, carriers and banks sign the documents they already issue as EIP-712 typed data, from keys registered to their role. Try it in the desk demo.', '/desk', 'Open the issuance desk'],
             ].map(([k, t, d, to, cta]) => (
               <Reveal key={k} delay={1}><Link to={to} className="action"><span className="k">{k}</span><div><h3>{t}</h3><p style={{ marginTop: 10 }}>{d}</p></div><span className="btn sm noarrow" style={{ justifySelf: 'start' }}>{cta} →</span></Link></Reveal>
             ))}
@@ -118,85 +93,67 @@ export default function Home() {
         </div>
       </section>
 
-      {/* OFFERINGS */}
+      {/* PROTOCOL STRIP */}
       <section className="section">
         <div className="wrap">
-          <Reveal><div className="eyebrow">Offerings</div>
-            <h2 className="h2">One note now. A series next. Then anyone's cargo.</h2></Reveal>
-          <div className="offers" style={{ marginTop: 36 }}>
-            {[
-              { k: 'CN-001', t: 'Cargo Note 001', s: 'Single-cargo senior secured note · USD', o: 'Seeks to return principal and a coupon of SOFR + 7.00% from one biofuel-feedstock cargo, Mongolia to Korea, repaid the day the offtaker\'s LC pays.', f: [['Size', 'US$80,000'], ['Term', '40 d expected · 90 d final'], ['Junior', '20% · founder'], ['Status', 'Pre-launch']], to: '/investors', cta: 'For investors', st: 'amber' },
-              { k: 'Series 1', t: 'Cargo Notes 002–005', s: 'Several cargoes, one pooled junior · USD', o: 'Seeks to repeat the first note three to four times on the same corridor with the same attestors, raising US$2–3m in USDT and USDC against the same trader\'s cargoes.', f: [['Size', 'US$2–3m senior'], ['Term', '90-day series · cargo-matched'], ['Junior', '≥ 20% · founder, pooled'], ['Status', 'After CN-001 repays']], to: '/protocol#roadmap', cta: 'Roadmap', st: '' },
-              { k: 'Protocol', t: 'Open issuance', s: 'Any KYC-verified trader · any registered attestor', o: 'Seeks to let a trader anywhere register a cargo, collect signed attestations and issue under the same advance function and waterfall, once the venue is licensed.', f: [['Size', 'Per cargo'], ['Term', 'Cargo-matched'], ['Junior', '≥ 20% · issuer'], ['Status', 'Licence-gated']], to: '/desk', cta: 'For traders', st: 'coin' },
-            ].map((c) => (
-              <Reveal key={c.k} delay={1}><Link to={c.to} className="offer">
-                <div className="offer-top"><span className="k">{c.k}</span><span className={'pill ' + c.st}><span className="dot" />{c.f[3][1]}</span></div>
-                <h3>{c.t}</h3>
-                <div className="offer-s">{c.s}</div>
-                <p>{c.o}</p>
-                <dl>{c.f.slice(0, 3).map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
-                <span className="btn sm noarrow" style={{ justifySelf: 'start' }}>{c.cta} →</span>
-              </Link></Reveal>
-            ))}
-          </div>
+          <Reveal>
+            <div className="eyebrow">Protocol</div>
+            <h2 className="h2" style={{ maxWidth: '20ch' }}>Document-grounded, <em>auditable</em> credit.</h2>
+          </Reveal>
+          <Reveal delay={1}>
+            <div className="feature" style={{ marginTop: 40 }}>
+              <div className="art"><ArtGrid /></div>
+              <div>
+                <h3>EIP-712 attestations</h3>
+                <p>Every document is hashed and signed as EIP-712 typed data by the party that issued it — inspector, terminal, carrier, bank. Signatures bind the cargo, the registry root, the domain and freshness. The trader signs nothing about its own cargo.</p>
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={1}>
+            <div className="feature rev">
+              <div className="art"><ArtPlanes /></div>
+              <div>
+                <h3>One cargo, one lien</h3>
+                <p>A salted commitment goes on-chain; the cargo description does not. The registry rejects a second lien on a live commitment — duplicate financing fails at registration, not in court. Notes are closed-end and term-matched to their cargo, so there is no redemption window to break.</p>
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={1}>
+            <div className="feature">
+              <div className="art"><ArtFlow /></div>
+              <div>
+                <h3>Optional ZK privacy per cargo</h3>
+                <p>Cargoes that need attestation privacy prove a valid attestation set in Noir/Honk without revealing the documents. At roughly $200 per week in gas, the gate is per cargo: ZK mode where privacy is worth the cost, direct attestation mode otherwise.</p>
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={2}>
+            <div className="btn-row" style={{ marginTop: 28 }}>
+              <Link to="/protocol" className="btn">The protocol, in full</Link>
+              <Link to="/desk" className="btn ghost">Try the desk</Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* TRACK RECORD */}
       <section className="section tight">
-        <div className="wrap"><Reveal><Fold summary="Track record" hint="no notes issued yet · twelve figures we will publish"><TrackRecord /></Fold></Reveal></div>
+        <div className="wrap"><Reveal><Fold summary="Track record" hint="no notes issued yet"><TrackRecord /></Fold></Reveal></div>
       </section>
 
-      {/* TRY IT */}
-      <section className="section">
+      {/* HONEST STATUS */}
+      <section className="section tight">
         <div className="wrap">
-          <Reveal><div className="eyebrow">Try the underwriting</div>
-            <h2 className="h2">Five attestations set the advance rate. <em>Remove one.</em></h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '60ch' }}>The trader's credit does not appear anywhere in this function. All five, in the Tianjin bonded zone or at sea under an eBL: advance up to 80%. Under a rail consignment note only: 40%. At the plant gate in Mongolia with no assay: nothing.</p></Reveal>
-          <Reveal delay={1}><div style={{ marginTop: 36 }}><AttestationGauge /></div></Reveal>
-        </div>
-      </section>
-
-      {/* LAW */}
-      <section className="section">
-        <div className="wrap">
-          <Reveal><div className="eyebrow amber">Legal spine</div>
-            <h2 className="h2">Three jurisdictions, one note. Each does the job it is best at.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Hong Kong for the trader and the security. Switzerland for professional investors. Singapore for the lender, the documents and enforcement. Indicative; counsel in each place signs off before the first cargo.</p></Reveal>
-          <Reveal delay={1}><div style={{ marginTop: 36 }}><Jurisdictions /></div></Reveal>
-          <Reveal delay={2}><div className="btn-row" style={{ marginTop: 28 }}>
-            <Link to="/legal" className="btn">The full legal framework</Link>
-            <Link to="/protocol" className="btn ghost">The corridor, the economics, the roadmap</Link>
-          </div></Reveal>
-        </div>
-      </section>
-
-      {/* GOVERNANCE */}
-      <section className="section">
-        <div className="wrap">
-          <Reveal><div className="eyebrow muted">Structure and governance</div>
-            <h2 className="h2">Who does what, and under which law.</h2></Reveal>
-          <Reveal delay={1}><div style={{ marginTop: 32 }}><Fold summary="Nine roles, three jurisdictions" hint="tap to expand"><div className="table-wrap">
-            <table className="table stack">
-              <thead><tr><th>Role</th><th>Party</th><th>Jurisdiction · law</th><th>Status</th></tr></thead>
-              <tbody>
-                {[
-                  ['Issuer and lender of record', `${P.issuer.name}`, 'Singapore · SFA, facility under Singapore law', 'Incorporation in progress'],
-                  ['Borrower', `${P.trader.name}: ${P.trader.note}`, 'Hong Kong · charge under Cap. 622', 'Anchor borrower, series 001'],
-                  ['Form of the note', 'Ledger-based security, ERC-3643', 'Switzerland · CO art. 973d, FinSA art. 36', 'Counsel to confirm'],
-                  ['Inspection and assay', `${P.inspector.name}: ${P.inspector.note}`, 'PRC bonded zone · signed survey report', 'To be appointed'],
-                  ['Title and location', 'Bonded terminal · ocean carrier (MLETR eBL)', 'PRC · UK ETDA / SG ETA', 'To be appointed'],
-                  ['Payment instrument', `${P.bank.name}`, 'Korea · UCP 600', 'Per cargo'],
-                  ['KYC / AML and custody', 'Licensed provider', 'Switzerland or Singapore', 'To be appointed'],
-                  ['Lien registry', 'Protocol registrar; commitments mirrored to MonetaGo', 'On-chain · Singapore TFR', 'Built; MonetaGo access requested'],
-                  ['Sanctions and securities counsel', 'CH · SG · HK · US', 'Three jurisdictions', 'Engagement before cargo one'],
-                ].map((r) => (
-                  <tr key={r[0]}>{r.map((c, j) => <td key={j} data-label={['', 'Party', 'Jurisdiction · law', 'Status'][j]} style={j === 0 ? { fontWeight: 600, color: 'var(--ink)' } : j === 3 ? { color: /appointed|progress|confirm|before/.test(c) ? 'var(--amber)' : 'var(--ink-2)' } : { color: 'var(--ink-2)' }}>{c}</td>)}</tr>
-                ))}
-              </tbody>
-            </table>
-          </div></Fold></div></Reveal>
-          <Reveal delay={2}><p className="small muted" style={{ marginTop: 14 }}>Published so that nothing on this site implies a counterparty that has not yet signed. Statuses update as engagements close.</p></Reveal>
+          <Reveal>
+            <div className="card" style={{ borderColor: 'var(--amber)' }}>
+              <div className="eyebrow" style={{ color: 'var(--amber)' }}>Status, stated plainly</div>
+              <div className="grid cols-3" style={{ marginTop: 18 }}>
+                <div><h3>Unaudited contracts</h3><p className="muted">The contracts are unaudited. No security audit has been performed; do not treat the code as production-hardened.</p></div>
+                <div><h3>Onboarding pending</h3><p className="muted">Sumsub onboarding is not live yet — no Sumsub account exists. Waitlist → Sumsub KYB/KYC → manual review → on-chain approval is the design, not yet the reality.</p></div>
+                <div><h3>No notes deployed yet</h3><p className="muted">No cargo notes have been deployed. The marketplace reads CargoFactory.listDeals(); until an issuer deploys, it reads empty.</p></div>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -206,40 +163,25 @@ export default function Home() {
           <Reveal>
             <div className="card ink cta-card">
               <div>
-                <h2 className="h2" style={{ maxWidth: '22ch' }}>Want to issue on <em>Cargo Credit?</em></h2>
-                <p className="lede" style={{ marginTop: 16 }}>Connect with us to learn how to:</p>
+                <h2 className="h2" style={{ maxWidth: '22ch' }}>Issue on Cargo Credit, or <em>fund the cargoes.</em></h2>
+                <p className="lede" style={{ marginTop: 16 }}>Two waitlists, one registry:</p>
                 <ul style={{ margin: '14px 0 0', paddingLeft: 18, color: 'var(--ink-2)', display: 'grid', gap: 8 }}>
-                  <li>Register a cargo and collect attestations</li>
-                  <li>Sign as an inspector, terminal, carrier or bank</li>
-                  <li>Access {DEAL.name} as a professional investor</li>
-                  <li>Bring a corridor of your own</li>
+                  <li>Issuers — institutions, KYB'd, deploy per-cargo notes via CargoFactory</li>
+                  <li>LPs — accredited investors and institutions, KYC'd, subscribe in USDT</li>
+                  <li>Attestors — inspectors, terminals, carriers and banks sign from registered keys</li>
                 </ul>
               </div>
               <div className="btn-row cta-btns">
-                <Link className="btn primary" to={DEAL.contactHref}>{DEAL.contactLabel}</Link>
-                <Link to="/docs" className="btn">Read everything</Link>
+                <Link className="btn primary" to="/waitlist">Join the issuer waitlist</Link>
+                <Link to="/waitlist/lp" className="btn">Join the LP waitlist</Link>
               </div>
             </div>
           </Reveal>
           <Reveal delay={1}><div style={{ marginTop: 28 }}><Disclaimer /></div></Reveal>
         </div>
         <style>{`
-          .offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-          .offer{display:grid;grid-template-rows:auto auto auto 1fr auto auto;gap:12px;padding:26px;border-radius:var(--radius);border:1px solid var(--line);background:var(--bg-2);transition:border-color .2s ease,transform .2s ease}
-          .offer:hover{border-color:rgba(227,199,124,.6);transform:translateY(-3px)}
-          .offer-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-          .offer .k{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
-          .offer h3{font-family:var(--display);font-size:28px;font-weight:400}
-          .offer-s{font-size:13px;color:var(--muted);margin-top:-6px}
-          .offer p{color:var(--muted);font-size:14.5px}
-          .offer dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:14px;border-top:1px solid var(--line)}
-          .offer dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
-          .offer dd{margin:3px 0 0;font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-          @media(max-width:900px){.offers{grid-template-columns:1fr}}
           .hero-split{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
-          .hero-art{position:relative;padding-bottom:300px}
-          .hero-tomb{position:absolute;right:-12px;bottom:0;width:min(420px,80%)}
-          @media(max-width:960px){.hero-art{padding-bottom:0}.hero-tomb{position:static;width:auto;margin-top:16px}}
+          .hero-art{padding:clamp(12px,2vw,24px)}
           .cta-card{padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:32px;align-items:center}
           .cta-btns{justify-content:flex-end}
           @media(max-width:960px){.hero-split{grid-template-columns:minmax(0,1fr)}.cta-card{grid-template-columns:1fr}.cta-btns{justify-content:flex-start}}

@@ -15,10 +15,14 @@ export function Mark({ size = 28 }: { size?: number }) {
 
 const links = [
   { to: '/', label: 'Overview' },
-  { to: '/desk', label: 'For traders' },
-  { to: '/investors', label: 'For investors' },
+  { to: '/marketplace', label: 'Marketplace' },
+  { to: '/dashboard', label: 'Dashboard' },
   { to: '/protocol', label: 'Protocol' },
-  { to: '/stablecoins', label: 'USDT · USDC' },
+  { to: '/investors', label: 'For LPs' },
+  { to: '/desk', label: 'Attestation demo' },
+  { to: '/waitlist', label: 'Issue notes' },
+  { to: '/waitlist/lp', label: 'Provide liquidity' },
+  { to: '/status', label: 'Application status' },
   { to: '/legal', label: 'Legal' },
   { to: '/docs', label: 'Docs' },
 ]
@@ -47,13 +51,13 @@ export default function Nav() {
             </NavLink>
           ))}
           <div className="nav-panel-foot">
-            <Link to="/desk" className="btn primary" onClick={() => setOpen(false)}>Issue a cargo note</Link>
+            <Link to="/waitlist" className="btn primary" onClick={() => setOpen(false)}>Issue a cargo note</Link>
             <Link to="/investors" className="btn" onClick={() => setOpen(false)}>Investor access</Link>
             <p className="small" style={{ color: 'var(--faint)', margin: 0 }}>Zero 1 Labs · Singapore / Hong Kong / Zürich</p>
           </div>
         </nav>
         <div className="nav-cta">
-          <Link to="/desk" className="btn sm hide-sm">Issue a cargo note</Link>
+          <Link to="/waitlist" className="btn sm hide-sm">Issue a cargo note</Link>
           <button className="nav-burger" aria-label={open ? 'Close menu' : 'Menu'} aria-expanded={open} aria-controls="primary-nav" onClick={() => setOpen((o) => !o)}>
             {open
               ? <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 2l14 14M16 2L2 16" /></svg>

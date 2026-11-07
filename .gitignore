@@ -24,3 +24,12 @@ dist-ssr
 *.sw?
 dist-artifact
 parts/
+
+# Foundry build artifacts
+contracts/out
+contracts/cache
+contracts/verifier/out
+contracts/verifier/cache
+
+# Noir build artifacts
+circuits/advance/target

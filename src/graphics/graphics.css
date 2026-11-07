@@ -39,8 +39,8 @@
 .map-rail { stroke-dasharray: 4 6; }
 
 /* franken flow */
-@keyframes coinGlow { 0%, 100% { filter: drop-shadow(0 0 4px rgba(227,199,124,0.4)); } 50% { filter: drop-shadow(0 0 14px rgba(227,199,124,0.9)); } }
-.coin-node { animation: coinGlow 2.6s ease-in-out infinite; }
+@keyframes chfGlow { 0%, 100% { filter: drop-shadow(0 0 4px rgba(227,199,124,0.4)); } 50% { filter: drop-shadow(0 0 14px rgba(227,199,124,0.9)); } }
+.chf-node { animation: chfGlow 2.6s ease-in-out infinite; }
 
 /* waterfall bars */
 .wf-bar { transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }

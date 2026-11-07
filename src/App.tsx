@@ -1,28 +1,30 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router-dom'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 
 const Desk = lazy(() => import('./pages/Desk'))
-const Stablecoins = lazy(() => import('./pages/Stablecoins'))
 const Docs = lazy(() => import('./pages/Docs'))
 const Investors = lazy(() => import('./pages/Investors'))
 const Protocol = lazy(() => import('./pages/Protocol'))
 const Legal = lazy(() => import('./pages/Legal'))
+const Marketplace = lazy(() => import('./pages/Marketplace'))
+const CargoDetail = lazy(() => import('./pages/CargoDetail'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Status = lazy(() => import('./pages/Status'))
+const Waitlist = lazy(() => import('./pages/Waitlist'))
+const WaitlistLP = lazy(() => import('./pages/WaitlistLP'))
+const Review = lazy(() => import('./pages/Review'))
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
-    if (!hash) { window.scrollTo({ top: 0 }); return }
-    // lazy pages mount after this runs, so wait up to three seconds for the anchor to exist
-    let tries = 0
-    const id = window.setInterval(() => {
+    if (hash) {
       const el = document.querySelector(hash)
-      if (el) { el.scrollIntoView({ behavior: 'smooth' }); window.clearInterval(id) }
-      else if (++tries > 30) window.clearInterval(id)
-    }, 100)
-    return () => window.clearInterval(id)
+      if (el) { el.scrollIntoView({ behavior: 'smooth' }); return }
+    }
+    window.scrollTo({ top: 0 })
   }, [pathname, hash])
   return null
 }
@@ -45,10 +47,15 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/protocol" element={<Protocol />} />
           <Route path="/desk" element={<Desk />} />
-          <Route path="/stablecoins" element={<Stablecoins />} />
-          <Route path="/frankencoin" element={<Navigate to="/stablecoins" replace />} />
           <Route path="/investors" element={<Investors />} />
           <Route path="/legal" element={<Legal />} />
+          <Route path="/marketplace" element={<Marketplace />} />
+          <Route path="/marketplace/:controller" element={<CargoDetail />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/status" element={<Status />} />
+          <Route path="/waitlist" element={<Waitlist />} />
+          <Route path="/waitlist/lp" element={<WaitlistLP />} />
+          <Route path="/review" element={<Review />} />
           <Route path="/docs" element={<Docs />} />
           <Route path="/docs/:slug" element={<Docs />} />
           <Route path="*" element={<Home />} />

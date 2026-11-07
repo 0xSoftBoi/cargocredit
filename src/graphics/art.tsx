@@ -48,7 +48,7 @@ export function ArtGrid({ accent = 'var(--lime)' }: { accent?: string }) {
   )
 }
 
-/** Bundled sweeping curves converging into one bright channel, meeting a single wave: stablecoins in, dollars out, stablecoins back. */
+/** Bundled sweeping curves converging into one bright channel, meeting a single wave: stablecoin in, trade advances out, stablecoin back. */
 export function ArtFlow({ accent = 'var(--violet)' }: { accent?: string }) {
   // three bands of stacked S-curves; the middle band is bright and reaches furthest right, meeting a single wave.
   const band = (cy: number, n: number, bright: boolean, reach: number) =>
@@ -108,8 +108,8 @@ export function ArtHero() {
         <path d="M300 400 l 240 -60" strokeOpacity="0.9" pathLength={1} />
         <path d="M190 360 l 110 40" strokeOpacity="0.6" pathLength={1} />
       </g>
-      <text x="300" y="440" className="lbl-mono" fill="#9a9a9a" fontSize="10.5">ONE CARGO · 100 t BIOFUEL FEEDSTOCK · ULAANBAATAR → TIANJIN → BUSAN</text>
-      <text x="560" y="290" className="lbl-mono" fill="#9a9a9a" fontSize="10.5">FIVE SIGNED DOCUMENTS · ONE LIEN · ONE NOTE</text>
+      <text x="300" y="440" className="lbl-mono" fill="#9a9a9a" fontSize="10.5">ONE CARGO · SIGNED DOCUMENTS · ONE LIEN</text>
+      <text x="560" y="290" className="lbl-mono" fill="#9a9a9a" fontSize="10.5">EIP-712 ATTESTATIONS · USDT SUBSCRIPTION · ON-CHAIN WATERFALL</text>
     </svg>
   )
 }

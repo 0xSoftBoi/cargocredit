@@ -1,15 +1,15 @@
 import './graphics.css'
 
 const nodes = [
-  { x: 40, title: 'Trader', sub: 'registers a cargo', tag: 'KYC · HK / SG ENTITY', lines: ['salted cargo commitment', 'requests terms in USD', 'signs nothing about the cargo'] },
-  { x: 275, title: 'Attestors', sub: 'sign the documents', tag: 'EIP-712 · REGISTERED ROLES', lines: ['inspector · terminal · carrier · bank', 'hash + signature per document', 'one cargo, one lien (registrar)'], hot: true },
-  { x: 510, title: 'Protocol', sub: 'prices and issues', tag: 'ETHEREUM · ERC-3643', lines: ['advance from attestations only', 'note minted to verified holders', 'waterfall enforced in code'] },
-  { x: 745, title: 'Noteholders', sub: 'subscribe and are repaid', tag: 'USDT · USDC', lines: ['subscribe in USDT or USDC', 'coupon over SOFR', 'repaid from the offtaker\'s LC'] },
+  { x: 40, title: 'Issuer', sub: 'deploys a cargo', tag: 'ISSUERREGISTRY · KYB', lines: ['KYB-verified, approved on-chain', 'posts 200 bps first-loss cover', 'deploys AdvanceController + notes via CargoFactory'] },
+  { x: 275, title: 'Attestors', sub: 'sign the documents', tag: 'EIP-712 · REGISTERED ROLES', lines: ['inspector · terminal · carrier · bank · registrar', 'hash + signature per document', 'one cargo, one lien'], hot: true },
+  { x: 510, title: 'LPs', sub: 'subscribe in USDT', tag: 'LPREGISTRY · ACCREDITED / INSTITUTION', lines: ['KYC-verified, tiered access', 'senior and junior notes, USDT-denominated', 'advances drawn against attestations only'] },
+  { x: 745, title: 'Redemption', sub: 'waterfall in code', tag: 'ADVANCECONTROLLER · USDT', lines: ['senior → junior → cover back, then 85/15', 'triggerRedemption → settle → claim', 'permissionless after legal final'] },
 ]
 
 export default function Pipeline() {
   return (
-    <svg className="gfx" viewBox="0 0 960 250" role="img" aria-label="Trader registers a cargo, attestors sign documents, the protocol prices and issues a note, USDT and USDC holders subscribe and are repaid.">
+    <svg className="gfx" viewBox="0 0 960 250" role="img" aria-label="An issuer deploys a cargo, attestors sign documents, LPs subscribe in USDT, and redemption runs through the on-chain waterfall.">
       {nodes.map((n, i) => (
         <g key={n.title}>
           {i < nodes.length - 1 && (
@@ -31,7 +31,7 @@ export default function Pipeline() {
           ))}
         </g>
       ))}
-      <text x="40" y="238" className="lbl-mono" fill="var(--faint)">TRADERS CANNOT SELF-ATTEST · ATTESTORS ARE PAID PER SIGNED DOCUMENT · NO PROTOCOL TOKEN, FEES IN USDC</text>
+      <text x="40" y="238" className="lbl-mono" fill="var(--faint)">ISSUERS CANNOT SELF-ATTEST · ATTESTORS ARE PAID PER SIGNED DOCUMENT · NO PROTOCOL TOKEN</text>
     </svg>
   )
 }

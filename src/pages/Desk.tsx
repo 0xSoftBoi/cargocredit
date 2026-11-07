@@ -3,18 +3,19 @@ import { Link, useSearchParams } from 'react-router-dom'
 import type { Address, Hex } from 'viem'
 import { DOCS, DOMAIN, advance, attest, cargoId, makeAttestor, short, verify, type Attestation, type Attestor, type Role } from '../lib/issuance'
 import { LienBook, commitment, randomSalt } from '../lib/lien'
-import { fmt, fmtM } from '../lib/chain'
-import { BASE, deal, BENCHMARK } from '../lib/note'
-import { DEAL, P } from '../deals'
 import { ArtGrid } from '../graphics/art'
 
+/** Local number formatting: the old CHF/ZCHF money math is gone; the note sketch below is USDT and illustrative. */
+const fmt = (v: number) => Math.round(v).toLocaleString('en-US')
+
+/** Generic role labels — no party names. Production roles are the same; the labels there name real attestors. */
 const ROLES: { role: Role; label: string }[] = [
-  { role: 'inspector', label: P.inspector.name },
-  { role: 'terminal', label: P.terminal.name },
-  { role: 'carrier', label: `${P.carrier.name} / eBL platform` },
-  { role: 'bank', label: `${P.bank.name} (LC issuer)` },
-  { role: 'registrar', label: P.registrar.name },
-  { role: 'trader', label: `${P.trader.name} (${P.trader.where})` },
+  { role: 'inspector', label: 'Inspector' },
+  { role: 'terminal', label: 'Bonded terminal' },
+  { role: 'carrier', label: 'Carrier / eBL platform' },
+  { role: 'bank', label: "Offtaker's bank (LC issuer)" },
+  { role: 'registrar', label: 'Registrar' },
+  { role: 'trader', label: 'Trader (demo)' },
 ]
 
 function download(name: string, text: string) {
@@ -27,12 +28,12 @@ export default function Desk() {
   const [params] = useSearchParams()
   const check = params.get('check')
   const [attestors, setAttestors] = useState<Attestor[] | null>(null)
-  const [trader, setTrader] = useState(`${P.trader.name} (${P.trader.where})`)
-  const [commodity, setCommodity] = useState(DEAL.trade.commodityShort)
-  const [quantity, setQuantity] = useState(`${DEAL.trade.tonnes} t · ${Math.ceil(DEAL.trade.tonnes / DEAL.trade.tonnesPerUnit)} ${DEAL.trade.unit}s`)
-  const [route, setRoute] = useState(DEAL.corridor.route)
+  const [trader, setTrader] = useState('Acme Trading (demo)')
+  const [commodity, setCommodity] = useState('rendered animal fat (tallow)')
+  const [quantity, setQuantity] = useState('100.0 t · 5 ISO tank containers')
+  const [route, setRoute] = useState('Ulaanbaatar → Tianjin → Busan (demo)')
   const [salt] = useState(randomSalt())
-  const [cargoUsd, setCargoUsd] = useState(DEAL.contractUsd)
+  const [cargoUsd, setCargoUsd] = useState(100000)
   const [texts, setTexts] = useState<Record<string, string>>(() => Object.fromEntries(DOCS.map((d) => [d.key, d.sample])))
   const [atts, setAtts] = useState<Record<string, Attestation>>({})
   const [busy, setBusy] = useState<string | null>(null)
@@ -70,7 +71,7 @@ export default function Desk() {
     setAtts((s) => (s[key] ? { ...s, [key]: { ...s[key], text: t, tampered: true } } : s))
   }
 
-  // scripted checks from the landing page
+  // scripted checks from the protocol page
   useEffect(() => {
     if (!attestors || !check) return
     ;(async () => {
@@ -81,7 +82,7 @@ export default function Desk() {
         setNarr('The eBL now says 199.6 t instead of 99.6 t. Press “Re-verify all” and watch the signature fail.')
       } else if (check === 'self') {
         setSignerOverride({ assay: 'trader' })
-        setNarr(`${P.trader.name} is about to sign the assay with its own key. Press “Sign” on the inspection row.`)
+        setNarr('The trader is about to sign the assay with its own key. Press “Sign” on the inspection row.')
       } else if (check === 'lien') {
         setNarr('Scroll to the lien registry: request the same commitment twice.')
       }
@@ -91,16 +92,22 @@ export default function Desk() {
 
   const valid = Object.fromEntries(Object.entries(atts).map(([k, a]) => [k, a.valid === true && !a.tampered]))
   const adv = advance(valid)
-  const benchmark = BENCHMARK
-  const terms = deal({ ...BASE, cargoUsd, advanceCap: adv.pct }, benchmark)
-  const drawnNow = adv.pct === 0 ? 0 : Math.min(terms.loan, cargoUsd * (adv.pct / 100))
+
+  // USDT note sketch, computed locally. Illustrative only: real terms are set per cargo by the issuer.
+  const facility = Math.round(cargoUsd * (adv.pct / 100))
+  const senior = Math.round(facility * 0.8)
+  const junior = facility - senior
+  const cover = Math.round(facility * 0.02)
 
   const pkg = () => JSON.stringify({
     protocol: 'CargoCredit', domain: DOMAIN, cargo, trader, commodity, quantity, route, salt, cargoUsd,
     attestors: attestors?.map((a) => ({ role: a.role, label: a.label, address: a.account.address, provenance: a.provenance })),
     attestations: Object.values(atts).map(({ text, ...a }) => ({ ...a, document: text })),
     advancePct: adv.pct,
-    note: { limitUsd: terms.limit, drawnUsd: drawnNow, totalUsd: terms.total, seniorUsd: terms.senior, juniorUsd: terms.junior, couponPct: terms.coupon, sofrPct: benchmark, expectedRedemptionDay: terms.redeemDay, legalFinalDay: terms.legalFinal, seniorDueUsd: terms.seniorDue, borrowerRatePct: BASE.rate, dayCount: 'ACT/360', arrangementFeePct: BASE.feePct, subscriptionTokens: ['USDT', 'USDC'] },
+    illustrativeTermsUsdt: {
+      facilityLimitUsd: facility, seniorUsd: senior, juniorUsd: junior, firstLossCoverBps: 200, firstLossCoverUsd: cover,
+      coupon: 'set per cargo by the issuer', legalFinal: 'set per cargo by the issuer; permissionless redemption after legal final',
+    },
   }, null, 2)
 
   return (
@@ -109,10 +116,10 @@ export default function Desk() {
         <div className="bg-grid" />
         <div className="wrap split" style={{ position: 'relative', gap: 'clamp(24px, 4vw, 56px)' }}>
           <div>
-            <div className="eyebrow">Issuance desk</div>
-            <h1 className="h1">Issue a note against <em style={{ fontStyle: 'italic', color: 'var(--lime)' }}>one cargo.</em></h1>
+            <div className="eyebrow">Issuance desk · demo playground</div>
+            <h1 className="h1">Sign documents. <em style={{ fontStyle: 'italic', color: 'var(--lime)' }}>Price an advance.</em></h1>
             <p className="lede" style={{ marginTop: 14 }}>
-              Every party that issues a document signs its hash as EIP-712 typed data. The protocol verifies the signature, checks the signer is registered for that role, and only then lets the document count toward the advance. Keys here are generated in your browser and labelled SIMULATED; nothing leaves this page.
+              This is the attestation mechanism, live in your browser: five documents, signed as EIP-712 typed data, verified against a registered-role registry, priced by the advance function. Keys here are generated in your browser and labelled SIMULATED; the cargo is illustrative. Nothing here touches a live deal.
             </p>
             <div className="btn-row" style={{ marginTop: 18 }}>
               <span className="pill amber"><span className="dot" />attestor keys: SIMULATED (production: attestor wallets / HSMs)</span>
@@ -128,9 +135,9 @@ export default function Desk() {
           <div style={{ display: 'grid', gap: 16 }}>
             {/* STEP 1 */}
             <div className="card ink">
-              <div className="eyebrow muted" style={{ marginBottom: 10 }}>1 · The trader registers a cargo</div>
+              <div className="eyebrow muted" style={{ marginBottom: 10 }}>1 · Register an illustrative cargo</div>
               <div className="grid two-m" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <label className="field">Trader (KYC-verified)<input value={trader} onChange={(e) => setTrader(e.target.value)} /></label>
+                <label className="field">Trader (illustrative)<input value={trader} onChange={(e) => setTrader(e.target.value)} /></label>
                 <label className="field">Sale contract value under the LC (USD)<input type="number" step={10000} value={cargoUsd} onChange={(e) => setCargoUsd(+e.target.value || 0)} /></label>
                 <label className="field">Commodity<input value={commodity} onChange={(e) => setCommodity(e.target.value)} /></label>
                 <label className="field">Quantity<input value={quantity} onChange={(e) => setQuantity(e.target.value)} /></label>
@@ -191,29 +198,27 @@ export default function Desk() {
               <p className="muted small">{adv.why}</p>
             </div>
             <div className="card ink">
-              <div className="eyebrow coin" style={{ marginBottom: 8 }}>4 · Note terms</div>
+              <div className="eyebrow" style={{ marginBottom: 8 }}>4 · Note sketch (USDT, illustrative)</div>
               <dl className="kv">
-                <dt>Facility limit</dt><dd>US${fmt(terms.limit)} <span className="muted small">{adv.pct}% of the LC value</span></dd>
-                <dt>Drawable now</dt><dd>US${fmt(drawnNow)} <span className="muted small">never more than the trader has paid out</span></dd>
-                <dt>Note, total</dt><dd>US${fmt(terms.total)} <span className="muted small">in USDT or USDC</span></dd>
-                <dt>Senior</dt><dd>US${fmt(terms.senior)}</dd>
-                <dt>Junior first-loss</dt><dd>US${fmt(terms.junior)} <span className="muted small">{BASE.juniorPct}%, trader or sponsor</span></dd>
-                <dt>Coupon</dt><dd>{terms.coupon.toFixed(2)}% p.a. <span className="muted small">SOFR {benchmark.toFixed(2)}% + {BASE.spread}% · ACT/360</span></dd>
-                <dt>Borrower pays</dt><dd>{BASE.rate}% p.a. ACT/360 <span className="muted small">+ {BASE.feePct}% fee once · {BASE.minDays}-day minimum</span></dd>
-                <dt>Senior due, day {terms.redeemDay}</dt><dd>US${fmtM(terms.seniorDue)} <span className="muted small">legal final day {terms.legalFinal}</span></dd>
-                <dt>Repaid by</dt><dd>{P.offtaker.short} LC → SPV → USDT / USDC at par</dd>
+                <dt>Facility limit</dt><dd>US${fmt(facility)} <span className="muted small">{adv.pct}% of the US${fmt(cargoUsd)} cargo value</span></dd>
+                <dt>Senior note (illustrative 80%)</dt><dd>US${fmt(senior)}</dd>
+                <dt>Junior note (illustrative 20%)</dt><dd>US${fmt(junior)}</dd>
+                <dt>First-loss cover, 200 bps</dt><dd>US${fmt(cover)} <span className="muted small">posted by the issuer at creation</span></dd>
+                <dt>Coupon</dt><dd>set per cargo by the issuer <span className="muted small">no lead rate, no benchmark</span></dd>
+                <dt>Redemption</dt><dd>per-cargo legal final <span className="muted small">permissionless after legal final</span></dd>
               </dl>
               <div className="btn-row" style={{ marginTop: 14 }}>
-                <button className="btn sm coin" disabled={adv.pct === 0} onClick={() => setNarr(adv.pct ? `Subscription opened: US$${fmt(terms.senior)} senior in USDT or USDC at ${terms.coupon.toFixed(2)}%, expected ${terms.redeemDay} days, legal final ${terms.legalFinal}, verified holders only. In production this mints ccNOTE and escrows the stablecoin until the facility is drawn.` : '')}>Open subscription</button>
-                <Link to="/stablecoins#calculator" className="btn sm ghost">Full calculator</Link>
+                <button className="btn sm" disabled>Open subscription (demo only)</button>
+                <Link to="/protocol" className="btn sm ghost">Full calculator</Link>
               </div>
+              <p className="small muted" style={{ marginTop: 10 }}>Illustrative sketch only. Real subscriptions open to KYC'd LPs on live deals.</p>
             </div>
             <div className="card">
               <div className="eyebrow muted" style={{ marginBottom: 8 }}>Protocol log</div>
               <p style={{ color: 'var(--ink-2)', minHeight: 60, fontSize: 14.5 }}>{narr || 'Sign the documents to see the protocol respond.'}</p>
             </div>
             <div className="card">
-              <div className="eyebrow muted" style={{ marginBottom: 8 }} id="attest">Attestor registry</div>
+              <div className="eyebrow muted" style={{ marginBottom: 8 }}>Attestor registry</div>
               <ul className="log">
                 {attestors?.map((a) => (
                   <li key={a.role}><span><b>{a.label}</b> <span className="muted small">{a.role === 'trader' ? '· not an attestor' : '· ' + a.role}</span></span><span className="muted small mono">{short(a.account.address, 6)}</span></li>
