@@ -216,7 +216,7 @@ Unchanged from v2 (clauses quoted verbatim in the evidence file). The three expo
 
 ## 11. Port and waterway registry
 
-A modular, port-by-port profile (contract regime across each water crossing, state treaty position, national cap, war-risk listing, sanctions flags, regime-change stations) is in `docs/legal/ports/port-registry.md` with a machine-readable `docs/legal/ports/ports.json`. Compose a leg from the port pair using the eight composition rules in the JSON.
+A modular, port-by-port profile (contract regime across each water crossing, state treaty position, national cap, war-risk listing, sanctions flags, regime-change stations) is in `docs/legal/ports/port-registry.md` with a machine-readable `docs/legal/ports/ports.json` (v2.0, 21 Nov 2026). Every port is keyed by its UN/LOCODE from the official 2025-1 release, with the release's function, status and coordinates; the Joint War Committee placement is computed from the JWLA-034 boundary coordinates rather than asserted; Russian (Olya, Makhachkala, Astrakhan) and Iranian (Amirabad, Anzali, Nowshahr) Caspian ports are carried so a route engine can reject them with a reason. Compose a leg from the port pair using the eleven composition rules in the JSON.
 
 ## 12. Verification status (summary; full quotes in the evidence file)
 
@@ -230,4 +230,6 @@ A modular, port-by-port profile (contract regime across each water crossing, sta
 
 **Read only through a summarising tool:** IMF SDR rate (1.371860 USD/SDR, 11 Sept 2026; imf.org blocks direct fetches from this environment).
 
-**Not verified on the official site:** the current consolidated edition of SMGS Annex 5 (osjd.org page is script-rendered; 2015 edition used); Bulgaria KTK amendments after 2006; the Ghana Shippers' Authority page (connection reset; the Accra date is taken from UNCITRAL's own calendar instead).
+**Also read directly (21 Nov 2026, port registry v2.0):** UN/LOCODE release 2025-1 (official UNECE artifact; codes, functions, statuses, coordinates); JWLA-034 re-read in full (Iran and Russia named countries; complete Black Sea boundary); Sweden Sjölag 13 kap. 30 § (riksdagen.se); Finland Merilaki 13 luku 30 § (Finlex open data); Netherlands BW 8:388 (wetten.overheid.nl); Azerbaijan Code Arts. 132.1–132.2 (official e-qanun); Turkmenistan Code Arts. 158–159 (FAOLEX copy); Poland Kodeks morski Arts. 108, 165, 167 (Sejm ELI PDF of the 2001 act); Romania Decret 343/1981 Art. 2 (reproduction); the 2007 Russia–Kazakhstan rail-ferry Rules (reproduction); UN Hamburg status page and Belgian 1968/1979 lists re-checked for Iran (absent).
+
+**Not verified on the official site:** the current consolidated edition of SMGS Annex 5 (osjd.org page is script-rendered; 2015 edition used); Bulgaria KTK amendments after 2006; Germany HGB §§ 504/605 (gesetze-im-internet.de returned 503 and connection resets on every attempt, figures left null); Denmark Søloven § 280 (script-only site; secondary figures marked as such); Iran's 1924 Hague status and national figures (Belgian 1924 list no longer linked); the Ghana Shippers' Authority page (connection reset; the Accra date is taken from UNCITRAL's own calendar instead).
