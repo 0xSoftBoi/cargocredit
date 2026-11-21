@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { HatchDefs } from './engraving'
-import { Box, cylinderBands, Figure, Shadow } from './modelling'
+import { cylinderBands } from './geometry'
+import { Box, Figure, Shadow } from './modelling'
 import './engraved.css'
 
 /**
@@ -264,14 +265,14 @@ export function PlateDocuments() {
         </g>
       ))}
 
-      {/* the note that issues against them */}
+      {/* the notes that issue against them: senior and junior, in USDT, advanced up to the cap the documents allow */}
       <g transform="translate(408 96) rotate(6)">
         <rect x="0" y="0" width="212" height="124" fill="var(--field)" stroke="var(--navy)" strokeWidth="1.2" />
         <rect x="6" y="6" width="200" height="112" fill="none" stroke="var(--navy)" strokeWidth="0.4" strokeOpacity="0.5" />
-        <text className="eng-lbl" x="18" y="30" fill="var(--navy)">CARGO NOTE 001</text>
-        <text x="18" y="70" fill="var(--ink)" style={{ fontFamily: 'var(--display)', fontWeight: 400, fontSize: 30, letterSpacing: '-0.02em' }}>CHF 64’000</text>
+        <text className="eng-lbl" x="18" y="30" fill="var(--navy)">CARGO NOTES · USDT</text>
+        <text x="18" y="70" fill="var(--ink)" style={{ fontFamily: 'var(--display)', fontWeight: 400, fontSize: 30, letterSpacing: '-0.02em' }}>≤ 80%</text>
         <line x1="18" y1="84" x2="194" y2="84" stroke="var(--navy)" strokeWidth="0.4" strokeOpacity="0.5" />
-        <text className="eng-lbl" x="18" y="102">SENIOR SECURED · SERIES 001</text>
+        <text className="eng-lbl" x="18" y="102">ADVANCE · SENIOR / JUNIOR</text>
       </g>
 
       <Foot left="FIVE INSTRUMENTS, EACH EXECUTED BY ITS ISSUER" right="THE BORROWER EXECUTES NONE" />

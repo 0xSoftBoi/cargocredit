@@ -6,13 +6,18 @@ import Home from './pages/Home'
 import JourneyStrip from './graphics/journey/JourneyStrip'
 
 const Desk = lazy(() => import('./pages/Desk'))
-const Frankencoin = lazy(() => import('./pages/Frankencoin'))
 const Docs = lazy(() => import('./pages/Docs'))
 const Investors = lazy(() => import('./pages/Investors'))
 const Protocol = lazy(() => import('./pages/Protocol'))
 const Legal = lazy(() => import('./pages/Legal'))
+const Marketplace = lazy(() => import('./pages/Marketplace'))
+const CargoDetail = lazy(() => import('./pages/CargoDetail'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Status = lazy(() => import('./pages/Status'))
+const Waitlist = lazy(() => import('./pages/Waitlist'))
+const WaitlistLP = lazy(() => import('./pages/WaitlistLP'))
+const Review = lazy(() => import('./pages/Review'))
 const Brand = lazy(() => import('./pages/Brand'))
-const Specs = lazy(() => import('./pages/Specs'))
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -45,10 +50,15 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/protocol" element={<Protocol />} />
           <Route path="/desk" element={<Desk />} />
-          <Route path="/frankencoin" element={<Frankencoin />} />
           <Route path="/investors" element={<Investors />} />
           <Route path="/legal" element={<Legal />} />
-          <Route path="/specs" element={<Specs />} />
+          <Route path="/marketplace" element={<Marketplace />} />
+          <Route path="/marketplace/:controller" element={<CargoDetail />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/status" element={<Status />} />
+          <Route path="/waitlist" element={<Waitlist />} />
+          <Route path="/waitlist/lp" element={<WaitlistLP />} />
+          <Route path="/review" element={<Review />} />
           <Route path="/brand" element={<Brand />} />
           <Route path="/design" element={<Navigate to="/brand" replace />} />
           <Route path="/docs" element={<Docs />} />

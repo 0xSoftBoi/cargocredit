@@ -3,20 +3,20 @@ import { HatchDefs } from './engraved/engraving'
 import './graphics.css'
 
 const ATT = [
-  { k: 'security', t: 'Registered security', d: 'Hong Kong law charge from the borrower over cargo and receivable, registered at the Companies Registry within one month; the SPV named on the warehouse receipt and the eBL' },
-  { k: 'transport', t: 'Transport document', d: 'Electronic SMGS/CIM note on rail; English-law eBL once loaded at Tianjin, issued on an MLETR platform to the SPV\'s order' },
-  { k: 'assay', t: 'Independent inspection', d: 'Survey and assay on the lot by an independent inspection firm (SGS or Intertek class), signed by the inspector: quantity and the parameters the buyer\'s specification names' },
-  { k: 'location', t: 'Location attestation', d: 'Bonded terminal receipt at Tianjin, or the carrier\'s executed eBL afloat. Executed by the terminal or the carrier, never by the borrower' },
-  { k: 'payment', t: 'Payment instrument', d: 'Korean offtaker LC or bank guarantee payable to the SPV, confirmed by the issuing bank; MonetaGo duplicate check clear' },
+  { k: 'security', t: 'Registered security', d: 'Registered charge or pledge from the borrower over the cargo and the receivable, perfected in the cargo\'s jurisdiction; issuer named on the warehouse receipt and eBL' },
+  { k: 'transport', t: 'Transport document', d: 'Rail consignment note, or an electronic bill of lading on an MLETR-compliant platform once the cargo is at sea' },
+  { k: 'assay', t: 'Independent inspection', d: 'Survey and assay on the lot by an independent inspection firm, signed by the inspector: quantity and the parameters the buyer\'s specification names' },
+  { k: 'location', t: 'Location attestation', d: 'Bonded terminal receipt, or the carrier\'s signed eBL at sea. Signed by the terminal or carrier, never the borrower' },
+  { k: 'payment', t: 'Payment instrument', d: 'Offtaker letter of credit or bank guarantee payable to the issuer, confirmed by the issuing bank; duplicate-financing check clear' },
 ] as const
 
 type Loc = 'zone' | 'sea' | 'transit' | 'other'
 
-export function advanceRate(present: Record<string, boolean>, loc: Loc) {
+function advanceRate(present: Record<string, boolean>, loc: Loc) {
   const missing = ATT.filter((a) => !present[a.k]).map((a) => a.t)
-  if (missing.length) return { pct: 0, why: `Not eligible: ${missing.join(', ').toLowerCase()} outstanding.` }
+  if (missing.length) return { pct: 0, why: `Not eligible: missing ${missing.join(', ').toLowerCase()}.` }
   const pct = loc === 'zone' || loc === 'sea' ? 80 : loc === 'transit' ? 40 : 0
-  const why = loc === 'zone' ? 'All five attestations obtained, goods in the Tianjin bonded zone: advance up to 80% of contract value.' : loc === 'sea' ? 'Afloat under an English law eBL to the SPV\'s order: advance up to 80% of contract value.' : loc === 'transit' ? 'On rail through China under a consignment note alone: carriage evidenced, title not. Capped at 40%.' : 'At the plant gate in Mongolia: attestation only, nothing advanced.'
+  const why = loc === 'zone' ? 'All five attestations, in the bonded zone: advance up to 80%.' : loc === 'sea' ? 'At sea under an electronic bill of lading to the issuer\'s order: advance up to 80%.' : loc === 'transit' ? 'In transit under a consignment note only: carriage proven, not title. Capped at 40%.' : 'At the plant gate: attestation only, nothing advanced.'
   return { pct, why }
 }
 
@@ -90,10 +90,10 @@ export default function AttestationGauge() {
         <div className="gauge-selects">
           <label className="field">Where the cargo sits
             <select value={loc} onChange={(e) => setLoc(e.target.value as Loc)}>
-              <option value="zone">Tianjin bonded port, terminal receipt</option>
-              <option value="sea">At sea under eBL, Tianjin → Busan</option>
-              <option value="transit">On rail through China, SMGS note only</option>
-              <option value="other">Plant gate, Mongolia</option>
+              <option value="zone">Bonded zone, terminal receipt to the issuer's order</option>
+              <option value="sea">At sea under eBL to the issuer's order</option>
+              <option value="transit">In transit, consignment note only</option>
+              <option value="other">Plant gate, attestation only</option>
             </select>
           </label>
         </div>
@@ -101,7 +101,7 @@ export default function AttestationGauge() {
       <div className="gauge-face">
         <AdvanceInstrument present={present} pct={pct} loc={loc} />
         <p className="gauge-why">{why}</p>
-        <p className="small muted">The borrower's credit standing appears nowhere in this function. That is the underwriting model, and the same function applies to every borrower on the protocol.</p>
+        <p className="small muted">The borrower's credit does not appear anywhere in this function. That is the underwriting model, and it is the same function for every issuer on the marketplace.</p>
       </div>
       <style>{`
         .gauge-wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:28px;align-items:start}

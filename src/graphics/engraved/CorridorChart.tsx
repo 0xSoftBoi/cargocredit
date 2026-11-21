@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { HatchDefs } from './engraving'
 import './engraved.css'
-import { DEAL } from '../../deals'
+import { CORRIDOR } from '../corridor'
 
 /**
  * The corridor as a chart, in the conventions of an Admiralty sheet: graticule, a compass rose with rhumb lines
@@ -69,10 +69,10 @@ const BORDER_MN: [number, number][] = [[104, 41.8], [107.5, 42.2], [110.2, 42.6]
 /** dx/dy are the offset of the label block from the node, in plate units; the sub sits 12 below the name. */
 type Node = { k: string; lon: number; lat: number; name: string; sub: string; hot?: boolean; anchor: 'start' | 'end'; dx: number; dy: number }
 const NODES: Node[] = [
-  { k: 'ub', lon: 106.9, lat: 47.9, name: DEAL.corridor.origin, sub: "renderer's gate · advance nil", anchor: 'start', dx: 13, dy: 0 },
-  { k: 'zy', lon: 111.9, lat: 43.6, name: DEAL.corridor.border, sub: 'border · rail · ≤ 40%', anchor: 'start', dx: 13, dy: 0 },
-  { k: 'tj', lon: 117.7, lat: 39.1, name: DEAL.corridor.port, sub: 'bonded terminal · ≤ 80%', hot: true, anchor: 'end', dx: -13, dy: 22 },
-  { k: 'bs', lon: 129.0, lat: 35.1, name: DEAL.corridor.destination, sub: 'discharge · LC paid', hot: true, anchor: 'start', dx: 20, dy: 2 },
+  { k: 'ub', lon: 106.9, lat: 47.9, name: CORRIDOR.origin, sub: "renderer's gate · advance nil", anchor: 'start', dx: 13, dy: 0 },
+  { k: 'zy', lon: 111.9, lat: 43.6, name: CORRIDOR.border, sub: 'border · rail · ≤ 40%', anchor: 'start', dx: 13, dy: 0 },
+  { k: 'tj', lon: 117.7, lat: 39.1, name: CORRIDOR.port, sub: 'bonded terminal · ≤ 80%', hot: true, anchor: 'end', dx: -13, dy: 22 },
+  { k: 'bs', lon: 129.0, lat: 35.1, name: CORRIDOR.destination, sub: 'discharge · LC paid', hot: true, anchor: 'start', dx: 20, dy: 2 },
 ]
 const RAIL: [number, number][] = [[106.9, 47.9], [108.4, 46.2], [110.2, 44.6], [111.9, 43.6], [113.1, 41.8], [113.9, 40.9], [115.5, 40.4], [116.4, 39.9], [117.7, 39.1]]
 const COURSE = `M${px(117.7)} ${py(39.1)} C ${px(121.0)} ${py(38.5)}, ${px(122.6)} ${py(36.8)}, ${px(124.8)} ${py(35.6)} S ${px(127.4)} ${py(34.4)}, ${px(129.0)} ${py(35.1)}`

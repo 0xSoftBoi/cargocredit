@@ -1,68 +1,150 @@
-# Cargo Credit — MVP website
+# CargoCredit
 
-A protocol for traders to issue Swiss-franc notes, subscribed in ZCHF, against a single identified cargo. The advance rate is a function of EIP-712 attestations signed by the parties that issued each document (inspector, terminal, carrier, bank), never by the trader. First cargo: 100 t of biofuel feedstock (rendered animal fat) at US$1,000/t under a US$100,000 LC, Mongolia → Tianjin → Korea, a Hong Kong trader (name withheld until signing). Pure software. Hong Kong, Swiss and Singapore law.
+Open marketplace for on-chain commodity trade finance on **Ethereum mainnet**.
+Institutions join as issuers (KYB), accredited investors and institutions join as
+LPs, and each cargo gets its own advance controller plus senior/junior
+**USDT-denominated** notes. Advances are priced from EIP-712 document
+attestations signed by the parties that issued them (inspector, terminal,
+carrier, bank) — never by the trader — with a zero-knowledge path that proves a
+valid attestation set without revealing cargo details.
 
-The deal maths in `src/lib/note.ts` is structured as transactional commodity trade finance: a self-liquidating facility drawn per attestation against a borrowing base, interest ACT/360 on drawn balances with a minimum interest period, one arrangement fee, a note with expected and legal final maturities, a USD/CHF forward priced off SOFR and SARON, and a waterfall. `npm run check:note` prints the base case and checks the accounting identities. The structure is written up in `src/content/docs/19-deal-structure.md`.
+## Layout
 
-## What is here
+```
+contracts/          Foundry protocol: registries, CargoFactory, AdvanceController,
+                    CargoNote, NoteTransferHook, ZK verifier wiring (see contracts/README.md)
+  script/           Deploy.s.sol — full marketplace stack deployment
+  test/             48 forge tests, all passing
+  verifier/         Generated Honk verifier (separate Foundry project: via_ir=false)
+circuits/advance    Noir 1.0 circuit: attestations → advance rate (9 nargo tests passing)
+src/                Web app (Vite + React): landing, protocol, marketplace,
+                    issuer/LP waitlists, issuance desk, docs
+research/           RWA code archaeology (Centrifuge/Ondo/Maple/Goldfinch patterns)
+                    and the waitlist → KYB/KYC → on-chain registration spec
+  raise/            Raise analysis: contract-waterfall port, per-cargo economics,
+                    36-month Monte Carlo (npm run check:raise / report:raise;
+                    write-up in research/raise-2026-11.md)
+server.mjs          Zero-dependency static server for the built site
+```
 
-| Route | What it does |
-|---|---|
-| `/` | Overview, in the grammar of a regulated venue's front page: headline and corridor panel, an index of the protocol, the notes as instrument tiles with the certificate and its cash-flow ledger, the five-signature advance instrument, the evidence plates, the structure with payoff sketches, governance and track record, a closing band. |
-| `/desk` | Issuance desk. Register a cargo, have simulated attestors (SGS, terminal, carrier, bank) sign each document as EIP-712 typed data with viem, verify signatures and roles against a registry, watch the advance rate move, size the note, check the one-cargo-one-lien registry, export the issuance package. Three fraud checks: forged document, double pledge, self-attestation. |
-| `/frankencoin` | Live reads from Frankencoin on Ethereum mainnet (ZCHF supply, equity, minter reserve, FPS price, savings lead rate) over a public RPC; injected-wallet connect; money flow; cargo note calculator (trade, borrowing base, borrower rate and fee, LC timing, hedge, shortfall → LTV, collateral coverage, all-in cost, trader margin, senior coverage, junior result, break-evens); why the franc; open questions. |
-| `/investors` | First issuance: Cargo Note 001 terms, tranche stack, eligibility, abridged risk register, path to series one and the open protocol. |
-| `/docs/:slug` | The research-phase document set rendered from markdown in `src/content/docs`, with a banner noting which sections predate the current plan. |
-| `/specs` | Note specifications and fee schedule: every note in a ruled table, the full terms of Cargo Note 001, every charge in the transaction with who pays it and to whom. Computed from the deal model. |
-| `/brand` | House style: mark and wordmark, the eight colours in both copies, type, the form system, the drawing, language and standing instructions. The original/carbon selection made there is retained in the browser. |
+## Protocol in one paragraph
 
-## Brand
+A registered issuer calls `CargoFactory.createCargo()` — first-loss cover
+(min 200 bps, Maple-style) is pulled atomically, so skin in the game is not
+optional. Approved LPs subscribe in USDT and receive senior/junior notes. The
+operator draws USDT to the trader against the advance (assay + LC required;
+80% on title via eBL/bonded receipt, 40% on rail consignment note; capped at
+90% LTV and at paid-out), only while a live lien exists in the blind-commitment
+registry. On redemption the coded waterfall pays senior principal + coupon,
+then junior principal, then un-consumed cover back to the issuer, then the
+residual 85/15 to junior holders and the manager. Transfer restrictions
+(Centrifuge-style hook, checked on every transfer including secondary) keep
+notes inside the approved-LP set. Full docs in `contracts/README.md`.
 
-The site is set in the register of the instruments it finances: ruled fields under numbered references, entries in a monospace, capitalised labels, and a navy seal where an instrument has been executed. Navy ink on ivory, one gilt hairline, a midnight panel, wide margins, display type set light and large. The overview follows the grammar of a regulated venue's front page (modelled on architect.co): a headline and one panel, an index of the protocol, a section per product opening with its name and its one action, the notes shown as instrument tiles with a cash-flow ledger, and a footer that states the entity chain, the regulatory position (no licence held, none claimed) and the risk disclosure. Note specifications and the fee schedule are at `/specs`, computed from the deal model. One typeface (Bricolage Grotesque, self-hosted) and one monospace (JetBrains Mono). Eight colours in `src/theme/themes.css`, in two copies of the same document: **original** (ivory, default) and **carbon** (midnight navy), selected by `data-theme` on `<html>`, persisted by `ThemeProvider` and applied before first paint by an inline script in `index.html`. Charts read `--viz-*` from the same file; nothing hardcodes a colour. The form system (`.box`, `.chop`, the ruled buttons and tables) is in `src/index.css`. Every graphic is engraved and drawn parametrically — guilloché rosettes as `r(θ) = R + a·sin(kθ + φ)`, copperplate hatching at four tone steps, a seal ring, three plates and an Admiralty sheet of the corridor — in `src/graphics/engraved/`, with no bitmaps and no drawing library. The identity is recorded in `src/content/docs/23-brand-identity.md`; the market review it answers is `22-design-benchmark.md`, and the study of elite private-bank, family-office and commodity-house front-ends that produced the engraving is `24-elite-frontends.md`.
+## Design
 
-The only illustration is the corridor drawing in `src/graphics/journey/`: `CargoJourney` (a 1600 × 440 SVG scene in ink, train → border → bonded terminal → gantry crane → ship → Busan, with the five documents sealed where they are executed; drives `loop | scroll | still`; transform-and-opacity only, reduced-motion safe), `JourneyStrip` (the same journey as a one-line scroll-progress strip under the nav) and `JourneyDivider`.
+The site is set in the register of the paperwork it finances: navy ink on ivory with one gilt hairline and a midnight
+panel, display type set light and large (Bricolage Grotesque) over a monospace for every figure and reference
+(JetBrains Mono), ruled fields under numbered references. Two copies of one document — **original** (paper, default)
+and **carbon** (dark) — are selected by `data-theme` on `<html>`, applied before first paint and remembered in the
+browser; `src/theme/themes.css` aliases the older token names (`--lime`, `--amber`, `--panel`…) so every page follows.
+
+Every graphic is engraved and drawn in code, with no bitmaps and no drawing library: guilloché, copperplate hatching
+that crosses for the darks, shaded cylinders and cast shadows, three plates, an Admiralty sheet of the corridor and the
+animated corridor scene (`src/graphics/engraved/`, `src/graphics/journey/`). The overview follows the grammar of a
+regulated venue's front page (modelled on architect.co), and the footer states the entity, the regulatory position and
+the risk disclosure using only statements the Legal page makes. The house style is at `/brand` and in
+`src/content/docs/23-brand-identity.md`; the research behind it is in docs 22 and 24.
 
 ## Run
 
 ```sh
+# Protocol
+cd contracts && forge test
+
+# Circuit
+cd circuits/advance && nargo test
+
+# Web app
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # tsc -b && vite build → dist/
 npm run preview
 ```
 
-No environment variables. Mainnet reads go to `https://ethereum-rpc.publicnode.com`; change `RPC` in `src/lib/frankencoin.ts` to use your own node.
+No environment variables are required for the web app. Mainnet reads (`src/lib/chain.ts`) go to a public
+endpoint unless `VITE_RPC_URL` overrides it.
 
 ## Deploy
 
-Static single-page app. `vercel.json` and `public/_redirects` route every path to `index.html` for Vercel, Cloudflare Pages and Netlify.
+The site is a static Vite build on Vercel (`cargocredit-web` project), and the
+waitlist API runs as a Vercel serverless function (`api/[...all].js`) on the
+same origin — no CORS configuration needed. The API's database is Turso
+(`TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` env vars); without them the server
+falls back to a local SQLite file, which is fine for dev but never for
+production (`NODE_ENV=production` refuses to boot without Turso — the
+applications table is the 506(c)/Reg S verification paper trail and must not
+live on an ephemeral filesystem). `server.mjs` also still runs standalone
+(`node server.mjs dist`) for local dev and tests.
 
-## Protocol rules encoded on the desk
+Protocol deployment: `contracts/script/Deploy.s.sol` (see `contracts/README.md`
+for the verifier and post-deploy role handoff).
 
-1. Attestations are EIP-712 signatures over `keccak256(document)` with a domain of `CargoCredit / 1`. Any wallet can verify them.
-2. A signature counts only if the signer is registered for the document's role. The trader is never an attestor.
-3. Advance: assay and payment instrument are required; eBL or bonded warehouse receipt → 80%; consignment note only → 40%; otherwise 0. Never more than the trader has paid out, never more than 90% of landed cost.
-4. One cargo, one lien: a salted commitment registry rejects a second live lien with "already pledged" and nothing else.
-5. Closed-end notes that redeem when the LC pays; legal final at day 90. There is no redemption path before that.
+## Onboarding (Sumsub)
 
-## Layout
+Issuer KYB and LP KYC run through Sumsub; admission stays a **manual human
+review** (decision 2026-10-16) — Sumsub verifies identity, a reviewer decides
+jurisdiction, sanctions, and tier. The flow:
 
-```
-src/
-  lib/        issuance.ts (EIP-712 attestations, advance) · note.ts (deal model) · lien.ts (blind lien book) · frankencoin.ts (viem reads, wallet) · docs.ts
-  graphics/   art (line-art heroes) · Pipeline · AttestationGauge · Jurisdictions · CorridorMap · Waterfall · TrancheStack · FrankencoinFlow · Roadmap
-              journey/ CargoJourney · JourneyStrip · JourneyDivider
-  theme/      themes.css (brand tokens, original and carbon) · ThemeContext · ThemeSwitcher
-  pages/      Home · Protocol · Desk · Frankencoin · Investors · Legal · Docs · Brand
-  content/    docs/*.md
-```
+1. `/waitlist` or `/waitlist/lp` → `POST /api/waitlist` stores the application
+   in SQLite (`data/waitlist.sqlite` via `node:sqlite`, zero new deps).
+2. If Sumsub is configured, the server creates the applicant and mints a
+   short-lived WebSDK token; the page launches the verification widget
+   (official CDN snippet `static.sumsub.com/idensic/static/sns-websdk-builder.js` —
+   the `/websdk/v2/sns_websdk_init.js` path in older examples 404s).
+   Without credentials the application is still stored and the page says so.
+   Country prefill: the form takes free-text jurisdiction, which is not a valid
+   Sumsub Alpha-3 country code, so the server only prefills company name/email —
+   the widget collects the country.
+3. Sumsub posts `applicantReviewed` to `POST /api/sumsub/webhook`
+   (HMAC-verified over the raw body, 401 on bad signature). The review is
+   recorded — it never auto-approves admission.
+4. A reviewer approves/declines at the internal `/review` dashboard
+   (not in the main nav; no keys in the browser).
+5. `scripts/relay-approvals.mjs` — **run locally, never on the server** —
+   picks up approved cases, builds the exact EIP-712 typed data the
+   registries expect, and submits `approveIssuerViaSignature` /
+   `approveLPViaSignature`, marking rows relayed with the tx hash.
 
-## Deployment
+Env vars:
 
-The site is a static Vite build served by `server.mjs`, a zero-dependency Node server that precompresses text assets (brotli and gzip), marks hashed `/assets` and fonts immutable for a year, never caches `index.html`, falls back to `index.html` for client-side routes, returns a real 404 for missing assets, and exposes `/healthz`.
+| Var | Purpose |
+|---|---|
+| `SUMSUB_APP_TOKEN`, `SUMSUB_SECRET_KEY` | Sumsub API credentials (request signing) |
+| `SUMSUB_WEBHOOK_SECRET` | Webhook HMAC secret (optional; defaults to `SUMSUB_SECRET_KEY`) |
+| `SUMSUB_BASE_URL` | API root (default `https://api.sumsub.com`) |
+| `SUMSUB_LEVEL_ISSUER` / `SUMSUB_LEVEL_LP_INDIVIDUAL` / `SUMSUB_LEVEL_LP_INSTITUTION` | Verification level names from the Sumsub dashboard |
+| `WAITLIST_DB` | SQLite path (default `data/waitlist.sqlite`) |
+| `RPC_URL`, `ISSUER_REGISTRY`, `LP_REGISTRY` | Relayer: chain + registry addresses |
+| `APPROVER_KEY` | Relayer direct-signing key — dev/testnet only, **run locally only** |
+| `SUBMITTER_KEY` | Relayer gas key for `--signatures` mode (any funded EOA) |
 
-- **Railway** reads `railway.json`: build `npm run build`, start `node server.mjs dist`, healthcheck `/healthz`. The `site` service deploys the `claude/frankencoin-mvp-website-jt1wfr` branch on every push.
-- **Vercel / Netlify** can also host `dist/` directly: `vercel.json` and `public/_redirects` carry the SPA rewrite.
-- Fonts are self-hosted from `public/fonts` (latin subsets, OFL). No third-party requests are made except the Ethereum RPC on the Frankencoin page.
+Key custody (decision 2026-10-16): the approver is the founder's hardware-wallet
+EOA. The registries recover signers with `ECDSA.recover`, so the approver must
+be an EOA (a multisig would need an EIP-1271 change). For hardware-wallet
+signing, run `node scripts/relay-approvals.mjs --external-sign`, sign the
+printed typed data on the device, then re-run with `--signatures <file>`.
+Liveness is recoverable — `DEFAULT_ADMIN` can grant `APPROVER_ROLE` to a new
+key — and revoking a compromised approver kills its un-submitted signatures
+(nonce is per-signer, role checked at submission).
 
-Local production check: `npm run build && PORT=8080 node server.mjs dist`.
+## Status and open decisions
+
+- Contracts: 48/48 forge tests, 9/9 nargo tests, web build green. **Not audited.**
+- Onboarding: Sumsub flow built end-to-end (forms → verification → manual
+  review → on-chain relay). Needs a real Sumsub account (credentials above)
+  before it does anything live; no Sumsub account exists yet.
+- ZK mode costs ~3.9M gas per proof (~$200/week of validity at 20 gwei) vs ~30k
+  gas per direct attestation: gate per cargo on whether attestation privacy is
+  worth it (founder decision).
+- Counsel reads on §1960 (managed wallets) and EU CASP come before real funds.

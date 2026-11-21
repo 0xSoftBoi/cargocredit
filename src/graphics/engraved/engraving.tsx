@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react'
+import { bandPath, ovalPath, rosettePath } from './geometry'
 import './engraved.css'
 
 /**
@@ -11,37 +12,7 @@ import './engraved.css'
 
 /* ------------------------------------------------------------------ guilloché */
 
-/**
- * A guilloché rosette: a closed curve whose radius is modulated by a sinusoid.
- *   r(θ) = R + a·sin(kθ + φ)
- * Layering five or six of these at slightly different k and φ produces the interference the engraver was after.
- * k should be an integer (the petal count); non-integer k leaves the curve open, which looks like a mistake.
- */
-export function rosettePath(cx: number, cy: number, R: number, a: number, k: number, phase = 0, steps = 720): string {
-  let d = ''
-  for (let i = 0; i <= steps; i++) {
-    const t = (i / steps) * Math.PI * 2
-    const r = R + a * Math.sin(k * t + phase)
-    const x = cx + r * Math.cos(t), y = cy + r * Math.sin(t)
-    d += (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2)
-  }
-  return d + 'Z'
-}
 
-/**
- * A guilloché band: a sine wave run along a straight edge. Two or three at opposing phase braid into the ribbon that
- * runs round the edge of a share certificate.
- */
-export function bandPath(x0: number, x1: number, y: number, amp: number, freq: number, phase = 0, steps = 240): string {
-  let d = ''
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps
-    const x = x0 + (x1 - x0) * t
-    const yy = y + amp * Math.sin(t * freq * Math.PI * 2 + phase)
-    d += (i ? 'L' : 'M') + x.toFixed(2) + ' ' + yy.toFixed(2)
-  }
-  return d
-}
 
 /** A layered rosette. Used as a corner ornament, a watermark and the medallion behind the note's denomination. */
 export function Rosette({ size = 120, R = 40, a = 12, petals = 11, layers = 6, opacity = 0.55, className = '' }: {
@@ -109,21 +80,6 @@ export function GuillocheFrame({ band = 14, pitch = 19 }: { band?: number; pitch
   )
 }
 
-/**
- * One ring of an engine-turned oval: an ellipse whose radius is modulated by a sinusoid.
- *   m(θ) = 1 + a·sin(kθ + φ),  x = cx + rx·m·cos θ,  y = cy + ry·m·sin θ
- * The ellipse is in the path rather than in a transform, because scaling a circle to an oval in CSS scales the
- * stroke with it and the hairline comes out heavy on one axis and invisible on the other.
- */
-export function ovalPath(cx: number, cy: number, rx: number, ry: number, a: number, k: number, phase = 0, steps = 540): string {
-  let d = ''
-  for (let i = 0; i <= steps; i++) {
-    const t = (i / steps) * Math.PI * 2
-    const m = 1 + a * Math.sin(k * t + phase)
-    d += (i ? 'L' : 'M') + (cx + rx * m * Math.cos(t)).toFixed(2) + ' ' + (cy + ry * m * Math.sin(t)).toFixed(2)
-  }
-  return d + 'Z'
-}
 
 /**
  * The engine-turned medallion a denomination is printed over: fifteen nested ovals, each advanced a little in phase,

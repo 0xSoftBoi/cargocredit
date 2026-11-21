@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Link, NavLink, useParams } from 'react-router-dom'
 import { marked } from 'marked'
 import { DOCS, GROUP_ORDER } from '../lib/docs'
+import Fold from '../components/Fold'
 
 export default function Docs() {
   const { slug } = useParams()
@@ -14,6 +15,7 @@ export default function Docs() {
     <main className="section tight">
       <div className="wrap docs">
         <aside className="docs-nav">
+          <Fold summary="All documents" hint={`${DOCS.length} · reading: ${doc.title}`}>
           <div className="eyebrow muted" style={{ marginBottom: 6 }}>Documentation</div>
           {GROUP_ORDER.map((g) => {
             const items = DOCS.filter((d) => d.group === g)
@@ -29,10 +31,11 @@ export default function Docs() {
               </div>
             )
           })}
+          </Fold>
         </aside>
         <article>
           <div className="card" style={{ marginBottom: 22, borderColor: 'rgba(242,184,75,0.45)', background: 'var(--amber-dim)' }}>
-            <b style={{ color: 'var(--amber)' }}>Research-phase documents.</b> <span style={{ color: 'var(--ink-2)', fontSize: 14.5 }}>These were drafted around a Central Asia → China coal and copper corridor with a hardware attestation device. The plan on this site supersedes them: pure software, EIP-712 document attestations by registered attestors, biofuel feedstock from Mongolia to Korea via Tianjin, a Hong Kong trader (named once signed) as the first trader, a US$100,000 first issuance in CHF subscribed in ZCHF, and a protocol that opens to other traders. The market, competition, structuring and outreach sections still apply; device, Canton, corridor and pledge-law sections are being revised. The current legal framework is on the Legal page.</span>
+            <b style={{ color: 'var(--amber)' }}>Research-phase documents.</b> <span style={{ color: 'var(--ink-2)', fontSize: 14.5 }}>These were drafted around an earlier single-deal design (CHF notes subscribed in ZCHF). The current protocol is an open marketplace on Ethereum: KYB-verified issuers deploy per-cargo AdvanceController and senior/junior USDT notes via CargoFactory, KYC/accredited LPs subscribe in USDT, and advances are priced from EIP-712 attestations with optional ZK privacy. The market, competition and risk sections still apply; deal-specific sections are being revised. The current legal framework is on the Legal page.</span>
           </div>
           <div className="mono small" style={{ color: 'var(--faint)', marginBottom: 12 }}>docs/{doc.slug}.md</div>
           <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
@@ -51,7 +54,8 @@ export default function Docs() {
         .docs-nav a.active{background:var(--ok-dim);color:var(--ok)}
         .docs-pn{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
         .docs-pn a{color:var(--ok)}
-        @media(max-width:900px){.docs{grid-template-columns:1fr}.docs-nav{position:static}.docs-nav ul{display:flex;flex-wrap:wrap;gap:4px}}
+        @media(max-width:900px){.docs{grid-template-columns:minmax(0,1fr)}.docs-nav{position:static}.docs-nav ul{display:flex;flex-wrap:wrap;gap:4px}}
+        @media(max-width:700px){.docs-nav ul{display:grid;gap:2px}.docs-nav a{padding:10px 12px;font-size:15px}}
       `}</style>
     </main>
   )

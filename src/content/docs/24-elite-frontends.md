@@ -30,7 +30,7 @@ The house style is recorded in the [brand notes](/docs/23-brand-identity). The a
 
    Two rules separate this from a wireframe, and both took a second pass to get right. **Form is modelled**: a cylinder is cut into vertical bands whose hatching closes as the shell turns away from a light fixed at the upper left, paper left bare at the highlight, the far edge lifted a tone for reflected light. **The ramp reaches a true dark**: a single set of lines laid close enough to go black closes into a flat, so the deepest shade crosses a second set over the first. Line work that is correct but has no darks in it reads as graph paper, however accurate the drawing.
 
-2. **The note is a specimen certificate.** A braided guilloché border whose pitch is fixed in pixels rather than stretched to the width of the card, the denomination set large over an engine-turned medallion with the amount written out beneath it, six numbered fields, SPECIMEN struck across the clear ground below them, a signature rule and the house seal. The form is the nineteenth-century share certificate, because that is what a bearer instrument secured on one identified cargo actually is.
+2. **A note is set as a specimen certificate.** A braided guilloché border whose pitch is fixed in pixels rather than stretched to the width of the card, the denomination over an engine-turned medallion with the amount left as a ruled blank, six numbered fields carrying only protocol terms, SPECIMEN struck across the clear ground below them, a signature rule and the house seal. The form is the nineteenth-century share certificate, because that is what a bearer instrument secured on one identified cargo actually is. It is shown blank, on the house style page, because no note has been issued.
 
 3. **The corridor is an Admiralty sheet.** Graticule, neat line and graduated border, a 32-point compass rose with rhumb lines, soundings in fathoms, a ten-fathom contour, a chequered scale bar, and a title block carrying the projection and the disclaimer. Coastlines are hand-traced to a few dozen points and toned with shore hachures rather than filled, which is why the sheet says SCHEMATIC. The advance rate is marked at each leg, so the plate is a credit document that happens to be a chart.
 
@@ -42,7 +42,7 @@ The house style is recorded in the [brand notes](/docs/23-brand-identity). The a
 
 - The seal could be struck per instrument, with the attesting party's initials and the date of execution, rather than being a single house device.
 - The certificate's guilloché could be seeded from the note's own reference, so no two notes carry the same rosette — which is what a security printer would have done.
-- A ledger plate: the note's cash flows set as an engraved account, debit and credit ruled in facing columns.
+- A ledger plate: a deployed note's cash flows, read from the chain, set as an engraved account with debit and credit ruled in facing columns.
 - The chart could carry a second sheet at larger scale for the rail leg, drawn as a railway company's strip map rather than as a marine chart.
 
 ## Sources

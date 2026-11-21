@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { DEAL } from '../../deals'
+import { CORRIDOR } from '../corridor'
 
 /**
  * Global journey strip: sits under the nav on every page. A tiny tank container moves along a rail-then-sea line as the
@@ -46,8 +46,8 @@ export default function JourneyStrip() {
         {DOCS.map((d) => <span key={d.key} className="jstrip-tick" style={{ left: `${d.at * 100}%` }}><i>{d.short}</i></span>)}
         <span className="jstrip-box"><svg viewBox="0 0 28 12" width="28" height="12"><rect x=".75" y=".75" width="26.5" height="10.5" rx="1.5" /><rect x="4" y="3" width="20" height="6" rx="3" /></svg></span>
       </div>
-      <span className="jstrip-lbl jstrip-l"><b>{DEAL.corridor.origin}</b></span>
-      <span className="jstrip-lbl jstrip-r"><b>{DEAL.corridor.destination}</b></span>
+      <span className="jstrip-lbl jstrip-l"><b>{CORRIDOR.origin}</b></span>
+      <span className="jstrip-lbl jstrip-r"><b>{CORRIDOR.destination}</b></span>
       <style>{`
         .jstrip{position:sticky;top:68px;z-index:49;height:22px;background:var(--paper);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding-inline:var(--gutter)}
         .jstrip-track{position:relative;height:22px;grid-column:2;grid-row:1}

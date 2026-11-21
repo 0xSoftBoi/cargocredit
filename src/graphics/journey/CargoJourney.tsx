@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, type CSSProperties } from 'react'
 import './journey.css'
 import { HatchDefs } from '../engraved/engraving'
 import { Box, Cylinder, Figure, Ridge, Shadow } from '../engraved/modelling'
-import { DEAL } from '../../deals'
+import { CORRIDOR } from '../corridor'
+import { DOCS } from '../../lib/issuance'
 
 /**
  * The cargo journey. One tank container of biofuel feedstock goes by rail from the renderer's gate in Mongolia, across
@@ -38,11 +39,11 @@ const STAMPS: { key: string; x: number; y: number; at: number; short: string; da
 const HULL = 'M0 302 C 80 301, 160 300, 232 298 L 246 294 L 232 338 C 228 348, 216 352, 202 352 L 28 352 C 12 352, 3 344, 0 330 Z'
 
 const PLACES: { x: number; name: string; sub: string; anchor?: 'start' | 'middle' | 'end' }[] = [
-  { x: 150, name: DEAL.corridor.origin, sub: 'renderer\'s gate · 0%' },
-  { x: 450, name: DEAL.corridor.border, sub: 'border · rail · 40%' },
-  { x: 830, name: DEAL.corridor.port, sub: 'bonded tank terminal · 80%' },
+  { x: 150, name: CORRIDOR.origin, sub: 'renderer\'s gate · 0%' },
+  { x: 450, name: CORRIDOR.border, sub: 'border · rail · 40%' },
+  { x: 830, name: CORRIDOR.port, sub: 'bonded tank terminal · 80%' },
   { x: 1180, name: 'Yellow Sea', sub: 'at sea under eBL · 80%' },
-  { x: 1560, name: DEAL.corridor.destination, sub: 'discharge · LC · repaid', anchor: 'end' },
+  { x: 1560, name: CORRIDOR.destination, sub: 'discharge · LC · repaid', anchor: 'end' },
 ]
 
 function stampKeyframes(id: string) {
@@ -350,7 +351,7 @@ export default function CargoJourney({ drive = 'loop', at = 0.43, className = ''
 
       {/* ---- stamps ---- */}
       {STAMPS.map((s) => {
-        const doc = DEAL.documents.find((d) => d.key === s.key)
+        const doc = DOCS.find((d) => d.key === s.key)
         return (
           <g key={s.key} className="jy-stamp" style={{ animationName: `${uid}-${s.key}` }}>
             <line className="jy-stamp-line" x1={s.x} y1={s.y + 16} x2={s.x} y2={s.anchorY} />

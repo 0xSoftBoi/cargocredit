@@ -40,7 +40,7 @@ Rules are ink at full strength (1 px) or a hairline of ink at 18%. There are no 
 - No italics. Emphasis in a headline is carried by a gilt hairline beneath the word, as a completed blank.
 - No serif. The previous serif-with-Inter pairing is the default register of generated sites, and was withdrawn.
 
-Swiss thousands separator (`CHF 64’000`), ISO dates, units with a thin space.
+ISO dates, document references as issued (`SMGS 00417`, `eBL TJBU-88112`), units with a thin space.
 
 ## The form
 
@@ -53,9 +53,10 @@ Sections are numbered as in a term sheet (01, 02 …) so that any part of a page
 The overview is laid out in the grammar of a regulated venue's front page, modelled on Architect (architect.co), which sets the standard for presenting a regulated financial product:
 
 - **One headline, then one panel.** The headline full width and light; a short lede to its right; then a midnight panel with the corridor printed in light ink and three underlined verbs, each a link.
-- **An index of the venue.** The protocol as five large light words — Issuance, Attestation, Notes, Registry, Live data — each with a caption, each a link.
+- **An index of the venue.** The marketplace as six large light words — Marketplace, Issuers, Liquidity, Attestation, Protocol, Status — each with a caption, each a link.
 - **A section per product**, opening with its name in heavy capitals on the left and its one action on the right.
-- **The product is the illustration.** Notes as instrument tiles, with live mainnet reads and the advance path; the certificate beside the cash-flow ledger, where a venue shows its order book; the advance instrument; three claims in the structure, each with its payoff sketched.
+- **The product is the illustration.** The four steps from documents to repayment, the advance instrument, the three participant roles, and the protocol's three properties, each beside an engraved plate. Once notes are deployed, the marketplace's own listings take the place a venue gives its order book.
+- **The status, stated plainly**, before the closing band: unaudited contracts, onboarding not live, no notes deployed. A regulated venue states the limits of what it offers; so does this page.
 - **A closing band** in midnight, then the footer.
 
 What is borrowed is the system, not the look: no pixel imagery, no pills, no copy. The engraving stays the illustration language and controls stay square.
@@ -64,13 +65,13 @@ What is borrowed is the system, not the look: no pixel imagery, no pills, no cop
 
 A regulated firm states who does what, under which law, and what its oversight does not cover. The footer does the same in three tiers — link columns, then two columns of small type, then the bar:
 
-- **The entity chain.** Cargo Credit is the name under which the Manager operates the software; notes are issued by the Issuer SPV in Singapore.
-- **The regulatory position, stated as it is.** No licence, registration or authorisation is held, and none is claimed. Opening the protocol to other issuers is a regulated activity in all three jurisdictions and waits on one.
-- **The advertising notice** under FinSA art. 68, and the absence of any review by FINMA, MAS or the SFC.
-- **The risk disclosure**, including what ZCHF is not: not a deposit, not guaranteed.
+- **What the marketplace is, and who builds it.** An open marketplace on Ethereum, built by Zero 1 Labs: KYB-verified issuers, KYC-verified LPs subscribing in USDT, advances priced from registered attestors' signatures.
+- **The regulatory position, stated as it is.** Neither the issuer nor the manager is a licensed financial institution, intermediary or adviser in any jurisdiction, and running a venue for third-party issuers needs a licence or a licensed partner.
+- **The offer position.** No offer; accredited and institutional investors only, under Rule 506(c) and Regulation S and the other exemptions on the Legal page; no prospectus; the FinSA art. 68 advertising notice.
+- **The risk disclosure**, including the limits of the product as it stands: unaudited contracts, onboarding not live, no notes deployed, and what USDT is not — not a deposit, not covered by depositor protection.
 - **No cookies, no analytics**, stated in the bar, where a firm that does track you puts its cookie settings.
 
-Specifications and fees are first-class pages (`/specs`), as a venue publishes its contract specs and fee schedule: every note in a ruled table, the full terms of the first, and every charge in the transaction, with who pays it and to whom. Every figure is computed from the deal model.
+Every sentence in the footer is one the Legal page or the overview already makes. The footer restates; it never adds a claim.
 
 ## The drawing
 
@@ -92,13 +93,13 @@ Rules of the system:
 - **Guilloché is parametric.** Rosettes are `r(θ) = R + a·sin(kθ + φ)` layered five or six deep at slightly different petal counts and phases; bands are braided sine waves. The petal count is an integer, or the curve leaves a visible seam.
 - **Every plate carries a caption**, set as a rule with a line of small caps beneath it: the subject on the left, the instrument on the right.
 - **One navy object per plate.** The financed container is drawn in navy; everything else is line and hatch. The eye finds the collateral without being told.
-- **The certificate is a certificate.** The note is set as a specimen: a braided guilloché border, the denomination large over an engine-turned medallion with the amount written out beneath it, six numbered fields, SPECIMEN struck across the clear ground below them, a signature rule and the seal. There are no corner ornaments — a rosette of thirty-odd pixels cannot resolve into line work and silts up into a smudge, so the engine-turning goes where a bank note puts it, around the value.
+- **The certificate is a certificate.** A cargo note is set as a blank specimen: a braided guilloché border, the denomination over an engine-turned medallion with the amount left as a ruled blank, six numbered fields carrying only protocol terms (advance cap, first-loss cover, waterfall, redemption), SPECIMEN struck across the clear ground below them, a signature rule and the seal. It describes no deal, so it implies no note that has not been issued. There are no corner ornaments — a rosette of thirty-odd pixels cannot resolve into line work and silts up into a smudge, so the engine-turning goes where a bank note puts it, around the value.
 - **The chart is a chart.** Graticule, neat line, graduated border, 32-point rose with rhumb lines, soundings in fathoms, a contour, a chequered scale bar, a title block with the projection and the disclaimer. Coastlines are traced to a few dozen points and toned with shore hachures rather than filled, so the sheet is honest that it says SCHEMATIC.
 
 ## Language
 
 - **Terms of art** are used correctly or not at all: obligor, borrowing base, advance rate, tenor, first loss, presentation, perfection, conditions precedent.
-- **Quantified.** Tonnes, days, francs and a document reference, in preference to a description.
+- **Quantified.** Tonnes, days, dollars and a document reference, in preference to a description.
 - **Risk before return.** Illiquidity, concentration and currency are disclosed before the coupon is quoted, in the same type as the rest, never as a footnote.
 - **Roles before names.** Counterparties are identified by role until they have executed: the Borrower, the Inspector, the Issuing Bank. Thereafter they are named.
 - **Referenced.** Sections, fields and documents carry numbers, so that any part of the record can be cited.
@@ -108,6 +109,6 @@ Words that do not appear: seamless, unlock, leverage as a verb, revolutionise, e
 
 ## Implementation
 
-`src/theme/themes.css` holds the eight colours in both copies and aliases the earlier token names so that every component follows. `src/fonts.css` loads the two families. `src/index.css` carries the form system: `.box`, `.box-row`, `.box-k`, `.chop`, the ruled `.btn`, `.table` and `.pill`, and the ledger ruling behind the heroes. The mark and wordmark are in `src/components/Nav.tsx`. The tombstone and deal card are set as documents. The corridor drawing retains the ink version only. `/brand` supersedes `/design`.
+`src/theme/themes.css` holds the eight colours in both copies and aliases the earlier token names so that every component follows. `src/fonts.css` loads the two families. `src/index.css` carries the form system: `.box`, `.box-row`, `.box-k`, `.chop`, the ruled `.btn`, `.table` and `.pill`, and the ledger ruling behind the heroes. The mark and wordmark are in `src/components/Nav.tsx`; the blank specimen certificate is `src/components/Specimen.tsx`. `/brand` supersedes `/design`.
 
-The engraving lives in `src/graphics/engraved/`: `engraving.tsx` (rosettes, bands, the frame, the hatch patterns, the seal, the plate caption), `engraved.css`, `vignettes.tsx` (the three plates) and `CorridorChart.tsx` (the Admiralty sheet). Nothing there imports a library or loads a bitmap.
+The engraving lives in `src/graphics/engraved/`: `geometry.ts` (the rosette, band and oval curves and the cylinder tone bands), `engraving.tsx` (the frame, medallion, hatch patterns, seal and plate caption), `modelling.tsx` (cylinders, shadows, boxes, the figure, ranges), `engraved.css`, `vignettes.tsx` (the three plates) and `CorridorChart.tsx` (the Admiralty sheet). The corridor names they depict come from `src/graphics/corridor.ts`, the same demo cargo `src/lib/issuance.ts` uses. Nothing there imports a library or loads a bitmap.

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Tip, fmtCompact, ticks, useWidth } from './Figure'
+import { Tip } from './Figure'
+import { fmtCompact, ticks, useWidth } from './util'
 
 export interface BarItem { label: string; value: number; color: string; from?: number; sub?: string }
 

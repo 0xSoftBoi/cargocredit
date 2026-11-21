@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
 /**
@@ -25,27 +25,51 @@ export function Wordmark({ size = 20 }: { size?: number }) {
   )
 }
 
-/** Left: the product, as Architect lists its markets. Right: the two things a visitor comes to do. */
+/**
+ * Left: the marketplace's products, as a regulated venue lists its markets. Right: Docs and the one action. Everything
+ * else main's nav carried (dashboard, both waitlists, application status, legal) stays in the phone panel and the
+ * footer, so nothing is lost and the bar stays short enough to centre the mark.
+ */
 const links = [
-  { to: '/investors', label: 'Notes' },
-  { to: '/desk', label: 'Issuance' },
+  { to: '/marketplace', label: 'Marketplace' },
   { to: '/protocol', label: 'Protocol' },
-  { to: '/frankencoin', label: 'Live data' },
-  { to: '/specs', label: 'Specs & fees' },
+  { to: '/investors', label: 'For LPs' },
+  { to: '/desk', label: 'Attestation demo' },
+  { to: '/dashboard', label: 'Dashboard' },
+]
+const more = [
+  { to: '/waitlist', label: 'Issue notes' },
+  { to: '/waitlist/lp', label: 'Provide liquidity' },
+  { to: '/status', label: 'Application status' },
+  { to: '/legal', label: 'Legal' },
+  { to: '/docs', label: 'Docs' },
 ]
 
 export default function Nav() {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
+  // Lock page scroll while the phone menu is open; close on Escape.
+  useEffect(() => {
+    document.body.classList.toggle('menu-open', open)
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('keydown', onKey); document.body.classList.remove('menu-open') }
+  }, [open])
   return (
     <header className="nav">
       <div className="wrap nav-grid">
-        <nav className={'nav-links' + (open ? ' open' : '')} aria-label="Primary">
+        <nav id="primary-nav" className={'nav-links' + (open ? ' open' : '')} aria-label="Primary">
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} className={({ isActive }) => (isActive ? 'active' : '')} onClick={close}>{l.label}</NavLink>
           ))}
-          <NavLink to="/docs" className={({ isActive }) => 'only-sm' + (isActive ? ' active' : '')} onClick={close}>Docs</NavLink>
-          <NavLink to="/legal" className={({ isActive }) => 'only-sm' + (isActive ? ' active' : '')} onClick={close}>Legal</NavLink>
+          {more.map((l) => (
+            <NavLink key={l.to} to={l.to} end className={({ isActive }) => 'only-sm' + (isActive ? ' active' : '')} onClick={close}>{l.label}</NavLink>
+          ))}
+          <div className="nav-panel-foot">
+            <Link to="/waitlist" className="btn primary" onClick={close}>Issue a cargo note</Link>
+            <Link to="/investors" className="btn" onClick={close}>Investor access</Link>
+          </div>
         </nav>
         <Link to="/" className="brand nav-mark" onClick={close} aria-label="Cargo Credit, overview">
           <Mark />
@@ -53,9 +77,11 @@ export default function Nav() {
         </Link>
         <div className="nav-cta">
           <NavLink to="/docs" className={({ isActive }) => 'nav-text hide-sm' + (isActive ? ' active' : '')}>Docs</NavLink>
-          <Link to="/desk" className="btn sm primary hide-sm">Issue a note</Link>
-          <button className="nav-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-            <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 1h16M1 7h16M1 13h16" /></svg>
+          <Link to="/waitlist" className="btn sm primary hide-sm">Issue a cargo note</Link>
+          <button className="nav-burger" aria-label={open ? 'Close menu' : 'Menu'} aria-expanded={open} aria-controls="primary-nav" onClick={() => setOpen((o) => !o)}>
+            {open
+              ? <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 2l14 14M16 2L2 16" /></svg>
+              : <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 1h16M1 7h16M1 13h16" /></svg>}
           </button>
         </div>
       </div>

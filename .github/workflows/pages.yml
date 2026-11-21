@@ -1,8 +1,11 @@
 name: Deploy to GitHub Pages
 
+# Manual only. GitHub Pages is not available on a private repository under the
+# free plan, and the workflow token cannot create the Pages site, so running
+# this on every push only produced a red check. Production is served from
+# Railway / Vercel (see railway.json and vercel.json). Enable Pages under
+# Settings → Pages (source: GitHub Actions) before dispatching this workflow.
 on:
-  push:
-    branches: [claude/frankencoin-mvp-website-jt1wfr, main]
   workflow_dispatch:
 
 permissions:
@@ -29,8 +32,6 @@ jobs:
       - name: SPA fallback for deep links
         run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

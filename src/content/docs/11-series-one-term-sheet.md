@@ -1,29 +1,29 @@
-# Series one — indicative term sheet (for counsel, not for distribution)
+# Per-cargo issuance — indicative terms template (for counsel, not for distribution)
 
-Issuer: [Series 1 of Delaware Series LLC / Cayman SPC sub-fund / Singapore VCC sub-fund], wholly owned by the manager (Singapore).
-Lender of record: the issuer SPV (Singapore). Loans to borrowers under Singapore-law facility agreements; pledges under local law (KZ/UZ), English or Singapore law on sale contracts.
+> Status, stated plainly: the contracts are unaudited; identity verification (Sumsub) is not live yet; no cargo notes have been deployed. Every figure below is indicative until an issuer's KYB is complete, counsel has signed off, and the deployment is on-chain.
 
-Instrument: Senior Secured Notes, Series 1 (CIP-56 on Canton; ERC-3643 wrapper optional later).
-Size: US$2.0–3.0m senior. Junior (first-loss) US$0.5–0.75m subscribed by founder entity; minimum 20% of total.
-Tenor: expected maturity on collection of the last cargo's LC plus seven days; legal final maturity 90 days from closing. Extension: one 30-day extension by issuer if a cargo is in enforcement; disclosed on-chain.
-Coupon: Frankencoin lead rate + 9.5% p.a. (10–11% indicatively), ACT/365, accruing from closing to the redemption date and paid at redemption from collections. No interim redemptions. No secondary liquidity promised.
-Use of proceeds: self-liquidating cargo loans meeting the Eligibility Criteria only. Each loan: USD, drawn per attestation up to the stage advance rate and never beyond the borrower's documented disbursements; interest at the borrower rate ACT/360 on drawn balances with a 30-day minimum interest period per drawing; arrangement fee 0.75% of contract value once; transaction costs for the borrower's account, deducted from the advance; repaid by the offtaker's LC paid to the SPV.
-Currency: the SPV sells each loan's expected USD repayment forward for CHF at drawdown; forward cost, including the cross-currency basis, disclosed per cargo. Forwards are booked on dates that do not straddle a quarter-end.
-Eligible LC: fixed price, no price-adjustment clause; sale price checked against the published CFR marker for the commodity on the issue date.
+Issuer: a KYB-verified issuer approved on-chain into the IssuerRegistry. The issuer deploys, per cargo, an AdvanceController with senior and junior note tranches through the CargoFactory. The issuer is lender of record on the facility, holds the security and the eBL, and is the enforcement party.
 
-Eligibility Criteria (per cargo):
-1. Registered pledge in a Tier-1 jurisdiction (KZ, UZ, SG, English-law BL) — Tier-2 (MN) attestation-only, 0% advance.
-2. Transport document hash bound to commitment (BL or eCIM/SMGS).
-3. Independent assay (SGS/Intertek) within 14 days.
-4. Device attestation: sealed, in-geofence, mass within tolerance; no open BREACH/SUBSTITUTION; GAP caps advance at 40%.
-5. Offtaker LC or bank guarantee payable to the SPV; MonetaGo duplicate-financing check clear.
-Advance: ≤ 80% of the lower of LC contract value and assay-adjusted value in a bonded zone or at sea under a title document to the SPV's order; ≤ 40% in transit under a non-title transport document; 0% otherwise. Never more than 90% of landed cost: the borrower funds at least 10% of each cargo. LC must cover ≥ 1.15× everything owed to the SPV on the cargo.
-Concentration: no single cargo > 40% of series; single borrower permitted in Series 1 (disclosed).
+Instrument: CargoNote (ERC-20, USDT-denominated), senior and junior tranches per cargo. USDT is the only subscription, drawdown and settlement currency.
+Size: per cargo, set by the issuer and published before subscription. No cargo may be drawn beyond the facility limit.
+First-loss cover: the issuer posts 200 bps of first-loss cover at creation. The cover absorbs losses first; it is the issuer's skin in the game, and its presence and size are published per cargo.
+Tenor: expected maturity on collection of the cargo's LC plus settlement; legal final maturity set per cargo and published with the terms. Redemption is permissionless after legal final: anyone may trigger it.
+Coupon: set per cargo by the issuer, indicative until subscription closes. Accruing from subscription to the redemption date and paid at redemption from collections.
+Use of proceeds: self-liquidating cargo advances meeting the Eligibility Criteria only. Each advance: USDT, drawn per attestation up to the stage advance rate and never beyond the borrower's documented disbursements; interest on drawn balances; arrangement fee set per cargo, once; repaid by the offtaker's LC paid to the issuer.
+No FX leg: subscription, advances, LC proceeds and redemption are all USDT. There is no currency conversion and no hedge.
 
-Waterfall at redemption: (1) expenses, (2) senior coupon, (3) senior principal, (4) junior principal, (5) residual: 85% junior / 15% manager.
-Junior control: the junior holder controls enforcement and any restructuring decision on a cargo in default (the first-loss holder has the information and the incentive). Retention is published as a metric per note (junior share of total, and who holds it); where the junior is posted by the trader or a sponsor rather than the founder, the retention rule follows the informed party.
-Reporting: per-attestation digest and event relayed to noteholders (NoteReport); monthly written report; full loss/delay dataset published at series close as probability of default, loss given default and days late per note.
-Investor eligibility: US accredited (Reg D 506(c), on-chain attestation permitted under SEC CDI 260.40) or non-US (Reg S). KYC/AML on every holder; transfer restricted to verified holders.
-Sanctions: no cargo of Russian, Iranian or DPRK origin or transit; origin attestation reviewed by sanctions counsel; OFAC/EU/UK screening on all counterparties.
-Governing law: Singapore (notes), with issuer-domicile law for the vehicle. Disputes: SIAC.
-Key risks (summary): enforcement delay, border dwell and late LC payment, offtaker non-payment, sanctions, attestor collusion, FX (USD/CHF, hedged per cargo), single-borrower concentration, capital utilisation between cargoes.
+Eligibility Criteria (per cargo, indicative; attestor-signed evidence for each):
+1. Registered security over the cargo and the receivable, perfected in the cargo's jurisdiction — attestation-only, 0% advance, where enforcement is not practicable.
+2. Transport document hash bound to the cargo commitment (bill of lading or rail consignment note).
+3. Independent assay on the lot within the window the terms name.
+4. Location attestation: bonded terminal receipt, or the carrier's signed eBL at sea. Never the borrower.
+5. Offtaker LC or bank guarantee payable to the issuer; duplicate-financing check clear.
+Advance: ≤ 80% of the lower of LC contract value and assay-adjusted value in a bonded zone or at sea under a title document to the issuer's order; ≤ 40% in transit under a non-title transport document; 0% otherwise. The advance is priced from the attestations only; the borrower's credit does not enter the function.
+Privacy: per cargo, the issuer may elect the Noir/Honk ZK mode — attestations are proved rather than published, at materially higher gas cost (order of $200/week at current gas prices). Direct mode, with attestations on-chain, is the default.
+
+Waterfall at redemption: (1) expenses, (2) issuer first-loss cover, (3) junior notes, (4) senior notes (interest before principal), (5) residual: 85% to the junior holders, 15% to the manager as carry. Enforced by the AdvanceController: triggerRedemption → settle → claim.
+Reporting: per-attestation digest and event relayed to noteholders; the loss, delay and recovery record of every closed cargo published as the dataset it is.
+Investor eligibility: LPs are KYC-verified and approved on-chain into the LPRegistry in the Accredited or Institution tier. KYC/AML on every holder; transfers restricted to verified holders.
+Sanctions: no cargo of sanctioned origin or transit; origin attestation reviewed before the first cargo of any issuer; screening on all counterparties.
+Governing law and disputes: set per cargo by the issuer's counsel; published with the terms.
+Key risks (summary): enforcement delay and late LC payment, offtaker non-payment, sanctions, attestor collusion, borrower non-delivery, concentration in a single cargo, unaudited contracts, identity verification not yet live.

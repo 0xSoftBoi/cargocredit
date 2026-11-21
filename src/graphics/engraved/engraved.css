@@ -44,6 +44,8 @@
 .spec-no { font-family: var(--mono); font-size: 9.5px; letter-spacing: .18em; color: var(--pencil); text-align: right; white-space: nowrap; }
 .spec-denom { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 14px; margin: 22px 0 6px; }
 .spec-denom .spec-amt { position: relative; z-index: 2; }
+/* the amount on a blank form: a ruled line where the figure would be engraved */
+.spec-blank { display: inline-block; width: 3.2em; height: 0.06em; margin-left: .18em; vertical-align: .02em; background: currentColor; opacity: .55; }
 .spec-amt { font-family: var(--display); font-weight: 400; font-stretch: 99%; letter-spacing: -.024em; font-size: clamp(38px, 4.4vw, 56px); line-height: 1; font-variant-numeric: tabular-nums; }
 .spec-words { text-align: center; font-family: var(--mono); font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--pencil); }
 .spec-rule { height: 1px; background: var(--line); margin: 16px 0 0; }

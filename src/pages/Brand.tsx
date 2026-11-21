@@ -1,12 +1,13 @@
 import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
-import Tombstone from '../components/Tombstone'
+import Specimen from '../components/Specimen'
 import CargoJourney from '../graphics/journey/CargoJourney'
 import { HatchDefs, Plate, Rosette, Seal } from '../graphics/engraved/engraving'
 import { PlateVessel } from '../graphics/engraved/vignettes'
+import CorridorChart from '../graphics/engraved/CorridorChart'
 import { Mark, Wordmark } from '../components/Nav'
-import { useTheme } from '../theme/ThemeContext'
+import { useTheme } from '../theme/useTheme'
 
 /** The four tones of the hatch, laid out as an engraver's scale so the steps can be compared side by side. */
 function HatchScale() {
@@ -101,27 +102,27 @@ export default function Brand() {
             <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Bricolage Grotesque carries the whole setting. Display is set light and large — weight 300, tracked −3.4%, up to 106 px — because a large headline set light reads as quiet, not loud; headings at 340; section names in heavy capitals at 15 px, the one place weight is used, so the page can be scanned by its left edge. JetBrains Mono sets every figure, identifier, date and entry, so that a number is never mistaken for prose. There are no italics; emphasis in a headline is carried by a gilt hairline beneath the word, as a completed blank.</p></Reveal>
           <div className="box-row" style={{ marginTop: 32, border: '1px solid var(--rule)' }}>
             <div className="box" style={{ border: 0 }}>
-              <div className="box-k"><i>3.1</i>Display · 400 / width 99</div>
-              <div className="h-display" style={{ fontSize: 'clamp(40px, 5.4vw, 76px)' }}>Credit secured on the <em>cargo.</em></div>
+              <div className="box-k"><i>3.1</i>Display · 300 / tracking −3.4%</div>
+              <div className="h-display" style={{ fontSize: 'clamp(40px, 5.4vw, 76px)' }}>The open market for <em>cargo-backed credit.</em></div>
               <div className="h2" style={{ marginTop: 16 }}>From signature to drawdown.</div>
             </div>
             <div className="box" style={{ border: 0 }}>
               <div className="box-k"><i>3.2</i>Reading · 400 / width 100</div>
-              <p className="lede">Senior secured, self-liquidating notes denominated in Swiss francs and subscribed in ZCHF, each secured on one identified cargo and underwritten to attestations executed by independent parties rather than to the borrower's balance sheet.</p>
+              <p className="lede">Per-cargo senior and junior notes in USDT, each secured on one identified cargo and priced from attestations signed by independent parties rather than from the borrower's balance sheet.</p>
               <p className="muted" style={{ marginTop: 12 }}>Body is 16 px on 1.55. Secondary text is set in pencil, never in a lighter weight.</p>
             </div>
           </div>
           <div className="box-row" style={{ marginTop: 18, border: '1px solid var(--rule)' }}>
             <div className="box" style={{ border: 0 }}>
               <div className="box-k"><i>3.4</i>Labels · mono 500 / caps / +18%</div>
-              <div className="eyebrow" style={{ marginBottom: 8 }}>01 · Transactional trade finance · Swiss francs</div>
+              <div className="eyebrow" style={{ marginBottom: 8 }}>01 · Open marketplace · Ethereum</div>
               <div className="box-k"><i>12</i>Consignee</div>
               <div className="pill" style={{ marginTop: 6 }}><span className="dot" />Signed · verified</div>
             </div>
             <div className="box" style={{ border: 0 }}>
               <div className="box-k"><i>3.5</i>Entries · mono</div>
-              <div className="mono" style={{ fontSize: 14, lineHeight: 1.7 }}>CHF 64’000 · LEAD + 9.50% · 40 D EXPECTED · 90 D LEGAL FINAL<br />SMGS 00417 · TKLU 740211-5 · 100.0 t · ULAANBAATAR → TIANJIN<br />eBL TJBU-88112 · to order of the Issuer SPV · 2026-09-24</div>
-              <p className="small muted" style={{ marginTop: 10 }}>Swiss thousands separator, ISO dates, units set with a thin space.</p>
+              <div className="mono" style={{ fontSize: 14, lineHeight: 1.7 }}>LC 2026-3391 · USD 100,000 · SIGHT · BENEFICIARY THE SPV<br />SMGS 00417 · TKLU 740211-5 · 100.0 t · ULAANBAATAR → TIANJIN<br />eBL TJBU-88112 · to order of the SPV · 2026-09-24</div>
+              <p className="small muted" style={{ marginTop: 10 }}>ISO dates, document references as issued, units set with a thin space.</p>
             </div>
           </div>
         </div>
@@ -151,7 +152,7 @@ export default function Brand() {
               <tr><td>Assay, second copy</td><td>the Trader</td><td className="bad">rejected · wrong role</td></tr>
             </tbody></table></div>
           </Reveal>
-          <Reveal delay={1}><Tombstone /></Reveal>
+          <Reveal delay={1}><Specimen /></Reveal>
         </div>
       </section>
 
@@ -193,6 +194,11 @@ export default function Brand() {
             <Plate n="Plate I" title="The vessel under way" note="The financed container is the one navy object">
               <PlateVessel />
             </Plate>
+            <div style={{ marginTop: 28 }}>
+              <Plate n="Plate II" title="The corridor, as an Admiralty sheet" note="Schematic · the advance by leg" ratio="960 / 540">
+                <CorridorChart />
+              </Plate>
+            </div>
           </div>
         </div>
       </section>
@@ -205,7 +211,7 @@ export default function Brand() {
           <div className="grid cols-3" style={{ marginTop: 32 }}>
             {[
               ['Terms of art', 'Used correctly or not at all: obligor, borrowing base, advance rate, tenor, first loss, presentation, perfection. A note "redeems on payment of the letter of credit".'],
-              ['Quantified', 'Tonnes, days, francs and a document reference. "100 t of tallow at US$1,000/t under a US$100,000 letter of credit", not "a commodity transaction".'],
+              ['Quantified', 'Tonnes, days, dollars and a document reference. "100 t of tallow at US$1,000/t under a US$100,000 letter of credit", not "a commodity transaction".'],
               ['Risk before return', 'Illiquidity, concentration and currency are disclosed before the coupon is quoted, in the same type as the rest, never as a footnote.'],
               ['Roles before names', 'Counterparties are identified by role until they have executed: the Borrower, the Inspector, the Issuing Bank. Thereafter they are named.'],
               ['Referenced', 'Sections, fields and documents carry numbers, as in a term sheet, so that any part of the record can be cited in correspondence.'],

@@ -2,14 +2,14 @@ import { Link } from 'react-router-dom'
 
 /** Documents list in the "Resources" register product pages use, with honest status badges. */
 const docs: { t: string; d: string; to: string; s: 'Draft' | 'Counsel review' | 'Published' | 'Built' }[] = [
-  { t: 'Term sheet · Cargo Note 001', d: 'Indicative terms, waterfall, covenants, events of default', to: '/docs/11-series-one-term-sheet', s: 'Draft' },
-  { t: 'Information memorandum', d: 'Executive summary, corridor, structure, use of proceeds', to: '/docs/00-executive-summary', s: 'Draft' },
-  { t: 'Raise structure', d: 'SPV, tranches, ZCHF subscription and repayment mechanics', to: '/docs/06-raise-structure', s: 'Draft' },
+  { t: 'Per-cargo terms template', d: 'Indicative terms for a cargo issuance: cover, waterfall, covenants, redemption', to: '/docs/11-series-one-term-sheet', s: 'Draft' },
+  { t: 'Information memorandum', d: 'Executive summary, marketplace, structure, participant roles', to: '/docs/00-executive-summary', s: 'Draft' },
+  { t: 'Raise structure', d: 'Issuer registry, tranches, USDT subscription and redemption mechanics', to: '/docs/06-raise-structure', s: 'Draft' },
   { t: 'Risk register', d: 'Risks ranked by impact with the mitigation for each', to: '/docs/12-risk-register', s: 'Published' },
   { t: 'Legal framework', d: 'Swiss, Singapore and Hong Kong treatment, exemptions, licensing', to: '/legal', s: 'Counsel review' },
-  { t: 'Sanctions counsel brief', d: 'Origin, transit and counterparty screening for the corridor', to: '/docs/14-sanctions-counsel-brief', s: 'Counsel review' },
+  { t: 'Sanctions counsel brief', d: 'Origin, transit and counterparty screening for each cargo', to: '/docs/14-sanctions-counsel-brief', s: 'Counsel review' },
   { t: 'Attestation schema', d: 'EIP-712 types, roles, advance function, lien commitment', to: '/docs/16-attestation-schema', s: 'Built' },
-  { t: 'Unit economics', d: 'Per-cargo margin, attestor costs, series-one break-even', to: '/docs/10-unit-economics', s: 'Draft' },
+  { t: 'Unit economics', d: 'Per-cargo margin, attestor costs, issuer break-even', to: '/docs/10-unit-economics', s: 'Draft' },
   { t: 'Private credit conventions', d: 'What real products publish, with sources, and how this site follows them', to: '/docs/18-private-credit-conventions', s: 'Published' },
 ]
 
@@ -35,7 +35,7 @@ export default function Documents() {
         .dlist-s.draft{color:var(--amber);border-color:rgba(242,184,75,.4)}
         .dlist-s.counsel-review{color:var(--chf);border-color:rgba(169,187,220,.4)}
         .dlist-s.published,.dlist-s.built{color:var(--lime);border-color:rgba(227,199,124,.4)}
-        @media(max-width:520px){.dlist-row{grid-template-columns:auto minmax(0,1fr)}.dlist-s{grid-column:2}}
+        @media(max-width:520px){.dlist-row{grid-template-columns:auto minmax(0,1fr)}.dlist-s{grid-column:2;justify-self:start}}
       `}</style>
     </div>
   )

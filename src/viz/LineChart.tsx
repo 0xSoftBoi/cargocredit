@@ -1,5 +1,6 @@
 import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { Tip, ticks, useWidth } from './Figure'
+import { Tip } from './Figure'
+import { ticks, useWidth } from './util'
 
 export interface Series { name: string; values: (number | null)[]; color: string }
 
@@ -14,12 +15,14 @@ export default function LineChart({ x, series, height = 240, xFmt, yFmt, yDomain
 }) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hi, setHi] = useState<number | null>(null)
-  const m = { l: 48, r: endLabels ? 96 : 14, t: 14, b: 28 }
-  const W = width, H = height, pw = Math.max(10, W - m.l - m.r), ph = H - m.t - m.b
+  const compact = width < 480
+  const m = { l: compact ? 40 : 48, r: endLabels ? (compact ? 58 : 96) : 14, t: 14, b: 28 }
+  const W = width, H = compact ? Math.min(height, 210) : height, pw = Math.max(10, W - m.l - m.r), ph = H - m.t - m.b
 
   const { lo, hi: hiY, yT } = useMemo(() => {
     const all = series.flatMap((s) => s.values.filter((v): v is number => v != null))
     if (baseline) all.push(baseline.y)
+    if (!all.length) all.push(0, 1) // every value unavailable: draw an empty, finite frame rather than NaN coordinates
     let lo = yDomain ? yDomain[0] : Math.min(...all), hi = yDomain ? yDomain[1] : Math.max(...all)
     if (!yDomain) { const pad = (hi - lo || Math.abs(hi) || 1) * 0.08; lo -= pad; hi += pad; if (Math.min(...all) >= 0 && lo < 0) lo = 0 }
     const yT = ticks(lo, hi, 4)
@@ -28,7 +31,7 @@ export default function LineChart({ x, series, height = 240, xFmt, yFmt, yDomain
   const x0 = x[0], x1 = x[x.length - 1]
   const sx = (v: number) => m.l + ((v - x0) / (x1 - x0 || 1)) * pw
   const sy = (v: number) => m.t + ph - ((v - lo) / (hiY - lo || 1)) * ph
-  const xT = useMemo(() => ticks(x0, x1, 5).filter((v) => v >= x0 && v <= x1), [x0, x1])
+  const xT = useMemo(() => ticks(x0, x1, compact ? 3 : 5).filter((v) => v >= x0 && v <= x1), [x0, x1, compact])
 
   const paths = series.map((s) => {
     let d = '', pen = false

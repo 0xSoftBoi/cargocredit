@@ -1,4 +1,4 @@
-import { useTheme } from './ThemeContext'
+import { useTheme } from './useTheme'
 
 /** Original / carbon toggle: the same document, on paper or as the carbon copy. */
 export default function ThemeSwitcher() {

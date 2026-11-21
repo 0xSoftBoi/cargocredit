@@ -40,8 +40,8 @@ The first response to this review was five switchable themes and three drawings 
 
 ## 5. Opportunities not yet taken
 
-- Number-flow counters on the manifest ticker and the yield figures, as Maple does.
-- Swiss-style visible column rules in the hero and the `CHF 2'400'000` apostrophe separator (the site already formats with the Swiss locale).
+- Number-flow counters on the marketplace's live figures, as Maple does, once notes are deployed.
+- Swiss-style visible column rules in the hero.
 - A "note anatomy" figure: cargo value bar, advance rate, note principal, coupon, the over-collateralisation gap shaded in paper.
 - A credibility strip of concrete facts (issuer, auditor, custodian, notes issued, average tenor, realised losses) in place of a logo wall, once there are facts to put in it.
 
