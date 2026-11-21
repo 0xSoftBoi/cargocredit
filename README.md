@@ -41,6 +41,21 @@ residual 85/15 to junior holders and the manager. Transfer restrictions
 (Centrifuge-style hook, checked on every transfer including secondary) keep
 notes inside the approved-LP set. Full docs in `contracts/README.md`.
 
+## Design
+
+The site is set in the register of the paperwork it finances: navy ink on ivory with one gilt hairline and a midnight
+panel, display type set light and large (Bricolage Grotesque) over a monospace for every figure and reference
+(JetBrains Mono), ruled fields under numbered references. Two copies of one document — **original** (paper, default)
+and **carbon** (dark) — are selected by `data-theme` on `<html>`, applied before first paint and remembered in the
+browser; `src/theme/themes.css` aliases the older token names (`--lime`, `--amber`, `--panel`…) so every page follows.
+
+Every graphic is engraved and drawn in code, with no bitmaps and no drawing library: guilloché, copperplate hatching
+that crosses for the darks, shaded cylinders and cast shadows, three plates, an Admiralty sheet of the corridor and the
+animated corridor scene (`src/graphics/engraved/`, `src/graphics/journey/`). The overview follows the grammar of a
+regulated venue's front page (modelled on architect.co), and the footer states the entity, the regulatory position and
+the risk disclosure using only statements the Legal page makes. The house style is at `/brand` and in
+`src/content/docs/23-brand-identity.md`; the research behind it is in docs 22 and 24.
+
 ## Run
 
 ```sh
@@ -57,8 +72,8 @@ npm run build    # tsc -b && vite build → dist/
 npm run preview
 ```
 
-No environment variables for the web app. Mainnet reads on the Frankencoin
-page go to `https://ethereum-rpc.publicnode.com`.
+No environment variables are required for the web app. Mainnet reads (`src/lib/chain.ts`) go to a public
+endpoint unless `VITE_RPC_URL` overrides it.
 
 ## Deploy
 

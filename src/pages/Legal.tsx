@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import Jurisdictions from '../graphics/Jurisdictions'
-import { ArtPlanes } from '../graphics/art'
+import { PlateTerminal } from '../graphics/engraved/vignettes'
 
 const rows: { topic: string; ch: string; sg: string; hk: string }[] = [
   { topic: 'What the note is', ch: 'A ledger-based security (Registerwertrecht) under CO art. 973d ff. (DLT Act, in force 1 Feb 2021). An asset token in FINMA\'s classification, so a security.', sg: 'A debenture and therefore a security under the SFA. MAS\'s Guide to Digital Token Offerings applies: a token that is a capital-markets product is regulated as one.', hk: 'A debenture and therefore a security under the SFO. SFC circulars of 2 Nov 2023: tokenised securities are securities with a technology wrapper, regulated as the underlying.' },
@@ -33,7 +33,7 @@ export default function Legal() {
               <a href="#important" className="btn ghost">Important information</a>
             </div>
           </div>
-          <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)' }}><ArtPlanes accent="var(--amber)" /></div>
+          <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)' }}><PlateTerminal /></div>
         </div>
       </section>
 

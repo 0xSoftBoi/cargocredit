@@ -1,8 +1,9 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Home from './pages/Home'
+import JourneyStrip from './graphics/journey/JourneyStrip'
 
 const Desk = lazy(() => import('./pages/Desk'))
 const Docs = lazy(() => import('./pages/Docs'))
@@ -16,6 +17,7 @@ const Status = lazy(() => import('./pages/Status'))
 const Waitlist = lazy(() => import('./pages/Waitlist'))
 const WaitlistLP = lazy(() => import('./pages/WaitlistLP'))
 const Review = lazy(() => import('./pages/Review'))
+const Brand = lazy(() => import('./pages/Brand'))
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -42,6 +44,7 @@ export default function App() {
     <Router basename={basename}>
       <ScrollToTop />
       <Nav />
+      <JourneyStrip />
       <Suspense fallback={<Loading />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -56,6 +59,8 @@ export default function App() {
           <Route path="/waitlist" element={<Waitlist />} />
           <Route path="/waitlist/lp" element={<WaitlistLP />} />
           <Route path="/review" element={<Review />} />
+          <Route path="/brand" element={<Brand />} />
+          <Route path="/design" element={<Navigate to="/brand" replace />} />
           <Route path="/docs" element={<Docs />} />
           <Route path="/docs/:slug" element={<Docs />} />
           <Route path="*" element={<Home />} />

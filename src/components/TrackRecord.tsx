@@ -53,7 +53,7 @@ export default function TrackRecord() {
         </div>
       </div>
       <p className="small" style={{ color: 'var(--faint)', marginTop: 18, maxWidth: '84ch' }}>
-        Labels follow the twelve Percent publishes for its own track record, so the two can be compared once the first notes repay. Every figure will be computed from on-chain subscription and redemption events, not from a spreadsheet. Past performance is no guarantee of future results. <Link to="/docs/18-private-credit-conventions" style={{ textDecoration: 'underline' }}>Research notes</Link>.
+        Labels follow the twelve Percent publishes for its own track record, so the two can be compared once the first notes repay. Every performance figure will be computed from on-chain subscription and redemption events, not from a spreadsheet; the marketplace status beside them is stated, not computed. Past performance is no guarantee of future results. <Link to="/docs/18-private-credit-conventions" style={{ textDecoration: 'underline' }}>Research notes</Link>.
       </p>
       <style>{`
         .perf{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-2);padding:clamp(20px,3vw,32px)}
