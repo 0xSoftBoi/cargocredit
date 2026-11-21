@@ -58,6 +58,7 @@ contract WaterfallTest is Test {
             address(usdt), address(lienRegistry), address(attestationRegistry),
             address(issuerRegistry), address(lpRegistry)
         );
+        lienRegistry.grantRole(lienRegistry.FACTORY_ROLE(), address(factory));
         issuerRegistry.approveIssuer(issuerA, "Inter-Asia Energy", "Hong Kong");
         lpRegistry.approveLP(lpSenior, LPRegistry.Tier.INSTITUTION, "Switzerland");
         lpRegistry.approveLP(lpJunior, LPRegistry.Tier.ACCREDITED, "Singapore");

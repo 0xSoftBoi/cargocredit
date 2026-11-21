@@ -55,6 +55,10 @@ contract AdvanceControllerTest is Test {
         // Fund the controller with USDT for drawdowns
         usdt.mint(address(controller), 1_000_000e6);
 
+        // Register the controller in the lien book as a factory would (this test plays the factory)
+        lienRegistry.grantRole(lienRegistry.FACTORY_ROLE(), address(this));
+        lienRegistry.registerController(address(controller), cargo);
+
         // The controller takes the cargo's lien in its own name (drawdown requires it to hold it)
         controller.requestLien(uint64(block.timestamp + 90 days));
     }

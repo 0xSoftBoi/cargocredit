@@ -138,6 +138,11 @@ contract CargoFactory is AccessControl {
             landedCost,
             paidOut
         );
+        // Bind the controller to its cargo in the lien book: only it (or an approved
+        // lender) may take this commitment's lien, so a third party who reads the
+        // commitment from the mempool or CargoCreated cannot squat it. Requires this
+        // factory to hold LienRegistry.FACTORY_ROLE.
+        lienRegistry.registerController(address(c), cargo);
         c.deployNotes(
             seniorName, seniorSymbol, juniorName, juniorSymbol,
             faceValue, legalFinal, couponRateBps, feeRecipient

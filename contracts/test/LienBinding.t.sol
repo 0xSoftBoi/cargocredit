@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import { Test } from "forge-std/Test.sol";
 import { ERC20 } from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import { IAccessControl } from "@openzeppelin/contracts/access/IAccessControl.sol";
 import { LienRegistry } from "../src/LienRegistry.sol";
 import { AttestationRegistry } from "../src/AttestationRegistry.sol";
 import { IssuerRegistry } from "../src/IssuerRegistry.sol";
@@ -61,6 +62,8 @@ contract LienBindingTest is Test {
         usdc = new MockStable("USDC");
         usdtFactory = new CargoFactory(address(usdt), address(lienRegistry), address(attestationRegistry), address(issuerRegistry), address(lpRegistry));
         usdcFactory = new CargoFactory(address(usdc), address(lienRegistry), address(attestationRegistry), address(issuerRegistry), address(lpRegistry));
+        lienRegistry.grantRole(lienRegistry.FACTORY_ROLE(), address(usdtFactory));
+        lienRegistry.grantRole(lienRegistry.FACTORY_ROLE(), address(usdcFactory));
         issuerRegistry.approveIssuer(issuer, "Inter-Asia Energy", "Hong Kong");
         lpRegistry.approveLP(lp, LPRegistry.Tier.INSTITUTION, "Switzerland");
         onUsdt = _createAndFund(usdtFactory, usdt);
@@ -119,13 +122,88 @@ contract LienBindingTest is Test {
         assertEq(usdt.balanceOf(trader) + usdc.balanceOf(trader), 1_200_000e6, "financed once, not twice");
     }
 
-    /// A lien taken by anyone else (a squatter, or another lender) does not let this controller draw.
+    /// A lien held by another address (here an approved outside lender) does not let this
+    /// controller draw, and stops it taking its own.
     function test_lienHeldByAnotherAddress_doesNotCount() public {
-        vm.prank(squatter);
+        address bank = address(0xBA2C);
+        lienRegistry.grantRole(lienRegistry.LENDER_ROLE(), bank);
+        vm.prank(bank);
         lienRegistry.requestLien(cargo, uint64(block.timestamp + 90 days));
-        vm.prank(issuer);
+        vm.startPrank(issuer);
         vm.expectRevert(AdvanceController.NoLien.selector);
         onUsdt.drawdown(trader, 1_000e6);
+        vm.expectRevert(LienRegistry.AlreadyPledged.selector);
+        onUsdt.requestLien(uint64(block.timestamp + 90 days));
+        vm.stopPrank();
+    }
+
+    /// The squatting attack: a third party reads the commitment from CargoCreated (or the
+    /// mempool) and races to take the lien with a long expiry. It is refused, and the cargo's
+    /// own controller then takes the lien and draws.
+    function test_squatter_cannotBlockFinancing() public {
+        vm.prank(squatter);
+        vm.expectRevert(LienRegistry.NotAuthorizedRequester.selector);
+        lienRegistry.requestLien(cargo, type(uint64).max);
+
+        vm.startPrank(issuer);
+        onUsdt.requestLien(uint64(block.timestamp + 90 days));
+        onUsdt.drawdown(trader, 1_200_000e6);
+        vm.stopPrank();
+        assertEq(usdt.balanceOf(trader), 1_200_000e6);
+    }
+
+    /// Both factories registered their own controller for the shared commitment.
+    function test_bothFactories_registeredTheirControllers() public view {
+        assertEq(lienRegistry.controllerCargo(address(onUsdt)), cargo);
+        assertEq(lienRegistry.controllerCargo(address(onUsdc)), cargo);
+        assertEq(lienRegistry.controllerFactory(address(onUsdt)), address(usdtFactory));
+        assertEq(lienRegistry.controllerFactory(address(onUsdc)), address(usdcFactory));
+        assertTrue(lienRegistry.canRequestLien(address(onUsdt), cargo));
+        assertTrue(lienRegistry.canRequestLien(address(onUsdc), cargo));
+        assertFalse(lienRegistry.canRequestLien(squatter, cargo));
+    }
+
+    /// Either market's controller may take the lien first; whichever does, the other is
+    /// refused. After release, the other market can finance the cargo.
+    function test_otherMarket_canTakeLienAfterRelease() public {
+        vm.startPrank(issuer);
+        onUsdc.requestLien(uint64(block.timestamp + 90 days));
+        vm.expectRevert(LienRegistry.AlreadyPledged.selector);
+        onUsdt.requestLien(uint64(block.timestamp + 90 days));
+        onUsdc.triggerRedemption();
+        onUsdc.releaseLien();
+        onUsdt.requestLien(uint64(block.timestamp + 90 days));
+        vm.stopPrank();
+        assertEq(lienRegistry.lienHolder(cargo), address(onUsdt));
+    }
+
+    /// A factory without FACTORY_ROLE on the registry cannot create cargos (it could not
+    /// bind their controllers), so nothing ships with an unlienable controller.
+    function test_unregisteredFactory_cannotCreateCargo() public {
+        CargoFactory rogue = new CargoFactory(address(usdt), address(lienRegistry), address(attestationRegistry), address(issuerRegistry), address(lpRegistry));
+        usdt.mint(issuer, 1_000_000e6);
+        vm.startPrank(issuer);
+        usdt.approve(address(rogue), type(uint256).max);
+        vm.expectRevert(abi.encodeWithSelector(
+            IAccessControl.AccessControlUnauthorizedAccount.selector, address(rogue), lienRegistry.FACTORY_ROLE()
+        ));
+        rogue.createCargo(
+            address(0xA990), address(0), keccak256("rogue-cargo"), landedCost, paidOut,
+            "SNR", "SNR", "JNR", "JNR", 1e6, uint64(block.timestamp + 180 days),
+            500, 800, address(0xFEE),
+            NoteTransferHook.TrancheProfile.DEFAULT, NoteTransferHook.TrancheProfile.DEFAULT
+        );
+        vm.stopPrank();
+    }
+
+    /// Revoking a factory's role stops its controllers taking new liens.
+    function test_revokedFactory_controllerCannotTakeLien() public {
+        lienRegistry.revokeRole(lienRegistry.FACTORY_ROLE(), address(usdcFactory));
+        vm.startPrank(issuer);
+        vm.expectRevert(LienRegistry.NotAuthorizedRequester.selector);
+        onUsdc.requestLien(uint64(block.timestamp + 90 days));
+        onUsdt.requestLien(uint64(block.timestamp + 90 days));
+        vm.stopPrank();
     }
 
     /// Only the operator can make the controller take a lien.

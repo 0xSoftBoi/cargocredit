@@ -45,6 +45,7 @@ contract SubscriptionMinimumsTest is Test {
             address(usdt), address(lienRegistry), address(attestationRegistry),
             address(issuerRegistry), address(lpRegistry)
         );
+        lienRegistry.grantRole(lienRegistry.FACTORY_ROLE(), address(factory));
         issuerRegistry.approveIssuer(issuerA, "Inter-Asia Energy", "Hong Kong");
         lpRegistry.approveLP(lpAcc, LPRegistry.Tier.ACCREDITED, "Singapore");
         lpRegistry.approveLP(lpInst, LPRegistry.Tier.INSTITUTION, "Switzerland");

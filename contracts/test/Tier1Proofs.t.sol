@@ -71,6 +71,7 @@ contract Tier1ProofsTest is Test {
             address(issuerRegistry),
             address(lpRegistry)
         );
+        lienRegistry.grantRole(lienRegistry.FACTORY_ROLE(), address(factory));
         issuerRegistry.approveIssuer(issuerA, "Inter-Asia Energy", "Hong Kong");
         lpRegistry.approveLP(lp1, LPRegistry.Tier.INSTITUTION, "Switzerland");
         lpRegistry.approveLP(lp2, LPRegistry.Tier.ACCREDITED, "Singapore");
