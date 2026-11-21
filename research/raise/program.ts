@@ -43,14 +43,27 @@ export interface CompanyInputs {
   opex: number[]
   /** Broker-dealer / ATS partner cost per quarter once the marketplace intermediates live offerings (from quarter 2). */
   bdPartnerPerQuarter: number
+  /** One-off broker-dealer / ATS partner set-up, paid in quarter 2. */
+  bdPartnerSetup: number
   /** The company seeds the first cargo's cover and junior itself (CN-001 style), USD, returned after redemption less losses. */
   pilotCapital: number
 }
-/** Four people in year one, five after; counsel, audits and setup US$0.8m; a BD/ATS partner at US$40k a quarter. All assumptions. */
+/**
+ * Benchmarked 21 Nov 2026 (research/raise-2026-11.md §8): four people at Singapore senior pay plus counsel, audit
+ * upkeep, infrastructure and insurance, US$330k a quarter in year one and US$400k after; one-off audit (US$100–150k)
+ * and counsel for 506(c)/Reg S, the ICA analysis and the broker-dealer memo (US$150–300k), taken at US$375k; a BD/ATS
+ * partner at US$25–50k to set up and US$40k a quarter (Dalmore/Rialto-type terms).
+ */
 export const COMPANY_BASE: CompanyInputs = {
-  raise: 5_000_000, setup: 800_000, opex: [310_000, 310_000, 330_000, 330_000, 380_000, 380_000, 400_000, 400_000],
-  bdPartnerPerQuarter: 40_000, pilotCapital: 0,
+  raise: 5_000_000, setup: 375_000, opex: [330_000, 330_000, 330_000, 330_000, 400_000],
+  bdPartnerPerQuarter: 40_000, bdPartnerSetup: 37_500, pilotCapital: 0,
 }
+
+/** Fee models from the benchmarks: a US$36k issuer subscription (range US$24–60k) and a 25 bps protocol fee (Polytrade 25 bps, Centrifuge 30 bps). */
+export const FEES_SUBSCRIPTION: FeeModel = { ...FEES_TODAY, issuerSubscriptionUsd: 36_000 }
+export const FEES_PROTOCOL_25: FeeModel = { ...FEES_TODAY, protocolFeePct: 0.25 }
+export const FEES_BOTH: FeeModel = { ...FEES_TODAY, issuerSubscriptionUsd: 36_000, protocolFeePct: 0.25 }
+export const FEES_UPSIDE: FeeModel = { ...FEES_TODAY, issuerSubscriptionUsd: 60_000, protocolFeePct: 0.5 }
 
 export function rng(seed: number) {
   let a = seed >>> 0
@@ -100,7 +113,7 @@ export function simulate(o: SimOptions = {}) {
       }
       const issuers = Math.ceil((k * 4) / fees.cargoesPerIssuerYear)
       revenue += (issuers * fees.issuerSubscriptionUsd) / 4
-      const opex = co.opex[Math.min(q, co.opex.length - 1)] + (q >= 1 ? co.bdPartnerPerQuarter : 0)
+      const opex = co.opex[Math.min(q, co.opex.length - 1)] + (q >= 1 ? co.bdPartnerPerQuarter : 0) + (q === 1 ? co.bdPartnerSetup : 0)
       cash += revenue - opex
       if (q === ramp.length - 1) lastQRevenue = revenue
       low = Math.min(low, cash)
