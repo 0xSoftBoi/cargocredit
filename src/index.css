@@ -662,3 +662,4 @@ table.kv .num { font-size: 16px; }
 @media (max-width: 860px) { .feed { grid-template-columns: 1fr; } }
 .learn-prose { margin-top: 28px; }
 .prose h2, .prose h3 { scroll-margin-top: 96px; }
+@media (max-width: 900px) { .reserves-tot .box:last-child { grid-column: 1 / -1; border-bottom: 0; } }

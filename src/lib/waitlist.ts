@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { submitErrorMessage } from './api'
 
 export type WaitlistKind = 'issuer' | 'lp'
 
@@ -47,7 +48,7 @@ export function useWaitlistSubmit() {
     let body: any = null
     try { body = await res.json() } catch { /* non-JSON */ }
     if (!res.ok) {
-      setState({ phase: 'error', message: body?.error ?? `Server error (${res.status}). Your application may not have been saved — please retry.` })
+      setState({ phase: 'error', message: submitErrorMessage(res.status, body, 'The application service') })
       return
     }
     if (body?.sumsub?.token) {

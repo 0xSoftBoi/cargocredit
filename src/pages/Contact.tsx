@@ -1,6 +1,7 @@
 import { usePageMeta } from '../lib/seo'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { submitErrorMessage } from '../lib/api'
 
 const ROLES = [
   ['issuer', 'Commodity trader or producer (issuer)'],
@@ -24,7 +25,7 @@ export default function Contact() {
     try {
       const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
       const j = await r.json().catch(() => null)
-      if (!r.ok) { setState({ phase: 'error', message: j?.error ?? `Server error (${r.status}).` }); return }
+      if (!r.ok) { setState({ phase: 'error', message: submitErrorMessage(r.status, j, 'The contact form') }); return }
       setState({ phase: 'sent', id: j.id })
     } catch {
       setState({ phase: 'error', message: 'Could not reach the server. Check your connection and try again.' })
