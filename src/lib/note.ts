@@ -38,8 +38,10 @@ export interface DealInputs {
   salePerT: number
   /** Landed cost before insurance, USD per tonne: purchase + rail + handling + ocean. */
   landedPerT: number
-  /** Note size, CHF, fixed at issue. */
+  /** Note size, in the note's currency, fixed at issue. */
   noteChf: number
+  /** The note's currency. 'USD' matches the trade and removes the swap; 'CHF' does not (docs/26-currency.md). */
+  noteCcy: 'CHF' | 'USD'
   advanceCap: number
   rate: number
   feePct: number
@@ -105,7 +107,7 @@ export function forwardRate(spot: number, usdRate: number, chfRate: number, basi
 export function baseInputs(spec: DealSpec = DEAL): DealInputs {
   const t = spec.terms
   return {
-    cargoUsd: spec.contractUsd, salePerT: spec.trade.salePerT, landedPerT: landedPerT(spec), noteChf: t.noteChf,
+    cargoUsd: spec.contractUsd, salePerT: spec.trade.salePerT, landedPerT: landedPerT(spec), noteChf: t.noteChf, noteCcy: t.noteCcy,
     advanceCap: t.advanceCap, rate: t.rate, feePct: t.feePct, minDays: t.minDays, juniorPct: t.juniorPct, spread: t.spread,
     usdchf0: MARKET.usdchf.value, hedge: true, usdRate: MARKET.sofr.value, chfRate: MARKET.saron.value, basisBps: MARKET.basisBps.value,
     fxMove: 0, loss: 0, lcDay: lcDayOf(spec), costsBorneBy: t.costsBorneBy,
@@ -114,10 +116,13 @@ export function baseInputs(spec: DealSpec = DEAL): DealInputs {
   }
 }
 
+/** Note currency per dollar at close: the spot rate for a franc note, one for a dollar note. */
+export const noteFx = (i: Pick<DealInputs, 'noteCcy' | 'usdchf0'>) => (i.noteCcy === 'USD' ? 1 : i.usdchf0)
+
 /** A series-scale cargo of the same deal: US$2m, costs for the borrower's account. */
 export function seriesInputs(spec: DealSpec = DEAL, cargoUsd = 2_000_000): DealInputs {
   const b = baseInputs(spec)
-  return { ...b, cargoUsd, noteChf: defaultNote(cargoUsd, b.advanceCap, b.usdchf0), costsBorneBy: 'borrower' }
+  return { ...b, cargoUsd, noteChf: defaultNote(cargoUsd, b.advanceCap, noteFx(b)), costsBorneBy: 'borrower' }
 }
 
 export const BASE = baseInputs(DEAL)
@@ -135,6 +140,13 @@ export interface FundingGap { day: number; stage: string; need: number; drawn: n
 
 export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, spec: DealSpec = DEAL) {
   const t = spec.trade, terms = spec.terms
+  // --- currency. The trade, the facility and the collection are all in dollars. A franc note therefore has to be
+  // swapped, which costs the interest differential plus the cross-currency basis; a dollar note matches the asset and
+  // costs nothing to swap. The note's currency also sets the benchmark its coupon is quoted over: the Frankencoin
+  // savings lead rate for francs, the USD money-market rate for dollars (docs/26-currency.md).
+  const fxExposed = i.noteCcy !== 'USD'
+  const fx0 = fxExposed ? i.usdchf0 : 1
+  const benchmark = fxExposed ? leadRate : i.usdRate
   const tonnes = i.salePerT > 0 ? i.cargoUsd / i.salePerT : 0
   const costScale = landedPerT(spec) > 0 ? i.landedPerT / landedPerT(spec) : 0
   // --- the trade
@@ -164,7 +176,7 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
   // rule. The equity rule bites on the cost the facility could fund: where the credit pays the producer direct, that
   // money is not the trader's skin in the game and must not count towards it.
   const fundable = landed - fromCreditUsd
-  const limit = Math.max(0, Math.min(i.usdchf0 > 0 ? i.noteChf / i.usdchf0 : 0, i.cargoUsd * (i.advanceCap / 100), fundable * (1 - terms.minTraderEquity)))
+  const limit = Math.max(0, Math.min(fx0 > 0 ? i.noteChf / fx0 : 0, i.cargoUsd * (i.advanceCap / 100), fundable * (1 - terms.minTraderEquity)))
   // --- borrowing base and drawdowns: draw up to the stage cap, never beyond what the trader has had to pay so far
   // A stage that depends on the lender holding the goods carries its own advance rate only where the keeper has
   // attorned to the lender under a collateral management agreement, or a holding certificate stands in for a short
@@ -223,23 +235,23 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
 
   // --- the note (CHF): fixed at issue; whatever the limit does not need stays in escrow and is returned at redemption
   const total = i.noteChf
-  const unlent = Math.max(0, total - limit * i.usdchf0)
+  const unlent = Math.max(0, total - limit * fx0)
   const junior = total * (i.juniorPct / 100)
   const senior = total - junior
-  const coupon = leadRate + i.spread
+  const coupon = benchmark + i.spread
   const seniorInterest = senior * (coupon / 100) * (redeemDay / 365)
   const seniorDue = senior + seniorInterest
 
   // --- FX: forward priced off the two money-market rates plus the basis; hedge the expected USD repayment
-  const forward = forwardRate(i.usdchf0, i.usdRate, i.chfRate, i.basisBps, redeemDay)
-  const spot1 = i.usdchf0 * (1 + i.fxMove / 100)
+  const forward = fxExposed ? forwardRate(i.usdchf0, i.usdRate, i.chfRate, i.basisBps, redeemDay) : 1
+  const spot1 = fxExposed ? i.usdchf0 * (1 + i.fxMove / 100) : 1
   const hedgeNotional = i.hedge ? loan + interest + fee : 0
-  const hedgeCost = hedgeNotional * (i.usdchf0 - forward)
+  const hedgeCost = hedgeNotional * (fx0 - forward)
   const chfIn = usdToNote * spot1 + hedgeNotional * (forward - spot1) + unlent
   const usdchf1 = usdToNote > 0 ? (chfIn - unlent) / usdToNote : spot1
 
   // --- waterfall
-  const expenses = i.costsBorneBy === 'issuer' ? costs * i.usdchf0 : 0
+  const expenses = i.costsBorneBy === 'issuer' ? costs * fx0 : 0
   let avail = chfIn
   const expensesPaid = Math.min(avail, expenses); avail -= expensesPaid
   const afterExpenses = avail
@@ -262,7 +274,7 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
   const collateralCover = repayDue > 0 ? spvContractUsd / repayDue : 0
   const traderEquityPct = landed > 0 ? traderEquity / landed : 0
   const usdBase = loan + interest + fee
-  const fxBreakeven = usdBase > 0 ? ((seniorDue + expenses - unlent) / (usdBase * i.usdchf0) - 1) * 100 : 0
+  const fxBreakeven = fxExposed && usdBase > 0 ? ((seniorDue + expenses - unlent) / (usdBase * fx0) - 1) * 100 : 0
   // USD the SPV must collect for the senior to be paid in full, given the hedge already booked
   const minUsd = (seniorDue + expenses - unlent - hedgeNotional * (forward - spot1)) / spot1 + borrowerCosts
   const lossBreakeven = Math.max(0, (1 - minUsd / spvContractUsd) * 100)
@@ -277,9 +289,23 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
   const breakEvenPurchasePerT = tonnes > 0 ? (i.cargoUsd - allIn - (cost.rail + cost.handling + cost.ocean + cost.insurance)) / tonnes : 0
   const netAtIndustryMargin = i.cargoUsd * (industryMarginPct / 100) - allIn
 
+  // --- what the note costs in the trade's own currency (docs/26-currency.md)
+  // Selling the expected dollars forward gives up the interest differential plus the cross-currency basis. Expressed
+  // as a rate, that is the drag a franc note carries and a dollar note does not.
+  const fxDragPa = fxExposed && redeemDay > 0 && fx0 > 0 ? ((fx0 - forward) / fx0) * (360 / redeemDay) * 100 : 0
+  // The senior's cost of funds measured in dollars: the coupon it is paid, plus the cost of swapping it into dollars.
+  // This is the number to hold against the borrower rate, and for a franc note it is higher than the coupon suggests.
+  const swappedSeniorCostPa = coupon + fxDragPa
+  // The borrower rate at which interest alone covers the senior's swapped cost, given how long the note lives and how
+  // long the money is actually out. Where this exceeds the rate charged, the arrangement fee is carrying the structure.
+  const seniorCostUsd = (senior / fx0) * (swappedSeniorCostPa / 100) * (redeemDay / 365)
+  const rateToCoverSenior = avgOutstanding > 0 && loanDays > 0 ? (seniorCostUsd / avgOutstanding) * (360 / loanDays) * 100 : 0
+  const interestCoversSenior = interest >= seniorCostUsd
+
   return {
     tonnes, units, cost, landed, grossMargin, grossMarginPct: (grossMargin / i.cargoUsd) * 100, vsMarker, marginOk: (grossMargin / i.cargoUsd) * 100 >= terms.minMarginPct,
     fromCreditUsd, spvContractUsd,
+    noteCcy: i.noteCcy, fxExposed, fx0, benchmark, fxDragPa, swappedSeniorCostPa, seniorCostUsd, rateToCoverSenior, interestCoversSenior,
     lcDay, redeemDay, extended, legalFinal: terms.legalFinal, outcomeDelay,
     custodyOk, collateralControl: i.collateralControl, loadInspection: i.loadInspection, fundingGaps, peakFundingGap,
     limit, draws, loan, firstDraw, loanDays, interest, fee, costsUsd: costs, borrowerCosts, repayDue, traderEquity, traderEquityPct,
@@ -289,7 +315,7 @@ export function deal(i: DealInputs, leadRate: number, supply = SUPPLY_FALLBACK, 
     expenses, expensesPaid, afterExpenses, seniorInterestPaid, seniorPrincipalPaid, seniorPaid, juniorPrincipalPaid, residual, managerCarry, juniorBack, juniorReturn, juniorReturnPa, seniorCover,
     allIn, allInPct: loan > 0 ? (allIn / loan) * 100 : 0, allInPa, ltv, collateralCover, fxBreakeven, lossBreakeven, haircutBreakeven,
     industryMarginPct, financeShareOfMargin, breakEvenPurchasePerT, netAtIndustryMargin,
-    shareOfSupply: (total / supply) * 100,
+    shareOfSupply: fxExposed ? (total / supply) * 100 : 0,
   }
 }
 
@@ -301,8 +327,44 @@ export function failureCase(i: DealInputs, leadRate: number, supply = SUPPLY_FAL
 
 export type Deal = ReturnType<typeof deal>
 
-/** Senior coverage (%) across a USD/CHF move range with the hedge off, for a given LC shortfall. */
-export function coverageCurve(i: DealInputs, leadRate: number, moves: number[], loss: number, spec: DealSpec = DEAL) {
+/**
+ * The same deal funded in francs and in dollars, side by side (docs/26-currency.md).
+ *
+ * The trade is in dollars. A franc note must therefore be swapped, and the swap costs the interest differential plus
+ * the cross-currency basis. The difference between the two shapes is not a market view: it is the premium the
+ * Frankencoin savings rate pays over SARON, plus the basis, and it is paid every year the structure exists.
+ *
+ * The note is resized so both shapes buy the same facility, so every other line is comparable.
+ */
+export function currencyShapes(leadRate: number, spec: DealSpec = DEAL, cargoes = 4, concurrent = 2) {
+  const rate = MARKET.usdchf.value
+  const twinSpec = (s: DealSpec): DealSpec => {
+    const toUsd = s.terms.noteCcy === 'CHF'
+    const size = toUsd ? s.terms.noteChf / rate : s.terms.noteChf * rate
+    return { ...s, id: `${s.id}-${toUsd ? 'USD' : 'CHF'}`, terms: { ...s.terms, noteCcy: toUsd ? 'USD' : 'CHF', noteChf: Math.round(size / 1000) * 1000 } }
+  }
+  const twin = twinSpec(spec)
+  const shape = (s: DealSpec) => {
+    const m = deal(baseInputs(s), leadRate, SUPPLY_FALLBACK, s)
+    const series = seriesOne(leadRate, cargoes, concurrent, 2, s)
+    const sm = deal(seriesInputs(s), leadRate, SUPPLY_FALLBACK, s)
+    // Interest earned across the series, in the note's currency, net of the forwards bought to repatriate it.
+    const seriesInterest = sm.interest * cargoes * m.fx0 - series.hedgeCostChf
+    return { spec: s, ccy: m.noteCcy, m, series, seriesInterest, seniorShortfall: series.seniorCoupon - seriesInterest }
+  }
+  const a = shape(spec), b = shape(twin)
+  const chf = a.ccy === 'CHF' ? a : b
+  const usd = a.ccy === 'USD' ? a : b
+  return {
+    chf, usd,
+    /** What the franc costs the structure, per year, over a dollar note: the savings premium over SARON plus the basis. */
+    francPremiumPa: chf.m.swappedSeniorCostPa - usd.m.swappedSeniorCostPa,
+    savingsPremiumOverSaron: leadRate - MARKET.saron.value,
+    basisPa: -MARKET.basisBps.value / 100,
+  }
+}
+
+/** Senior coverage (%) across a USD/CHF move range with the hedge off, for a given LC shortfall. */export function coverageCurve(i: DealInputs, leadRate: number, moves: number[], loss: number, spec: DealSpec = DEAL) {
   return moves.map((fxMove) => deal({ ...i, hedge: false, fxMove, loss }, leadRate, SUPPLY_FALLBACK, spec).seniorCover * 100)
 }
 
@@ -311,6 +373,7 @@ export function cashFlows(leadRate: number, spec: DealSpec = DEAL) {
   const b = baseInputs(spec)
   const m = deal(b, leadRate, SUPPLY_FALLBACK, spec)
   const P = spec.parties
+  const fx = noteFx(b)
   const usd = (v: number) => `US$${Math.round(v).toLocaleString('en-CH')}`
   const stageLabel = (key: string) => spec.corridor.milestones.find((x) => x.key === key)?.label.split(' · ')[0].toLowerCase() ?? key
   // Disbursements go to the party being paid, against its document, for the trader's account. Cash never passes
@@ -324,7 +387,7 @@ export function cashFlows(leadRate: number, spec: DealSpec = DEAL) {
   const flows = [
     { day: 0, label: 'Senior subscription', sub: 'ZCHF from noteholders at par', value: m.senior },
     { day: 0, label: 'Junior subscription', sub: `ZCHF from ${P.founder.name}, first loss`, value: m.junior },
-    ...m.draws.map((d, k) => ({ day: d.day, label: `Drawdown ${k + 1} · ${stageLabel(d.stage)}`, sub: `${usd(d.amount)} to ${payees(d.stage)} for ${P.trader.name}'s account, at USD/CHF ${b.usdchf0.toFixed(4)}`, value: -d.amount * b.usdchf0 })),
+    ...m.draws.map((d, k) => ({ day: d.day, label: `Drawdown ${k + 1} · ${stageLabel(d.stage)}`, sub: `${usd(d.amount)} to ${payees(d.stage)} for ${P.trader.name}'s account${b.noteCcy === 'USD' ? '' : `, at USD/CHF ${fx.toFixed(4)}`}`, value: -d.amount * fx })),
     { day: m.lcDay, label: 'Facility repaid from the LC', sub: `${usd(m.usdToNote)} of the ${usd(m.collections)} LC, converted at the forward ${m.forward.toFixed(4)}${m.unlent > 0.5 ? `, plus CHF ${Math.round(m.unlent).toLocaleString('en-CH')} never lent` : ''}`, value: m.chfIn },
     { day: m.redeemDay, label: 'Transaction costs', sub: `five signatures and the paperwork, borne by ${b.costsBorneBy === 'issuer' ? 'the issuer' : 'the borrower'}`, value: -m.expensesPaid },
     { day: m.redeemDay, label: 'Senior coupon', sub: `${m.coupon.toFixed(2)}% p.a. × ${m.redeemDay}/365`, value: -m.seniorInterestPaid },
@@ -391,11 +454,11 @@ export function seriesRevolving(leadRate: number, o: { replenishmentDays?: numbe
   const revenueUsd = (m.interest + m.fee) * cargoes
   // Costs are only a charge on the note where the issuer bears them. Where they are for the borrower's account they
   // are collected in repayDue and paid straight out again, so deducting them here as well double-counted them.
-  const costsChf = (s.costsBorneBy === 'issuer' ? costsUsd(spec) * cargoes : 0) * s.usdchf0
+  const fx = noteFx(s)
+  const costsChf = (s.costsBorneBy === 'issuer' ? costsUsd(spec) * cargoes : 0) * fx
   const loanDaysUsd = m.draws.reduce((a, d) => a + d.amount * d.days, 0)
   const avgOutstanding = (loanDaysUsd * cargoes) / days
   const expectedLossUsd = avgOutstanding * (expectedLossPa / 100) * (days / 365)
-  const fx = s.usdchf0
   // The forward the SPV books on every cargo costs the difference between spot and the forward. Converting the
   // series' revenue at spot and not charging it overstated the junior; the per-cargo model has always booked it.
   const hedgeCostChf = m.hedgeCost * cargoes
@@ -422,10 +485,10 @@ export function seriesOne(leadRate: number, cargoes = 4, concurrent = 2, expecte
   const revenueUsd = (m.interest + m.fee) * cargoes
   // As in seriesRevolving: costs are a charge on the note only where the issuer bears them, and the forward booked on
   // each cargo is a real CHF cost that must be charged to the series.
-  const costsChf = (s.costsBorneBy === 'issuer' ? costsUsd(spec) * cargoes : 0) * s.usdchf0
+  const fx = noteFx(s)
+  const costsChf = (s.costsBorneBy === 'issuer' ? costsUsd(spec) * cargoes : 0) * fx
   const avgOutstanding = (m.draws.reduce((a, d) => a + d.amount * d.days, 0) * cargoes) / days
   const expectedLossUsd = avgOutstanding * (expectedLossPa / 100) * (days / 365)
-  const fx = s.usdchf0
   const hedgeCostChf = m.hedgeCost * cargoes
   const toJunior = revenueUsd * fx - seniorCoupon - costsChf - expectedLossUsd * fx - hedgeCostChf
   const carry = Math.max(0, toJunior) * spec.terms.carry

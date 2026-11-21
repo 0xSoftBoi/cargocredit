@@ -130,7 +130,7 @@ export const cn001: DealSpec = {
     loadInspection: false,
   },
   terms: {
-    advanceCap: 80, advanceInTransit: 40, rate: 14, feePct: 0.75, feeBasis: 'contract', minDays: 30, juniorPct: 20, spread: 9.5, noteChf: 64_000,
+    advanceCap: 80, advanceInTransit: 40, rate: 14, feePct: 0.75, feeBasis: 'contract', minDays: 30, juniorPct: 20, spread: 9.5, noteChf: 64_000, noteCcy: 'CHF',
     legalFinal: 90, extension: 30, settlementDays: 7, carry: 0.15, minTraderEquity: 0.10, minMarginPct: 5, costsBorneBy: 'issuer',
     minimumSubscription: 'CHF 5,000 equivalent in ZCHF',
     industryMarginPct: 3, liquidationHaircut: 25, liquidationCostUsd: 6_000, liquidationDays: 30, cureDays: 10, collectionDays: 15,
@@ -164,4 +164,17 @@ export const cn001Transferable: DealSpec = {
   // The fee is charged on the facility, not on contract value: 0.75% of a US$100,000 contract against a US$18,000
   // logistics loan is an annualised cost no borrower would sign, and the term sheet says the basis must be re-based.
   terms: { ...cn001.terms, noteChf: 15_000, feeBasis: 'facility' },
+}
+
+/**
+ * The same cargo funded by a dollar note instead of a franc one (docs/26-currency.md). The trade, the credit and the
+ * collateral are unchanged; only the liability moves. There is no forward to buy, so no hedge cost and no basis, and
+ * the coupon is quoted over the USD money-market rate rather than over the Frankencoin savings rate. The note is sized
+ * to buy the same facility the franc note buys at the reference spot rate, so the two are comparable line by line.
+ */
+export const cn001Usd: DealSpec = {
+  ...cn001,
+  id: 'CN-001-USD',
+  name: 'Cargo Note 001, dollar note',
+  terms: { ...cn001.terms, noteCcy: 'USD', noteChf: 78_000 },
 }

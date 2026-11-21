@@ -17,7 +17,7 @@ export default function NoteFacts() {
     ['Instrument', 'Senior secured cargo note, ledger-based security (CO art. 973d), ERC-3643'],
     ['Structure', 'Closed-end, single-cargo, self-liquidating SPV note. No fund, no pool'],
     ['Asset class', 'Trade finance · commodity cargo · transactional'],
-    ['Denomination', 'CHF · subscribed, serviced and repaid in ZCHF'],
+    ['Denomination', `${DEAL.terms.noteCcy} · subscribed, serviced and repaid in ZCHF. The trade, the facility and the letter of credit are all in dollars, so the note is swapped: that costs ${m.fxDragPa.toFixed(2)}% a year and makes the senior's cost of funds ${m.swappedSeniorCostPa.toFixed(2)}% in dollars against a ${DEAL.terms.rate.toFixed(2)}% borrower rate. A dollar note would cost ${(m.swappedSeniorCostPa - m.fxDragPa + MARKET.sofr.value - leadRate).toFixed(2)}%. See 26-currency`],
     ['Note size', `CHF ${n(m.total)}, fixed at issue. Buys a US$${n(m.limit)} facility at the ${MARKET.usdchf.asOf} reference rate of ${BASE.usdchf0} (${Math.round(m.ltv * 100)}% of the US$${n(BASE.cargoUsd)} LC; cap ${t.advanceCap}%, and ${Math.round((1 - t.minTraderEquity) * 100)}% of landed cost)`],
     ['Senior / junior', `CHF ${n(m.senior)} / CHF ${n(m.junior)} · junior is first loss, held by ${P.founder.name}`],
     ['Collateral', `${n(m.tonnes)} t of ${DEAL.trade.commodityShort} in ${m.units} ${DEAL.trade.unit}s, sold to ${P.offtaker.note} at US$${n(BASE.salePerT)}/t CFR ${DEAL.corridor.destination} under a sight LC (${Math.abs(m.vsMarker).toFixed(0)}% ${m.vsMarker < 0 ? 'below' : 'above'} the ${DEAL.marker.commodity} marker of US$${n(DEAL.marker.value)}/t, ${DEAL.marker.asOf}). Landed cost US$${n(m.landed)}; ${P.trader.name} funds US$${n(m.traderEquity)} of it`],

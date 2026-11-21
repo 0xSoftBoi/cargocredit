@@ -2,7 +2,7 @@
  * Runs the deal model and checks its accounting identities. `npm run check:note`.
  * Prints the base-case figures the site quotes, so copy and model can be compared by eye.
  */
-import { BASE as CN001, AT_MARKER as CN001_AT_MARKER, MARKET, SERIES as SERIES_CARGO, LEAD_RATE_FALLBACK, SUPPLY_FALLBACK, baseInputs, cashFlows, deal, failureCase, forwardRate, seriesOne, seriesRevolving, unitEconomics, coverageCurve } from '../src/lib/note.ts'
+import { BASE as CN001, AT_MARKER as CN001_AT_MARKER, MARKET, SERIES as SERIES_CARGO, LEAD_RATE_FALLBACK, SUPPLY_FALLBACK, baseInputs, cashFlows, currencyShapes, deal, failureCase, forwardRate, seriesOne, seriesRevolving, unitEconomics, coverageCurve } from '../src/lib/note.ts'
 import { DEAL, cn001Transferable } from '../src/deals/index.ts'
 import { advance } from '../src/lib/issuance.ts'
 const MK = DEAL.marker
@@ -43,7 +43,24 @@ check('collateral coverage ≥ 1.15x', m.collateralCover >= 1.15)
 const flows = cashFlows(lead)
 check('cash flows sum to zero', near(flows.reduce((a, x) => a + x.value, 0), 0, 1e-6), String(flows.reduce((a, x) => a + x.value, 0)))
 
-// --- collateral control: a receipt is not custody without attornment (docs/24-bank-standards.md, section 2)
+// --- currency: what the note's denomination costs the structure (docs/26-currency.md)
+console.log('\nCurrency')
+const cs = currencyShapes(lead)
+for (const s of [cs.chf, cs.usd]) {
+  console.log(`  ${s.ccy} note   coupon ${f(s.m.coupon, 2)}% = benchmark ${f(s.m.benchmark, 2)} + spread ${f(CN001.spread, 2)} · swap drag ${f(s.m.fxDragPa, 2)}% · senior costs ${f(s.m.swappedSeniorCostPa, 2)}% p.a. in dollars against a ${f(CN001.rate, 2)}% borrower rate`)
+  console.log(`             series interest net of the hedge ${s.ccy} ${f(s.seriesInterest)} vs senior coupon ${s.ccy} ${f(s.series.seniorCoupon)} → short ${s.ccy} ${f(s.seniorShortfall)} · junior ${f(s.series.juniorReturn, 1)}% (${f(s.series.juniorReturnPa, 0)}% p.a.)`)
+}
+console.log(`  the franc costs ${f(cs.francPremiumPa, 2)}% p.a. more: the savings premium over SARON ${f(cs.savingsPremiumOverSaron, 2)}% plus the basis ${f(cs.basisPa, 2)}%`)
+check('a dollar note on a dollar trade needs no forward and carries no drag', cs.usd.m.fxDragPa === 0 && cs.usd.m.hedgeCost === 0 && !cs.usd.m.fxExposed)
+check('a franc note on a dollar trade does', cs.chf.m.fxDragPa > 0 && cs.chf.m.hedgeCost > 0 && cs.chf.m.fxExposed)
+check('the franc premium is the savings premium over SARON plus the basis', Math.abs(cs.francPremiumPa - (cs.savingsPremiumOverSaron + cs.basisPa)) < 0.1, `${cs.francPremiumPa.toFixed(2)} vs ${(cs.savingsPremiumOverSaron + cs.basisPa).toFixed(2)}`)
+check('the dollar note lowers the senior cost of funds and lifts the junior', cs.usd.m.swappedSeniorCostPa < cs.chf.m.swappedSeniorCostPa && cs.usd.series.juniorReturn > cs.chf.series.juniorReturn)
+check('both shapes buy the same facility, so the comparison is like for like', Math.abs(cs.usd.m.limit - cs.chf.m.limit) / cs.chf.m.limit < 0.01)
+// The point of the exercise: matching the currency is necessary and not sufficient.
+check('interest alone covers the senior in neither shape at the rate charged', cs.chf.seniorShortfall > 0 && cs.usd.seniorShortfall > 0)
+check('the franc note is priced below its own cost of funds', cs.chf.m.swappedSeniorCostPa > CN001.rate && cs.usd.m.swappedSeniorCostPa < CN001.rate)
+
+
 console.log('\nCollateral control')
 const C0 = DEAL.collateral
 const checklist = ['attornment', 'releaseOnLenderInstruction', 'lenderMayPayFees', 'professionalIndemnity', 'infidelityCover', 'segregationOrIdentification', 'lenderAccessRight', 'goodsInsuredLenderLossPayee'] as const

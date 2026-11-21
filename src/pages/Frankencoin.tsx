@@ -161,7 +161,7 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
 
   const ok = m.seniorCover >= 1
   const usd = (v: number) => `US$${fmt(v)}`
-  const chf = (v: number) => `CHF ${fmt(v)}`
+  const chf = (v: number) => `${i.noteCcy} ${fmt(v)}`
   const pct = (v: number, d = 1) => `${v.toFixed(d)}%`
   const range = (label: string, k: keyof DealInputs, min: number, max: number, step: number, show: string) => (
     <label className="field">{label} · {show}<input type="range" min={min} max={max} step={step} value={i[k] as number} onChange={(e) => setI((s) => ({ ...s, [k]: +e.target.value }))} /></label>
@@ -175,8 +175,8 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
         <div className="sim-grid" style={{ marginTop: 30 }}>
           <div className="card" style={{ display: 'grid', gap: 14 }}>
             <div className="eyebrow muted" style={{ margin: 0 }}>The trade</div>
-            <label className="field">Sale contract value under the LC (USD) · try 100,000 then 2,000,000<input type="number" step={10000} value={i.cargoUsd} onChange={(e) => { const v = +e.target.value || 0; setI((s) => ({ ...s, cargoUsd: v, noteChf: v === BASE.cargoUsd ? BASE.noteChf : defaultNote(v, s.advanceCap, s.usdchf0) })) }} /></label>
-            <label className="field">Note size (CHF) · fixed at issue; buys US${fmt(i.usdchf0 > 0 ? i.noteChf / i.usdchf0 : 0)} at spot<input type="number" step={1000} value={i.noteChf} onChange={(e) => set('noteChf')(+e.target.value || 0)} /></label>
+            <label className="field">Sale contract value under the LC (USD) · try 100,000 then 2,000,000<input type="number" step={10000} value={i.cargoUsd} onChange={(e) => { const v = +e.target.value || 0; setI((s) => ({ ...s, cargoUsd: v, noteChf: v === BASE.cargoUsd ? BASE.noteChf : defaultNote(v, s.advanceCap, s.noteCcy === 'USD' ? 1 : s.usdchf0) })) }} /></label>
+            <label className="field">Note size ({i.noteCcy}) · fixed at issue{i.noteCcy === 'CHF' ? ` · buys US$${fmt(m.fx0 > 0 ? i.noteChf / m.fx0 : 0)} at spot` : ''}<input type="number" step={1000} value={i.noteChf} onChange={(e) => set('noteChf')(+e.target.value || 0)} /></label>
             {range('Sale price under the LC, CFR Busan', 'salePerT', 600, 1600, 10, `US$${fmt(i.salePerT)}/t · ${fmt(m.tonnes)} t in ${m.units} ISO tanks · ${m.vsMarker >= 0 ? '+' : ''}${pct(m.vsMarker, 0)} vs ${DEAL.marker.commodity} US$${fmt(DEAL.marker.value)}/t (${DEAL.marker.asOf})`)}
             {range('Landed cost to Busan, renderer + rail + tank handling + ocean', 'landedPerT', 500, 1400, 5, `US$${fmt(i.landedPerT)}/t · trader margin ${pct(m.grossMarginPct)}${m.marginOk ? '' : ' · below the ' + TERMS.minMarginPct + '% gate'}`)}
             {range('Day the LC pays', 'lcDay', 26, 110, 1, `day ${i.lcDay} · note redeems day ${m.redeemDay}${m.extended ? ' · extension' : ''}`)}
@@ -193,8 +193,12 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
               <option value="none">nothing signed: a receipt in the SPV's name</option>
             </select></label>
             <div className="eyebrow muted" style={{ margin: '6px 0 0' }}>The note</div>
+            <label className="field">Note currency · the trade, the facility and the LC are all in dollars<select className="signer" value={i.noteCcy} onChange={(e) => { const c = e.target.value as DealInputs['noteCcy']; setI((s) => ({ ...s, noteCcy: c, noteChf: Math.round((c === 'USD' ? s.noteChf / s.usdchf0 : s.noteChf * s.usdchf0) / 1000) * 1000 })) }}>
+              <option value="CHF">Swiss francs, subscribed in ZCHF · the dollars must be swapped</option>
+              <option value="USD">dollars · matches the asset, nothing to swap</option>
+            </select></label>
             {range('Junior first-loss', 'juniorPct', 10, 40, 1, `${i.juniorPct}% of the note`)}
-            {range('Senior spread over the lead rate', 'spread', 4, 14, 0.5, `${pct(i.spread)} · coupon ${pct(m.coupon, 2)}`)}
+            {range(`Senior spread over the ${i.noteCcy === 'USD' ? 'USD money-market rate' : 'lead rate'}`, 'spread', 4, 14, 0.5, `${pct(i.spread)} · coupon ${pct(m.coupon, 2)} over ${pct(m.benchmark, 2)}`)}
             <div className="eyebrow muted" style={{ margin: '6px 0 0' }}>The franc</div>
             <label className="field">USD/CHF spot at close · ECB reference {MARKET.usdchf.value} on {MARKET.usdchf.asOf}<input type="number" step={0.001} value={i.usdchf0} onChange={(e) => set('usdchf0')(+e.target.value || 0)} /></label>
             <label className="field" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><input type="checkbox" checked={i.hedge} onChange={(e) => set('hedge')(e.target.checked)} style={{ width: 'auto' }} />Sell the expected repayment forward · {m.forward.toFixed(4)} · cost {chf(m.hedgeCost)}</label>
@@ -226,6 +230,8 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
                 ['Junior gets back', chf(m.juniorBack), `${m.juniorReturn >= 0 ? '+' : ''}${pct(m.juniorReturn)} on ${chf(m.junior)}${m.juniorReturn > 0 ? ` · ${pct(m.juniorReturnPa, 0)} p.a.` : ''}${m.managerCarry > 0 ? ` · carry ${chf(m.managerCarry)}` : ''}`],
                 ['If the credit never pays', `${pct(fail.seniorCover * 100, 0)} senior cover`, `goods sold day ${fail.lcDay} at the marker less ${i.liquidationHaircut}%: ${usd(fail.liquidationValue)} against ${usd(fail.repayDue)} owed · senior impaired past a ${pct(fail.haircutBreakeven, 0)} haircut`],
                 ['Trader margin vs the industry', `${pct(m.grossMarginPct)} vs ${m.industryMarginPct}%`, `finance takes ${pct(m.financeShareOfMargin * 100, 0)} of the margin at these prices; at a ${m.industryMarginPct}% margin it would take ${pct((m.allIn / (i.cargoUsd * m.industryMarginPct / 100)) * 100, 0)} · break-even purchase price US$${fmt(m.breakEvenPurchasePerT)}/t`],
+                ['Senior cost of funds, in dollars', pct(m.swappedSeniorCostPa, 2), `${pct(m.coupon, 2)} coupon${m.fxExposed ? ` + ${pct(m.fxDragPa, 2)} to swap it into dollars` : ', nothing to swap'} · against a ${pct(i.rate, 2)} borrower rate${m.swappedSeniorCostPa > i.rate ? ' — the note is priced below its own funding cost' : ''}`],
+                ['Rate that would cover the senior', pct(m.rateToCoverSenior, 1), `from interest alone, given the note lives ${m.redeemDay} days and the money is out for ${m.loanDays}. The gap to ${pct(i.rate, 2)} is what the arrangement fee carries`],
                 ['Trader\'s own working capital', usd(m.peakFundingGap), `the most it has paid out ahead of the facility · ${m.fundingGaps.filter((g) => g.gap > 0.5).map((g) => `day ${g.day} ${usd(g.gap)}`).join(' · ') || 'funded at every stage'}`],
               ].map(([k, v, s]) => (
                 <div key={k} className="card"><div className="small muted">{k}</div><div className="stat-val" style={{ fontFamily: 'var(--serif)', fontSize: 28, lineHeight: 1.1, margin: '6px 0 4px', overflowWrap: 'anywhere' }}>{v}</div><div className="mono" style={{ fontSize: 12, color: 'var(--faint)' }}>{s}</div></div>
@@ -262,6 +268,7 @@ function Calculator({ leadRate, supply }: { leadRate: number; supply: number }) 
                   [m.financeShareOfMargin < 0.5, `Finance cost under half of the trader's gross margin at documented prices (industry norm ${m.industryMarginPct}% or less)`],
                   [DEAL.credit.confirmed, `Credit confirmed by an approved bank, or the issuing bank on the published list · currently ${DEAL.credit.confirmed ? 'confirmed' : 'unconfirmed'}`],
                   [DEAL.credit.sanctionsClause === 'none' || DEAL.credit.sanctionsClause === 'ICC-standard', `Credit text reviewed, no open-ended sanctions clause · currently ${DEAL.credit.sanctionsClause}`],
+                  [m.swappedSeniorCostPa <= i.rate, `Borrower rate covers the senior's cost of funds in the trade's currency · ${pct(m.swappedSeniorCostPa, 2)} against ${pct(i.rate, 2)}`],
                   [DEAL.collateral.executed && DEAL.collateral.attornment, `Collateral management agreement executed, with the keeper attorning to the SPV and releasing only on its instruction · currently ${DEAL.collateral.executed ? 'executed' : 'not signed'}`],
                   [DEAL.collateral.infidelityCover && DEAL.collateral.goodsInsuredLenderLossPayee, 'Keeper insured including infidelity cover, goods insured with the SPV as loss payee'],
                 ].map(([okk, t]) => (

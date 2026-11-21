@@ -176,8 +176,14 @@ export interface Terms {
   juniorPct: number
   /** Senior spread over the benchmark, % p.a. */
   spread: number
-  /** Note size, CHF, fixed at issue. */
+  /** Note size, in the note's currency, fixed at issue. */
   noteChf: number
+  /**
+   * The note's currency. The trade is in dollars, so a franc note has to be swapped and carries the cost of the swap;
+   * a dollar note matches the asset and does not. It also sets the benchmark the coupon is quoted over: the Frankencoin
+   * savings lead rate for a franc note, the USD money-market rate for a dollar one (docs/26-currency.md).
+   */
+  noteCcy: 'CHF' | 'USD'
   legalFinal: number
   extension: number
   settlementDays: number
