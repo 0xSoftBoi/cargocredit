@@ -21,6 +21,9 @@ src/                Web app (Vite + React): landing, protocol, marketplace,
                     issuer/LP waitlists, issuance desk, docs
 research/           RWA code archaeology (Centrifuge/Ondo/Maple/Goldfinch patterns)
                     and the waitlist → KYB/KYC → on-chain registration spec
+  raise/            Raise analysis: contract-waterfall port, per-cargo economics,
+                    36-month Monte Carlo (npm run check:raise / report:raise;
+                    write-up in research/raise-2026-11.md)
 server.mjs          Zero-dependency static server for the built site
 ```
 

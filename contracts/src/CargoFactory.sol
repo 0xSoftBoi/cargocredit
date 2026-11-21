@@ -10,6 +10,8 @@ import { AdvanceController } from "./AdvanceController.sol";
 import { IssuerRegistry } from "./IssuerRegistry.sol";
 import { LPRegistry } from "./LPRegistry.sol";
 import { NoteTransferHook } from "./NoteTransferHook.sol";
+import { ControllerDeployer } from "./ControllerDeployer.sol";
+import { HookDeployer } from "./HookDeployer.sol";
 
 /**
  * @title CargoFactory
@@ -37,6 +39,11 @@ contract CargoFactory is AccessControl {
     AttestationRegistry public immutable attestationRegistry;
     IssuerRegistry public immutable issuerRegistry;
     LPRegistry public immutable lpRegistry;
+    /// @notice Creates each cargo's AdvanceController. Created in the constructor so its code
+    /// lives in this factory's init code, not its runtime code (EIP-170: 24,576 bytes).
+    ControllerDeployer public immutable controllerDeployer;
+    /// @notice Creates each cargo's NoteTransferHook (same reason).
+    HookDeployer public immutable hookDeployer;
 
     /// @notice Minimum first-loss cover, bps of landed cost (Maple: ~2% floor)
     uint256 public constant MIN_COVER_BPS = 200;
@@ -76,6 +83,8 @@ contract CargoFactory is AccessControl {
         attestationRegistry = AttestationRegistry(attestationRegistry_);
         issuerRegistry = IssuerRegistry(issuerRegistry_);
         lpRegistry = LPRegistry(lpRegistry_);
+        controllerDeployer = new ControllerDeployer();
+        hookDeployer = new HookDeployer();
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
     }
 
@@ -119,7 +128,7 @@ contract CargoFactory is AccessControl {
         if (controllerForCargo[cargo] != address(0)) revert CargoExists();
         if (coverBps < MIN_COVER_BPS) revert CoverTooLow(coverBps, MIN_COVER_BPS);
 
-        AdvanceController c = new AdvanceController(
+        AdvanceController c = controllerDeployer.deploy(
             address(usdt),
             address(lienRegistry),
             address(attestationRegistry),
@@ -129,6 +138,9 @@ contract CargoFactory is AccessControl {
             landedCost,
             paidOut
         );
+        // Only controllers this factory creates may take liens (LienRegistry blocks squatting).
+        // The registry admin must have approved this factory with setFactory.
+        lienRegistry.authorizeRegistrar(address(c));
         c.deployNotes(
             seniorName, seniorSymbol, juniorName, juniorSymbol,
             faceValue, legalFinal, couponRateBps, feeRecipient
@@ -142,7 +154,7 @@ contract CargoFactory is AccessControl {
         // Centrifuge-style: per-cargo transfer hook, approver manages it.
         // Per-tranche 506(c)/Reg S eligibility profiles (competitor parity):
         // e.g. senior = NON_US_ONLY (Reg S), junior = ACCREDITED_ONLY (506(c)).
-        NoteTransferHook hook = new NoteTransferHook(address(lpRegistry));
+        NoteTransferHook hook = hookDeployer.deploy(address(lpRegistry));
         hook.setMode(address(c.seniorNote()), NoteTransferHook.Mode.FULLY_RESTRICTED);
         hook.setMode(address(c.juniorNote()), NoteTransferHook.Mode.FULLY_RESTRICTED);
         hook.setTrancheProfile(address(c.seniorNote()), seniorProfile);

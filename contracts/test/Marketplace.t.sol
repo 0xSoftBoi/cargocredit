@@ -47,6 +47,7 @@ contract MarketplaceTest is Test {
             address(usdt), address(lienRegistry), address(attestationRegistry),
             address(issuerRegistry), address(lpRegistry)
         );
+        lienRegistry.setFactory(address(factory), true);
         issuerRegistry.approveIssuer(issuerA, "Inter-Asia Energy", "Hong Kong");
         issuerRegistry.approveIssuer(issuerB, "Pacific Fuels Ltd", "Singapore");
         lpRegistry.approveLP(lp1, LPRegistry.Tier.INSTITUTION, "Switzerland");

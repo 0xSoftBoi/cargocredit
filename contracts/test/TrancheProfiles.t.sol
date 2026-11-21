@@ -50,6 +50,7 @@ contract TrancheProfilesTest is Test {
             address(usdt), address(lienRegistry), address(attestationRegistry),
             address(issuerRegistry), address(lpRegistry)
         );
+        lienRegistry.setFactory(address(factory), true);
         issuerRegistry.approveIssuer(issuerA, "Inter-Asia Energy", "Hong Kong");
         lpRegistry.approveLP(lpUS, LPRegistry.Tier.ACCREDITED, "United States");
         lpRegistry.approveLP(lpSG, LPRegistry.Tier.ACCREDITED, "Singapore");

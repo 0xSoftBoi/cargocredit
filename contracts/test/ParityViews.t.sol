@@ -50,6 +50,7 @@ contract ParityViewsTest is Test {
             address(usdt), address(lienRegistry), address(attestationRegistry),
             address(issuerRegistry), address(lpRegistry)
         );
+        lienRegistry.setFactory(address(factory), true);
         issuerRegistry.approveIssuer(issuerA, "Inter-Asia Energy", "Hong Kong");
         lpRegistry.approveLP(lpSenior, LPRegistry.Tier.INSTITUTION, "Switzerland");
         lpRegistry.approveLP(lpJunior, LPRegistry.Tier.ACCREDITED, "Singapore");

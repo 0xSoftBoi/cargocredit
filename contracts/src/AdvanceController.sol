@@ -166,6 +166,7 @@ contract AdvanceController is AccessControl {
     error NoLien();
     error AlreadyTriggered();
     error NotTriggered();
+    error NotSettled();
     error BelowMinimumInvestment(uint256 required, uint256 provided);
     error TimelockNotElapsed(uint64 effectiveAt);
     error NothingPending();
@@ -327,13 +328,39 @@ contract AdvanceController is AccessControl {
     }
 
     /**
-     * @notice Draw USDT against the advance. Requires a live lien.
+     * @notice Take the cargo's lien in this controller's name.
+     * @dev One live lien per commitment (LienRegistry). Holding it here, rather than accepting a
+     * lien held by any address, is what stops the same cargo being financed twice: by a second
+     * market (a USDC factory sharing the registries) or by any other controller or lender that
+     * points at the same commitment. Reverts with `AlreadyPledged` if anyone else holds it.
+     * The lien never expires: it lasts until releaseLien, which needs the waterfall settled.
+     * An expiring lien would let a second market finance the cargo while this one's advance
+     * is still unpaid.
+     */
+    function requestLien() external onlyRole(OPERATOR_ROLE) {
+        if (redeemedAt != 0) revert AlreadyTriggered();
+        lienRegistry.requestLien(cargo, type(uint64).max);
+    }
+
+    /**
+     * @notice Release this controller's lien once the waterfall has settled (collections paid
+     * out to holders), so the cargo can be financed again (e.g. a later voyage reusing the
+     * commitment). Triggering redemption alone is not enough: the notes are still outstanding.
+     */
+    function releaseLien() external onlyRole(OPERATOR_ROLE) {
+        if (!settled) revert NotSettled();
+        lienRegistry.releaseLien(cargo);
+    }
+
+    /**
+     * @notice Draw USDT against the advance. Requires a live lien held by this controller
+     * (see requestLien): a lien held by any other address does not count.
      * @param to Trader address receiving USDT
      * @param amount USDT amount (6 decimals)
      */
     function drawdown(address to, uint256 amount) external onlyRole(OPERATOR_ROLE) {
         if (redeemedAt != 0) revert AlreadyTriggered();
-        if (lienRegistry.lienHolder(cargo) == address(0)) revert NoLien();
+        if (lienRegistry.lienHolder(cargo) != address(this)) revert NoLien();
         uint256 max = maxAdvance();
         if (drawn + amount > max) revert ExceedsAdvance(drawn + amount, max);
         drawn += amount;
