@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Address, Hex } from 'viem'
@@ -25,6 +26,7 @@ function download(name: string, text: string) {
 }
 
 export default function Desk() {
+  usePageMeta('Attestation demo', "Sign a cargo's documents as the inspector, terminal, carrier and bank, and watch the advance rate respond.")
   const [params] = useSearchParams()
   const check = params.get('check')
   const [attestors, setAttestors] = useState<Attestor[] | null>(null)

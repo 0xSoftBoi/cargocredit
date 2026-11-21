@@ -3,6 +3,10 @@ import { Link } from 'react-router-dom'
 import type { Address } from 'viem'
 import Faq from '../components/Faq'
 import Disclaimer from '../components/Disclaimer'
+import PageHero from '../components/PageHero'
+import { PlateTerminal } from '../graphics/engraved/vignettes'
+import { usePageMeta } from '../lib/seo'
+import { download } from '../lib/market'
 import {
   FACTORY_ADDRESS, controllerAbi, fetchDeals, fmtUSDT, isChainConfigured, noteAbi, publicClient, shortAddr, usdtAbi, ZERO_ADDRESS,
 } from '../lib/chain'
@@ -30,6 +34,9 @@ interface Row {
  */
 export default function Reserves() {
   const configured = isChainConfigured()
+  usePageMeta('Proof of reserves', 'Live on-chain reconciliation of every cargo note: USDT held, advanced, first-loss cover, notes outstanding and lien status, plus a public JSON feed.')
+  const [feed, setFeed] = useState<string | null>(null)
+  useEffect(() => { fetch('/api/reserves').then((r) => r.ok ? r.text() : Promise.reject(r.status)).then((t) => setFeed(JSON.stringify(JSON.parse(t), null, 2))).catch(() => setFeed(null)) }, [])
   const [rows, setRows] = useState<Row[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [block, setBlock] = useState<bigint | null>(null)
@@ -75,13 +82,12 @@ export default function Reserves() {
 
   return (
     <main className="pg">
-      <section className="section pg-hero">
-        <div className="wrap">
-          <p className="kicker"><Link to="/about">About</Link> · Proof of reserves</p>
-          <h1>Every note, reconciled against its cargo, on-chain.</h1>
-          <p className="lede">Each note set is backed by one cargo, one live lien and the USDT in its own controller. This page reads all three from Ethereum in your browser — no reported figures, no screenshots — and monthly third-party attestations will sit beside it.</p>
-        </div>
-      </section>
+      <PageHero
+        kicker={<><Link to="/about">About</Link> · Proof of reserves</>}
+        title="Every note, reconciled against its cargo, on-chain."
+        lede="Each note set is backed by one cargo, one live lien and the USDT in its own controller. This page reads all three from Ethereum in your browser, the same figures are published as a public JSON feed, and monthly third-party attestations will sit beside them."
+        actions={<><a href="#feed" className="btn">Public feed</a><Link to="/reports" className="btn ghost">Auditor reports</Link></>}
+        art={<PlateTerminal />} />
 
       <section className="section tight">
         <div className="wrap">
@@ -141,6 +147,22 @@ export default function Reserves() {
             <div className="block"><span className="block-n">03</span><h3>Signed by those who hold the goods</h3><p>The cargo itself is evidenced by attestations from the terminal holding it, the carrier moving it, the inspector who assayed it and the bank that issued the letter of credit, each from a registered key.</p></div>
             <div className="block"><span className="block-n">04</span><h3>Monthly attestation <span className="chop sm void">Coming soon</span></h3><p>An independent accountant will compare the off-chain evidence (warehouse receipts, eBLs, LCs) with the on-chain positions each month and publish the report here. No auditor has been engaged yet.</p></div>
           </div>
+        </div>
+      </section>
+
+      <section className="section" id="feed">
+        <div className="wrap feed">
+          <div>
+            <div className="sec-head"><h2 className="sec-label">Public feed</h2></div>
+            <h3 className="pg-statement">The same reconciliation, as one JSON document.</h3>
+            <p className="muted">For risk systems, fund administrators and oracles. Readable from any origin, refreshed at most once a minute, every amount in USDT. Schema and fields are in the <Link to="/docs/25-api-and-connectivity" style={{ textDecoration: 'underline' }}>connectivity reference</Link>.</p>
+            <pre className="code" style={{ marginTop: 18 }}>{`curl -s https://<host>/api/reserves | jq .totals`}</pre>
+            <div className="btn-row" style={{ marginTop: 16 }}>
+              <a className="btn sm" href="/api/reserves" target="_blank" rel="noreferrer">Open the feed</a>
+              <button className="btn sm" disabled={!feed} onClick={() => feed && download(`cargocredit-reserves-${new Date().toISOString().slice(0, 10)}.json`, feed, 'application/json')}>Download snapshot</button>
+            </div>
+          </div>
+          <pre className="code" aria-label="Current feed response">{feed ?? '// feed unavailable from this host (the static preview has no API)'}</pre>
         </div>
       </section>
 

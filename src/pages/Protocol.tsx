@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import Pipeline from '../graphics/Pipeline'
@@ -9,6 +10,7 @@ import { PlateDocuments } from '../graphics/engraved/vignettes'
 import Diagram from '../components/Diagram'
 
 export default function Protocol() {
+  usePageMeta('Protocol', 'How Cargo Credit works: EIP-712 attestations, the lien registry, per-cargo advance controllers, senior and junior notes and the coded waterfall.')
   return (
     <main>
       <section className="section" style={{ paddingBottom: 40 }}>

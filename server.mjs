@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url'
 import { recoverAddress, hashMessage } from 'viem'
 import { createApplicant, createSdkToken, verifyWebhook, configured as sumsubConfigured, LEVELS } from './server/sumsub.mjs'
 import { openDatabase } from './server/db.mjs'
+import { handleReserves } from './server/reserves.mjs'
 
 const PORT = Number(process.env.PORT ?? 8080)
 const TYPES = {
@@ -249,9 +250,9 @@ const STATUS_NEXT_STEPS = {
   declined: 'Your application was not approved this time. Reply to our email if you have questions.',
 }
 
-function json(res, status, obj) {
+function json(res, status, obj, extra = {}) {
   const body = Buffer.from(JSON.stringify(obj))
-  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'content-length': body.length, ...SECURITY })
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'content-length': body.length, ...SECURITY, ...extra })
   res.end(body)
 }
 
@@ -627,6 +628,11 @@ export async function handleApiRequest(req, res) {
   if (req.method === 'GET' && path === '/api/healthz') {
     res.writeHead(200, { 'content-type': 'text/plain', ...SECURITY })
     return res.end('ok')
+  }
+  // Public proof-of-reserves feed: chain reads only, no DB, readable from any origin.
+  if (req.method === 'GET' && path === '/api/reserves') {
+    res.setHeader('access-control-allow-origin', '*')
+    return handleReserves(req, res, json)
   }
   try { await ensureDb() } catch (err) {
     console.error(`waitlist: db init failed: ${err.message}`)

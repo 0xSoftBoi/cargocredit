@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import Jurisdictions from '../graphics/Jurisdictions'
@@ -17,6 +18,7 @@ const rows: { topic: string; ch: string; sg: string; hk: string }[] = [
 ]
 
 export default function Legal() {
+  usePageMeta('Legal', "Cargo Credit's legal framework, jurisdictions and important information.")
   return (
     <main>
       <section className="section" style={{ paddingBottom: 40 }}>

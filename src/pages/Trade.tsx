@@ -3,6 +3,10 @@ import Terminal from '../components/terminal/Terminal'
 import Faq from '../components/Faq'
 import Disclaimer from '../components/Disclaimer'
 import { FEES } from '../lib/market'
+import PageHero from '../components/PageHero'
+import Ticker from '../components/terminal/Ticker'
+import TransferDesk from '../components/TransferDesk'
+import { usePageMeta } from '../lib/seo'
 
 const BLOCKS: [string, string, string][] = [
   ['01', 'Trading interface', 'Buy and sell cargo notes from one screen: limit, market, post-only and immediate-or-cancel orders, good-till-cancelled or day, quick sizes and a click-to-price book. Hedge an existing subscription or take a view on a tranche without leaving the ticket.'],
@@ -20,19 +24,15 @@ const COMPARE: [string, string, string][] = [
 ]
 
 export default function Trade() {
+  usePageMeta('Trade', 'Trade senior and junior cargo notes on a book with full depth, positions and P&L; block-transfer between approved LPs on Ethereum with a live pre-trade check.')
   return (
     <main className="pg">
-      <section className="section pg-hero">
-        <div className="wrap">
-          <p className="kicker"><Link to="/about">About</Link> · Trade</p>
-          <h1>Trade cargo notes on a live book.</h1>
-          <p className="lede">Full depth of market, real-time positions and P&amp;L, and transfer checks enforced by the note itself. Senior and junior tranches of every cargo, quoted per 100 of face value, settled in USDT.</p>
-          <div className="btn-row" style={{ marginTop: 26 }}>
-            <Link to="/contact" className="btn primary">Get in touch</Link>
-            <Link to="/dashboard" className="btn">Log in</Link>
-          </div>
-        </div>
-      </section>
+      <PageHero dark
+        kicker={<><Link to="/about">About</Link> · Trade</>}
+        title="Trade cargo notes on a live book."
+        lede={<>Full depth of market, real-time positions and P&amp;L, and transfer checks enforced by the note itself. Senior and junior tranches of every cargo, quoted per 100 of face value, settled in USDT.</>}
+        actions={<><Link to="/contact" className="btn primary">Get in touch</Link><Link to="/dashboard" className="btn">Log in</Link></>}
+        art={<Ticker />} />
 
       <section className="section tight">
         <div className="wrap">
@@ -44,6 +44,15 @@ export default function Trade() {
             no secondary venue for cargo notes is operating. Notes are transferable only between approved LPs, and secondary
             trading will run through a licensed venue partner.
           </p>
+        </div>
+      </section>
+
+      <section className="section" id="transfer">
+        <div className="wrap">
+          <div className="sec-head"><h2 className="sec-label">Block transfer</h2><span className="sec-count">Live · Ethereum mainnet</span></div>
+          <h3 className="pg-statement">Until the venue opens, two approved LPs can already settle a trade directly. The desk runs the note’s own transfer rules before you sign.</h3>
+          <TransferDesk />
+          <p className="small muted" style={{ marginTop: 12, maxWidth: '90ch' }}>A block transfer moves notes only (free of payment). Agree price and settle the USDT leg between the two parties, or through an escrow you both trust. Delivery-versus-payment in one transaction arrives with the venue partner.</p>
         </div>
       </section>
 
@@ -92,7 +101,7 @@ export default function Trade() {
         { q: 'How do institutions connect?', a: 'Through the web platform with a wallet, or programmatically: notes are standard ERC-20s, so any Ethereum custody or signing stack (MPC, HSM, multisig) can hold and transfer them. The REST API and the order-entry specification are in the connectivity document.' },
         { q: 'How do trades settle?', a: 'Atomically on Ethereum: the note moves to the buyer and the USDT to the seller in the same transaction. Before it settles, NoteTransferHook checks that both sides are approved LPs and that the buyer fits the tranche profile (Reg S, 506(c) or institutions only).' },
         { q: 'Who can trade?', a: 'Approved LPs only: accredited investors and institutions that have passed KYC or KYB and been registered on-chain. Transfers to any other address revert. Onboarding starts with the LP waitlist or a message through Contact.' },
-        { q: 'Is the secondary market live?', a: 'No. The terminal above is a simulation. No cargo notes have been deployed, and secondary trading will open only through a licensed venue partner. Until then a note can still move between two approved LPs by a direct transfer.' },
+        { q: 'Is the secondary market live?', a: 'The order book is not: the terminal above is a simulation, and order-matched trading will open only through a licensed venue partner. Block transfers between approved LPs are live today through the desk on this page, as soon as notes are deployed.' },
         { q: 'Is there a redemption window?', a: 'No. Notes are closed-end and term-matched to their cargo: they redeem when the cargo settles or at legal final. The book is the only way out before then, and no secondary market is promised.' },
       ]} />
 

@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import AttestationGauge from '../graphics/AttestationGauge'
@@ -46,6 +47,7 @@ const ROLES: [string, string, string, string][] = [
 ]
 
 export default function Home() {
+  usePageMeta('Cargo Credit', 'An open marketplace for cargo-backed credit on Ethereum: per-cargo senior and junior USDT notes, priced from signed attestations, with first-loss cover and an on-chain waterfall.')
   return (
     <main className="home">
       {/* ---- the headline, then the panel ---- */}

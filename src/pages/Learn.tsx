@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { marked } from 'marked'
+import Prose from '../components/Prose'
+import { usePageMeta } from '../lib/seo'
 import { KIND_LABEL, KIND_PATH, LEARN, learnBySlug, type LearnEntry, type LearnKind } from '../content/learn'
 
 const KINDS: LearnKind[] = ['explainer', 'insight', 'glossary']
@@ -18,6 +20,7 @@ export default function Learn() {
 }
 
 function Index({ kind, notFound }: { kind: LearnKind | null; notFound?: string }) {
+  usePageMeta(kind === 'glossary' ? 'Glossary' : kind === 'insight' ? 'Market insights' : kind === 'explainer' ? 'Explainers' : 'Learn', 'Explainers on how Cargo Credit works, insights on the trade-finance market, and a glossary of trade, shipping and protocol terms.')
   const [q, setQ] = useState('')
   const nav = useNavigate()
   const hits = useMemo(() => {
@@ -80,26 +83,60 @@ function Card({ e }: { e: LearnEntry }) {
 }
 
 function Article({ e }: { e: LearnEntry }) {
-  const html = useMemo(() => marked.parse(e.kind === 'glossary' ? e.body : e.body, { gfm: true }) as string, [e])
+  usePageMeta(e.title, e.summary)
+  const html = useMemo(() => marked.parse(e.body, { gfm: true }) as string, [e])
+  const [toc, setToc] = useState<{ id: string; text: string }[]>([])
+  const onHeadings = useCallback((h: { id: string; text: string }[]) => setToc(h), [])
+  const [progress, setProgress] = useState(0)
+  useEffect(() => {
+    const on = () => {
+      const d = document.documentElement
+      const max = d.scrollHeight - d.clientHeight
+      setProgress(max > 0 ? Math.min(1, d.scrollTop / max) : 0)
+    }
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [e])
   const related = (e.related ?? []).map(learnBySlug).filter(Boolean) as LearnEntry[]
-  const more = LEARN.filter((x) => x.kind === e.kind && x.slug !== e.slug).slice(0, 3)
+  const same = LEARN.filter((x) => x.kind === e.kind)
+  const i = same.indexOf(e)
+  const prev = same[i - 1], next = same[i + 1]
+  const more = same.filter((x) => x.slug !== e.slug).slice(0, 3)
   const words = e.body.split(/\s+/).length
+  const ld = e.kind === 'glossary'
+    ? { '@context': 'https://schema.org', '@type': 'DefinedTerm', name: e.title, description: e.summary, inDefinedTermSet: 'Cargo Credit glossary' }
+    : { '@context': 'https://schema.org', '@type': 'Article', headline: e.title, description: e.summary, datePublished: e.date, author: { '@type': 'Organization', name: 'Cargo Credit' } }
   return (
     <main className="pg">
+      {e.kind !== 'glossary' && <div className="read-bar" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />}
       <section className="section tight">
-        <div className="wrap learn-art">
-          <p className="kicker"><Link to="/learn">Learn</Link> · <Link to={'/learn/' + KIND_PATH[e.kind]}>{e.kind === 'glossary' ? 'Glossary' : KIND_LABEL[e.kind] + 's'}</Link></p>
-          <h1 className="learn-h">{e.title}</h1>
-          {e.kind !== 'glossary' && <p className="lede" style={{ marginTop: 18 }}>{e.summary}</p>}
-          <p className="mono small muted" style={{ marginTop: 14 }}>{fmt(e.date)}{e.kind !== 'glossary' && ` · ${Math.max(1, Math.round(words / 220))} min read`}</p>
-          <article className="prose" style={{ marginTop: 28 }} dangerouslySetInnerHTML={{ __html: html }} />
-          {related.length > 0 && (
-            <div style={{ marginTop: 40 }}>
-              <div className="sec-head ruled"><h2 className="sec-label">Related</h2></div>
-              <ul className="rel">{related.map((r) => <li key={r.slug}><Link to={'/learn/' + r.slug}>{r.title}</Link> <span className="muted small">· {KIND_LABEL[r.kind]}</span></li>)}</ul>
-            </div>
+        <div className="wrap learn-wrap">
+          <div className="learn-art">
+            <p className="kicker"><Link to="/learn">Learn</Link> · <Link to={'/learn/' + KIND_PATH[e.kind]}>{e.kind === 'glossary' ? 'Glossary' : KIND_LABEL[e.kind] + 's'}</Link></p>
+            <h1 className="learn-h">{e.title}</h1>
+            {e.kind !== 'glossary' && <p className="lede" style={{ marginTop: 18 }}>{e.summary}</p>}
+            <p className="mono small muted" style={{ marginTop: 14 }}>{fmt(e.date)}{e.kind !== 'glossary' && ` · ${Math.max(1, Math.round(words / 220))} min read`}</p>
+            <Prose html={html} className="prose learn-prose" onHeadings={onHeadings} />
+            {related.length > 0 && (
+              <div style={{ marginTop: 40 }}>
+                <div className="sec-head ruled"><h2 className="sec-label">Related</h2></div>
+                <ul className="rel">{related.map((r) => <li key={r.slug}><Link to={'/learn/' + r.slug}>{r.title}</Link> <span className="muted small">· {KIND_LABEL[r.kind]}</span></li>)}</ul>
+              </div>
+            )}
+            <nav className="pager" aria-label="More in this section">
+              {prev && <Link to={'/learn/' + prev.slug}><small>Previous</small>{prev.title}</Link>}
+              {next && <Link className="next" to={'/learn/' + next.slug}><small>Next</small>{next.title}</Link>}
+            </nav>
+          </div>
+          {toc.length > 1 && (
+            <aside className="toc" aria-label="On this page">
+              <b>On this page</b>
+              {toc.map((h) => <a key={h.id} href={'#' + h.id} onClick={(ev) => { ev.preventDefault(); document.getElementById(h.id)?.scrollIntoView({ behavior: 'smooth' }) }}>{h.text}</a>)}
+            </aside>
           )}
         </div>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       </section>
       {e.kind !== 'glossary' && more.length > 0 && (
         <section className="section tight">

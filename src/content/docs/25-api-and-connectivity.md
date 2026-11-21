@@ -46,6 +46,7 @@ Same origin as the site, under `/api`. JSON in and out. Write endpoints are rate
 | Method | Path | Purpose | Auth |
 |---|---|---|---|
 | `GET` | `/api/healthz` | liveness | none |
+| `GET` | `/api/reserves` | public proof-of-reserves feed (see below); any origin, cached 60 s | none |
 | `POST` | `/api/waitlist` | issuer or LP application; returns `id` and a one-time `status_token` | none |
 | `POST` | `/api/waitlist/:id/token` | refresh the KYC widget token | none |
 | `GET` | `/api/status/:status_token` | where an application stands | bearer of token |
@@ -61,6 +62,33 @@ Signed requests carry `x-sig-address`, `x-sig-timestamp` and `x-sig`: an EIP-191
 ```sh
 curl -s https://<host>/api/lp/0xYourWallet
 # {"wallet":"0x…","status":"approved","tier":"institution","tranche":"regs","accredited_basis":null,"us_person":0}
+```
+
+### Proof-of-reserves feed
+
+`GET /api/reserves` returns one JSON document, read from Ethereum at most once a minute:
+
+```json
+{
+  "kind": "cargocredit.reserves", "version": 1, "as_of": "2026-11-21T08:00:00Z",
+  "configured": true, "chain_id": 1, "block": 23456789, "factory": "0x…",
+  "totals": { "cargoes": 1, "usdt_held": "20000.00", "usdt_advanced": "80000.00", "first_loss_cover": "2000.00",
+              "notes_outstanding": "100000.00", "coverage_pct": 100, "liens_live": 1 },
+  "cargoes": [{ "controller": "0x…", "issuer": "0x…", "cargo": "0x…", "created_at": "…",
+                "usdt_held": "20000.00", "usdt_advanced": "80000.00", "first_loss_cover": "2000.00",
+                "senior_outstanding": "85000.00", "junior_outstanding": "15000.00", "notes_outstanding": "100000.00",
+                "coverage_pct": 100, "senior_coupon_bps": 900, "lien_live": true, "settled": false }]
+}
+```
+
+`configured: false` means no factory is set and no notes exist. If the chain read fails after a success, the last snapshot is served with `"stale": true`. Amounts are decimal strings in USDT. Coverage counts advanced USDT, which is backed by attested cargo rather than cash.
+
+### Block transfers
+
+Until the venue opens, approved LPs can settle a trade by a direct `transfer()`. The desk on `/trade` reads the hook's mode, tranche profile and freeze list and both wallets' `LPRegistry.getLP()`, then simulates the transfer from the sender with `eth_call` before asking for a signature. The same check from a script:
+
+```sh
+cast call $NOTE "transfer(address,uint256)(bool)" $TO $AMOUNT --from $FROM   # reverts with TransferBlocked() if ineligible
 ```
 
 ## 3. Order entry (specified, not live)

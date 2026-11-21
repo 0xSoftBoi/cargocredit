@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import {
   FEES, INSTRUMENTS, INTERVALS, download, fmtPx, fmtSz, fmtUsd, sma, toCsv, useMarket, vwap,
   type Candle, type IntervalKey, type Level, type OrderType, type Side, type Tif,
@@ -226,9 +226,30 @@ function Ticket({ m, pickPx }: { m: M; pickPx: number | null }) {
   const [sz, setSz] = useState('100000')
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
   const [lastPick, setLastPick] = useState<number | null>(null)
+  const [confirm, setConfirm] = useState<string | null>(null)
   if (pickPx !== null && pickPx !== lastPick) { setLastPick(pickPx); setPxStr(pickPx.toFixed(2)) }
+  const sizeRef = useRef<HTMLInputElement>(null)
 
-  const px = type === 'market' ? (side === 'buy' ? m.stats.ask : m.stats.bid) : Number(pxStr) || null
+  // Keyboard: B / S pick the side, L / M the order type, F focuses size, Esc dismisses a confirmation.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) { if (e.key === 'Escape') setConfirm(null); return }
+      const k = e.key.toLowerCase()
+      if (k === 'b') setSide('buy'); else if (k === 's') setSide('sell')
+      else if (k === 'l') setType('limit'); else if (k === 'm') setType('market')
+      else if (k === 'f') { e.preventDefault(); sizeRef.current?.focus() }
+      else if (k === 'escape') setConfirm(null)
+      else return
+      setConfirm(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const defaultPx = side === 'buy' ? m.stats.bid : m.stats.ask
+  const limitPx = pxStr.trim() ? Number(pxStr) : defaultPx
+  const px = type === 'market' ? (side === 'buy' ? m.stats.ask : m.stats.bid) : limitPx || null
   const size = Number(sz.replace(/[, _]/g, '')) || 0
   const notional = px ? (px / 100) * size : 0
   const fee = notional * (type === 'post-only' ? FEES.makerBps : FEES.takerBps) / 1e4
@@ -236,7 +257,13 @@ function Ticket({ m, pickPx }: { m: M; pickPx: number | null }) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    const o = m.place({ side, type, tif: type === 'ioc' ? 'IOC' : tif, px: type === 'market' ? null : Number(pxStr), sz: size })
+    if (type !== 'market' && limitPx && Math.abs(limitPx - m.stats.last) / m.stats.last > 0.05) {
+      setMsg({ ok: false, t: `Rejected: price collar, ${fmtPx(limitPx)} is more than 5% from last ${fmtPx(m.stats.last)}` }); return
+    }
+    const why = notional >= 1_000_000 ? `Notional ${fmtUsd(notional)} is above $1,000,000.` : type !== 'market' && limitPx && Math.abs(limitPx - m.stats.last) / m.stats.last > 0.02 ? `Price is ${(((limitPx - m.stats.last) / m.stats.last) * 100).toFixed(1)}% from last.` : null
+    if (why && !confirm) { setConfirm(why); return }
+    setConfirm(null)
+    const o = m.place({ side, type, tif: type === 'ioc' ? 'IOC' : tif, px: type === 'market' ? null : limitPx, sz: size })
     if (o.status === 'rejected') setMsg({ ok: false, t: `Rejected: ${o.reason}` })
     else if (o.status === 'cancelled') setMsg({ ok: false, t: `Not filled: ${o.reason}` })
     else setMsg({ ok: true, t: `${o.side === 'buy' ? 'Bought' : 'Sold'} ${fmtSz(o.filled)} of ${fmtSz(o.sz)}${o.filled ? ' @ ' + fmtPx(o.avgPx) : ''} · ${o.status}` })
@@ -259,7 +286,7 @@ function Ticket({ m, pickPx }: { m: M; pickPx: number | null }) {
         </label>
       )}
       <label className="tk-f"><span>Size (face, USDT)</span>
-        <input inputMode="numeric" value={sz} onChange={(e) => setSz(e.target.value)} />
+        <input ref={sizeRef} inputMode="numeric" value={sz} onChange={(e) => { setSz(e.target.value); setConfirm(null) }} />
       </label>
       <div className="tk-quick">{[25_000, 100_000, 250_000, 1_000_000].map((v) => <button type="button" key={v} onClick={() => setSz(String(v))}>{fmtSz(v)}</button>)}</div>
       {type === 'limit' && (
@@ -272,8 +299,10 @@ function Ticket({ m, pickPx }: { m: M; pickPx: number | null }) {
         <div><dt>Est. fee ({type === 'post-only' ? FEES.makerBps : FEES.takerBps} bps)</dt><dd>{fmtUsd(fee, 2)}</dd></div>
         <div><dt>Position after</dt><dd>{fmtSz(Math.abs((pos?.qty ?? 0) + (side === 'buy' ? size : -size)))} {((pos?.qty ?? 0) + (side === 'buy' ? size : -size)) < 0 ? 'short' : 'long'}</dd></div>
       </dl>
-      <button className={'btn primary tk-go ' + side} type="submit">{side === 'buy' ? 'Buy' : 'Sell'} {m.inst.symbol}</button>
+      {confirm && <p className="tk-confirm" role="alert">{confirm} Press again to confirm, Esc to cancel.</p>}
+      <button className={'btn primary tk-go ' + side} type="submit">{confirm ? 'Confirm ' : ''}{side === 'buy' ? 'Buy' : 'Sell'} {m.inst.symbol}</button>
       {msg && <p className={'tk-msg ' + (msg.ok ? 'ok' : 'bad')} role="status">{msg.t}</p>}
+      <p className="tk-keys"><kbd>B</kbd> buy <kbd>S</kbd> sell <kbd>L</kbd> limit <kbd>M</kbd> market <kbd>F</kbd> size</p>
       <p className="tk-note">Pre-trade checks in production: approved-LP status and tranche profile from NoteTransferHook, position limits, and price collars of ±5% from last.</p>
     </form>
   )
@@ -310,6 +339,7 @@ function Blotter({ m }: { m: M }) {
           <button onClick={exportOrders} disabled={!m.orders.length}>Orders CSV</button>
           <button onClick={exportFills} disabled={!m.fills.length}>Fills CSV</button>
           <button onClick={exportAudit}>Audit report</button>
+          <button onClick={() => { if (window.confirm('Clear this simulated session: positions, orders and fills?')) m.reset() }} disabled={!m.orders.length}>Reset</button>
         </div>
       </div>
       <div className="blot-body">

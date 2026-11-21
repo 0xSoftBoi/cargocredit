@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom'
 import Disclaimer from '../components/Disclaimer'
+import PageHero from '../components/PageHero'
+import { PlateVessel } from '../graphics/engraved/vignettes'
+import { usePageMeta } from '../lib/seo'
 
 const COMPARE: [string, string, string][] = [
   ['How deals are done', 'Bilateral: phone, email, WhatsApp, a PDF term sheet', 'An open marketplace: every cargo listed, every term on-chain'],
@@ -28,19 +31,15 @@ const STACK: [string, string][] = [
 ]
 
 export default function About() {
+  usePageMeta('About', 'Why commodity trade finance needs a marketplace, and how Cargo Credit builds one: trading, issuance and settlement, and a provable structure.')
   return (
     <main className="pg">
-      <section className="section pg-hero">
-        <div className="wrap">
-          <p className="kicker">About</p>
-          <h1>Financing cargo with the paperwork it already carries.</h1>
-          <p className="lede">Commodity trade finance is a multi-trillion-dollar market run on bilateral relationships, opaque pricing and documents that can be pledged twice. Cargo Credit puts it on a marketplace: issuance, pricing, settlement and secondary trading, each one enforced in code.</p>
-          <div className="btn-row" style={{ marginTop: 26 }}>
-            <Link to="/contact" className="btn primary">Get in touch</Link>
-            <Link to="/learn" className="btn">Learn how it works</Link>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        kicker="About"
+        title="Financing cargo with the paperwork it already carries."
+        lede="Commodity trade finance is a multi-trillion-dollar market run on bilateral relationships, opaque pricing and documents that can be pledged twice. Cargo Credit puts it on a marketplace: issuance, pricing, settlement and secondary trading, each one enforced in code."
+        actions={<><Link to="/contact" className="btn primary">Get in touch</Link><Link to="/learn" className="btn">Learn how it works</Link></>}
+        art={<PlateVessel />} />
 
       <section className="section">
         <div className="wrap">

@@ -23,6 +23,90 @@ const G = (slug: string, title: string, summary: string, body = '', related?: st
 
 export const LEARN: LearnEntry[] = [
   /* ------------------------------ explainers ------------------------------ */
+  E('the-first-corridor', 'Where the cargo comes from: the first corridor', '2026-11-18',
+    'Rendered animal fat from Mongolia, by rail through Zamyn-Üüd to Tianjin, by sea to Busan. Why this route first, and what each leg produces on paper.',
+    `The first corridor is deliberately unglamorous: **rendered animal fat (tallow)** from Mongolian processors, sold CFR Busan to Korean buyers who pay by letter of credit.
+
+## Why this route
+
+- **Standard documents.** Every leg produces a document an independent party already issues: the rail consignment note, the bonded terminal receipt, the inspection report, the ocean bill of lading, the letter of credit.
+- **Bank-paid offtake.** Korean buyers pay by documentary credit, so repayment comes from a bank, not from the trader.
+- **Under-served traders.** Mongolian exporters are small, far from their buyers' banks, and routinely refused working capital.
+
+## The legs, and what each one proves
+
+| Leg | Document | Signed by | Proves | Advance tier |
+|---|---|---|---|---|
+| Ulaanbaatar → Zamyn-Üüd → Tianjin | SMGS consignment note | Rail carrier | Carriage | 40% |
+| Tianjin bonded zone | Tank-farm receipt to the SPV's order | Terminal | Location, control | 80% |
+| Tianjin bonded zone | Inspection and assay | Surveyor | Quantity, quality | gate |
+| Tianjin → Busan | eBL to the SPV's order | Ocean carrier | Title | 80% |
+| Busan | Letter of credit | Offtaker's bank | Payment | gate |
+
+The demo cargo — 100 t at USD 1,000/t — walks this route in the [attestation desk](/desk), and the animated corridor on the [overview](/) follows it leg by leg.`, ['how-attestations-price-an-advance', 'smgs', 'electronic-bill-of-lading']),
+
+  E('how-a-cargo-is-held-and-verified', 'How a cargo is held and verified', '2026-11-16',
+    'Who has the goods at each moment, who can release them, and how that control is evidenced on-chain without publishing the cargo.',
+    `Investors in a cargo note never hold the goods. What protects them is **control**: at every moment, someone independent holds the cargo, and the documents that release it are made out to the SPV.
+
+## In transit by rail
+The rail carrier holds the goods under an SMGS consignment note. The note proves carriage but is not a document of title, which is why only 40% can be advanced at this stage.
+
+## In the bonded zone
+The goods sit in a customs-controlled tank farm. The terminal issues a receipt **to the order of the SPV**: it will release the goods only on the SPV's instruction. A surveyor samples and assays the lot in place.
+
+## At sea
+The ocean carrier issues an electronic bill of lading to the SPV's order on an MLETR-compliant platform. Whoever controls the eBL controls the cargo; the SPV does.
+
+## On-chain
+None of this is published. What goes on-chain is:
+
+- a **salted commitment** to the cargo, with one live lien held by its controller;
+- an **attestation** per document, signed by the registered terminal, carrier, surveyor or bank, binding that commitment and the document's hash.
+
+Anyone can verify that the right parties signed for the same cargo; nobody learns which cargo it is. Read the live reconciliation on [Proof of reserves](/reserves).`, ['bonded-warehouse', 'spv', 'cargo-commitment']),
+
+  E('pricing-a-cargo-note', 'Pricing a cargo note: coupon, tenor and yield', '2026-11-10',
+    'Notes are quoted per 100 of face value. How the senior coupon, the time to legal final and the price combine into a yield, and why junior trades differently.',
+    `On the [book](/trade), notes are quoted like bonds: **per 100 of face value**. A price of 99.60 means 99.60 USDT buys 100 USDT of face.
+
+## Senior notes
+A senior note pays its principal plus a fixed coupon at settlement. Its yield to legal final, in the simple form the terminal shows, is:
+
+\`yield ≈ (coupon + (100 − price) ÷ years) ÷ ((100 + price) ÷ 2)\`
+
+So a 9% senior note at 99.60 with four months to legal final yields a little over 10%: the coupon, plus the pull to par over a short tenor.
+
+## Junior notes
+A junior note has no fixed coupon. It is paid principal after senior, then 85% of any residual after the issuer's cover is returned. It trades below par because it absorbs losses before senior, and above par when a cargo has clearly sold well.
+
+## What moves the price
+- **Attestations.** A cargo that has moved from rail note to eBL has a stronger claim.
+- **Time.** As legal final approaches, prices pull toward expected recovery.
+- **The offtaker's LC.** Confirmation by a second bank tightens the price; a discrepancy widens it.`, ['tranche', 'legal-final', 'yield-to-final']),
+
+  E('life-of-a-cargo-note', 'The life of a cargo note, from creation to claim', '2026-11-06',
+    'A day-by-day walk through one cargo: creation, lien, attestations, subscription, advances, delivery, settlement and claims.',
+    `## Day 0 — creation
+The issuer calls \`CargoFactory.createCargo()\`. One transaction deploys the controller and both notes and pulls the first-loss cover. The cargo's lien is registered in the controller's name.
+
+## Days 1–5 — attestations and subscription
+The bank attests the letter of credit; the rail carrier attests the consignment note. Approved LPs subscribe in USDT; notes are minted to them.
+
+## Day 6 — first advance
+With assay, LC and rail note attested, up to 40% can be drawn — never more than the trader has paid out.
+
+## Days 10–20 — bonded zone and title
+The terminal receipt and assay arrive; the eBL follows at loading. The advance rises to 80%.
+
+## Days 30–60 — delivery and payment
+The cargo discharges in Busan, the documents are presented, the LC pays. Proceeds return to the controller.
+
+## Settlement
+Redemption is triggered, \`settle()\` runs the waterfall once, holders claim, and the lien is released. If the issuer goes silent, anyone can trigger redemption after legal final.
+
+At every stage, the [cargo page](/marketplace) and [Proof of reserves](/reserves) show where it stands.`, ['the-redemption-waterfall', 'what-backs-a-cargo-note']),
+
   E('how-attestations-price-an-advance', 'How attestations price an advance', '2026-11-12',
     'The advance rate on a cargo is a function of which independent parties have signed which documents. The borrower’s credit is not an input.',
     `A bank lending against a cargo asks two questions: does the cargo exist, and will it be paid for? It answers them with documents — an assay, a warehouse receipt, a bill of lading, a letter of credit — and with its view of the borrower.
@@ -149,6 +233,39 @@ Verification costs gas: roughly $200 a week at recent prices for a cargo that re
 The full reference is in [API and connectivity](/docs/25-api-and-connectivity).`, ['erc-20']),
 
   /* ------------------------------ insights ------------------------------ */
+  I('how-institutions-get-exposure', 'How institutions get exposure to trade finance', '2026-11-19',
+    'Bank balance sheets, trade-finance funds, receivables platforms and now per-cargo notes. What each one gives an investor, and what it hides.',
+    `Trade finance has a long record of low losses and short tenors, which is why institutions want it. Until recently there were three ways in.
+
+| Route | What you own | Transparency | Liquidity |
+|---|---|---|---|
+| Bank risk participation | A share of a bank's loan | What the bank shares | Bilateral |
+| Trade-finance fund | Units in a pool | Monthly factsheet | Redemption gates |
+| Receivables platform | Invoices of large buyers | Per invoice | Usually hold to maturity |
+| Cargo note | A claim on one cargo | Every attestation, lien and balance on-chain | Transfer between approved LPs |
+
+Funds are the most common route and the source of the best-known losses: when a fund holds a pool, a single fraudulent counterparty can be hidden among good ones until it is too late, and redemption gates trap investors at the worst moment.
+
+A per-cargo note trades breadth for visibility. You choose the cargo, you see who signed for it, and nothing else is in your position.`, ['tokenised-private-credit', 'trade-finance-funds-vs-cargo-notes']),
+
+  I('trade-finance-funds-vs-cargo-notes', 'Trade-finance funds versus cargo notes', '2026-11-11',
+    'A fund diversifies but asks you to trust its manager. A cargo note concentrates but lets you verify. When each makes sense.',
+    `## The case for a fund
+Diversification across hundreds of transactions; a professional team doing credit work; one subscription document.
+
+## The case against
+You cannot see the transactions. You rely on the manager's controls, and on insurance that may not pay. Redemptions are periodic and can be suspended.
+
+## The case for a cargo note
+- **Verifiability.** The attestations, the lien and the controller balance are public.
+- **Alignment.** The issuer's first-loss cover is pulled at creation and paid back last.
+- **No redemption run.** Notes are closed-end and term-matched to their cargo.
+
+## The case against
+Concentration: one cargo, one offtaker, one corridor. An investor who wants diversification has to build it by subscribing to many cargoes — which the marketplace makes possible in small tickets, but does not do for you.
+
+Most institutions will want both: a fund for breadth, notes for the exposures they want to see.`, ['how-institutions-get-exposure']),
+
   I('the-trade-finance-gap', 'The trade finance gap, and who falls into it', '2026-11-15',
     'Banks reject a large share of trade finance applications from small and mid-sized firms. The rejection is about cost and compliance, not the cargo.',
     `The Asian Development Bank’s surveys have put the global trade finance gap — requests that banks reject — at around **USD 2.5 trillion** in recent editions. The rejections fall hardest on small and mid-sized firms and on emerging-market corridors.
@@ -207,6 +324,19 @@ The UNCITRAL **Model Law on Electronic Transferable Records** (MLETR) changed th
 For Cargo Credit this matters at the 80% advance tier: an eBL made out to the SPV’s order, on an MLETR-compliant platform, is a document of title the SPV actually controls — and its issuance can be attested by the carrier like any other document.`, ['electronic-bill-of-lading', 'mletr']),
 
   /* ------------------------------ glossary ------------------------------ */
+  G('borrowing-base', 'Borrowing base', 'The amount a borrower may draw at a given moment, computed from eligible collateral.', 'On Cargo Credit the borrowing base is the attested advance rate × contract value, capped at 90% LTV and at paid-out.'),
+  G('confirmed-lc', 'Confirmed letter of credit', 'An LC to which a second bank adds its own undertaking to pay.', 'Confirmation removes the risk of the issuing bank or its country.', ['letter-of-credit']),
+  G('coupon', 'Coupon', 'The fixed rate a senior note accrues on its principal.', 'Accrues from subscription to settlement and is paid before junior principal.'),
+  G('delivery-versus-payment', 'Delivery versus payment (DvP)', 'Settlement in which the asset and the payment move together or not at all.', 'Arrives with the venue partner; today block transfers are free of payment.'),
+  G('demurrage', 'Demurrage', 'A charge for holding a ship, container or tank beyond the agreed time.', 'A cost that can eat into a cargo’s margin when documents are late.'),
+  G('face-value', 'Face value', 'The principal amount a note represents: one unit is one USDT of face.', 'Prices are quoted per 100 of face.'),
+  G('free-of-payment', 'Free of payment (FoP)', 'A transfer of an asset with no simultaneous payment leg.', 'Block transfers on /trade are FoP; the parties settle USDT separately.'),
+  G('offtake-agreement', 'Offtake agreement', 'A buyer’s contract to purchase a producer’s output.', 'The offtaker’s LC is what repays a cargo note.'),
+  G('pre-export-finance', 'Pre-export finance', 'Credit to a producer before goods are shipped, repaid from export proceeds.', 'Riskier than cargo finance because the goods may not yet exist.'),
+  G('tenor', 'Tenor', 'The time from funding to repayment.', 'Cargo notes are term-matched to their cargo, typically 30 to 120 days.'),
+  G('transfer-hook', 'Transfer hook', 'Code that runs on every token transfer and can block it.', 'NoteTransferHook checks both parties against LPRegistry and the tranche profile.'),
+  G('yield-to-final', 'Yield to final', 'The annualised return from buying a note at a price and holding it to legal final.', 'Shown on the terminal for every instrument.', ['pricing-a-cargo-note']),
+
   G('advance-rate', 'Advance rate', 'The share of a cargo’s contract value that can be drawn against it.', 'On Cargo Credit it is set by which documents are attested: 0% without assay and LC, 40% on a rail consignment note, 80% on title. Capped at 90% LTV and at the amount paid out.', ['how-attestations-price-an-advance']),
   G('assay', 'Assay', 'An independent inspector’s certificate of a cargo’s quantity and quality.', 'For rendered fats: net weight, free fatty acids, moisture and impurities, titre, sulphur. Required for any advance.'),
   G('attestation', 'Attestation', 'A signature by a registered party over the hash of a document it issued.', 'Cargo Credit attestations are EIP-712 typed data binding the cargo commitment, document type and hash, role and time.', ['eip-712']),
@@ -236,5 +366,9 @@ For Cargo Credit this matters at the 80% advance tier: an eBL made out to the SP
   G('waterfall', 'Waterfall', 'The fixed order in which proceeds are paid out.', 'Senior, junior, cover back, then the residual 85/15.', ['the-redemption-waterfall']),
   G('zero-knowledge-proof', 'Zero-knowledge proof', 'A proof that a statement is true which reveals nothing beyond its truth.', 'Cargo Credit’s optional ZK mode proves a valid attestation set and advance rate without revealing the documents.', ['zero-knowledge-mode']),
 ]
+
+// glossary reads alphabetically; articles newest first
+const ORDER: LearnKind[] = ['explainer', 'insight', 'glossary']
+LEARN.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || (a.kind === 'glossary' ? a.title.localeCompare(b.title) : b.date.localeCompare(a.date)))
 
 export const learnBySlug = (s: string) => LEARN.find((e) => e.slug === s)

@@ -136,6 +136,33 @@ export function download(name: string, text: string, type = 'text/csv') {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+const SESSION_KEY = 'cc.term.v1'
+interface Session { orders: Order[]; fills: Fill[]; positions: Record<string, Position> }
+let sessionCache: Session | null = null
+function loadSession(): Session {
+  if (sessionCache) return sessionCache
+  try {
+    const raw = localStorage.getItem(SESSION_KEY)
+    const s = raw ? JSON.parse(raw) as Session : null
+    sessionCache = s && Array.isArray(s.orders) && Array.isArray(s.fills) && s.positions ? s : { orders: [], fills: [], positions: {} }
+  } catch { sessionCache = { orders: [], fills: [], positions: {} } }
+  return sessionCache
+}
+function saveSession(s: Session) {
+  sessionCache = s
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)) } catch { /* private mode: session stays in memory */ }
+}
+
+/** One-line quotes for every instrument, for the ticker: the seeded model's latest close and its change over the session. */
+export function quotes(interval: IntervalKey = '5m') {
+  return INSTRUMENTS.map((i) => {
+    // Same series the terminal opens on, so the board and the terminal agree.
+    const cs = genCandles(i, interval)
+    const last = cs[cs.length - 1].c, first = cs[0].o
+    return { symbol: i.symbol, tranche: i.tranche, last, chg: ((last - first) / first) * 100, ytf: yieldToFinal(last, i.coupon, i.legalFinal), spark: cs.map((c) => c.c) }
+  })
+}
+
 export interface PlaceArgs { side: Side; type: OrderType; tif: Tif; px: number | null; sz: number }
 
 /**
@@ -152,9 +179,12 @@ export function useMarket(symbol: string, interval: IntervalKey, opts: { live?: 
   const [candles, setCandles] = useState<Candle[]>(() => genCandles(inst, interval))
   const [book, setBook] = useState(() => genBook(inst, candles[candles.length - 1].c, rnd))
   const [tape, setTape] = useState<Trade[]>([])
-  const [orders, setOrders] = useState<Order[]>([])
-  const [fills, setFills] = useState<Fill[]>([])
-  const [positions, setPositions] = useState<Record<string, Position>>({})
+  const [orders, setOrders] = useState<Order[]>(() => loadSession().orders)
+  const [fills, setFills] = useState<Fill[]>(() => loadSession().fills)
+  const [positions, setPositions] = useState<Record<string, Position>>(() => loadSession().positions)
+  // The session survives a reload; it lives only in this browser.
+  useEffect(() => { saveSession({ orders, fills, positions }) }, [orders, fills, positions])
+  const reset = useCallback(() => { setOrders([]); setFills([]); setPositions({}) }, [])
   const ordersRef = useRef(orders)
   useEffect(() => { ordersRef.current = orders }, [orders])
 
@@ -292,7 +322,7 @@ export function useMarket(symbol: string, interval: IntervalKey, opts: { live?: 
     ytf: yieldToFinal(last.c, inst.coupon, inst.legalFinal),
   }
 
-  return { inst, candles, book: shown, tape, orders, fills, positions, stats, place, cancel, cancelAll }
+  return { inst, candles, book: shown, tape, orders, fills, positions, stats, place, cancel, cancelAll, reset }
 }
 
 export const fmtPx = (x: number | null | undefined) => (x === null || x === undefined || !isFinite(x) ? '—' : x.toFixed(2))

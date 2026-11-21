@@ -4,6 +4,9 @@ import Faq from '../components/Faq'
 import Disclaimer from '../components/Disclaimer'
 import { ADVANCE_CAP, DOCS, advance } from '../lib/issuance'
 import { fmtUsd } from '../lib/market'
+import PageHero from '../components/PageHero'
+import CargoJourney from '../graphics/journey/CargoJourney'
+import { usePageMeta } from '../lib/seo'
 
 const BLOCKS: [string, string, string][] = [
   ['01', 'Issue and redeem from one interface', 'An issuer turns one identified cargo into senior and junior notes in a single CargoFactory call; at the other end, redemption, settlement and each holder’s claim are buttons on the cargo page. The same screen shows where every step stands.'],
@@ -30,19 +33,15 @@ const REDEEM_STEPS: [string, string][] = [
 
 export default function Settlement() {
   const [tab, setTab] = useState<'issue' | 'redeem'>('issue')
+  usePageMeta('Issuance and settlement', 'Issue senior and junior USDT notes against one identified cargo, and redeem them through a coded waterfall. Model the advance and the payout.')
   return (
     <main className="pg">
-      <section className="section pg-hero">
-        <div className="wrap">
-          <p className="kicker"><Link to="/about">About</Link> · Issuance and settlement</p>
-          <h1>Turn a cargo into notes, and notes back into cash.</h1>
-          <p className="lede">The first marketplace for cargo-backed credit with both issuance and redemption on-chain: one identified cargo in, senior and junior USDT notes out, and a coded waterfall when the letter of credit pays.</p>
-          <div className="btn-row" style={{ marginTop: 26 }}>
-            <Link to="/contact" className="btn primary">Get in touch</Link>
-            <Link to="/desk" className="btn">Try the attestation desk</Link>
-          </div>
-        </div>
-      </section>
+      <PageHero dark
+        kicker={<><Link to="/about">About</Link> · Issuance and settlement</>}
+        title="Turn a cargo into notes, and notes back into cash."
+        lede="The first marketplace for cargo-backed credit with both issuance and redemption on-chain: one identified cargo in, senior and junior USDT notes out, and a coded waterfall when the letter of credit pays."
+        actions={<><Link to="/contact" className="btn primary">Get in touch</Link><Link to="/desk" className="btn">Try the attestation desk</Link></>}
+        art={<CargoJourney drive="loop" caption={false} />} />
 
       <section className="section tight">
         <div className="wrap">

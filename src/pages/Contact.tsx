@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -13,6 +14,7 @@ const ROLES = [
 type State = { phase: 'form' } | { phase: 'sending' } | { phase: 'sent'; id: string } | { phase: 'error'; message: string }
 
 export default function Contact() {
+  usePageMeta('Contact', 'Get in touch with the Cargo Credit desk: issuers, investors, attestors and venue partners.')
   const [state, setState] = useState<State>({ phase: 'form' })
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()

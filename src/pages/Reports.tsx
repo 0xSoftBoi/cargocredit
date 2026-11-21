@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { Link } from 'react-router-dom'
 
 const PLANNED: [string, string, string, string][] = [
@@ -8,6 +9,7 @@ const PLANNED: [string, string, string, string][] = [
 ]
 
 export default function Reports() {
+  usePageMeta('Auditor reports', 'Every audit and attestation of Cargo Credit, published in full. None exists yet; this page lists what is planned.')
   return (
     <main className="pg">
       <section className="section pg-hero">
