@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import InvestorGate from '../components/InvestorGate'
@@ -25,6 +26,7 @@ const steps: [string, string][] = [
 ]
 
 export default function Investors() {
+  usePageMeta('For LPs', 'Subscribe to cargo notes in USDT as an accredited investor or institution: terms, eligibility, risks and the waterfall.')
   return (
     <main>
       <InvestorGate>

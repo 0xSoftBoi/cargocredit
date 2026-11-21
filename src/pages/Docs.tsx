@@ -1,12 +1,15 @@
+import { usePageMeta } from '../lib/seo'
 import { useMemo } from 'react'
 import { Link, NavLink, useParams } from 'react-router-dom'
 import { marked } from 'marked'
 import { DOCS, GROUP_ORDER } from '../lib/docs'
 import Fold from '../components/Fold'
+import Prose from '../components/Prose'
 
 export default function Docs() {
   const { slug } = useParams()
   const doc = DOCS.find((d) => d.slug === slug) ?? DOCS[0]
+  usePageMeta(doc.title, `Cargo Credit documentation: ${doc.title}.`)
   const html = useMemo(() => marked.parse(doc.md, { gfm: true }) as string, [doc])
   const i = DOCS.indexOf(doc)
   const prev = DOCS[i - 1], next = DOCS[i + 1]
@@ -38,7 +41,7 @@ export default function Docs() {
             <b style={{ color: 'var(--amber)' }}>Research-phase documents.</b> <span style={{ color: 'var(--ink-2)', fontSize: 14.5 }}>These were drafted around an earlier single-deal design (CHF notes subscribed in ZCHF). The current protocol is an open marketplace on Ethereum: KYB-verified issuers deploy per-cargo AdvanceController and senior/junior USDT notes via CargoFactory, KYC/accredited LPs subscribe in USDT, and advances are priced from EIP-712 attestations with optional ZK privacy. The market, competition and risk sections still apply; deal-specific sections are being revised. The current legal framework is on the Legal page.</span>
           </div>
           <div className="mono small" style={{ color: 'var(--faint)', marginBottom: 12 }}>docs/{doc.slug}.md</div>
-          <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+          <Prose html={html} />
           <div className="docs-pn">
             {prev ? <Link to={`/docs/${prev.slug}`}>← {prev.title}</Link> : <span />}
             {next ? <Link to={`/docs/${next.slug}`}>{next.title} →</Link> : <span />}

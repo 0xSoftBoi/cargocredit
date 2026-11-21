@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
@@ -11,6 +12,7 @@ import { useWaitlistSubmit, refreshKycToken } from '../lib/waitlist'
  * admission; approval registers the wallet in IssuerRegistry on-chain.
  */
 export default function Waitlist() {
+  usePageMeta('Issue notes', 'Join the issuer waitlist: KYB, then per-cargo notes through CargoFactory.')
   const [form, setForm] = useState({ company: '', contact: '', email: '', jurisdiction: '', wallet: '', volume: '', commodity: '' })
   const { state, submit } = useWaitlistSubmit()
 

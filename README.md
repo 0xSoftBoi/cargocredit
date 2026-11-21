@@ -17,8 +17,10 @@ contracts/          Foundry protocol: registries, CargoFactory, AdvanceControlle
   test/             48 forge tests, all passing
   verifier/         Generated Honk verifier (separate Foundry project: via_ir=false)
 circuits/advance    Noir 1.0 circuit: attestations → advance rate (9 nargo tests passing)
-src/                Web app (Vite + React): landing, protocol, marketplace,
-                    issuer/LP waitlists, issuance desk, docs
+src/                Web app (Vite + React): landing, protocol, marketplace, trade
+                    terminal (simulated book), issuance and settlement, proof of
+                    reserves (live on-chain reconciliation), about, Learn library,
+                    contact, auditor reports, issuer/LP waitlists, issuance desk, docs
 research/           RWA code archaeology (Centrifuge/Ondo/Maple/Goldfinch patterns)
                     and the waitlist → KYB/KYC → on-chain registration spec
   raise/            Raise analysis: contract-waterfall port, per-cargo economics,

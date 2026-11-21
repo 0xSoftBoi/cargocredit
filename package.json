@@ -13,7 +13,10 @@
     "test:watch": "vitest",
     "test:server": "node --test server/server-tests.mjs",
     "check:raise": "tsc -p research/raise && vitest run research/raise",
-    "report:raise": "node --experimental-strip-types research/raise/report.ts"
+    "report:raise": "node --experimental-strip-types research/raise/report.ts",
+    "build:surge": "npm run build && cp dist/index.html dist/200.html",
+    "deploy:preview": "npm run build:surge && npx surge@latest ./dist \"$SURGE_DOMAIN\" --preview",
+    "deploy:prod": "npm run build:surge && npx surge@latest ./dist \"$SURGE_DOMAIN\""
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

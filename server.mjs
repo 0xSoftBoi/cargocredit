@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url'
 import { recoverAddress, hashMessage } from 'viem'
 import { createApplicant, createSdkToken, verifyWebhook, configured as sumsubConfigured, LEVELS } from './server/sumsub.mjs'
 import { openDatabase } from './server/db.mjs'
+import { handleReserves } from './server/reserves.mjs'
 
 const PORT = Number(process.env.PORT ?? 8080)
 const TYPES = {
@@ -249,9 +250,9 @@ const STATUS_NEXT_STEPS = {
   declined: 'Your application was not approved this time. Reply to our email if you have questions.',
 }
 
-function json(res, status, obj) {
+function json(res, status, obj, extra = {}) {
   const body = Buffer.from(JSON.stringify(obj))
-  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'content-length': body.length, ...SECURITY })
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'content-length': body.length, ...SECURITY, ...extra })
   res.end(body)
 }
 
@@ -360,6 +361,28 @@ async function handleWaitlist(req, res) {
  * Records the review summary; NEVER auto-approves admission — a human
  * reviewer decides via POST /api/review/cases/:id/decision.
  */
+const CONTACT_ROLES = new Set(['issuer', 'lp', 'attestor', 'venue', 'press', 'other'])
+
+/** POST /api/contact: the "Get in touch" form. Stored for the desk; a filled honeypot is accepted and dropped. */
+async function handleContact(req, res) {
+  let data
+  try { data = JSON.parse((await readBody(req, 64 * 1024)).toString('utf8')) }
+  catch { return json(res, 400, { error: 'invalid JSON' }) }
+  const id = 'msg_' + randomBytes(12).toString('hex')
+  if (String(data.website ?? '').trim()) return json(res, 200, { id })
+  const name = String(data.name ?? '').trim().slice(0, 200)
+  const email = String(data.email ?? '').trim().toLowerCase().slice(0, 320)
+  const role = String(data.role ?? '').trim()
+  const message = String(data.message ?? '').trim().slice(0, 4000)
+  if (!name) return json(res, 400, { error: 'name is required' })
+  if (!isEmail(email)) return json(res, 400, { error: 'valid email is required' })
+  if (!CONTACT_ROLES.has(role)) return json(res, 400, { error: 'choose who you are' })
+  if (message.length < 5) return json(res, 400, { error: 'message is required' })
+  await db.run(`INSERT INTO contact_messages (id, name, email, company, role, jurisdiction, message, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    id, name, email, String(data.company ?? '').trim().slice(0, 200) || null, role, String(data.jurisdiction ?? '').trim().slice(0, 100) || null, message, nowIso())
+  return json(res, 200, { id })
+}
+
 async function handleSumsubWebhook(req, res) {
   const raw = await readBody(req)
   if (!verifyWebhook(raw, req.headers)) {
@@ -606,6 +629,11 @@ export async function handleApiRequest(req, res) {
     res.writeHead(200, { 'content-type': 'text/plain', ...SECURITY })
     return res.end('ok')
   }
+  // Public proof-of-reserves feed: chain reads only, no DB, readable from any origin.
+  if (req.method === 'GET' && path === '/api/reserves') {
+    res.setHeader('access-control-allow-origin', '*')
+    return handleReserves(req, res, json)
+  }
   try { await ensureDb() } catch (err) {
     console.error(`waitlist: db init failed: ${err.message}`)
     return json(res, 503, { error: 'waitlist API unavailable' })
@@ -631,6 +659,10 @@ export async function handleApiRequest(req, res) {
     if (req.method === 'POST' && path === '/api/waitlist') {
       if (!checkRateLimit(req, res)) return
       return await handleWaitlist(req, res)
+    }
+    if (req.method === 'POST' && path === '/api/contact') {
+      if (!checkRateLimit(req, res)) return
+      return await handleContact(req, res)
     }
     if (req.method === 'POST' && path === '/api/sumsub/webhook') return await handleSumsubWebhook(req, res)
     if (req.method === 'GET' && path === '/api/review/cases') {

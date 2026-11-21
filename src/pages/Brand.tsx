@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
@@ -42,6 +43,7 @@ const COLOURS: { k: string; name: string; hex: string; dark: string; use: string
 ]
 
 export default function Brand() {
+  usePageMeta('House style', 'The Cargo Credit house style: type, colour, engraving and the two copies.')
   const { copy, setCopy } = useTheme()
   return (
     <main>

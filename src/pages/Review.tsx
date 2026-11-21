@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
@@ -56,6 +57,7 @@ const STATUS_LABEL: Record<Case['status'], string> = {
 }
 
 export default function Review() {
+  usePageMeta('Review', 'Reviewer console for onboarding applications.')
   const [cases, setCases] = useState<Case[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
