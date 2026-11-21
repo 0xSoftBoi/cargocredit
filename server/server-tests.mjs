@@ -214,9 +214,11 @@ test('notifications read requires reviewer auth', async () => {
   assert.equal(res.status, 200)
 })
 
-test('production boot refuses when WAITLIST_DB is unset', async () => {
+test('production boot refuses when TURSO_DATABASE_URL is unset', async () => {
   const prodEnv = { ...process.env, NODE_ENV: 'production', PORT: '29999' }
   delete prodEnv.WAITLIST_DB
+  delete prodEnv.TURSO_DATABASE_URL
+  delete prodEnv.TURSO_AUTH_TOKEN
   const child = spawn('node', ['server.mjs', tmpRoot], {
     cwd: REPO,
     env: prodEnv,
@@ -229,6 +231,6 @@ test('production boot refuses when WAITLIST_DB is unset', async () => {
     setTimeout(() => { child.kill(); resolve(e + 'TIMEOUT') }, 8000)
   })
   assert.match(err, /REFUSING TO BOOT/)
-  assert.match(err, /WAITLIST_DB/)
+  assert.match(err, /TURSO_DATABASE_URL/)
   assert.doesNotMatch(err, /TIMEOUT/)
 })

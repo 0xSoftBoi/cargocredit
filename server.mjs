@@ -1,21 +1,22 @@
-// Zero-dependency production server for the built site (dist/).
-// - Serves precompressed (brotli/gzip) responses for text assets, computed once at start.
-// - Hashed files under /assets are immutable for a year; index.html is never cached.
-// - Unknown paths fall back to index.html (SPA routes); unknown /assets paths are a real 404.
-// - Sends the security headers a static site should send.
-// - Also hosts the waitlist onboarding API (/api/...) backed by node:sqlite.
-//   Sumsub calls are optional: without SUMSUB_* env the API still stores
-//   applications and reports {sumsub: "not_configured"}.
+// Production server for the built site (dist/) AND the waitlist onboarding API.
+// Two runtimes:
+//   - Standalone (`node server.mjs [dist]`): serves precompressed (brotli/gzip)
+//     static files with SPA fallback + /healthz, and hosts /api/... backed by
+//     the DB adapter (Turso when TURSO_DATABASE_URL is set, else local sqlite).
+//   - Vercel serverless (`api/index.js`): imports handleApiRequest() below;
+//     static serving is Vercel-native, only /api/* goes through the adapter.
+// Sumsub calls are optional: without SUMSUB_* env the API still stores
+// applications and reports {sumsub: "not_configured"}.
 import { createServer } from 'node:http'
-import { readdirSync, readFileSync, statSync, mkdirSync } from 'node:fs'
-import { join, extname, resolve, dirname } from 'node:path'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, extname, resolve } from 'node:path'
 import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
-import { DatabaseSync } from 'node:sqlite'
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto'
+import { pathToFileURL } from 'node:url'
 import { recoverAddress, hashMessage } from 'viem'
 import { createApplicant, createSdkToken, verifyWebhook, configured as sumsubConfigured, LEVELS } from './server/sumsub.mjs'
+import { openDatabase } from './server/db.mjs'
 
-const ROOT = resolve(process.argv[2] ?? 'dist')
 const PORT = Number(process.env.PORT ?? 8080)
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -44,9 +45,6 @@ function walk(dir, prefix = '') {
     files.set(rel, entry)
   }
 }
-walk(ROOT)
-const index = files.get('/index.html')
-if (!index) throw new Error(`no index.html under ${ROOT}`)
 
 const SECURITY = {
   'x-content-type-options': 'nosniff',
@@ -71,76 +69,38 @@ function send(req, res, entry, status = 200, extraHeaders = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// Waitlist onboarding API (SQLite via node:sqlite, zero extra deps)
+// Waitlist onboarding API — DB via server/db.mjs (async adapter).
+// Turso (libsql) when TURSO_DATABASE_URL is set — the production backend on
+// Vercel serverless (Railway is gone); else local node:sqlite file, for dev
+// and tests. The DB is opened lazily so importing this module (e.g. from the
+// Vercel adapter) has no side effects.
 // ---------------------------------------------------------------------------
 
-const DB_PATH = resolve(process.env.WAITLIST_DB ?? 'data/waitlist.sqlite')
-// Production must never boot against the ephemeral default: Railway wipes
-// data/waitlist.sqlite on every redeploy, and the applications table is the
-// Rule 506(c)/Reg S verification paper trail. The operator must point
-// WAITLIST_DB at a persistent volume.
-if (process.env.NODE_ENV === 'production' && !process.env.WAITLIST_DB) {
-  console.error('cargocredit: REFUSING TO BOOT — NODE_ENV=production but WAITLIST_DB is unset.')
-  console.error('cargocredit: the default data/waitlist.sqlite is ephemeral on Railway; the applications table is the 506(c)/Reg S verification paper trail.')
-  console.error('cargocredit: point WAITLIST_DB at a persistent Railway volume, e.g. WAITLIST_DB=/data/waitlist.sqlite')
-  process.exit(1)
-}
+/** @type {import('./server/db.mjs').Database | null} */
 let db = null
-try {
-  mkdirSync(dirname(DB_PATH), { recursive: true })
-  db = new DatabaseSync(DB_PATH)
-  db.exec(`CREATE TABLE IF NOT EXISTS applications (
-    id TEXT PRIMARY KEY,
-    kind TEXT NOT NULL,               -- 'issuer' | 'lp'
-    wallet TEXT,                      -- applicant EOA, for on-chain registration
-    company TEXT,
-    contact TEXT,
-    email TEXT,
-    jurisdiction TEXT,
-    volume TEXT,
-    commodity TEXT,
-    tier TEXT,                        -- lp: 'individual' | 'institution'
-    sumsub_applicant_id TEXT,
-    sumsub_review TEXT,               -- JSON: latest applicantReviewed summary
-    status TEXT NOT NULL DEFAULT 'pending',  -- pending|kyc_in_progress|approved|declined|relayed
-    tx_hash TEXT,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
-  )`)
-  db.exec(`CREATE INDEX IF NOT EXISTS idx_applications_status ON applications(status)`)
-  db.exec(`CREATE INDEX IF NOT EXISTS idx_applications_sumsub ON applications(sumsub_applicant_id)`)
-  // Append-only notification event log (parity gap #11). Chain-indexing will
-  // feed lifecycle events (attestation landed, redemption triggered, claim
-  // available) through postLifecycleEvent(); only review-decision events are
-  // live until then — no chain data is invented.
-  db.exec(`CREATE TABLE IF NOT EXISTS notifications (
-    id TEXT PRIMARY KEY,
-    wallet TEXT NOT NULL,              -- lowercased 0x address the event is for
-    type TEXT NOT NULL,                -- 'application_approved' | 'application_declined' | lifecycle types later
-    title TEXT NOT NULL,
-    body TEXT,
-    read INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL
-  )`)
-  db.exec(`CREATE INDEX IF NOT EXISTS idx_notifications_wallet ON notifications(wallet)`)
-  // Compliance record-keeping columns (Rule 506(c) / Reg S exemption path).
-  // SQLite has no ADD COLUMN IF NOT EXISTS: run each ALTER in a try/catch
-  // and swallow duplicate-column errors so pre-existing DBs migrate in place.
-  for (const ddl of [
-    `ALTER TABLE applications ADD COLUMN accredited_basis TEXT`,  // specific Rule 501(a) category, e.g. '501(a)(5)'
-    `ALTER TABLE applications ADD COLUMN tranche TEXT`,           // '506c' | 'regs', reviewer-confirmed
-    `ALTER TABLE applications ADD COLUMN us_person INTEGER`,      // reviewer-confirmed 0/1, nullable
-    `ALTER TABLE applications ADD COLUMN status_token_hash TEXT`, // sha256 of the applicant's self-status token (hash only, never the token)
-  ]) {
-    try { db.exec(ddl) } catch (err) {
-      if (!/duplicate column name/i.test(err.message)) throw err
-    }
+let dbPromise = null
+
+async function initDb() {
+  // Production must never run against the ephemeral local default: on
+  // Vercel serverless the container filesystem does not persist, and the
+  // applications table is the Rule 506(c)/Reg S verification paper trail.
+  if (process.env.NODE_ENV === 'production' && !process.env.TURSO_DATABASE_URL) {
+    throw new Error(
+      'cargocredit: REFUSING TO BOOT — NODE_ENV=production but TURSO_DATABASE_URL is unset.\n' +
+      'cargocredit: the waitlist API needs a Turso database; the applications table is the 506(c)/Reg S verification paper trail and must not live on an ephemeral filesystem.\n' +
+      'cargocredit: Railway is gone — the API runs on Vercel serverless. Create a Turso database and set TURSO_DATABASE_URL + TURSO_AUTH_TOKEN.'
+    )
   }
-} catch (err) {
-  console.error(`waitlist: sqlite unavailable at ${DB_PATH}: ${err.message} — API disabled, static site unaffected`)
+  db = await openDatabase()
+  return db
 }
 
-// ---------------------------------------------------------------------------
+/** Open the DB on first use; memoized. Throws on production misconfiguration. */
+export function ensureDb() {
+  if (!dbPromise) dbPromise = initDb()
+  return dbPromise
+}
+
 // Trust architecture: signature-per-request reviewer auth, CORS, rate limits
 // ---------------------------------------------------------------------------
 
@@ -258,12 +218,12 @@ const newStatusToken = () => 'st_' + randomBytes(16).toString('hex')
 const hashToken = (t) => createHash('sha256').update(String(t), 'utf8').digest('hex')
 
 /** Append a notification for a wallet. Returns the notification id, or null. */
-function notifyWallet(wallet, type, title, body) {
+async function notifyWallet(wallet, type, title, body) {
   if (!wallet || !isAddr(wallet)) return null
   const id = 'ntf_' + randomBytes(8).toString('hex')
-  db.prepare(`INSERT INTO notifications (id, wallet, type, title, body, read, created_at)
-    VALUES (?, ?, ?, ?, ?, 0, ?)`)
-    .run(id, wallet.toLowerCase(), type, title, body ?? null, nowIso())
+  await db.run(`INSERT INTO notifications (id, wallet, type, title, body, read, created_at)
+    VALUES (?, ?, ?, ?, ?, 0, ?)`,
+    id, wallet.toLowerCase(), type, title, body ?? null, nowIso())
   return id
 }
 
@@ -276,8 +236,8 @@ function notifyWallet(wallet, type, title, body) {
  * function directly in-process.
  */
 // oxlint-disable-next-line no-unused-vars -- intentional seam for the future chain indexer; see comment above
-function postLifecycleEvent({ wallet, type, title, body }) {
-  return notifyWallet(wallet, type, title, body)
+async function postLifecycleEvent({ wallet, type, title, body }) {
+  return await notifyWallet(wallet, type, title, body)
 }
 
 /** What the applicant sees at each status; no internal detail leaks. */
@@ -296,6 +256,9 @@ function json(res, status, obj) {
 }
 
 function readBody(req, limit = 1 << 20) {
+  // Vercel pre-parses JSON bodies; the adapter stashes the re-materialized
+  // bytes here so signature/HMAC verification still sees exact body bytes.
+  if (req._preparsedBody) return Promise.resolve(req._preparsedBody)
   return new Promise((resolve, reject) => {
     const chunks = []
     let n = 0
@@ -354,9 +317,9 @@ async function handleWaitlist(req, res) {
   // Self-status token: the raw token leaves this function only in the HTTP
   // response below; the DB keeps just the hash.
   const statusToken = newStatusToken()
-  db.prepare(`INSERT INTO applications
+  await db.run(`INSERT INTO applications
     (id, kind, wallet, company, contact, email, jurisdiction, volume, commodity, tier, accredited_basis, status_token_hash, status, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`).run(
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
     id, kind, wallet || null, String(data.company ?? '').trim() || null, contact, email, jurisdiction,
     String(data.volume ?? '').trim() || null, String(data.commodity ?? '').trim() || null, tier, accreditedBasis, hashToken(statusToken), ts, ts,
   )
@@ -379,8 +342,8 @@ async function handleWaitlist(req, res) {
       companyName: sumsubType === 'company' ? String(data.company ?? '').trim() || undefined : undefined,
     })
     const sdk = await createSdkToken({ externalUserId: id, level, email })
-    db.prepare(`UPDATE applications SET sumsub_applicant_id = ?, status = 'kyc_in_progress', updated_at = ? WHERE id = ?`)
-      .run(applicant.id, nowIso(), id)
+    await db.run(`UPDATE applications SET sumsub_applicant_id = ?, status = 'kyc_in_progress', updated_at = ? WHERE id = ?`,
+      applicant.id, nowIso(), id)
     return json(res, 200, {
       id, status: 'kyc_in_progress', status_token: statusToken,
       sumsub: { applicantId: applicant.id, token: sdk.token, level },
@@ -417,12 +380,12 @@ async function handleSumsubWebhook(req, res) {
       clientComment: payload.reviewStatus?.clientComment ?? null,
       at: payload.createdAt ?? nowIso(),
     }
-    const row = db.prepare(
-      `SELECT * FROM applications WHERE sumsub_applicant_id = ? OR id = ? LIMIT 1`
-    ).get(applicantId ?? null, externalUserId ?? null)
+    const row = await db.get(
+      `SELECT * FROM applications WHERE sumsub_applicant_id = ? OR id = ? LIMIT 1`,
+      applicantId ?? null, externalUserId ?? null)
     if (row) {
-      db.prepare(`UPDATE applications SET sumsub_review = ?, updated_at = ? WHERE id = ?`)
-        .run(JSON.stringify(review), nowIso(), row.id)
+      await db.run(`UPDATE applications SET sumsub_review = ?, updated_at = ? WHERE id = ?`,
+        JSON.stringify(review), nowIso(), row.id)
       console.log(`waitlist: sumsub review for ${row.id}: ${review.answer}`)
     } else {
       console.log(`waitlist: sumsub review for unknown applicant ${applicantId ?? externalUserId}`)
@@ -432,14 +395,14 @@ async function handleSumsubWebhook(req, res) {
 }
 
 /** GET /api/review/cases — internal reviewer dashboard data (newest first). */
-function handleReviewList(_req, res) {
-  const rows = db.prepare(`SELECT * FROM applications ORDER BY created_at DESC`).all()
+async function handleReviewList(_req, res) {
+  const rows = await db.all(`SELECT * FROM applications ORDER BY created_at DESC`)
   return json(res, 200, { cases: rows.map(rowToCase) })
 }
 
 /** GET /api/review/cases/:id — single case plus a tranche suggestion (suggestion only). */
-function handleReviewDetail(_req, res, id) {
-  const row = db.prepare(`SELECT * FROM applications WHERE id = ?`).get(id)
+async function handleReviewDetail(_req, res, id) {
+  const row = await db.get(`SELECT * FROM applications WHERE id = ?`, id)
   if (!row) return json(res, 404, { error: 'unknown application' })
   const c = rowToCase(row)
   c.suggested_tranche = suggestTranche(row.jurisdiction)
@@ -452,7 +415,7 @@ function handleReviewDetail(_req, res, id) {
  * onNeedToken when its token expires mid-flow).
  */
 async function handleTokenRefresh(req, res, id) {
-  const row = db.prepare(`SELECT * FROM applications WHERE id = ?`).get(id)
+  const row = await db.get(`SELECT * FROM applications WHERE id = ?`, id)
   if (!row) return json(res, 404, { error: 'unknown application' })
   // Applicants aren't reviewers: they prove ownership of their application
   // with their own status_token (128-bit, unguessable) as a Bearer token.
@@ -498,7 +461,7 @@ async function handleReviewDecision(req, res, id, rawBody, reviewer) {
   if (decision !== 'approve' && decision !== 'decline') {
     return json(res, 400, { error: "decision must be 'approve' or 'decline'" })
   }
-  const row = db.prepare(`SELECT * FROM applications WHERE id = ?`).get(id)
+  const row = await db.get(`SELECT * FROM applications WHERE id = ?`, id)
   if (!row) return json(res, 404, { error: 'unknown application' })
   if (row.status === 'approved' || row.status === 'declined' || row.status === 'relayed') {
     return json(res, 409, { error: `already ${row.status}` })
@@ -540,17 +503,17 @@ async function handleReviewDecision(req, res, id, rawBody, reviewer) {
     }
   }
   args.push(id)
-  db.prepare(`UPDATE applications SET ${sets.join(', ')} WHERE id = ?`).run(...args)
+  await db.run(`UPDATE applications SET ${sets.join(', ')} WHERE id = ?`, ...args)
   console.log(`waitlist: reviewer ${reviewer} ${decision}d ${id} (${row.kind})`)
-  const updated = rowToCase(db.prepare(`SELECT * FROM applications WHERE id = ?`).get(id))
+  const updated = rowToCase(await db.get(`SELECT * FROM applications WHERE id = ?`, id))
   // Seed the notification log: the applicant learns the outcome from their
   // own status page / notification feed, not just email.
   if (row.wallet) {
     if (status === 'approved') {
-      notifyWallet(row.wallet, 'application_approved', "You're approved",
+      await notifyWallet(row.wallet, 'application_approved', "You're approved",
         `Your ${row.kind} application was approved${updated.tranche ? ` under the ${updated.tranche === '506c' ? 'Rule 506(c)' : 'Reg S'} tranche` : ''}. Watch your inbox for the onboarding email.`)
     } else {
-      notifyWallet(row.wallet, 'application_declined', 'Update on your application',
+      await notifyWallet(row.wallet, 'application_declined', 'Update on your application',
         'Your application was not approved this time. Reply to our email if you have questions.')
     }
   }
@@ -565,10 +528,10 @@ async function handleReviewDecision(req, res, id, rawBody, reviewer) {
  * applicants, or anything the applicant didn't submit. Unknown or malformed
  * tokens get a bare 404 with no distinguishing detail.
  */
-function handleApplicantStatus(_req, res, token) {
-  const row = db.prepare(
-    `SELECT status, kind, tier, tranche, created_at FROM applications WHERE status_token_hash = ?`
-  ).get(hashToken(token))
+async function handleApplicantStatus(_req, res, token) {
+  const row = await db.get(
+    `SELECT status, kind, tier, tranche, created_at FROM applications WHERE status_token_hash = ?`,
+    hashToken(token))
   if (!row) return json(res, 404, { error: 'unknown status link' })
   return json(res, 200, {
     status: row.status,
@@ -586,11 +549,11 @@ function handleApplicantStatus(_req, res, token) {
  * overall. 404 for unknown wallets — no information about whether an
  * address merely applied.
  */
-function handleLpProfile(_req, res, wallet) {
-  const rows = db.prepare(
+async function handleLpProfile(_req, res, wallet) {
+  const rows = await db.all(
     `SELECT wallet, status, tier, tranche, accredited_basis, us_person, created_at
-     FROM applications WHERE kind = 'lp' AND lower(wallet) = ? ORDER BY created_at DESC`
-  ).all(wallet.toLowerCase())
+     FROM applications WHERE kind = 'lp' AND lower(wallet) = ? ORDER BY created_at DESC`,
+    wallet.toLowerCase())
   if (!rows.length) return json(res, 404, { error: 'unknown wallet' })
   const decided = rows.find((r) => r.status === 'approved' || r.status === 'relayed')
   const row = decided ?? rows[0]
@@ -605,11 +568,11 @@ function handleLpProfile(_req, res, wallet) {
 }
 
 /** GET /api/notifications/:wallet — newest first. Empty list for unknown wallets (a fresh LP has none — that's normal, not an error). */
-function handleNotifications(_req, res, wallet) {
-  const rows = db.prepare(
+async function handleNotifications(_req, res, wallet) {
+  const rows = await db.all(
     `SELECT id, wallet, type, title, body, read, created_at FROM notifications
-     WHERE wallet = ? ORDER BY created_at DESC`
-  ).all(wallet.toLowerCase())
+     WHERE wallet = ? ORDER BY created_at DESC`,
+    wallet.toLowerCase())
   return json(res, 200, { notifications: rows.map((r) => ({ ...r, read: !!r.read })) })
 }
 
@@ -620,20 +583,33 @@ async function handleNotificationsRead(req, res, wallet, rawBody) {
   catch { return json(res, 400, { error: 'invalid JSON' }) }
   const w = wallet.toLowerCase()
   if (data.all === true) {
-    db.prepare(`UPDATE notifications SET read = 1 WHERE wallet = ?`).run(w)
+    await db.run(`UPDATE notifications SET read = 1 WHERE wallet = ?`, w)
   } else if (Array.isArray(data.ids)) {
     const ids = data.ids.filter((id) => typeof id === 'string').slice(0, 100)
-    const stmt = db.prepare(`UPDATE notifications SET read = 1 WHERE wallet = ? AND id = ?`)
-    for (const id of ids) stmt.run(w, id)
+    for (const id of ids) await db.run(`UPDATE notifications SET read = 1 WHERE wallet = ? AND id = ?`, w, id)
   } else {
     return json(res, 400, { error: 'provide {ids: [...]} or {all: true}' })
   }
   return json(res, 200, { ok: true })
 }
 
-async function handleApi(req, res) {
+/**
+ * The full API dispatcher, importable without side effects (no listen, no
+ * static serving, DB opened lazily). Used by the standalone server below and
+ * by the Vercel adapter in api/index.js. req/res are node:http-compatible.
+ */
+export async function handleApiRequest(req, res) {
   let path
   try { path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname) } catch { return json(res, 400, { error: 'bad url' }) }
+  // Liveness probe that works even when the DB is down (Vercel pings this).
+  if (req.method === 'GET' && path === '/api/healthz') {
+    res.writeHead(200, { 'content-type': 'text/plain', ...SECURITY })
+    return res.end('ok')
+  }
+  try { await ensureDb() } catch (err) {
+    console.error(`waitlist: db init failed: ${err.message}`)
+    return json(res, 503, { error: 'waitlist API unavailable' })
+  }
   if (!db) return json(res, 503, { error: 'waitlist API unavailable' })
   // CORS: every API response carries Vary: Origin, and Access-Control-Allow-Origin
   // only when the request Origin exactly matches FRONTEND_ORIGIN. Setting them
@@ -659,12 +635,12 @@ async function handleApi(req, res) {
     if (req.method === 'POST' && path === '/api/sumsub/webhook') return await handleSumsubWebhook(req, res)
     if (req.method === 'GET' && path === '/api/review/cases') {
       if (!await requireReviewerAuth(req, res, Buffer.alloc(0))) return
-      return handleReviewList(req, res)
+      return await handleReviewList(req, res)
     }
     const det = req.method === 'GET' && path.match(/^\/api\/review\/cases\/([A-Za-z0-9_]+)$/)
     if (det) {
       if (!await requireReviewerAuth(req, res, Buffer.alloc(0))) return
-      return handleReviewDetail(req, res, det[1])
+      return await handleReviewDetail(req, res, det[1])
     }
     const tok = req.method === 'POST' && path.match(/^\/api\/waitlist\/([A-Za-z0-9_]+)\/token$/)
     if (tok) return await handleTokenRefresh(req, res, tok[1])
@@ -676,14 +652,14 @@ async function handleApi(req, res) {
       return await handleReviewDecision(req, res, m[1], raw, reviewer)
     }
     const st = req.method === 'GET' && path.match(/^\/api\/status\/([A-Za-z0-9_]+)$/)
-    if (st) return handleApplicantStatus(req, res, st[1])
+    if (st) return await handleApplicantStatus(req, res, st[1])
     // Wallet regex validates format; unknown wallets get a 404, never an error dump.
     const lp = req.method === 'GET' && path.match(/^\/api\/lp\/(0x[0-9a-fA-F]{40})$/)
-    if (lp) return handleLpProfile(req, res, lp[1])
+    if (lp) return await handleLpProfile(req, res, lp[1])
     const ntf = req.method === 'GET' && path.match(/^\/api\/notifications\/(0x[0-9a-fA-F]{40})$/)
     if (ntf) {
       if (!await requireReviewerAuth(req, res, Buffer.alloc(0))) return
-      return handleNotifications(req, res, ntf[1])
+      return await handleNotifications(req, res, ntf[1])
     }
     const ntfRead = req.method === 'POST' && path.match(/^\/api\/notifications\/(0x[0-9a-fA-F]{40})\/read$/)
     if (ntfRead) {
@@ -698,22 +674,44 @@ async function handleApi(req, res) {
   }
 }
 
-createServer((req, res) => {
-  let path
-  try { path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname) } catch { res.writeHead(400); return res.end() }
-  if (path.startsWith('/api/')) return void handleApi(req, res)
-  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { allow: 'GET, HEAD' }); return res.end() }
-  if (path === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok') }
-  if (path.endsWith('/')) path += 'index.html'
-  const entry = files.get(path)
-  // HTML pages may host the Sumsub WebSDK, which needs camera/mic; other
-  // assets keep the stricter default policy.
-  const htmlHeaders = entry?.type === 'text/html; charset=utf-8' ? { 'permissions-policy': SUMSUB_PERMISSIONS } : {}
-  if (entry) return send(req, res, entry, 200, htmlHeaders)
-  if (path.startsWith('/assets/') || extname(path)) { res.writeHead(404, { 'content-type': 'text/plain', 'cache-control': 'no-cache', ...SECURITY }); return res.end('not found') }
-  return send(req, res, index, 200, { 'permissions-policy': SUMSUB_PERMISSIONS }) // SPA route
-}).listen(PORT, '0.0.0.0', () => {
-  const total = [...files.values()].reduce((n, f) => n + f.raw.length, 0)
-  console.log(`cargocredit: serving ${files.size} files (${(total / 1024).toFixed(0)} KB) from ${ROOT} on :${PORT}`)
-  console.log(`cargocredit: waitlist API ${db ? `on sqlite ${DB_PATH}` : 'DISABLED (no sqlite)'}, sumsub ${sumsubConfigured ? 'configured' : 'not configured'}`)
-})
+// ---------------------------------------------------------------------------
+// Standalone boot: static site + API on one port (`node server.mjs [dist]`).
+// Only runs when this file is the entry point — importing it (Vercel adapter,
+// tests) has no side effects.
+// ---------------------------------------------------------------------------
+
+async function startStandalone() {
+  const ROOT = resolve(process.argv[2] ?? 'dist')
+  walk(ROOT)
+  const index = files.get('/index.html')
+  if (!index) throw new Error(`no index.html under ${ROOT}`)
+  try {
+    await ensureDb()
+  } catch (err) {
+    if (process.env.NODE_ENV === 'production') { console.error(err.message); process.exit(1) }
+    console.error(`waitlist: db unavailable: ${err.message} — API disabled, static site unaffected`)
+  }
+  createServer((req, res) => {
+    let path
+    try { path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname) } catch { res.writeHead(400); return res.end() }
+    if (path.startsWith('/api/')) return void handleApiRequest(req, res)
+    if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { allow: 'GET, HEAD' }); return res.end() }
+    if (path === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok') }
+    if (path.endsWith('/')) path += 'index.html'
+    const entry = files.get(path)
+    // HTML pages may host the Sumsub WebSDK, which needs camera/mic; other
+    // assets keep the stricter default policy.
+    const htmlHeaders = entry?.type === 'text/html; charset=utf-8' ? { 'permissions-policy': SUMSUB_PERMISSIONS } : {}
+    if (entry) return send(req, res, entry, 200, htmlHeaders)
+    if (path.startsWith('/assets/') || extname(path)) { res.writeHead(404, { 'content-type': 'text/plain', 'cache-control': 'no-cache', ...SECURITY }); return res.end('not found') }
+    return send(req, res, index, 200, { 'permissions-policy': SUMSUB_PERMISSIONS }) // SPA route
+  }).listen(PORT, '0.0.0.0', () => {
+    const total = [...files.values()].reduce((n, f) => n + f.raw.length, 0)
+    console.log(`cargocredit: serving ${files.size} files (${(total / 1024).toFixed(0)} KB) from ${ROOT} on :${PORT}`)
+    console.log(`cargocredit: waitlist API ${db ? `on ${db.describe}` : 'DISABLED (no db)'}, sumsub ${sumsubConfigured ? 'configured' : 'not configured'}`)
+  })
+}
+
+if (import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  startStandalone().catch((err) => { console.error(err); process.exit(1) })
+}

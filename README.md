@@ -59,10 +59,15 @@ page go to `https://ethereum-rpc.publicnode.com`.
 
 ## Deploy
 
-The site is a static Vite build served by `server.mjs` (brotli/gzip
-precompression, immutable hashed assets, SPA fallback, `/healthz`).
-`railway.json` builds with `npm run build` and serves `dist/`; `vercel.json`
-and `public/_redirects` carry the SPA rewrite for Vercel/Netlify/Cloudflare.
+The site is a static Vite build on Vercel (`cargocredit-web` project), and the
+waitlist API runs as a Vercel serverless function (`api/[...all].js`) on the
+same origin — no CORS configuration needed. The API's database is Turso
+(`TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` env vars); without them the server
+falls back to a local SQLite file, which is fine for dev but never for
+production (`NODE_ENV=production` refuses to boot without Turso — the
+applications table is the 506(c)/Reg S verification paper trail and must not
+live on an ephemeral filesystem). `server.mjs` also still runs standalone
+(`node server.mjs dist`) for local dev and tests.
 
 Protocol deployment: `contracts/script/Deploy.s.sol` (see `contracts/README.md`
 for the verifier and post-deploy role handoff).

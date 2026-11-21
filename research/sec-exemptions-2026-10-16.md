@@ -35,8 +35,9 @@ release; Ondo via multiple 2025–2026 reports. **Not legal advice.**
    (a) the no-action letter's minimum-investment method requires the
    minimum as a *term of the offering* — `subscribe()` enforces no
    minimum today; (b) the verification file (applications, reps,
-   Sumsub results) lives in Railway-local SQLite — ephemeral, and
-   already flagged. Both need fixing before any live offer.
+   Sumsub results) lived in local SQLite — ephemeral on serverless, and
+   already flagged. The API now runs on Vercel serverless with Turso as
+   the production database; both need fixing before any live offer.
 3. **ICA: the decision tree is now explicit** — 3(c)(1) vs 3(c)(5)(A)
    vs 3(c)(7), with §2(a)(32) applied to the notes' redemption honestly
    (it cuts both ways; counsel decides).
@@ -176,7 +177,7 @@ runs this on the actual deal docs.
 | 506(c): all purchasers accredited | LPRegistry tiers; `requireLP` in `subscribe()` | Tier assignment is manual review — fine, but **record the 501(a) basis per LP** |
 | Verification: reasonable steps | Sumsub (cargo-kyb/cargo-kyc + watchlists) → manual /review → `relay-approvals.mjs` → on-chain approval | **No subscription agreement yet** — the no-action reps (501(a) category, no third-party financing) have nowhere to live. Draft it. |
 | Minimum investment ($1M/$200k) | — | **NOT ENFORCED ANYWHERE.** `subscribe()` accepts any amount ≥ face value. The minimum must be a term of the offering: enforce in contract, server, or agreement — pick one, counsel confirms it counts. |
-| Verification file / record-keeping | SQLite applications table | **Ephemeral on Railway** (already flagged). The file — application, Sumsub result, reps, reviewer decision — must be durable and retrievable. |
+| Verification file / record-keeping | Turso (production) / SQLite applications table (dev) | Must be durable and retrievable — the file (application, Sumsub result, reps, reviewer decision) is the 506(c) paper trail. |
 | 506(c) vs Reg S routing | Waitlist captures `jurisdiction` (required) | Captured but **not routed** — no US/non-US tranche split in the flow yet. |
 | Form D | — | Manual; first sale = first `subscribe()` per cargo. Calendar it per cargo. |
 | Bad actor | — | Manual; founder (hardware-wallet approver), officers, 20%+ holders are covered persons. Run + document before first sale. |
@@ -224,7 +225,7 @@ marketplace intermediates a live offering.**
 - [ ] Verification file: no-action minimums vs rule (A)–(C);
       subscription agreement drafted with the required reps;
       **minimums enforced** (contract/server/agreement).
-- [ ] **Verification records made durable** (not Railway-local SQLite).
+- [ ] **Verification records made durable** (Turso in production, not local SQLite).
 - [ ] Reg S: Category 3 debt confirmed; 40-day DCP procedure; token
       equivalent of global-security/certification blessed; US/non-US
       routing in the flow.
