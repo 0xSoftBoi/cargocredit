@@ -1,63 +1,63 @@
 import { Link } from 'react-router-dom'
 import { Mark } from './Nav'
 import { DEAL, P } from '../deals'
+import ThemeSwitcher from '../theme/ThemeSwitcher'
+
+/**
+ * The footer, set the way a regulated firm sets one: the link columns, then the entity chain and the risk disclosure in
+ * two columns of small type, then the copyright line.
+ *
+ * The entity chain says who does what, under what law, and what is *not* covered — the regulated firm's habit of
+ * stating the limits of its own oversight. Every statement here is one the Legal page already makes. Nothing claims a
+ * licence, registration or review that does not exist: there are none, and the footer says so in as many words.
+ */
+
+const COLUMNS: { h: string; links: [string, string][] }[] = [
+  { h: 'Notes', links: [[DEAL.name, '/investors'], ['Series one', '/docs/11-series-one-term-sheet'], ['Documents', '/investors#documents'], ['Risk register', '/docs/12-risk-register']] },
+  { h: 'Issuance', links: [['Issue a note', '/desk'], ['Attest a document', '/desk#attest'], ['Specs & fees', '/specs'], ['Forge check', '/desk?check=forge']] },
+  { h: 'Protocol', links: [['How it works', '/protocol'], ['Live data', '/frankencoin'], ['Attestation schema', '/docs/16-attestation-schema'], ['Privacy on Canton', '/docs/05-privacy-canton']] },
+  { h: 'Company', links: [['Docs', '/docs'], ['Legal', '/legal'], ['House style', '/brand'], [DEAL.contactLabel, DEAL.contactHref]] },
+]
 
 export default function Footer() {
   return (
     <footer className="footer">
       <div className="wrap">
-        <div>
-          <div className="brand" style={{ color: 'var(--ink)', marginBottom: 12 }}><Mark size={24} /> {P.brand.name}</div>
-          <p style={{ maxWidth: '38ch' }}>Senior secured notes in Swiss francs, each secured on one identified cargo and priced off executed attestations. First cargo: US${DEAL.contractUsd.toLocaleString('en-CH')} of biofuel feedstock, {DEAL.corridor.origin} → {DEAL.corridor.destination}, for {P.trader.note?.split(';')[0]}.</p>
-          <p style={{ marginTop: 14, fontSize: 13 }}>{P.brand.name} · Singapore / Hong Kong / Zürich · September 2026</p>
+        <div className="foot-top">
+          <Link to="/" className="brand" aria-label="Cargo Credit, overview"><Mark size={24} /><span>{P.brand.name}</span></Link>
+          <nav className="foot-cols" aria-label="Footer">
+            {COLUMNS.map((c) => (
+              <div key={c.h}>
+                <h4>{c.h}</h4>
+                <ul>{c.links.map(([t, to]) => <li key={t}><Link to={to}>{t}</Link></li>)}</ul>
+              </div>
+            ))}
+          </nav>
         </div>
-        <div>
-          <h4>Product</h4>
-          <ul>
-            <li><Link to="/desk">For borrowers · issuance desk</Link></li>
-            <li><Link to="/investors">For investors · {DEAL.name}</Link></li>
-            <li><Link to="/investors#documents">Documents</Link></li>
-            <li><Link to="/frankencoin">Frankencoin integration</Link></li>
-            <li><Link to="/protocol">Protocol</Link></li>
-          </ul>
+
+        <div className="foot-legal">
+          <div>
+            <p>{P.brand.name} is the name under which {P.manager.name} develops and operates the protocol software. Cargo notes are issued by {P.issuer.name}, a special-purpose vehicle in {P.issuer.where} that is lender of record, beneficiary of the letter of credit and holder of the security. Each note is secured on one identified cargo and is repaid from the letter of credit on that cargo.</p>
+            <p>Neither {P.issuer.name} nor {P.manager.name} holds a licence, registration or authorisation from any financial regulator in any jurisdiction, and none is claimed. Until one is obtained, or a licensed intermediary is engaged, the protocol issues only the {P.issuer.short}'s own notes: opening it to other issuers is a regulated activity in Hong Kong, Singapore and Switzerland.</p>
+            <p>This site is advertising within the meaning of art. 68 of the Swiss Financial Services Act. No prospectus has been prepared, and nothing on this site has been reviewed by FINMA, the Monetary Authority of Singapore or the Securities and Futures Commission. Cargo notes are offered only to professional, accredited or institutional investors under the exemptions set out under <Link to="/legal#important">Important information</Link>. Nothing here is an offer to sell or a solicitation to buy any security.</p>
+          </div>
+          <div>
+            <p>An investment in a cargo note is illiquid, closed-end and can lose all of its value. There is no redemption window and no secondary market is promised. Repayment depends on a single trader's cargo, a single offtaker's letter of credit, the movement of the dollar against the franc, and enforcement in Hong Kong and China. Illustrative economics are not a guide to future returns; figures on this site are assumptions, not quotes.</p>
+            <p>Notes are subscribed and repaid in ZCHF, a collateralised stablecoin issued by the Frankencoin protocol. ZCHF is not a bank deposit and is not guaranteed by any bank, government or central bank; its peg to the franc can fail. Before relying on anything here, read the <Link to="/docs/12-risk-register">risk register</Link> and the <Link to="/legal#important">important information</Link>.</p>
+          </div>
         </div>
-        <div>
-          <h4>Docs</h4>
-          <ul>
-            <li><Link to="/docs/00-executive-summary">Executive summary</Link></li>
-            <li><Link to="/docs/19-deal-structure">Deal structure</Link></li>
-            <li><Link to="/docs/21-market-data">Market data</Link></li>
-            <li><Link to="/docs/11-series-one-term-sheet">Term sheet</Link></li>
-          </ul>
-        </div>
-        <div>
-          <h4>Elsewhere</h4>
-          <ul>
-            <li><Link to={DEAL.contactHref}>{DEAL.contactLabel}</Link></li>
-            <li><a href="https://frankencoin.com" target="_blank" rel="noreferrer">frankencoin.com</a></li>
-            <li><a href="https://www.canton.network" target="_blank" rel="noreferrer">canton.network</a></li>
-          </ul>
-          <p style={{ marginTop: 18, fontSize: 12, color: 'var(--faint)' }}>
-            Nothing on this site is an offer to sell or a solicitation to buy securities. Cargo notes are offered only to professional, accredited or institutional investors under FinSA art. 36 (CH), SFA Part 13 exemptions (SG), the professional-investor exemption (HK) and Reg D 506(c) / Reg S (US and elsewhere). This site is advertising within the meaning of art. 68 FinSA; no prospectus has been prepared. Not reviewed by MAS, the SFC or FINMA. <Link to="/legal" style={{ color: 'var(--muted)', textDecoration: 'underline' }}>Important information</Link>.
-          </p>
+
+        <div className="foot-bar">
+          <span>© 2026 {P.brand.name}. All rights reserved.</span>
+          <span className="foot-bar-links">
+            <Link to="/legal#important">Important information</Link>
+            <Link to="/legal">Legal</Link>
+            <Link to="/specs">Specs &amp; fees</Link>
+            <span title="This site sets no cookies and runs no analytics.">No cookies · no analytics</span>
+            <ThemeSwitcher />
+          </span>
         </div>
       </div>
-      <div className="wrap footer-bar">
-        <span>© 2026 {P.brand.name}. All rights reserved.</span>
-        <span className="footer-links">
-          <Link to="/legal#important">Important information</Link>
-          <Link to="/legal">Legal</Link>
-          <Link to="/docs/12-risk-register">Risk register</Link>
-        </span>
-        <span className="footer-social">
-          <Link to={DEAL.contactHref}>{DEAL.contactLabel}</Link>
-        </span>
-      </div>
-      <style>{`
-        .footer-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:40px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;color:var(--faint)}
-        .footer-links{display:flex;gap:18px}.footer-links a{color:var(--muted)}
-        .footer-social{display:flex;gap:14px}.footer-social a{color:var(--muted);display:inline-flex;padding:6px 12px;border:1px solid var(--line);border-radius:999px}.footer-social a:hover{color:var(--ink);border-color:var(--line-2)}
-      `}</style>
     </footer>
   )
 }

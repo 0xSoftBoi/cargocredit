@@ -12,6 +12,7 @@ const Investors = lazy(() => import('./pages/Investors'))
 const Protocol = lazy(() => import('./pages/Protocol'))
 const Legal = lazy(() => import('./pages/Legal'))
 const Brand = lazy(() => import('./pages/Brand'))
+const Specs = lazy(() => import('./pages/Specs'))
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="/frankencoin" element={<Frankencoin />} />
           <Route path="/investors" element={<Investors />} />
           <Route path="/legal" element={<Legal />} />
+          <Route path="/specs" element={<Specs />} />
           <Route path="/brand" element={<Brand />} />
           <Route path="/design" element={<Navigate to="/brand" replace />} />
           <Route path="/docs" element={<Docs />} />

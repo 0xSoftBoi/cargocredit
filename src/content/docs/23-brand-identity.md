@@ -18,13 +18,14 @@ The wordmark is the mark followed by "Cargo Credit" in Bricolage Grotesque, weig
 
 | No. | Name | Original | Carbon copy | Use |
 |---|---|---|---|---|
-| 01 | Ivory | `#F5F3EE` | `#0E1726` | The ground. The carbon copy takes it to midnight. |
+| 01 | Ivory | `#F8F7F3` | `#0E1726` | The ground. The carbon copy takes it to midnight. |
 | 02 | Field | `#FFFFFF` | `#131E31` | The white of a ruled field: cards, tables, the tombstone, the drawing. |
 | 03 | Ink | `#16233B` | `#E7EAF0` | All type and every rule. Navy-black, never a flat black. |
 | 04 | Pencil | `#6E7789` | `#8A94A6` | Secondary text and labels. What is in pencil has not been executed. |
 | 05 | Navy | `#1C3557` | `#9DB6DC` | The house colour: the seal, the mark, the principal button, the financed container. Never brightened. |
 | 06 | Gilt | `#9A7B3F` | `#C3A45E` | The single second hue, at the smallest sizes only: the emphasis hairline, a pending file, the redemption seal. Never a fill. |
-| 07 | Claret | `#8C2F39` | `#C4737C` | A genuine error and nothing else. |
+| 07 | Midnight | `#0C1828` | `#070F1B` | The full-bleed panel the corridor is printed on, light ink on dark, and the closing band. A surface, never a text colour. |
+| 08 | Claret | `#8C2F39` | `#C4737C` | A genuine error and nothing else. |
 
 References are distinguished by an underline rather than by a colour, which is why the palette can stay this short.
 
@@ -34,7 +35,7 @@ Rules are ink at full strength (1 px) or a hairline of ink at 18%. There are no 
 
 ## Type
 
-- **Bricolage Grotesque** (variable: weight 200–800, width 75–100, optical size 12–96), self-hosted. Nothing is set heavier than medium. Display at weight 400, width 99, tracking −2.1%, leading 1.06. Headings at 420. Reading at weight 400, width 100, 16 px on 1.62. Labels at 10–10.5 px, weight 500, caps, tracking +18–20%.
+- **Bricolage Grotesque** (variable: weight 200–800, width 75–100, optical size 12–96), self-hosted. Display at weight 300, width 100, tracking −3.4%, leading 0.98, up to 106 px; headings at 340, tracking −2.6%. Section names in heavy capitals (650, 15 px, +7%) — the only weight on the page, so it can be scanned by its left edge. Not the −4.5% a narrow face takes: Bricolage is wide, and tracked tighter its letters touch at display size. Reading at weight 400, width 100, 16 px on 1.62. Labels at 10–10.5 px, weight 500, caps, tracking +18–20%.
 - **JetBrains Mono** for every number, identifier, date, unit, hash and typed field. A figure is never set in the grotesk, so it is never mistaken for prose.
 - No italics. Emphasis in a headline is carried by a gilt hairline beneath the word, as a completed blank.
 - No serif. The previous serif-with-Inter pairing is the default register of generated sites, and was withdrawn.
@@ -46,6 +47,30 @@ Swiss thousands separator (`CHF 64’000`), ISO dates, units with a thin space.
 Each component is a field on a transport document: a numbered reference in the monospace, a capitalised label, the entry. Adjacent fields share a rule rather than stacking borders. Corners are square, to a maximum radius of 2 px. Buttons are ruled fields; the principal button is a block of navy. Tables carry one rule beneath the header and hairlines between rows. Status is a ruled monospace label with a square marker. "Executed" is a seal set a degree off square; "void" is the same seal in a hairline; "redeemed" is the seal in gilt. Margins are wide: sections are set on a 76–156 px vertical rhythm.
 
 Sections are numbered as in a term sheet (01, 02 …) so that any part of a page can be cited in correspondence.
+
+## The front page
+
+The overview is laid out in the grammar of a regulated venue's front page, modelled on Architect (architect.co), which sets the standard for presenting a regulated financial product:
+
+- **One headline, then one panel.** The headline full width and light; a short lede to its right; then a midnight panel with the corridor printed in light ink and three underlined verbs, each a link.
+- **An index of the venue.** The protocol as five large light words — Issuance, Attestation, Notes, Registry, Live data — each with a caption, each a link.
+- **A section per product**, opening with its name in heavy capitals on the left and its one action on the right.
+- **The product is the illustration.** Notes as instrument tiles, with live mainnet reads and the advance path; the certificate beside the cash-flow ledger, where a venue shows its order book; the advance instrument; three claims in the structure, each with its payoff sketched.
+- **A closing band** in midnight, then the footer.
+
+What is borrowed is the system, not the look: no pixel imagery, no pills, no copy. The engraving stays the illustration language and controls stay square.
+
+## Disclosure
+
+A regulated firm states who does what, under which law, and what its oversight does not cover. The footer does the same in three tiers — link columns, then two columns of small type, then the bar:
+
+- **The entity chain.** Cargo Credit is the name under which the Manager operates the software; notes are issued by the Issuer SPV in Singapore.
+- **The regulatory position, stated as it is.** No licence, registration or authorisation is held, and none is claimed. Opening the protocol to other issuers is a regulated activity in all three jurisdictions and waits on one.
+- **The advertising notice** under FinSA art. 68, and the absence of any review by FINMA, MAS or the SFC.
+- **The risk disclosure**, including what ZCHF is not: not a deposit, not guaranteed.
+- **No cookies, no analytics**, stated in the bar, where a firm that does track you puts its cookie settings.
+
+Specifications and fees are first-class pages (`/specs`), as a venue publishes its contract specs and fee schedule: every note in a ruled table, the full terms of the first, and every charge in the transaction, with who pays it and to whom. Every figure is computed from the deal model.
 
 ## The drawing
 
@@ -83,6 +108,6 @@ Words that do not appear: seamless, unlock, leverage as a verb, revolutionise, e
 
 ## Implementation
 
-`src/theme/themes.css` holds the seven colours in both copies and aliases the earlier token names so that every component follows. `src/fonts.css` loads the two families. `src/index.css` carries the form system: `.box`, `.box-row`, `.box-k`, `.chop`, the ruled `.btn`, `.table` and `.pill`, and the ledger ruling behind the heroes. The mark and wordmark are in `src/components/Nav.tsx`. The tombstone and deal card are set as documents. The corridor drawing retains the ink version only. `/brand` supersedes `/design`.
+`src/theme/themes.css` holds the eight colours in both copies and aliases the earlier token names so that every component follows. `src/fonts.css` loads the two families. `src/index.css` carries the form system: `.box`, `.box-row`, `.box-k`, `.chop`, the ruled `.btn`, `.table` and `.pill`, and the ledger ruling behind the heroes. The mark and wordmark are in `src/components/Nav.tsx`. The tombstone and deal card are set as documents. The corridor drawing retains the ink version only. `/brand` supersedes `/design`.
 
 The engraving lives in `src/graphics/engraved/`: `engraving.tsx` (rosettes, bands, the frame, the hatch patterns, the seal, the plate caption), `engraved.css`, `vignettes.tsx` (the three plates) and `CorridorChart.tsx` (the Admiralty sheet). Nothing there imports a library or loads a bitmap.

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import ThemeSwitcher from '../theme/ThemeSwitcher'
 
 /**
  * The mark is a seal: the initials within the double rule of a hand stamp, in navy. It is the same object that appears
@@ -26,35 +25,35 @@ export function Wordmark({ size = 20 }: { size?: number }) {
   )
 }
 
+/** Left: the product, as Architect lists its markets. Right: the two things a visitor comes to do. */
 const links = [
-  { to: '/', label: 'Overview' },
-  { to: '/desk', label: 'For traders' },
-  { to: '/investors', label: 'For investors' },
+  { to: '/investors', label: 'Notes' },
+  { to: '/desk', label: 'Issuance' },
   { to: '/protocol', label: 'Protocol' },
-  { to: '/frankencoin', label: 'Frankencoin' },
-  { to: '/legal', label: 'Legal' },
-  { to: '/docs', label: 'Docs' },
+  { to: '/frankencoin', label: 'Live data' },
+  { to: '/specs', label: 'Specs & fees' },
 ]
 
 export default function Nav() {
   const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
   return (
     <header className="nav">
-      <div className="wrap">
-        <Link to="/" className="brand" onClick={() => setOpen(false)} aria-label="Cargo Credit, overview">
+      <div className="wrap nav-grid">
+        <nav className={'nav-links' + (open ? ' open' : '')} aria-label="Primary">
+          {links.map((l) => (
+            <NavLink key={l.to} to={l.to} className={({ isActive }) => (isActive ? 'active' : '')} onClick={close}>{l.label}</NavLink>
+          ))}
+          <NavLink to="/docs" className={({ isActive }) => 'only-sm' + (isActive ? ' active' : '')} onClick={close}>Docs</NavLink>
+          <NavLink to="/legal" className={({ isActive }) => 'only-sm' + (isActive ? ' active' : '')} onClick={close}>Legal</NavLink>
+        </nav>
+        <Link to="/" className="brand nav-mark" onClick={close} aria-label="Cargo Credit, overview">
           <Mark />
           <span>Cargo Credit</span>
         </Link>
-        <nav className={'nav-links' + (open ? ' open' : '')} aria-label="Primary">
-          {links.map((l) => (
-            <NavLink key={l.to} to={l.to} end={l.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')} onClick={() => setOpen(false)}>
-              {l.label}
-            </NavLink>
-          ))}
-        </nav>
         <div className="nav-cta">
-          <ThemeSwitcher />
-          <Link to="/desk" className="btn sm hide-sm">Issue a cargo note</Link>
+          <NavLink to="/docs" className={({ isActive }) => 'nav-text hide-sm' + (isActive ? ' active' : '')}>Docs</NavLink>
+          <Link to="/desk" className="btn sm primary hide-sm">Issue a note</Link>
           <button className="nav-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
             <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 1h16M1 7h16M1 13h16" /></svg>
           </button>

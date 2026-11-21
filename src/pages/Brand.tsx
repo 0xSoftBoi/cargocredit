@@ -30,13 +30,14 @@ function HatchScale() {
  * monospace, a navy seal where an instrument has been executed. Navy ink on ivory, one gilt hairline, two copies.
  */
 const COLOURS: { k: string; name: string; hex: string; dark: string; use: string; var: string }[] = [
-  { k: '01', name: 'Ivory', hex: '#F5F3EE', dark: '#0E1726', use: 'The ground on which every page is set. The carbon copy takes it to midnight.', var: '--paper' },
+  { k: '01', name: 'Ivory', hex: '#F8F7F3', dark: '#0E1726', use: 'The ground on which every page is set. The carbon copy takes it to midnight.', var: '--paper' },
   { k: '02', name: 'Field', hex: '#FFFFFF', dark: '#131E31', use: 'The white of a ruled field: cards, tables, the tombstone, the drawing.', var: '--field' },
   { k: '03', name: 'Ink', hex: '#16233B', dark: '#E7EAF0', use: 'All type and every rule. Navy-black, never a flat black.', var: '--ink' },
   { k: '04', name: 'Pencil', hex: '#6E7789', dark: '#8A94A6', use: 'Secondary text, labels and captions. What is in pencil has not been executed.', var: '--pencil' },
   { k: '05', name: 'Navy', hex: '#1C3557', dark: '#9DB6DC', use: 'The house colour. The seal, the mark, the principal button, the financed container. Never brightened.', var: '--navy' },
   { k: '06', name: 'Gilt', hex: '#9A7B3F', dark: '#C3A45E', use: 'The single second hue, at the smallest sizes only: the emphasis hairline, a pending file, the redemption seal.', var: '--gilt' },
-  { k: '07', name: 'Claret', hex: '#8C2F39', dark: '#C4737C', use: 'A genuine error and nothing else. A rejected entry is struck through in ink first.', var: '--claret' },
+  { k: '07', name: 'Midnight', hex: '#0C1828', dark: '#070F1B', use: 'The full-bleed panel the corridor is printed on, light ink on dark, and the closing band. A surface, never a text colour.', var: '--midnight' },
+  { k: '08', name: 'Claret', hex: '#8C2F39', dark: '#C4737C', use: 'A genuine error and nothing else. A rejected entry is struck through in ink first.', var: '--claret' },
 ]
 
 export default function Brand() {
@@ -97,7 +98,7 @@ export default function Brand() {
         <div className="wrap">
           <Reveal><div className="eyebrow">03 · Type</div>
             <h2 className="h2">One grotesk on a width axis, and a monospace for every entry.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Bricolage Grotesque carries the whole setting, and nothing is heavier than medium: display at weight 400 on a near-normal width, headings at 420, capitalised at small sizes for field labels. JetBrains Mono sets every figure, identifier, date and entry, so that a number is never mistaken for prose. There are no italics; emphasis in a headline is carried by a gilt hairline beneath the word, as a completed blank.</p></Reveal>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Bricolage Grotesque carries the whole setting. Display is set light and large — weight 300, tracked −3.4%, up to 106 px — because a large headline set light reads as quiet, not loud; headings at 340; section names in heavy capitals at 15 px, the one place weight is used, so the page can be scanned by its left edge. JetBrains Mono sets every figure, identifier, date and entry, so that a number is never mistaken for prose. There are no italics; emphasis in a headline is carried by a gilt hairline beneath the word, as a completed blank.</p></Reveal>
           <div className="box-row" style={{ marginTop: 32, border: '1px solid var(--rule)' }}>
             <div className="box" style={{ border: 0 }}>
               <div className="box-k"><i>3.1</i>Display · 400 / width 99</div>

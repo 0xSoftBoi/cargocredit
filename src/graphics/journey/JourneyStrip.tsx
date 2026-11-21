@@ -50,7 +50,7 @@ export default function JourneyStrip() {
       <span className="jstrip-lbl jstrip-r"><b>{DEAL.corridor.destination}</b></span>
       <style>{`
         .jstrip{position:sticky;top:68px;z-index:49;height:22px;background:var(--paper);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding-inline:var(--gutter)}
-        .jstrip-track{position:relative;height:22px;grid-column:2}
+        .jstrip-track{position:relative;height:22px;grid-column:2;grid-row:1}
         .jstrip-rail{position:absolute;left:0;width:60%;top:11px;height:0;border-top:1px dashed var(--line-2)}
         .jstrip-sea{position:absolute;left:60%;right:0;top:9px;height:4px;background:radial-gradient(circle at 3px 3px,var(--line-2) 1px,transparent 1.5px) 0 0/8px 4px}
                 .jstrip-tick{position:absolute;top:7px;width:8px;height:8px;margin-left:-4px;border-radius:1px;border:1px solid var(--line-2);background:var(--paper);transition:background .3s ease,border-color .3s ease}
@@ -62,7 +62,9 @@ export default function JourneyStrip() {
         .jstrip-box rect:first-child{fill:var(--navy);stroke:none}
         .jstrip-box rect:last-child{fill:none;stroke:var(--field);stroke-opacity:.8;stroke-width:1}
         .jstrip-lbl{font:500 10px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--pencil);white-space:nowrap}
-        .jstrip-l{grid-column:1}.jstrip-r{grid-column:3}
+        /* row pinned: the track comes first in source order, so without it auto-placement drops both labels to a second
+           row that spills out of the 22px strip and over the page beneath */
+        .jstrip-l{grid-column:1;grid-row:1}.jstrip-r{grid-column:3;grid-row:1}
         @media(max-width:600px){.jstrip-lbl{display:none}.jstrip{grid-template-columns:1fr}.jstrip-track{grid-column:1}}
         @media(prefers-reduced-motion:reduce){.jstrip-box{transition:none}}
       `}</style>
