@@ -18,6 +18,13 @@ const Waitlist = lazy(() => import('./pages/Waitlist'))
 const WaitlistLP = lazy(() => import('./pages/WaitlistLP'))
 const Review = lazy(() => import('./pages/Review'))
 const Brand = lazy(() => import('./pages/Brand'))
+const Trade = lazy(() => import('./pages/Trade'))
+const Settlement = lazy(() => import('./pages/Settlement'))
+const Reserves = lazy(() => import('./pages/Reserves'))
+const About = lazy(() => import('./pages/About'))
+const Learn = lazy(() => import('./pages/Learn'))
+const Contact = lazy(() => import('./pages/Contact'))
+const Reports = lazy(() => import('./pages/Reports'))
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -60,6 +67,16 @@ export default function App() {
           <Route path="/waitlist/lp" element={<WaitlistLP />} />
           <Route path="/review" element={<Review />} />
           <Route path="/brand" element={<Brand />} />
+          <Route path="/trade" element={<Trade />} />
+          <Route path="/settlement" element={<Settlement />} />
+          <Route path="/physical-settlement" element={<Navigate to="/settlement" replace />} />
+          <Route path="/reserves" element={<Reserves />} />
+          <Route path="/proof-of-reserves" element={<Navigate to="/reserves" replace />} />
+          <Route path="/reports" element={<Reports />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/learn" element={<Learn />} />
+          <Route path="/learn/:slug" element={<Learn />} />
+          <Route path="/contact" element={<Contact />} />
           <Route path="/design" element={<Navigate to="/brand" replace />} />
           <Route path="/docs" element={<Docs />} />
           <Route path="/docs/:slug" element={<Docs />} />

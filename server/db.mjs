@@ -94,6 +94,17 @@ async function migrate(db) {
     created_at TEXT NOT NULL
   )`)
   await db.exec(`CREATE INDEX IF NOT EXISTS idx_notifications_wallet ON notifications(wallet)`)
+  // "Get in touch" messages from /contact.
+  await db.exec(`CREATE TABLE IF NOT EXISTS contact_messages (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    company TEXT,
+    role TEXT NOT NULL,                -- issuer|lp|attestor|venue|press|other
+    jurisdiction TEXT,
+    message TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`)
   // Compliance record-keeping columns (Rule 506(c) / Reg S exemption path).
   // Neither SQLite nor libsql has ADD COLUMN IF NOT EXISTS: run each ALTER
   // in a try/catch and swallow duplicate-column errors so pre-existing DBs

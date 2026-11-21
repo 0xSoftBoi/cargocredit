@@ -6,6 +6,8 @@ import CargoJourney from '../graphics/journey/CargoJourney'
 import TrackRecord from '../components/TrackRecord'
 import Disclaimer from '../components/Disclaimer'
 import { DOCS } from '../lib/issuance'
+import Faq from '../components/Faq'
+import Terminal from '../components/terminal/Terminal'
 
 /**
  * The overview, in the grammar of a regulated venue's front page: one headline, one panel, an index of what the venue
@@ -19,7 +21,9 @@ const INDEX: { k: string; t: string; d: string; to: string }[] = [
   { k: 'Invest', t: 'Liquidity', d: 'Accredited investors and institutions, in USDT', to: '/waitlist/lp' },
   { k: 'Attest', t: 'Attestation', d: 'Inspectors, terminals, carriers and banks sign from registered keys', to: '/desk' },
   { k: 'Read', t: 'Protocol', d: 'Advances, liens, notes and the waterfall', to: '/protocol' },
-  { k: 'Track', t: 'Status', d: 'Where an application stands', to: '/status' },
+  { k: 'Trade', t: 'Trade', d: 'A live book per tranche, among approved LPs', to: '/trade' },
+  { k: 'Settle', t: 'Settlement', d: 'Issue and redeem from one interface', to: '/settlement' },
+  { k: 'Verify', t: 'Reserves', d: 'Every note reconciled against its cargo, on-chain', to: '/reserves' },
 ]
 
 /** The demo cargo's five documents, in the order they are signed along the corridor. Read from the desk demo's data. */
@@ -110,6 +114,16 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ---- built for institutions ---- */}
+      <section className="section">
+        <div className="wrap">
+          <div className="sec-head"><h2 className="sec-label">Built for institutions</h2><Link to="/trade" className="sec-act">Open the terminal</Link></div>
+          <h3 className="sec-statement">A live book for every tranche, with positions, depth and transfer checks enforced by the note itself.</h3>
+          <Terminal compact />
+          <p className="small muted" style={{ marginTop: 12 }}>Simulated market, generated in your browser. Notes are ERC-20s on Ethereum: any custody stack that signs Ethereum transactions can hold them. <Link to="/docs/25-api-and-connectivity" style={{ textDecoration: 'underline' }}>API and connectivity</Link>.</p>
+        </div>
+      </section>
+
       {/* ---- underwriting ---- */}
       <section className="section">
         <div className="wrap">
@@ -129,6 +143,18 @@ export default function Home() {
               <Link key={t} to={to} className="role"><h4>{t}</h4><p>{d}</p><span className="sec-act">{cta}</span></Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ---- built on ---- */}
+      <section className="section tight">
+        <div className="wrap">
+          <div className="sec-head"><h2 className="sec-label">Built on open standards</h2><Link to="/about" className="sec-act">About</Link></div>
+          <ul className="eco">
+            <li>Ethereum<small>Settlement</small></li><li>USDT<small>Denomination</small></li><li>EIP-712<small>Attestations</small></li>
+            <li>Noir · Honk<small>ZK proofs</small></li><li>MLETR eBLs<small>Title</small></li><li>UCP 600<small>Letters of credit</small></li>
+          </ul>
+          <p className="small muted" style={{ marginTop: 10 }}>Standards the protocol implements. None is a partner or endorser.</p>
         </div>
       </section>
 
@@ -173,7 +199,8 @@ export default function Home() {
           <div>
             <p>Two waitlists, one registry. Issuers are institutions, KYB'd, deploying per-cargo notes through CargoFactory. Liquidity providers are accredited investors and institutions, KYC'd, subscribing in USDT. Attestors sign from registered keys.</p>
             <div className="btn-row" style={{ marginTop: 18 }}>
-              <Link to="/waitlist" className="btn light">Join the issuer waitlist</Link>
+              <Link to="/contact" className="btn light">Get in touch</Link>
+              <Link to="/waitlist" className="btn">Join the issuer waitlist</Link>
               <Link to="/waitlist/lp" className="btn">Join the LP waitlist</Link>
             </div>
           </div>
@@ -182,6 +209,15 @@ export default function Home() {
           {Array.from({ length: 12 }, (_, i) => <line key={i} x1="0" y1={118 - i * 9.5} x2="1600" y2={118 - i * 9.5} stroke="currentColor" strokeWidth="0.8" strokeOpacity={0.22 - i * 0.018} />)}
         </svg>
       </section>
+
+      <Faq title="Frequently asked" items={[
+        { q: 'What is Cargo Credit?', a: 'An open marketplace for cargo-backed credit on Ethereum. KYB-verified issuers raise against one identified cargo at a time through per-cargo senior and junior USDT notes; accredited investors and institutions fund them; advances are priced from documents signed by the inspectors, terminals, carriers and banks who handled the cargo.' },
+        { q: 'How does settlement work?', a: 'When the offtaker’s letter of credit pays, proceeds return to the cargo’s own controller and a coded waterfall runs once: senior principal and coupon, junior principal, the issuer’s cover back, then the residual 85/15. Each holder claims their share on-chain.' },
+        { q: 'Who can access the platform?', a: 'Issuers are institutions that pass KYB. Liquidity providers are accredited investors and institutions that pass KYC or KYB and are registered on-chain. Notes can only be held by, and transferred between, approved LPs.' },
+        { q: 'How are reserves and custody handled?', a: 'Each cargo’s USDT sits in its own AdvanceController contract, not with the operator and not pooled. Each cargo holds one live lien in the registry. Proof of reserves reads all of it from the chain; monthly independent attestations are planned and not yet engaged.' },
+        { q: 'What is the minimum size?', a: 'There is no protocol minimum for an issuance; the economics favour cargoes from about USD 100,000. LP minimums are USD 200,000 for accredited individuals and USD 1,000,000 for institutions.' },
+        { q: 'Is it live?', a: 'Not yet. The contracts are unaudited, Sumsub onboarding is not live, and no cargo notes have been deployed. The marketplace, terminal and reserves pages say so wherever it matters.' },
+      ]} action={<Link to="/learn" className="sec-act">Learn more</Link>} />
 
       <section className="section tight">
         <div className="wrap"><Disclaimer /></div>

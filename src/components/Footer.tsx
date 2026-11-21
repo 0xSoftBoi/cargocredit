@@ -11,10 +11,10 @@ import ThemeSwitcher from '../theme/ThemeSwitcher'
  */
 
 const COLUMNS: { h: string; links: [string, string, boolean?][] }[] = [
-  { h: 'Marketplace', links: [['Marketplace', '/marketplace'], ['Dashboard', '/dashboard'], ['Application status', '/status']] },
-  { h: 'Participate', links: [['Issue notes', '/waitlist'], ['Provide liquidity', '/waitlist/lp'], ['For LPs', '/investors'], ['Attestation demo', '/desk']] },
-  { h: 'Protocol', links: [['How it works', '/protocol'], ['Attestation schema', '/docs/16-attestation-schema'], ['Risk register', '/docs/12-risk-register'], ['Docs', '/docs']] },
-  { h: 'Company', links: [['Legal', '/legal'], ['House style', '/brand'], ['GitHub · contracts', 'https://github.com/0xSoftBoi/cargocredit', true]] },
+  { h: 'Platform', links: [['Trade', '/trade'], ['Issuance and settlement', '/settlement'], ['Proof of reserves', '/reserves'], ['Marketplace', '/marketplace'], ['Dashboard', '/dashboard']] },
+  { h: 'Participate', links: [['Issue notes', '/waitlist'], ['Provide liquidity', '/waitlist/lp'], ['For LPs', '/investors'], ['Attestation demo', '/desk'], ['Application status', '/status']] },
+  { h: 'Learn', links: [['Explainers', '/learn/explainers'], ['Market insights', '/learn/market-insights'], ['Glossary', '/learn/glossary'], ['Protocol', '/protocol'], ['API and connectivity', '/docs/25-api-and-connectivity'], ['Docs', '/docs']] },
+  { h: 'Company', links: [['About', '/about'], ['Contact', '/contact'], ['Auditor reports (coming soon)', '/reports'], ['Legal', '/legal'], ['House style', '/brand'], ['GitHub · contracts', 'https://github.com/0xSoftBoi/cargocredit', true]] },
 ]
 
 export default function Footer() {

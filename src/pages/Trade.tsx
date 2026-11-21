@@ -1,0 +1,102 @@
+import { Link } from 'react-router-dom'
+import Terminal from '../components/terminal/Terminal'
+import Faq from '../components/Faq'
+import Disclaimer from '../components/Disclaimer'
+import { FEES } from '../lib/market'
+
+const BLOCKS: [string, string, string][] = [
+  ['01', 'Trading interface', 'Buy and sell cargo notes from one screen: limit, market, post-only and immediate-or-cancel orders, good-till-cancelled or day, quick sizes and a click-to-price book. Hedge an existing subscription or take a view on a tranche without leaving the ticket.'],
+  ['02', 'Price discovery and market depth', 'A live last price per tranche, the full book grouped to the tick you choose, cumulative depth, time and sales, and candles from one minute to one day with SMA and VWAP overlays. Yield to legal final is computed from the last print.'],
+  ['03', 'Positions and activity', 'Positions marked to the last print with realised and unrealised P&L, open orders with one-click cancel, the full order history and every fill. Orders, fills and a signed audit report download as CSV and JSON for compliance and accounting.'],
+  ['04', 'Institutional connectivity', 'Every note is an ERC-20 on Ethereum mainnet, so any custody stack that signs Ethereum transactions can hold and transfer it. A REST read API serves applications, compliance status and notifications; an order-entry API is specified for the venue partner.'],
+]
+
+const COMPARE: [string, string, string][] = [
+  ['Venue', 'Bilateral, by phone and email', 'One book per tranche, open to every approved LP'],
+  ['Price', 'Indicative, from the arranger', 'Last print, depth and yield to final on screen'],
+  ['Eligibility', 'Checked by hand, after the trade', 'Checked by NoteTransferHook on every transfer, before it settles'],
+  ['Settlement', 'Days, by assignment agreement', 'One Ethereum transaction: the note and the USDT move together'],
+  ['Record', 'Spreadsheets and confirmations', 'The chain, plus downloadable order, fill and audit reports'],
+]
+
+export default function Trade() {
+  return (
+    <main className="pg">
+      <section className="section pg-hero">
+        <div className="wrap">
+          <p className="kicker"><Link to="/about">About</Link> · Trade</p>
+          <h1>Trade cargo notes on a live book.</h1>
+          <p className="lede">Full depth of market, real-time positions and P&amp;L, and transfer checks enforced by the note itself. Senior and junior tranches of every cargo, quoted per 100 of face value, settled in USDT.</p>
+          <div className="btn-row" style={{ marginTop: 26 }}>
+            <Link to="/contact" className="btn primary">Get in touch</Link>
+            <Link to="/dashboard" className="btn">Log in</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section tight">
+        <div className="wrap">
+          <div className="sec-head"><h2 className="sec-label">The terminal</h2><span className="sec-count">Preview · simulated market</span></div>
+          <Terminal />
+          <p className="small muted" style={{ marginTop: 14, maxWidth: '90ch' }}>
+            This is a working preview. Prices, liquidity and fills are generated in your browser from a seeded model of a note
+            drifting to par; your orders rest in and walk that book. No order leaves this page, no note has been deployed, and
+            no secondary venue for cargo notes is operating. Notes are transferable only between approved LPs, and secondary
+            trading will run through a licensed venue partner.
+          </p>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <div className="sec-head"><h2 className="sec-label">Why a book</h2></div>
+          <h3 className="pg-statement">Trade finance is still placed by phone. There is no screen where a cargo exposure can be priced, hedged or exited.</h3>
+          <div className="table-wrap">
+            <table className="table stack">
+              <thead><tr><th /><th>Today</th><th>On Cargo Credit</th></tr></thead>
+              <tbody>{COMPARE.map(([k, a, b]) => <tr key={k}><td>{k}</td><td data-label="Today" className="muted">{a}</td><td data-label="On Cargo Credit">{b}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <div className="sec-head"><h2 className="sec-label">Features</h2><Link to="/docs/25-api-and-connectivity" className="sec-act">Connectivity</Link></div>
+          <div className="blocks">
+            {BLOCKS.map(([n, t, d]) => <div key={n} className="block"><span className="block-n">{n}</span><h3>{t}</h3><p>{d}</p></div>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap split top">
+          <div>
+            <div className="sec-head"><h2 className="sec-label">Fees</h2></div>
+            <h3 className="pg-statement">One schedule, published.</h3>
+            <p className="muted">Indicative, for the preview; the definitive schedule is set with the venue partner and stated in the offering documents.</p>
+          </div>
+          <dl className="kvl">
+            <div><dt>Taker</dt><dd>{FEES.takerBps} bps of notional</dd></div>
+            <div><dt>Maker</dt><dd>{FEES.makerBps} bps</dd></div>
+            <div><dt>Primary subscription</dt><dd>No fee to the LP</dd></div>
+            <div><dt>Manager share</dt><dd>15% of residual after senior, junior and cover</dd></div>
+            <div><dt>Minimum order</dt><dd>5,000 face</dd></div>
+            <div><dt>Gas</dt><dd>Paid by the sender, at cost</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <Faq items={[
+        { q: 'What can I trade on Cargo Credit?', a: 'Senior and junior cargo notes: USDT-denominated ERC-20s issued per cargo through CargoFactory, each backed by one identified cargo and its advance controller. Each tranche has its own book.' },
+        { q: 'How do institutions connect?', a: 'Through the web platform with a wallet, or programmatically: notes are standard ERC-20s, so any Ethereum custody or signing stack (MPC, HSM, multisig) can hold and transfer them. The REST API and the order-entry specification are in the connectivity document.' },
+        { q: 'How do trades settle?', a: 'Atomically on Ethereum: the note moves to the buyer and the USDT to the seller in the same transaction. Before it settles, NoteTransferHook checks that both sides are approved LPs and that the buyer fits the tranche profile (Reg S, 506(c) or institutions only).' },
+        { q: 'Who can trade?', a: 'Approved LPs only: accredited investors and institutions that have passed KYC or KYB and been registered on-chain. Transfers to any other address revert. Onboarding starts with the LP waitlist or a message through Contact.' },
+        { q: 'Is the secondary market live?', a: 'No. The terminal above is a simulation. No cargo notes have been deployed, and secondary trading will open only through a licensed venue partner. Until then a note can still move between two approved LPs by a direct transfer.' },
+        { q: 'Is there a redemption window?', a: 'No. Notes are closed-end and term-matched to their cargo: they redeem when the cargo settles or at legal final. The book is the only way out before then, and no secondary market is promised.' },
+      ]} />
+
+      <section className="section tight"><div className="wrap"><Disclaimer /></div></section>
+    </main>
+  )
+}

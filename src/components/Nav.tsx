@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 
 /**
  * The mark is a seal: the initials within the double rule of a hand stamp, in navy. It is the same object that appears
@@ -26,40 +26,67 @@ export function Wordmark({ size = 20 }: { size?: number }) {
 }
 
 /**
- * Left: the marketplace's products, as a regulated venue lists its markets. Right: Docs and the one action. Everything
- * else main's nav carried (dashboard, both waitlists, application status, legal) stays in the phone panel and the
- * footer, so nothing is lost and the bar stays short enough to centre the mark.
+ * Left: the platform under one menu (as a venue lists its products), then the marketplace, Learn and Contact.
+ * Right: Log in and the one action, Get in touch. The phone panel carries everything, including the waitlists,
+ * application status, legal and docs, so nothing is lost.
  */
+const platform = [
+  { to: '/about', label: 'About', d: 'Why trade finance needs a market' },
+  { to: '/trade', label: 'Trade', d: 'A live book for every tranche' },
+  { to: '/settlement', label: 'Issuance and settlement', d: 'Cargo in, notes out, and back' },
+  { to: '/reserves', label: 'Proof of reserves', d: 'Every note reconciled on-chain' },
+  { to: '/protocol', label: 'Protocol', d: 'Advances, liens, notes, waterfall' },
+  { to: '/desk', label: 'Attestation demo', d: 'Sign the documents yourself' },
+]
 const links = [
   { to: '/marketplace', label: 'Marketplace' },
-  { to: '/protocol', label: 'Protocol' },
+  { to: '/learn', label: 'Learn' },
   { to: '/investors', label: 'For LPs' },
-  { to: '/desk', label: 'Attestation demo' },
-  { to: '/dashboard', label: 'Dashboard' },
+  { to: '/contact', label: 'Contact' },
 ]
 const more = [
+  { to: '/dashboard', label: 'Log in · dashboard' },
   { to: '/waitlist', label: 'Issue notes' },
   { to: '/waitlist/lp', label: 'Provide liquidity' },
   { to: '/status', label: 'Application status' },
+  { to: '/reports', label: 'Auditor reports' },
   { to: '/legal', label: 'Legal' },
   { to: '/docs', label: 'Docs' },
 ]
 
 export default function Nav() {
   const [open, setOpen] = useState(false)
-  const close = () => setOpen(false)
+  const [menu, setMenu] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const { pathname } = useLocation()
+  const close = () => { setOpen(false); setMenu(false) }
   // Lock page scroll while the phone menu is open; close on Escape.
   useEffect(() => {
     document.body.classList.toggle('menu-open', open)
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    if (!open && !menu) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); setMenu(false) } }
+    const onDown = (e: PointerEvent) => { if (menu && menuRef.current && !menuRef.current.contains(e.target as Node)) setMenu(false) }
     window.addEventListener('keydown', onKey)
-    return () => { window.removeEventListener('keydown', onKey); document.body.classList.remove('menu-open') }
-  }, [open])
+    window.addEventListener('pointerdown', onDown)
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerdown', onDown); document.body.classList.remove('menu-open') }
+  }, [open, menu])
+  const platformActive = platform.some((p) => pathname.startsWith(p.to))
   return (
     <header className="nav">
       <div className="wrap nav-grid">
         <nav id="primary-nav" className={'nav-links' + (open ? ' open' : '')} aria-label="Primary">
+          <div className="nav-dd" ref={menuRef} onMouseEnter={() => setMenu(true)} onMouseLeave={() => setMenu(false)}>
+            <button className={'nav-dd-btn' + (platformActive ? ' active' : '')} aria-expanded={menu} aria-haspopup="true" onClick={() => setMenu((m) => !m)}>
+              Platform <svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>
+            </button>
+            <div className={'nav-dd-panel' + (menu ? ' open' : '')} role="menu">
+              {platform.map((l) => (
+                <NavLink key={l.to} to={l.to} role="menuitem" className={({ isActive }) => (isActive ? 'active' : '')} onClick={close}>
+                  <b>{l.label}</b><span>{l.d}</span>
+                </NavLink>
+              ))}
+            </div>
+          </div>
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} className={({ isActive }) => (isActive ? 'active' : '')} onClick={close}>{l.label}</NavLink>
           ))}
@@ -67,8 +94,8 @@ export default function Nav() {
             <NavLink key={l.to} to={l.to} end className={({ isActive }) => 'only-sm' + (isActive ? ' active' : '')} onClick={close}>{l.label}</NavLink>
           ))}
           <div className="nav-panel-foot">
-            <Link to="/waitlist" className="btn primary" onClick={close}>Issue a cargo note</Link>
-            <Link to="/investors" className="btn" onClick={close}>Investor access</Link>
+            <Link to="/contact" className="btn primary" onClick={close}>Get in touch</Link>
+            <Link to="/dashboard" className="btn" onClick={close}>Log in</Link>
           </div>
         </nav>
         <Link to="/" className="brand nav-mark" onClick={close} aria-label="Cargo Credit, overview">
@@ -76,8 +103,8 @@ export default function Nav() {
           <span>Cargo Credit</span>
         </Link>
         <div className="nav-cta">
-          <NavLink to="/docs" className={({ isActive }) => 'nav-text hide-sm' + (isActive ? ' active' : '')}>Docs</NavLink>
-          <Link to="/waitlist" className="btn sm primary hide-sm">Issue a cargo note</Link>
+          <NavLink to="/dashboard" className={({ isActive }) => 'nav-text hide-sm' + (isActive ? ' active' : '')}>Log in</NavLink>
+          <Link to="/contact" className="btn sm primary hide-sm">Get in touch</Link>
           <button className="nav-burger" aria-label={open ? 'Close menu' : 'Menu'} aria-expanded={open} aria-controls="primary-nav" onClick={() => setOpen((o) => !o)}>
             {open
               ? <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 2l14 14M16 2L2 16" /></svg>
