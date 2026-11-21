@@ -45,7 +45,7 @@ code, .mono { font-family: var(--mono); font-size: 0.86em; }
 ::selection { background: var(--selection); }
 
 .wrap { max-width: var(--max); margin: 0 auto; padding-inline: var(--gutter); }
-.section { padding-block: clamp(76px, 10.5vw, 156px); position: relative; }
+.section { padding-block: clamp(64px, 7.6vw, 112px); position: relative; }
 .section.tight { padding-block: clamp(44px, 6vw, 84px); }
 .section + .section { border-top: 1px solid var(--line); }
 
@@ -95,6 +95,11 @@ code, .mono { font-family: var(--mono); font-size: 0.86em; }
 .sec-count { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--pencil); }
 .h3 { font-size: 19px; }
 .lede { color: var(--ink-2); font-size: clamp(16.5px, 1.3vw, 18px); line-height: 1.6; max-width: 60ch; }
+/* the header of an application page: a small-caps label, the page name at display scale, then the lede */
+.kicker { margin: 0 0 18px; font: 500 10.5px/1.4 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--pencil); }
+.kicker a { color: inherit; }
+.kicker + h1:not(.mono) { font-size: clamp(40px, 5.4vw, 76px); font-weight: 300; letter-spacing: -0.034em; line-height: 1.0; max-width: 18ch; }
+.kicker + h1 + .lede { margin-top: clamp(18px, 2vw, 26px); }
 .muted { color: var(--pencil); }
 .small { font-size: 14px; }
 .serif { font-family: var(--display); font-weight: 420; font-stretch: 98%; letter-spacing: -0.018em; }
@@ -278,6 +283,25 @@ code, .mono { font-family: var(--mono); font-size: 0.86em; }
 }
 .field input:focus, .field select:focus { outline: 1px solid var(--navy); outline-offset: 0; border-color: var(--navy); }
 .field input[type="range"] { padding: 0; accent-color: var(--navy); }
+
+/* Application forms (waitlists, status lookup): a column of ruled fields, label above entry, as on a transport document. */
+.wrap.narrow { max-width: 760px; }
+.form { display: grid; gap: 18px; }
+.form > label { display: grid; gap: 7px; font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--pencil); }
+.form > label input, .form > label select, .form > label textarea {
+  background: var(--field); color: var(--ink); border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 12px 14px;
+  font: 15px/1.4 var(--font); letter-spacing: 0; text-transform: none; width: 100%; min-height: 46px;
+}
+.form > label input.mono { font-family: var(--mono); font-size: 14px; }
+.form > label input::placeholder { color: var(--faint); }
+.form > label input:focus, .form > label select:focus, .form > label textarea:focus { outline: 1px solid var(--navy); outline-offset: 0; border-color: var(--navy); }
+.form > label input:user-invalid { border-color: var(--bad); }
+.form > .btn { justify-self: start; margin-top: 6px; }
+.form > p { margin: 0; }
+.card.success { border-color: var(--navy-line); box-shadow: inset 3px 0 0 var(--navy); display: grid; gap: 10px; }
+.cta-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cta-row .card { display: grid; gap: 8px; align-content: start; }
+@media (max-width: 700px) { .cta-row { grid-template-columns: minmax(0, 1fr); } }
 .toggle { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--field); cursor: pointer; user-select: none; color: var(--ink); text-align: left; transition: border-color .12s ease, background .12s ease; }
 .toggle.on { border-color: var(--navy-line); background: var(--navy-tint); }
 .toggle .box { width: 18px; height: 18px; border-radius: 1px; border: 1.5px solid var(--line-2); display: grid; place-items: center; flex: none; padding: 0; background: var(--field); font-size: 12px; font-weight: 700; }

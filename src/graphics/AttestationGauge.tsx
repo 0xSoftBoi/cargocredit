@@ -105,9 +105,15 @@ export default function AttestationGauge() {
       </div>
       <style>{`
         .gauge-wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:28px;align-items:start}
-        .gauge-controls{display:grid;gap:10px}
-        .gauge-selects{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
-        .gauge-face{position:sticky;top:90px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+        .gauge-controls{display:grid;gap:0}
+        .gauge-controls .toggle{border-radius:0;border-color:var(--line-2);background:var(--paper);padding:14px 16px}
+        .gauge-controls .toggle + .toggle{margin-top:-1px}
+        .gauge-controls .toggle.on{background:var(--field);border-color:var(--line-2);box-shadow:inset 3px 0 0 var(--navy)}
+        .gauge-controls .toggle:not(.on) b{color:var(--pencil);text-decoration:line-through;text-decoration-thickness:1px}
+        .gauge-controls .toggle:hover{border-color:var(--rule);position:relative;z-index:1}
+        .gauge-controls .toggle:focus-visible{position:relative;z-index:2}
+        .gauge-selects{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+        .gauge-face{position:sticky;top:110px;background:var(--field);border:1px solid var(--rule);border-radius:0;padding:24px}
         .gauge-why{margin:6px 0 10px;font-size:15px;min-height:3.2em;color:var(--ink-2)}
         .adv{color:var(--ink);display:block;width:100%;height:auto}
         .adv text{font-family:var(--mono);text-transform:uppercase}

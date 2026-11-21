@@ -5,6 +5,7 @@ import { PlateDocuments, PlateTerminal, PlateVessel } from '../graphics/engraved
 import CargoJourney from '../graphics/journey/CargoJourney'
 import TrackRecord from '../components/TrackRecord'
 import Disclaimer from '../components/Disclaimer'
+import { DOCS } from '../lib/issuance'
 
 /**
  * The overview, in the grammar of a regulated venue's front page: one headline, one panel, an index of what the venue
@@ -20,6 +21,12 @@ const INDEX: { k: string; t: string; d: string; to: string }[] = [
   { k: 'Read', t: 'Protocol', d: 'Advances, liens, notes and the waterfall', to: '/protocol' },
   { k: 'Track', t: 'Status', d: 'Where an application stands', to: '/status' },
 ]
+
+/** The demo cargo's five documents, in the order they are signed along the corridor. Read from the desk demo's data. */
+const REGISTER = ['lc', 'smgs', 'receipt', 'assay', 'ebl'].map((k) => {
+  const d = DOCS.find((x) => x.key === k)!
+  return { key: k, ref: d.sample.split(' · ')[0], who: d.who, gate: d.gate, date: d.sample.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? '' }
+})
 
 const STEPS: [string, string, string][] = [
   ['01', 'Attest', 'Inspectors, terminals, carriers and banks sign an EIP-712 attestation over each document they already issue, from registered keys. A signature from the wrong role is rejected before it reaches pricing.'],
@@ -42,9 +49,10 @@ export default function Home() {
         <div className="wrap">
           <div className="hero-a-top">
             <h1 className="h-display">The open market for<br />cargo-backed credit.</h1>
-            <p className="hero-a-lede">KYB-verified issuers deploy per-cargo AdvanceController and senior/junior USDT notes through CargoFactory. KYC'd liquidity providers subscribe in USDT. Advances are priced from signed EIP-712 attestations by registered inspectors, terminals, carriers and banks.</p>
+            <p className="hero-a-lede">Verified issuers raise against one identified cargo at a time. Accredited liquidity providers fund it in USDT. Every advance is priced from the signatures of the inspectors, terminals, carriers and banks who handled the cargo — not from the borrower's credit.</p>
           </div>
           <div className="mid-panel on-midnight">
+            <div className="mid-top">
             <div className="mid-copy">
               <h2 className="mid-h">Underwritten by what independent parties signed.</h2>
               <ul className="mid-verbs">
@@ -56,6 +64,21 @@ export default function Home() {
                 <Link to="/marketplace" className="btn light">Browse the marketplace</Link>
                 <Link to="/investors" className="btn">Investor access</Link>
               </div>
+            </div>
+            <aside className="reg" aria-label="Attestation register for the demo cargo">
+              <div className="reg-head"><span>Attestation register</span><span>Demo cargo</span></div>
+              <p className="reg-cargo">100 t rendered animal fat · Ulaanbaatar → Busan</p>
+              <ol className="reg-list">
+                {REGISTER.map((r, i) => (
+                  <li key={r.key} className="reg-row">
+                    <span className="reg-n">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="reg-ref">{r.ref}<small>{r.who}</small></span>
+                    <span className="reg-gate">{r.gate}<small>{r.date}</small></span>
+                  </li>
+                ))}
+              </ol>
+              <div className="reg-foot"><span>Simulated keys · no note issued</span><Link to="/desk">Sign them in the desk</Link></div>
+            </aside>
             </div>
             <div className="mid-scene"><CargoJourney drive="loop" /></div>
           </div>
@@ -168,9 +191,26 @@ export default function Home() {
         .home .section + .section{border-top:0}
         .hero-a{padding:clamp(40px,5.5vw,84px) 0 0}
         .hero-a-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,360px);gap:40px;align-items:end;margin-bottom:clamp(28px,3.4vw,48px)}
-        .hero-a-lede{font-size:14px;line-height:1.6;color:var(--pencil);padding-bottom:10px}
+        .hero-a-lede{font-size:15.5px;line-height:1.6;color:var(--ink-2);padding-bottom:10px;margin:0}
         .mid-panel{border-radius:2px;overflow:hidden}
-        .mid-copy{padding:clamp(32px,5vw,72px) clamp(24px,5vw,72px) clamp(10px,1.5vw,20px)}
+        [data-theme="carbon"] .mid-panel{box-shadow:inset 0 0 0 1px var(--line-2)}
+        .mid-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:clamp(24px,4vw,64px);align-items:start;padding:clamp(32px,5vw,72px) clamp(24px,5vw,72px) clamp(14px,2vw,28px)}
+        .mid-copy{padding:0}
+        .reg{border:1px solid var(--on-midnight-line);font-family:var(--mono);color:var(--on-midnight-2);margin-top:6px}
+        .reg-head{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--on-midnight-line);font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+        .reg-head span:first-child{color:var(--on-midnight)}
+        .reg-cargo{margin:0;padding:12px 16px 4px;font-size:11.5px;letter-spacing:.02em;color:var(--on-midnight)}
+        .reg-list{list-style:none;margin:0;padding:4px 16px 8px}
+        .reg-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--on-midnight-line)}
+        .reg-row:last-child{border-bottom:0}
+        .reg-n{font-size:10px;letter-spacing:.12em;opacity:.7}
+        .reg-ref{font-size:12.5px;color:var(--on-midnight);display:grid;gap:3px;min-width:0}
+        .reg-ref small,.reg-gate small{font-size:10px;letter-spacing:.08em;color:var(--on-midnight-2)}
+        .reg-gate{display:grid;gap:3px;text-align:right;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--on-midnight)}
+        .reg-gate::before{content:'';justify-self:end;width:7px;height:7px;border:1px solid currentColor;transform:rotate(45deg);margin-bottom:2px}
+        .reg-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:12px 16px;border-top:1px solid var(--on-midnight-line);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+        .reg-foot a{color:var(--on-midnight);text-decoration:underline;text-underline-offset:3px}
+        @media (max-width:900px){.mid-top{grid-template-columns:1fr}}
         .mid-h{font-weight:300;font-size:clamp(32px,4.6vw,66px);letter-spacing:-.034em;line-height:1.02;color:var(--on-midnight);max-width:17ch}
         .mid-verbs{list-style:none;margin:clamp(20px,2.4vw,32px) 0 clamp(22px,2.6vw,34px);padding:0;display:grid;gap:4px;font-size:clamp(16px,1.5vw,20px);font-weight:340;color:var(--on-midnight-2)}
         .mid-verbs a{color:var(--on-midnight);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
@@ -180,7 +220,7 @@ export default function Home() {
         .btn.light{background:var(--on-midnight);color:var(--midnight);border-color:var(--on-midnight)}
         .btn.light:hover{background:#fff;color:var(--midnight);border-color:#fff}
         .ix-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3.4vw,44px) clamp(24px,3vw,40px)}
-        .ix{display:grid;gap:6px;color:var(--ink)}
+        .ix{display:grid;gap:6px;align-content:start;color:var(--ink)}
         .ix-k{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--pencil)}
         .ix-t{font-family:var(--display);font-weight:300;font-size:clamp(36px,4vw,58px);letter-spacing:-.032em;line-height:1.02}
         .ix-d{font-size:12.5px;color:var(--pencil);max-width:34ch}
