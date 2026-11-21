@@ -1,23 +1,39 @@
 {
   "meta": {
     "title": "CargoCredit port and waterway registry (rail-sea legs)",
-    "version": "2.0",
+    "version": "2.1",
     "date": "2026-11-21",
     "purpose": "Modular legal profile per port and per water crossing so a pilot leg can be composed from (origin port, destination port) instead of a fixed route. Every field cites the official list it was read from; fields not read from an official text are marked verification=unverified.",
     "primary_sources": {
       "smgs_annex5": "OSJD, Информационное руководство (Annex 5 to SMGS), Section 1.3 gauge/regime-change stations and Section 2 railway-ferry waterways; edition 1 July 2015 (Estonian State Gazette copy https://www.riigiteataja.ee/aktilisa/2220/3201/6004/Pril%205_SMGS_pdf.pdf ; Rail Cargo Hungaria copy with 2015 notices). Later OSJD amendments are issued as separate notices and were not consolidated.",
       "otif_cim_list": "OTIF, CIM List of Maritime and Inland Waterway Services, country chapters dated 30.08.2024 (NOT-24036..24051), https://otif.org/en/?page_id=204",
       "jwla_034": "LMA/IUA Joint War Committee circular JWLA-034, 29 July 2026",
-      "belgian_depositary": "FPS Foreign Affairs Belgium, Etats-lies-1924/1968/1979.pdf (last modified 28 May 2021)",
+      "belgian_depositary": "FPS Foreign Affairs Belgium: Etats-lies-1924.pdf (now at /sites/default/files/2026-10/), Etats-lies-1968.pdf and Etats-lies-1979.pdf (/2024-06/); all headed 'Dernière modification: le 28 mai 2021'",
       "un_hamburg_status": "UN Treaty Collection XI-D-3 (Hamburg Rules) status list",
       "eu_reg_2022_328": "OJ L 49, 25.2.2022, Annex XIII to Reg. 833/2014",
       "eaeu_customs_code": "Таможенный кодекс ЕАЭС Art. 144 (docs.eaeunion.org)",
-      "un_locode": "UN/LOCODE release 2025-1, official publication artifact of the UNECE UN/LOCODE project (opensource.unicc.org/un/unece/uncefact/vocab-locode, job package-release, tag 2025-1; files release/csv/UNLOCODE CodeListPart1-3.csv and release/UNLOCODE.ttl, 'UN/LOCODE SKOS Vocabulary - Version 2025-1', publisher UNECE). Linked from https://unlocode.unece.org/publications/ . Function-code meanings taken from the release's own vocabulary file; status codes are reproduced as printed (their meaning is in UNECE Recommendation 16 Annex II, not re-read here).",
+      "un_locode": "UN/LOCODE release 2025-1, official publication artifact of the UNECE UN/LOCODE project (opensource.unicc.org/un/unece/uncefact/vocab-locode, job package-release, tag 2025-1; files release/csv/UNLOCODE CodeListPart1-3.csv and release/UNLOCODE.ttl). Linked from https://unlocode.unece.org/publications/ . Function-code meanings from the release's vocabulary file; status-code meanings from Recommendation No. 16 as published at https://unlocode.unece.org/recommendation16 (read directly).",
       "ru_kz_ferry_rules_2007": "Правила перевозок грузов в прямом международном железнодорожно-паромном сообщении через порты Астраханского водно-транспортного узла и Махачкала (Россия) и Актау (Казахстан), 19.05.2007 (CIS Rail Transport Council); read from a reproduction (consultant.parus.ua)",
-      "national_codes_read_this_round": "SE Sjölag (1994:1009) 13 kap. 30 § (riksdagen.se, official); FI Merilaki 674/1994 13 luku 30 § (Finlex open-data Akoma Ntoso XML, official); NL Burgerlijk Wetboek Boek 8 art. 388 (wetten.overheid.nl, official, version 2025-07-01); AZ Ticarət Gəmiçiliyi Məcəlləsi maddə 132 (frameworks.e-qanun.az f_4355, official); TM Кодекс торгового мореплавания 2008 ст. 158–159 (FAOLEX copy); PL Kodeks morski Dz.U. 2001 nr 138 poz. 1545 art. 108, 167 (Sejm ELI PDF of the original act; later amendments not consolidated); RO Decret 343/1981 art. 2 (reproduction, legex.ro; Buletinul Oficial 95/28.11.1981)"
+      "national_codes_read_this_round": "SE Sjölag (1994:1009) 13 kap. 30 § (riksdagen.se, official); FI Merilaki 674/1994 13 luku 30 § (Finlex open-data Akoma Ntoso XML, official); NL Burgerlijk Wetboek Boek 8 art. 388 (wetten.overheid.nl, official, version 2025-07-01); AZ Ticarət Gəmiçiliyi Məcəlləsi maddə 132 (frameworks.e-qanun.az f_4355, official); TM Кодекс торгового мореплавания 2008 ст. 158–159 (FAOLEX copy); PL Kodeks morski Dz.U. 2001 nr 138 poz. 1545 art. 108, 167 (Sejm ELI PDF of the original act; later amendments not consolidated); RO Decret 343/1981 art. 2 (reproduction, legex.ro; Buletinul Oficial 95/28.11.1981)",
+      "national_codes_read_final_round": "TR Türk Ticaret Kanunu 6102 m. 1186, 1188 (official mevzuat.gov.tr .doc, text decoded directly); BG КТК чл. 177, 357 (FAOLEX consolidation with amendments to ДВ бр. 108 от 22.12.2020); DE HGB § 504, § 605 (two independent reproductions, dejure.org and buzer.de, both citing BGBl. I 2013 S. 831); DK Søloven § 280, § 501 (one reproduction, danskelove.dk); GE Maritime Code Art. 369 (FAOLEX copy of the matsne text); AZ maddə 318.1 (FAOLEX copy); TM ст. 373 (FAOLEX copy); SE 19 kap. 1 § (riksdagen.se); FI 19 luku 1 § (Finlex open data); NL art. 8:1711 (wetten.overheid.nl)"
     },
     "gauge_note": "1520 mm: KZ, AZ, GE, AM, UA, RU, BY, TM, LT, LV, EE, MD, MN. 1435 mm: BG, RO, TR, PL, DE, and all other EU states, UK, CN. Source for the change points: SMGS Annex 5 Section 1.3.",
-    "jwc_method": "jwc.inside_defined_area is computed: a port with UN/LOCODE coordinates is 'inside' the JWLA-034 Black Sea/Azov defined waters when it lies north of the boundary line (a)–(e) interpolated at the port's longitude and east of the boundary's western start (29° 45.929'E); ports west of that start or south of the line are 'outside'. Ports without UN/LOCODE coordinates are placed from the boundary description (the line ends at the Russia–Georgia border at 43° 23.126'N, so every Georgian port is south of it; Varna and Burgas lie west of 29° 45.929'E). jwc.named_country is true where JWLA-034 lists the state ('Russia', 'Iran': ports and coastal waters to 12 nm). jwc.listed = inside_defined_area or named_country."
+    "jwc_method": "jwc.inside_defined_area is computed: a port with UN/LOCODE coordinates is 'inside' the JWLA-034 Black Sea/Azov defined waters when it lies north of the boundary line (a)–(e) interpolated at the port's longitude and east of the boundary's western start (29° 45.929'E); ports west of that start or south of the line are 'outside'. Ports without UN/LOCODE coordinates are placed from the boundary description (the line ends at the Russia–Georgia border at 43° 23.126'N, so every Georgian port is south of it; Varna and Burgas lie west of 29° 45.929'E). jwc.named_country is true where JWLA-034 lists the state ('Russia', 'Iran': ports and coastal waters to 12 nm). jwc.listed = inside_defined_area or named_country.",
+    "unlocode_status_codes": {
+      "source": "UNECE Recommendation No. 16, section 'Status Attribute' (https://unlocode.unece.org/recommendation16), read directly",
+      "AM": "Approved by the UN/LOCODE maintenance team",
+      "RL": "Recognized location — existence and name confirmed against a gazetteer, relevance to international trade not confirmed",
+      "RQ": "Request under consideration — not to be used in international electronic communication until validated",
+      "XX": "Entry that will be removed from the next issue",
+      "AA": "Approved by competent national government agency (legacy)",
+      "AC": "Approved by Customs Authority (legacy)",
+      "AF": "Approved by national facilitation body (legacy)",
+      "AI": "Code adopted by international organization (IATA or ECLAC) (legacy)",
+      "AS": "Approved by national standardization body (legacy)",
+      "AQ": "Entry approved, functions not verified (legacy)",
+      "RN": "Request from credible national sources for locations in their own country (legacy)",
+      "QQ": "not defined on the Recommendation page read; appears in the release on old, unverified entries (Poti, Derince, Baltiysk, Sirkeci, Haydarpasa, Varna-Zapad)"
+    }
   },
   "countries": {
     "KZ": {
@@ -66,9 +82,9 @@
         "limit_per_package": 666.67,
         "limit_per_kg": 2.0,
         "unit": "hesablaşma vahidi",
-        "time_bar_years": null,
-        "articles": "132.1, 132.2",
-        "verification": "maddə 132.1–132.2 read directly from the official e-qanun framework text (frameworks.e-qanun.az/4/f_4355.html) and the FAOLEX copy; time bar not compiled",
+        "time_bar_years": 1,
+        "articles": "132.1, 132.2 (limits, delay), 318.1 (one year)",
+        "verification": "maddə 132 read from the official e-qanun framework text and the FAOLEX copy; maddə 318 from the FAOLEX copy",
         "delay_cap": "freight (maddə 132.2)"
       },
       "war_risk": "not listed",
@@ -94,9 +110,9 @@
         "limit_per_kg": 2.0,
         "unit": "расчетная единица",
         "delay_cap": "freight (ст. 158 ч. 2)",
-        "time_bar_years": null,
-        "articles": "158 (limits), 159 (claims against carrier, servants and agents)",
-        "verification": "ст. 158 read directly from the FAOLEX copy of the Russian text (faolex.fao.org); official Turkmen gazette text not retrievable; time bar not compiled"
+        "time_bar_years": 1,
+        "articles": "158 (limits), 159 (claims against carrier, servants and agents), 373 (one year)",
+        "verification": "ст. 158, 159, 373 read directly from the FAOLEX copy of the Russian text; official Turkmen gazette text not retrievable"
       },
       "war_risk": "not listed",
       "sanctions_flags": []
@@ -121,9 +137,9 @@
         "limit_per_package": 666.67,
         "limit_per_kg": 2.0,
         "unit": "SDR",
-        "time_bar_years": null,
-        "articles": "161",
-        "verification": "read from FAOLEX copy of the matsne.gov.ge text"
+        "time_bar_years": "2 for legal entities, 3 for natural persons (Art. 369(1)); runs from release of the goods or the day they should have been released",
+        "articles": "161 (limits), 369 (limitation)",
+        "verification": "Arts. 161 and 369 read from the FAOLEX copy of the matsne.gov.ge English text"
       },
       "war_risk": "Georgian ports lie south of the JWLA-034 Black Sea defined area (southern boundary runs at about 43°27'N east of 31°20'E to the Russia-Georgia border at 43°23'N)",
       "sanctions_flags": []
@@ -150,7 +166,7 @@
         "unit": "BGN",
         "time_bar_years": 1,
         "articles": "177, 178, 181, 357(2)(a)",
-        "verification": "read from a reproduction with amendments to ДВ 108/2006; official lex.bg behind a bot wall; later amendments not excluded"
+        "verification": "Arts. 177 and 357 read from the FAOLEX consolidation carrying amendments to ДВ бр. 108 от 22.12.2020 (Art. 177(1) still '300 лева за всяка единица товар', last amended ДВ 113/2002) and from the earlier reproduction; official lex.bg behind a bot wall; amendments after 2020 not excluded"
       },
       "war_risk": "Bulgarian ports lie outside the JWLA-034 defined area",
       "sanctions_flags": []
@@ -164,7 +180,7 @@
         "cotif_cim": true
       },
       "sea_treaties": {
-        "hague_1924": "signatory only",
+        "hague_1924": "ratified 1937-08-04, in force 1938-02-04; denounced, end 2003-03-21 (Belgian list: 'ROUMANIE 12.3.1925 4.8.1937 4.2.1938 Fin :21.3.2003')",
         "hague_visby_1968": false,
         "sdr_1979": false,
         "hamburg_1978": "acceded 1982-01-07 (Decret 343/1981)"
@@ -200,9 +216,9 @@
         "limit_per_package": 666.67,
         "limit_per_kg": 2.0,
         "unit": "Özel Çekme Hakkı (SDR)",
-        "time_bar_years": null,
-        "articles": "1186",
-        "verification": "read from a reproduction of the official text; official mevzuat.gov.tr file is .doc"
+        "time_bar_years": 1,
+        "articles": "1186 (limits), 1188 (one-year forfeiture period)",
+        "verification": "m. 1186 and m. 1188 read directly from the official mevzuat.gov.tr file 1.5.6102.doc (UTF-16 text decoded); matches the reproduction read earlier"
       },
       "war_risk": "outside the JWLA-034 defined area",
       "sanctions_flags": []
@@ -229,7 +245,7 @@
         "delay_cap": "freight (Art. 170(2))",
         "time_bar_years": null,
         "articles": "170",
-        "verification": "Art. 170 read from a reproduction (rulaws.ru); limitation article not re-read"
+        "verification": "Art. 170 read from a reproduction (rulaws.ru); Art. 408 (limitation) title confirmed from the consultant.ru table of contents, period not read — two reproductions failed to load"
       },
       "war_risk": "'Russia' is a JWLA-034 named country: all Russian ports and coastal waters to 12 nm are listed",
       "sanctions_flags": [
@@ -357,10 +373,12 @@
       },
       "national_code": {
         "name": "HGB §§ 498 ff. (Seehandelsrecht, as reformed 2013); limit in § 504, time bar § 605",
-        "limit_per_package": null,
-        "limit_per_kg": null,
-        "unit": "SDR (§ 505)",
-        "verification": "NOT verified: gesetze-im-internet.de returned 503 and connection resets on every attempt (three rounds); figures deliberately left null"
+        "limit_per_package": 666.67,
+        "limit_per_kg": 2.0,
+        "unit": "Rechnungseinheit (SDR)",
+        "verification": "read from two independent reproductions with identical text (dejure.org, buzer.de), both citing the Gesetz zur Reform des Seehandelsrechts of 20.04.2013, BGBl. I S. 831; the official gesetze-im-internet.de stayed unreachable (503, then connection resets) in every round",
+        "time_bar_years": 1,
+        "articles": "§ 504 Abs. 1 (limit, container clause), § 605 Nr. 1 (one year for claims from a contract of carriage by sea and a bill of lading)"
       },
       "war_risk": "not listed",
       "sanctions_flags": []
@@ -374,16 +392,17 @@
       },
       "sea_treaties": {
         "hague_visby_1968": "ratified 1974-12-09",
-        "hamburg_1978": "signatory only"
+        "hamburg_1978": "signatory only",
+        "hague_1924": "denounced, end 1985-03-01 (Belgian list)"
       },
       "national_code": {
         "name": "Sjölag (1994:1009), 13 kap.",
         "limit_per_package": 667,
         "limit_per_kg": 2.0,
         "unit": "SDR (22 kap. 3 §)",
-        "time_bar_years": null,
-        "articles": "13 kap. 30 § (limits), 31 § (container clause)",
-        "verification": "read directly from riksdagen.se (official SFS text); time bar (19 kap.) not compiled"
+        "time_bar_years": 1,
+        "articles": "13 kap. 30 § (limits), 31 § (container clause), 19 kap. 1 § första stycket 5 (one year)",
+        "verification": "read directly from riksdagen.se (official SFS text)"
       },
       "war_risk": "not listed"
     },
@@ -396,15 +415,18 @@
       },
       "sea_treaties": {
         "hague_visby_1968": "ratified 1975-11-20",
-        "hamburg_1978": "signatory only"
+        "hamburg_1978": "signatory only",
+        "hague_1924": "denounced, end 1985-03-01 (Belgian list)"
       },
       "national_code": {
         "name": "Søloven (LBK nr 1505 af 17/12/2018), § 280",
         "limit_per_package": 667,
         "limit_per_kg": 2.0,
         "unit": "SDR",
-        "time_bar_years": null,
-        "verification": "NOT read from the official text: retsinformation.dk is script-rendered and its API returned the app shell; figures from secondary sources only — treat as unverified"
+        "time_bar_years": 1,
+        "verification": "§ 280 and § 501 read from one reproduction (danskelove.dk); official retsinformation.dk is script-only, so this is a single-reproduction reading",
+        "delay_cap": "2.5 × freight on the delayed goods, not above total freight (§ 280 stk. 2)",
+        "articles": "§ 280 (limits), § 501 stk. 1 nr. 6 (one year)"
       },
       "war_risk": "not listed"
     },
@@ -424,9 +446,9 @@
         "limit_per_package": 667,
         "limit_per_kg": 2.0,
         "unit": "SDR (23 luvun 2 §)",
-        "time_bar_years": null,
-        "articles": "13 luku 30 § (limits), 31 § (container clause)",
-        "verification": "read directly from the Finlex open-data Akoma Ntoso XML (official); time bar not compiled"
+        "time_bar_years": 1,
+        "articles": "13 luku 30 § (limits), 31 § (container clause), 19 luku 1 § 1 mom. 4 kohta (one year)",
+        "verification": "read directly from the Finlex open-data Akoma Ntoso XML (official)"
       },
       "war_risk": "not listed"
     },
@@ -456,16 +478,17 @@
       "sea_treaties": {
         "hague_visby_1968": "party (Belgian list: PAYS-BAS)",
         "sdr_1979": "party",
-        "hamburg_1978": false
+        "hamburg_1978": false,
+        "hague_1924": "denounced, end 1983-04-26 (Belgian list)"
       },
       "national_code": {
         "name": "Burgerlijk Wetboek Boek 8, art. 388",
         "limit_per_package": 666.67,
         "limit_per_kg": 2.0,
         "unit": "rekeneenheid (SDR, art. 8:389)",
-        "time_bar_years": null,
-        "articles": "8:388 lid 1",
-        "verification": "art. 8:388 read directly from wetten.overheid.nl (official, version 2025-07-01); treaty dates not re-read this round"
+        "time_bar_years": 1,
+        "articles": "8:388 lid 1 (limits), 8:1711 (one year)",
+        "verification": "arts. 8:388 and 8:1711 read directly from wetten.overheid.nl (official, version 2025-07-01)"
       },
       "war_risk": "not listed",
       "sanctions_flags": [],
@@ -481,7 +504,7 @@
         "note": "Gauge change 1435/1520 at Sarakhs (TM) and Etrek (TM) per SMGS Annex 5 §1.3"
       },
       "sea_treaties": {
-        "hague_1924": "not verified (Belgian 1924 list no longer published on the depositary index page)",
+        "hague_1924": "acceded 1966-04-26, in force 1966-10-26 (Belgian list: 'IRAN 26.4.1966 26.10.1966'); original Hague Rules only",
         "hague_visby_1968": "not a party (Belgian 1968 list read: no IRAN entry)",
         "sdr_1979": "not a party (Belgian 1979 list read: no IRAN entry)",
         "hamburg_1978": "not a party (UN status list read: no Iran entry)"
@@ -2093,7 +2116,8 @@
       "listed_in": null,
       "sea_treaty": "Hamburg at both ends by treaty (GE acceded 1996, RO 1982); GE also Hague-Visby party; GE code Art. 161 = 666.67/2 SDR",
       "war_risk": "computed: Constanţa 44.183°N 28.650°E is west of the boundary start; Poti is south of the line's eastern end — both outside",
-      "document": "bill of lading or sea waybill; a bill of lading gives the only document of title on this pairing"
+      "document": "bill of lading or sea waybill; a bill of lading gives the only document of title on this pairing",
+      "time_bar": "Hamburg 2 years (Art. 20) matches the Georgian Code's 2-year period for legal entities (Art. 369(1)); a Hague-Visby clause paramount would shorten it to 1 year"
     },
     {
       "id": "BATUMI-BURGAS",
@@ -2101,7 +2125,8 @@
       "to": "BURGAS",
       "regime": "SEPARATE SEA CONTRACT (commercial ro-ro; no official listing)",
       "listed_in": null,
-      "sea_treaty": "GE: Hamburg/Hague-Visby; BG: national code (300 BGN/unit) unless clause paramount"
+      "sea_treaty": "GE: Hamburg/Hague-Visby; BG: national code (300 BGN/unit) unless clause paramount",
+      "time_bar": "GE Code 2 years (legal entities) versus BG КТК 1 year (чл. 357): fix by choice of law"
     },
     {
       "id": "HARWICH-ZEEBRUGGE",
@@ -2253,7 +2278,7 @@
       "to": "AKTAU",
       "regime": "SEPARATE SEA CONTRACT (no SMGS Annex 5 or CIM listing found)",
       "listed_in": null,
-      "sea_treaty": "IR: no Hamburg, Hague-Visby or SDR Protocol entry; 1924 status unverified; KZ: Hamburg party, code uses Hague-Visby figures — regime depends on clause paramount and forum",
+      "sea_treaty": "IR: original Hague Rules 1924 (acceded 1966), no Visby/SDR/Hamburg; KZ: Hamburg party, code uses Hague-Visby figures — regime depends on clause paramount and forum",
       "war_risk": "Iranian port: named country (ports + 12 nm)",
       "sanctions": "Iran regimes; out of scope for a UK/EU-financed pilot"
     },
@@ -2263,7 +2288,7 @@
       "to": "ALAT",
       "regime": "SEPARATE SEA CONTRACT (no official listing)",
       "listed_in": null,
-      "sea_treaty": "IR: none verified; AZ: none; AZ code 666,67 / 2 units",
+      "sea_treaty": "IR: original Hague Rules 1924; AZ: no treaty, code 666,67 / 2 units, one-year bar (maddə 318.1)",
       "war_risk": "Iranian port: named country",
       "sanctions": "Iran regimes"
     }
@@ -2279,6 +2304,7 @@
     "8. Customs clock: EAEU rail transit period 2,000 km per month (min. 7 days) from Aktau/Kuryk inland to the EAEU exit; EU NCTS from the first EU port or station; Türkiye and Georgia national transit in between.",
     "9. Identify every port by its UN/LOCODE (ports[].unlocode.code, release 2025-1). Codes are the join key to carrier EDI, customs and insurance systems; where a port has no coordinates in UN/LOCODE (status QQ or old entries) the record says so and the war-risk placement falls back to the boundary description. Beware homonyms: IRBAM 'Amirabad' is on the Persian Gulf, the Caspian port is IRAMD.",
     "10. War-risk placement is computed, not asserted: see meta.jwc_method. Re-run the computation whenever the Joint War Committee issues a new circular (JWLA-034 of 29 July 2026 is the edition used); only the boundary coordinates and the named-country list need updating.",
-    "11. Russian Caspian ferry routes (Olya, Makhachkala → Aktau) are not SMGS Annex 5 waterways; they run under the 2007 CIS Rail Council Rules, which fall back to SMGS for everything they do not regulate. Iranian Caspian ports have no official rail-ferry listing at all. Both are named-country ports for war risk and sanctions-exposed; the registry carries them so that a route engine can reject them with a reason, not so that the pilot uses them."
+    "11. Russian Caspian ferry routes (Olya, Makhachkala → Aktau) are not SMGS Annex 5 waterways; they run under the 2007 CIS Rail Council Rules, which fall back to SMGS for everything they do not regulate. Iranian Caspian ports have no official rail-ferry listing at all. Both are named-country ports for war risk and sanctions-exposed; the registry carries them so that a route engine can reject them with a reason, not so that the pilot uses them.",
+    "12. Time bars differ by forum even where the limit figures match: one year in KZ, AZ, TM, TR, BG, UA, PL (bill-of-lading claims), DE, DK, SE, FI, NL and UK; two years under Hamburg (RO by treaty) and under the Georgian Maritime Code for legal entities (Art. 369(1)). Diarise to the shortest period that any forum on the leg could apply, and to nine months where SMGS governs the crossing."
   ]
 }
