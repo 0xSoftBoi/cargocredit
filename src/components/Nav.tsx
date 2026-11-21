@@ -15,15 +15,16 @@ export function Mark({ size = 28 }: { size?: number }) {
 
 const links = [
   { to: '/', label: 'Overview' },
+  { to: '/exchange', label: 'Exchange' },
   { to: '/marketplace', label: 'Marketplace' },
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/protocol', label: 'Protocol' },
   { to: '/investors', label: 'For LPs' },
   { to: '/desk', label: 'Attestation demo' },
-  { to: '/waitlist', label: 'Issue notes' },
-  { to: '/waitlist/lp', label: 'Provide liquidity' },
-  { to: '/status', label: 'Application status' },
-  { to: '/legal', label: 'Legal' },
+  { to: '/waitlist', label: 'Issue notes', secondary: true },
+  { to: '/waitlist/lp', label: 'Provide liquidity', secondary: true },
+  { to: '/status', label: 'Application status', secondary: true },
+  { to: '/legal', label: 'Legal', secondary: true },
   { to: '/docs', label: 'Docs' },
 ]
 
@@ -46,7 +47,7 @@ export default function Nav() {
         </Link>
         <nav id="primary-nav" className={'nav-links' + (open ? ' open' : '')} aria-label="Primary">
           {links.map((l) => (
-            <NavLink key={l.to} to={l.to} end={l.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')} onClick={() => setOpen(false)}>
+            <NavLink key={l.to} to={l.to} end={l.to === '/'} className={({ isActive }) => [isActive ? 'active' : '', 'secondary' in l ? 'nav-secondary' : ''].join(' ').trim()} onClick={() => setOpen(false)}>
               {l.label}
             </NavLink>
           ))}

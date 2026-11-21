@@ -14,6 +14,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto'
 import { recoverAddress, hashMessage } from 'viem'
 import { createApplicant, createSdkToken, verifyWebhook, configured as sumsubConfigured, LEVELS } from './server/sumsub.mjs'
+import { createExchangeService } from './server/exchange/api.mjs'
 
 const ROOT = resolve(process.argv[2] ?? 'dist')
 const PORT = Number(process.env.PORT ?? 8080)
@@ -698,9 +699,36 @@ async function handleApi(req, res) {
   }
 }
 
-createServer((req, res) => {
+// ---------------------------------------------------------------------------
+// CargoCredit Exchange (matching engine, REST, WebSocket, MCP)
+// ---------------------------------------------------------------------------
+// EXCHANGE_MODE=paper (default): open paper accounts, simulated liquidity.
+// EXCHANGE_MODE=live: accounts only for wallets approved through the
+// waitlist review, funded by reviewer credit; no simulator.
+if (process.env.NODE_ENV === 'production' && process.env.EXCHANGE_MODE === 'live' && !process.env.EXCHANGE_DB) {
+  console.error('cargocredit: REFUSING TO BOOT — EXCHANGE_MODE=live but EXCHANGE_DB is unset (positions and ledgers must live on a persistent volume).')
+  process.exit(1)
+}
+let exchange = null
+try {
+  exchange = createExchangeService({
+    isApprovedWallet: (wallet) => !!db?.prepare(
+      `SELECT 1 FROM applications WHERE lower(wallet) = ? AND status IN ('approved', 'relayed') LIMIT 1`
+    ).get(wallet.toLowerCase()),
+    verifyReviewer: (req, res, body) => requireReviewerAuth(req, res, body),
+  })
+} catch (err) {
+  console.error(`exchange: failed to start: ${err.stack ?? err.message} — exchange API disabled, static site unaffected`)
+}
+
+const server = createServer((req, res) => {
   let path
   try { path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname) } catch { res.writeHead(400); return res.end() }
+  if (path.startsWith('/api/exchange/')) {
+    if (exchange) return void exchange.handle(req, res)
+    res.writeHead(503, { 'content-type': 'application/json', 'access-control-allow-origin': '*' })
+    return res.end(JSON.stringify({ ok: false, error: { code: 'unavailable', message: 'exchange offline' } }))
+  }
   if (path.startsWith('/api/')) return void handleApi(req, res)
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { allow: 'GET, HEAD' }); return res.end() }
   if (path === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok') }
@@ -716,4 +744,9 @@ createServer((req, res) => {
   const total = [...files.values()].reduce((n, f) => n + f.raw.length, 0)
   console.log(`cargocredit: serving ${files.size} files (${(total / 1024).toFixed(0)} KB) from ${ROOT} on :${PORT}`)
   console.log(`cargocredit: waitlist API ${db ? `on sqlite ${DB_PATH}` : 'DISABLED (no sqlite)'}, sumsub ${sumsubConfigured ? 'configured' : 'not configured'}`)
+  console.log(`cargocredit: exchange ${exchange ? `${exchange.mode} mode, ${exchange.exchange.listInstruments().length} instruments, ws + mcp up` : 'DISABLED'}`)
+})
+server.on('upgrade', (req, socket) => {
+  if (exchange && String(req.url ?? '').startsWith('/api/exchange/')) return exchange.upgrade(req, socket)
+  socket.end('HTTP/1.1 404 Not Found\r\n\r\n')
 })

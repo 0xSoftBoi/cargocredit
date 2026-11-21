@@ -33,3 +33,6 @@ contracts/verifier/cache
 
 # Noir build artifacts
 circuits/advance/target
+
+# Local SQLite (waitlist + exchange) — production points WAITLIST_DB / EXCHANGE_DB at a volume
+data/

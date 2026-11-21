@@ -13,6 +13,9 @@ export default function Footer() {
         <div>
           <h4>Product</h4>
           <ul>
+            <li><Link to="/exchange">Exchange</Link></li>
+            <li><Link to="/exchange/trade">Trade (paper)</Link></li>
+            <li><Link to="/exchange/api">Exchange API &amp; MCP</Link></li>
             <li><Link to="/marketplace">Marketplace</Link></li>
             <li><Link to="/protocol">Protocol</Link></li>
             <li><Link to="/desk">Attestation demo</Link></li>
@@ -24,6 +27,7 @@ export default function Footer() {
           <ul>
             <li><Link to="/waitlist">Issue notes · issuer waitlist</Link></li>
             <li><Link to="/waitlist/lp">Provide liquidity · LP waitlist</Link></li>
+            <li><Link to="/status">Application status</Link></li>
             <li><Link to="/docs">Docs</Link></li>
           </ul>
         </div>

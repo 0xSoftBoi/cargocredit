@@ -185,7 +185,9 @@ code, .mono { font-family: var(--mono); font-size: 0.86em; }
 .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 400; letter-spacing: .01em; font-size: 21px; }
 .brand .mark { width: 28px; height: 28px; }
 .nav-links { display: flex; align-items: center; gap: 2px; }
-.nav-links a { padding: 8px 12px; border-radius: 6px; color: var(--ink-2); font-size: 13.5px; letter-spacing: .01em; }
+.nav-links a { padding: 8px 12px; border-radius: 6px; color: var(--ink-2); font-size: 13.5px; letter-spacing: .01em; white-space: nowrap; }
+.brand { white-space: nowrap; }
+@media (min-width: 861px) { .nav-links a.nav-secondary { display: none; } }
 .nav-links a:hover { color: var(--ink); }
 .nav-links a.active { color: var(--ink); background: var(--panel-2); }
 .nav-cta { display: flex; gap: 10px; align-items: center; }

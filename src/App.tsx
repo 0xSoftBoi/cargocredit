@@ -16,6 +16,16 @@ const Status = lazy(() => import('./pages/Status'))
 const Waitlist = lazy(() => import('./pages/Waitlist'))
 const WaitlistLP = lazy(() => import('./pages/WaitlistLP'))
 const Review = lazy(() => import('./pages/Review'))
+const ExchangeHome = lazy(() => import('./pages/exchange/ExchangeHome'))
+const ExchangeTrade = lazy(() => import('./pages/exchange/Trade'))
+const ExchangeProducts = lazy(() => import('./pages/exchange/Products'))
+const ExchangeProduct = lazy(() => import('./pages/exchange/ProductDetail'))
+const ExchangeFees = lazy(() => import('./pages/exchange/Fees'))
+const ExchangeFaq = lazy(() => import('./pages/exchange/Faq'))
+const ExchangeApi = lazy(() => import('./pages/exchange/ApiDocs'))
+const ExchangeAccount = lazy(() => import('./pages/exchange/Account'))
+const ExchangeDelivery = lazy(() => import('./pages/exchange/Delivery'))
+const ExchangeBlocks = lazy(() => import('./pages/exchange/Blocks'))
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -58,6 +68,17 @@ export default function App() {
           <Route path="/review" element={<Review />} />
           <Route path="/docs" element={<Docs />} />
           <Route path="/docs/:slug" element={<Docs />} />
+          <Route path="/exchange" element={<ExchangeHome />} />
+          <Route path="/exchange/trade" element={<ExchangeTrade />} />
+          <Route path="/exchange/trade/:symbol" element={<ExchangeTrade />} />
+          <Route path="/exchange/products" element={<ExchangeProducts />} />
+          <Route path="/exchange/products/:root" element={<ExchangeProduct />} />
+          <Route path="/exchange/fees" element={<ExchangeFees />} />
+          <Route path="/exchange/faq" element={<ExchangeFaq />} />
+          <Route path="/exchange/api" element={<ExchangeApi />} />
+          <Route path="/exchange/account" element={<ExchangeAccount />} />
+          <Route path="/exchange/delivery" element={<ExchangeDelivery />} />
+          <Route path="/exchange/blocks" element={<ExchangeBlocks />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </Suspense>
