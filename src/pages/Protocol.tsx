@@ -36,7 +36,7 @@ export default function Protocol() {
             <h2 className="h2">The issuer registers a cargo. Attestors sign. The protocol prices, issues and repays.</h2></Reveal>
           <Reveal delay={1}><div className="card ink" style={{ marginTop: 36, padding: 'clamp(14px, 3vw, 32px)' }}><Diagram min={760}><Pipeline /></Diagram></div></Reveal>
           <div className="grid cols-3" style={{ marginTop: 24 }}>
-            <Reveal delay={1}><div className="card"><h3>Attestations are signatures</h3><p>Each document is hashed and signed as EIP-712 typed data by the party that issued it, from a key registered to that role. A signature from the wrong role is rejected: the issuer cannot attest to its own cargo.</p></div></Reveal>
+            <Reveal delay={1}><div className="card"><h3>Attestations are signatures</h3><p>Each document is hashed, and the party that issued it signs an EIP-712 attestation over that hash, from a key registered to that role. A signature from the wrong role is rejected: the issuer cannot attest to its own cargo.</p></div></Reveal>
             <Reveal delay={2}><div className="card"><h3>One cargo, one lien</h3><p>A registrar keeps salted commitments. A second lien request on a live commitment is rejected with "already pledged" and nothing else. Commitments are also registered into MonetaGo's duplicate-financing check.</p></div></Reveal>
             <Reveal delay={3}><div className="card"><h3>Same rules for everyone</h3><p>Advance function, eligibility, waterfall and fees live in code. The first issuer's cargo and a stranger's twentieth are underwritten identically. That is what makes it a protocol rather than a fund.</p></div></Reveal>
           </div>

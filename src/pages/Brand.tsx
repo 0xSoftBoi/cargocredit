@@ -34,9 +34,9 @@ const COLOURS: { k: string; name: string; hex: string; dark: string; use: string
   { k: '01', name: 'Ivory', hex: '#F8F7F3', dark: '#0E1726', use: 'The ground on which every page is set. The carbon copy takes it to midnight.', var: '--paper' },
   { k: '02', name: 'Field', hex: '#FFFFFF', dark: '#131E31', use: 'The white of a ruled field: cards, tables, the tombstone, the drawing.', var: '--field' },
   { k: '03', name: 'Ink', hex: '#16233B', dark: '#E7EAF0', use: 'All type and every rule. Navy-black, never a flat black.', var: '--ink' },
-  { k: '04', name: 'Pencil', hex: '#6E7789', dark: '#8A94A6', use: 'Secondary text, labels and captions. What is in pencil has not been executed.', var: '--pencil' },
+  { k: '04', name: 'Pencil', hex: '#5B6372', dark: '#8A94A6', use: 'Secondary text, labels and captions. What is in pencil has not been executed.', var: '--pencil' },
   { k: '05', name: 'Navy', hex: '#1C3557', dark: '#9DB6DC', use: 'The house colour. The seal, the mark, the principal button, the financed container. Never brightened.', var: '--navy' },
-  { k: '06', name: 'Gilt', hex: '#9A7B3F', dark: '#C3A45E', use: 'The single second hue, at the smallest sizes only: the emphasis hairline, a pending file, the redemption seal.', var: '--gilt' },
+  { k: '06', name: 'Gilt', hex: '#816735', dark: '#C3A45E', use: 'The single second hue, at the smallest sizes only: the emphasis hairline, a pending file, the redemption seal.', var: '--gilt' },
   { k: '07', name: 'Midnight', hex: '#0C1828', dark: '#070F1B', use: 'The full-bleed panel the corridor is printed on, light ink on dark, and the closing band. A surface, never a text colour.', var: '--midnight' },
   { k: '08', name: 'Claret', hex: '#8C2F39', dark: '#C4737C', use: 'A genuine error and nothing else. A rejected entry is struck through in ink first.', var: '--claret' },
 ]
@@ -54,8 +54,8 @@ export default function Brand() {
             A cargo note is priced off documents executed by third parties, so the house style is that of the documents: ruled fields under numbered references, entries in a monospace, capitalised labels, and a navy seal where an instrument has been executed. Navy ink on ivory, one gilt hairline, generous margins. No italics, no gradients and no ornament.
           </p>
           <div className="btn-row" style={{ marginTop: 26 }}>
-            <button type="button" className={'btn' + (copy === 'original' ? ' primary' : '')} onClick={() => setCopy('original')}>Original</button>
-            <button type="button" className={'btn' + (copy === 'carbon' ? ' primary' : '')} onClick={() => setCopy('carbon')}>Carbon copy</button>
+            <button type="button" aria-pressed={copy === 'original'} className={'btn' + (copy === 'original' ? ' primary' : '')} onClick={() => setCopy('original')}>Original</button>
+            <button type="button" aria-pressed={copy === 'carbon'} className={'btn' + (copy === 'carbon' ? ' primary' : '')} onClick={() => setCopy('carbon')}>Carbon copy</button>
             <span className="small muted" style={{ marginLeft: 6 }}>The same document on paper or as the carbon. Retained in this browser only.</span>
           </div>
         </div>
@@ -266,11 +266,11 @@ export default function Brand() {
         .brand-marks .box:last-child{border-right:0}
         .brand-mark-row{display:flex;align-items:center;gap:22px;padding:22px 0 16px;min-height:150px}
         @media(max-width:900px){.brand-marks{grid-template-columns:1fr}.brand-marks .box{border-right:0;border-bottom:1px solid var(--rule)}.brand-marks .box:last-child{border-bottom:0}}
-        .brand-swatches{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px}
+        .brand-swatches{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px}
         .brand-swatch-c{height:110px;border:1px solid var(--rule)}
         @media(max-width:1100px){.brand-swatches{grid-template-columns:repeat(4,minmax(0,1fr))}}
         @media(max-width:600px){.brand-swatches{grid-template-columns:repeat(2,minmax(0,1fr))}}
-        .brand-scene{border:1px solid var(--rule);background:var(--art-bg);height:clamp(220px,28vw,420px);overflow:hidden}
+        .brand-scene{border:1px solid var(--rule);background:var(--art-bg);height:clamp(220px,28vw,420px);overflow:hidden}@media (max-width:700px){.brand-scene{height:auto}}
         .brand-list{margin:0;padding-left:18px;display:grid;gap:8px;color:var(--ink-2);font-size:15px}
       `}</style>
     </main>

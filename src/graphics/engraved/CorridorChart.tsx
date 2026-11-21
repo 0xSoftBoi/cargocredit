@@ -221,7 +221,7 @@ export default function CorridorChart() {
         <text className="eng-lbl-strong" x="12" y="20">CARGO CREDIT · SHEET CN-001</text>
         <line x1="12" y1="28" x2="344" y2="28" stroke="var(--ink)" strokeWidth="0.5" strokeOpacity="0.5" />
         <text className="eng-lbl" x="12" y="42">ULAANBAATAR — ZAMYN-ÜÜD — TIANJIN — BUSAN</text>
-        <text className="eng-lbl" x="12" y="56">MERCATOR · SOUNDINGS IN FATHOMS · SEA LEG UNDER eBL</text>
+        <text className="eng-lbl" x="12" y="56">PLATE CARRÉE · SOUNDINGS IN FATHOMS · SEA LEG UNDER eBL</text>
         <text className="eng-lbl" x="12" y="70" style={{ fill: 'var(--pencil)' }}>SCHEMATIC · NOT TO BE USED FOR NAVIGATION</text>
       </g>
     </svg>

@@ -21,16 +21,16 @@
   --bg: var(--paper); --bg-2: var(--field); --bg-3: var(--paper-2);
   --panel: rgba(22, 35, 59, 0.025); --panel-2: rgba(22, 35, 59, 0.055);
   --rule: #16233b; --line: rgba(22, 35, 59, 0.16); --line-2: rgba(22, 35, 59, 0.3);
-  --ink: #16233b; --ink-2: #3b4860; --pencil: #6e7789; --muted: var(--pencil); --faint: #9ba2b0;
+  --ink: #16233b; --ink-2: #3b4860; --pencil: #5b6372; --muted: var(--pencil); --faint: #626b7d;
   --navy: #1c3557; --navy-2: #132542; --navy-tint: rgba(28, 53, 87, 0.07); --navy-line: rgba(28, 53, 87, 0.4);
-  --gilt: #9a7b3f; --gilt-2: #7d6231; --gilt-tint: rgba(154, 123, 63, 0.1);
+  --gilt: #816735; --gilt-2: #6b5429; --gilt-tint: rgba(129, 103, 53, 0.1);
   --claret: #8c2f39; --claret-tint: rgba(140, 47, 57, 0.09);
   --art-bg: var(--field); --art-stroke: #16233b; --art-stroke-2: rgba(22, 35, 59, 0.5);
   --sea: #e4e9f0; --sea-2: #c9d4e3; --sky: var(--field); --sky-2: var(--field); --land: #eceae3; --land-2: #dcd9d0;
   --hull: #3b4860; --hull-2: #16233b; --steel-2: #6e7789; --box: #1c3557; --box-2: #132542;
   --shadow: 0 1px 0 rgba(22, 35, 59, 0.06), 0 28px 56px -28px rgba(22, 35, 59, 0.22);
   --nav-bg: var(--paper); --grid-line: rgba(22, 35, 59, 0.055);
-  --viz-surface: #ffffff; --viz-ink: #16233b; --viz-ink-2: #3b4860; --viz-muted: #6e7789; --viz-grid: #e6e4dc; --viz-axis: #c8c5bb;
+  --viz-surface: #ffffff; --viz-ink: #16233b; --viz-ink-2: #3b4860; --viz-muted: #5b6372; --viz-grid: #e6e4dc; --viz-axis: #c8c5bb;
   --viz-s1: #1c3557; --viz-s2: #5b7ba6; --viz-s3: #9a7b3f; --viz-s4: #4a6b63; --viz-pos: #1c3557; --viz-neg: #8c2f39; --viz-neutral: #dcd9d0; --viz-other: #9ba2b0;
   --viz-tip-bg: #ffffff;
   --selection: rgba(28, 53, 87, 0.14);
@@ -43,7 +43,7 @@
   --bg: var(--paper); --bg-2: var(--field); --bg-3: var(--paper-2);
   --panel: rgba(237, 239, 243, 0.03); --panel-2: rgba(237, 239, 243, 0.07);
   --rule: #e7eaf0; --line: rgba(231, 234, 240, 0.16); --line-2: rgba(231, 234, 240, 0.3);
-  --ink: #e7eaf0; --ink-2: #c1c9d6; --pencil: #8a94a6; --muted: var(--pencil); --faint: #646e80;
+  --ink: #e7eaf0; --ink-2: #c1c9d6; --pencil: #8a94a6; --muted: var(--pencil); --faint: #7d8799;
   --navy: #9db6dc; --navy-2: #bccde9; --navy-tint: rgba(157, 182, 220, 0.12); --navy-line: rgba(157, 182, 220, 0.45);
   --gilt: #c3a45e; --gilt-2: #d6ba7c; --gilt-tint: rgba(195, 164, 94, 0.14);
   --claret: #c4737c; --claret-tint: rgba(196, 115, 124, 0.14);

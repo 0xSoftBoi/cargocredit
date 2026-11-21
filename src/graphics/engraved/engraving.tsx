@@ -43,7 +43,7 @@ export function Rosette({ size = 120, R = 40, a = 12, petals = 11, layers = 6, o
  * fixed pitch it reads the same on a 300 px card and a 900 px one, which is how it came off a rose engine.
  *
  * The SVG carries no viewBox, so one user unit is one CSS pixel and `userSpaceOnUse` means what it says. The far
- * edges are placed at 100% and pulled back by a transform, percentages not being allowed inside one.
+ * strips are placed at 100% and pulled back by a transform, percentages not being allowed inside one.
  *
  * There are no corner ornaments. At this size a rosette of 30-odd pixels cannot resolve into line work and silts up
  * into a smudge; the engine-turning belongs around the value instead, which is where a bank note puts it.
@@ -59,11 +59,8 @@ export function GuillocheFrame({ band = 14, pitch = 19 }: { band?: number; pitch
       <path d={bandPath(0, pitch, band / 2, a * 0.4, 2, Math.PI / 2, 28)} strokeOpacity="0.4" />
     </g>
   )
-  const rule = (inset: number, op: number) => (
-    <rect x={inset} y={inset} width="100%" height="100%" transform={`translate(${-inset * 2} ${-inset * 2})`}
-      fill="none" stroke="currentColor" strokeWidth="0.6" strokeOpacity={op} />
-  )
   return (
+    <>
     <svg className="eng-frame" width="100%" height="100%" aria-hidden="true" focusable="false">
       <defs>
         <pattern id={`${uid}-h`} width={pitch} height={band} patternUnits="userSpaceOnUse">{cell}</pattern>
@@ -74,9 +71,13 @@ export function GuillocheFrame({ band = 14, pitch = 19 }: { band?: number; pitch
       <rect x="0" y="100%" width="100%" height={band} transform={`translate(0 ${-band})`} fill={`url(#${uid}-h)`} />
       <rect x="0" y="0" width={band} height="100%" fill={`url(#${uid}-v)`} />
       <rect x="100%" y="0" width={band} height="100%" transform={`translate(${-band} 0)`} fill={`url(#${uid}-v)`} />
-      {rule(band, 0.5)}
-      {rule(band - 3.5, 0.2)}
     </svg>
+    {/* The inner rules are boxes inset from the card, not SVG rects: an inset rect needs a width of 100% less twice
+        the inset, which SVG cannot express without calc(), and a translated 100% rect pushes two of its edges off
+        the canvas. */}
+    <span className="eng-frame-rule" style={{ inset: band, opacity: 0.5 }} aria-hidden="true" />
+    <span className="eng-frame-rule" style={{ inset: band - 3.5, opacity: 0.2 }} aria-hidden="true" />
+    </>
   )
 }
 

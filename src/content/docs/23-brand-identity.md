@@ -19,11 +19,11 @@ The wordmark is the mark followed by "Cargo Credit" in Bricolage Grotesque, weig
 | No. | Name | Original | Carbon copy | Use |
 |---|---|---|---|---|
 | 01 | Ivory | `#F8F7F3` | `#0E1726` | The ground. The carbon copy takes it to midnight. |
-| 02 | Field | `#FFFFFF` | `#131E31` | The white of a ruled field: cards, tables, the tombstone, the drawing. |
+| 02 | Field | `#FFFFFF` | `#131E31` | The white of a ruled field: cards, tables, the certificate, the drawing. |
 | 03 | Ink | `#16233B` | `#E7EAF0` | All type and every rule. Navy-black, never a flat black. |
-| 04 | Pencil | `#6E7789` | `#8A94A6` | Secondary text and labels. What is in pencil has not been executed. |
+| 04 | Pencil | `#5B6372` | `#8A94A6` | Secondary text and labels. What is in pencil has not been executed. |
 | 05 | Navy | `#1C3557` | `#9DB6DC` | The house colour: the seal, the mark, the principal button, the financed container. Never brightened. |
-| 06 | Gilt | `#9A7B3F` | `#C3A45E` | The single second hue, at the smallest sizes only: the emphasis hairline, a pending file, the redemption seal. Never a fill. |
+| 06 | Gilt | `#816735` | `#C3A45E` | The single second hue, at the smallest sizes only: the emphasis hairline, a pending file, the redemption seal. Never a fill. |
 | 07 | Midnight | `#0C1828` | `#070F1B` | The full-bleed panel the corridor is printed on, light ink on dark, and the closing band. A surface, never a text colour. |
 | 08 | Claret | `#8C2F39` | `#C4737C` | A genuine error and nothing else. |
 
@@ -31,12 +31,12 @@ References are distinguished by an underline rather than by a colour, which is w
 
 Two copies of the same document: the original on paper (default) and the carbon copy (dark). The selection is retained in the browser and applied before first paint. There is no third theme.
 
-Rules are ink at full strength (1 px) or a hairline of ink at 18%. There are no gradients, glows, blurs or frosted panels. Shadow is used only to lift a document off the desk: the tombstone, the deal card and the note-facts sheet.
+Rules are ink at full strength (1 px) or a hairline of ink at 16%. There are no gradients, glows, blurs or frosted panels. Shadow is used only to lift a document off the desk: the specimen certificate.
 
 ## Type
 
 - **Bricolage Grotesque** (variable: weight 200–800, width 75–100, optical size 12–96), self-hosted. Display at weight 300, width 100, tracking −3.4%, leading 0.98, up to 106 px; headings at 340, tracking −2.6%. Section names in heavy capitals (650, 15 px, +7%) — the only weight on the page, so it can be scanned by its left edge. Not the −4.5% a narrow face takes: Bricolage is wide, and tracked tighter its letters touch at display size. Reading at weight 400, width 100, 16 px on 1.62. Labels at 10–10.5 px, weight 500, caps, tracking +18–20%.
-- **JetBrains Mono** for every number, identifier, date, unit, hash and typed field. A figure is never set in the grotesk, so it is never mistaken for prose.
+- **JetBrains Mono** for every number, identifier, date, unit, hash and typed field in running text, tables and forms, so a figure is never mistaken for prose. The one exception is a display numeral — a headline figure such as the advance rate on the gauge or the denomination on the certificate — which is set in the grotesk at display size, where it reads as a heading rather than as an entry.
 - No italics. Emphasis in a headline is carried by a gilt hairline beneath the word, as a completed blank.
 - No serif. The previous serif-with-Inter pairing is the default register of generated sites, and was withdrawn.
 
@@ -85,7 +85,7 @@ Everything else the site draws is engraved. The reference is not a web page but 
 
 Rules of the system:
 
-- **Tone is spacing, never opacity.** Hatching runs at four densities (7, 5, 3.4 and 2.4 units between lines, struck at 38°), with a crosshatch and a stipple. A flat grey fill is not used anywhere. The ramp reaches a true dark only by crossing a second set of lines over the first, exactly as a plate does: one set laid close enough to go black closes into a flat.
+- **Tone is carried by spacing.** Hatching runs at four densities (7, 5, 3.4 and 2.4 units between lines, struck at 38°), with a crosshatch and a stipple. Stroke weight and opacity climb with the density, as a burin both narrows the pitch and widens the line when the engraver leans on it, but no tone is ever made by opacity alone. A flat grey fill is not used anywhere. The ramp reaches a true dark only by crossing a second set of lines over the first, exactly as a plate does: one set laid close enough to go black closes into a flat.
 - **Light falls from the upper left, on every plate.** A cylinder is modelled in vertical bands whose hatching closes as the shell turns away, with paper left untouched at the highlight and the far edge lifted a tone for the light bouncing back off whatever stands beside it. Every object casts its shadow to the right. Without this the plates are wireframes: correct in their line work and flat as a drawing on graph paper.
 - **No dashboard furniture.** A dial, a donut or a progress ring is the register of software, not of a bank. The advance rate is shown as an instrument in the house idiom: the five documents as seals, struck when executed and a dotted hairline when withdrawn, over a scale of contract value ruled like a draught mark, with the advance crosshatched and the haircut left in light tone, because that gap is the lender's protection and should be seen.
 - **Something in every plate gives it a size.** A man at the foot of the gantry, a load line on the hull. An engraving of a tank farm with nothing human in it could be three metres tall or thirty.

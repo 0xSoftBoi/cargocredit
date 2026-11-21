@@ -119,7 +119,7 @@ export default function Desk() {
             <div className="eyebrow">Issuance desk · demo playground</div>
             <h1 className="h1">Sign documents. <em style={{ fontStyle: 'italic', color: 'var(--lime)' }}>Price an advance.</em></h1>
             <p className="lede" style={{ marginTop: 14 }}>
-              This is the attestation mechanism, live in your browser: five documents, signed as EIP-712 typed data, verified against a registered-role registry, priced by the advance function. Keys here are generated in your browser and labelled SIMULATED; the cargo is illustrative. Nothing here touches a live deal.
+              This is the attestation mechanism, live in your browser: five documents, each attested by an EIP-712 signature over its hash, verified against a registered-role registry, priced by the advance function. Keys here are generated in your browser and labelled SIMULATED; the cargo is illustrative. Nothing here touches a live deal.
             </p>
             <div className="btn-row" style={{ marginTop: 18 }}>
               <span className="pill amber"><span className="dot" />attestor keys: SIMULATED (production: attestor wallets / HSMs)</span>

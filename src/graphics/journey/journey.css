@@ -44,7 +44,18 @@
   .jy:not(.jy-scroll) .jy-train, .jy:not(.jy-scroll) .jy-box, .jy:not(.jy-scroll) .jy-ship, .jy:not(.jy-scroll) .jy-trolley, .jy:not(.jy-scroll) .jy-hoist, .jy:not(.jy-scroll) .jy-stamp, .jy:not(.jy-scroll) .jy-repaid {
     animation-play-state: paused; animation-delay: calc(0.43 * var(--jy-cycle) * -1);
   }
+  /* scroll mode holds at the crane lift too, rather than scrubbing as the reader scrolls */
+  .jy.jy-scroll .jy-train, .jy.jy-scroll .jy-box, .jy.jy-scroll .jy-ship, .jy.jy-scroll .jy-trolley, .jy.jy-scroll .jy-hoist, .jy.jy-scroll .jy-stamp, .jy.jy-scroll .jy-repaid {
+    animation-delay: calc(0.43 * var(--jy-cycle) * -1);
+  }
   .jy .jy-bob, .jy .jy-wheel, .jy .jy-waves, .jy .jy-waves-2, .jy .jy-smoke, .jy .jy-beacon, .jy .jy-flag { animation: none; }
+}
+
+/* Narrow screens: the scene is sliced to fill its band, which on a phone would crop both ends of the route.
+   Below 700 px it is set at a fixed width that shows the whole corridor and scrolls sideways instead. */
+@media (max-width: 700px) {
+  .mid-scene, .brand-scene { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+  .mid-scene .jy, .brand-scene .jy { width: 820px; max-width: none; height: auto; aspect-ratio: 1600 / 440; display: block; }
 }
 
 /* ---------- timeline ---------- */

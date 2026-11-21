@@ -33,10 +33,10 @@ Technique findings that shaped the build: animate only `transform` and `opacity`
 The first response to this review was five switchable themes and three drawings of the corridor. That offered options in place of an identity and was withdrawn. The decision is recorded in the [house style](/docs/23-brand-identity) and shown on the [house style page](/brand). In summary:
 
 1. **The presentation follows the documents.** Ruled fields under numbered references, entries in a monospace, capitalised labels, a red chop where an instrument has been executed. No one in the category depicts the documents or the physical trade, so both positions are available.
-2. **One typeface with a width axis (Bricolage Grotesque) and one monospace**, nothing set heavier than medium. No serif, no italics, no Inter: the serif-plus-Inter pairing is the default register of generated sites.
+2. **One typeface with a width axis (Bricolage Grotesque) and one monospace**, nothing set heavier than medium except the section names, which are heavy capitals so the page can be scanned by its left edge. No serif, no italics, no Inter: the serif-plus-Inter pairing is the default register of generated sites.
 3. **Navy ink on ivory, with a single gilt hairline**, in two copies of the same document (original and carbon). Navy carries the seal, the mark and the financed container; gilt appears only at the smallest sizes. The incumbents' navy is used here without their photography, and references are underlined rather than coloured.
 4. **The corridor as the only illustration**, drawn in ink with navy seals where the documents are executed, used as the overview hero and as the rule beneath the navigation.
-5. **The conventions worth keeping from the incumbents stay**: a deal tombstone above the fold, stats with an as-of date, disclosures in the same type system, the *For traders / For investors* split, a monospace for every number.
+5. **The conventions worth keeping from the incumbents stay**: a deal summary above the fold, stats with an as-of date, disclosures in the same type system, the *For traders / For investors* split, a monospace for every number.
 
 ## 5. Opportunities not yet taken
 

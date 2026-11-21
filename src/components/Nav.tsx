@@ -7,7 +7,7 @@ import { Link, NavLink } from 'react-router-dom'
  */
 export function Mark({ size = 28, className = 'mark' }: { size?: number; className?: string }) {
   return (
-    <svg className={className} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+    <svg className={className} width={size} height={size} style={{ width: size, height: size }} viewBox="0 0 64 64" aria-hidden="true">
       <rect x="2.5" y="2.5" width="59" height="59" rx="2" fill="none" stroke="var(--navy)" strokeWidth="2" />
       <rect x="8" y="8" width="48" height="48" rx="1" fill="none" stroke="var(--navy)" strokeWidth="1" />
       <text x="32" y="43" textAnchor="middle" fill="var(--navy)" fontFamily="var(--display)" fontWeight="500" fontSize="27" fontStretch="98%" letterSpacing="0.5">CC</text>

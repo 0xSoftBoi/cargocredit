@@ -5,7 +5,7 @@ export default function ThemeSwitcher() {
   const { copy, toggle } = useTheme()
   const carbon = copy === 'carbon'
   return (
-    <button type="button" className="copy-toggle" role="switch" aria-checked={carbon} aria-label={carbon ? 'Carbon copy. Switch to the original on paper' : 'Original on paper. Switch to the carbon copy'} title={carbon ? 'Carbon copy' : 'Original'} onClick={toggle}>
+    <button type="button" className="copy-toggle" role="switch" aria-checked={carbon} aria-label="Carbon copy" title={carbon ? 'Carbon copy' : 'Original'} onClick={toggle}>
       <span className="copy-toggle-k">{carbon ? 'Carbon' : 'Original'}</span>
       <span className="copy-toggle-sw"><i /></span>
       <style>{`

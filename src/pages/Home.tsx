@@ -22,7 +22,7 @@ const INDEX: { k: string; t: string; d: string; to: string }[] = [
 ]
 
 const STEPS: [string, string, string][] = [
-  ['01', 'Attest', 'Inspectors, terminals, carriers and banks sign the documents they already issue as EIP-712 typed data, from registered keys. A signature from the wrong role is rejected before it reaches pricing.'],
+  ['01', 'Attest', 'Inspectors, terminals, carriers and banks sign an EIP-712 attestation over each document they already issue, from registered keys. A signature from the wrong role is rejected before it reaches pricing.'],
   ['02', 'Advance', 'Advances are drawn per attestation against the cargo, up to 80% of contract value — never more than the borrower has actually paid out. Optional ZK privacy per cargo via Noir/Honk, about $200/week in gas; direct attestation mode otherwise.'],
   ['03', 'Notes', 'The issuer deploys a per-cargo AdvanceController plus senior and junior USDT notes via CargoFactory, posting a 200bps first-loss cover at creation. KYC-verified LPs subscribe in USDT.'],
   ['04', 'Redeem', 'The waterfall pays senior, then junior, then the cover back, then the 85/15 residual. After the notes’ legal final, redemption is permissionless — anyone can trigger it.'],
@@ -31,7 +31,7 @@ const STEPS: [string, string, string][] = [
 const ROLES: [string, string, string, string][] = [
   ['Issuers', 'Institutions only. Pass KYB, deploy per-cargo AdvanceController and senior/junior notes through CargoFactory, post 200bps first-loss cover at creation.', '/waitlist', 'Join the issuer waitlist'],
   ['Liquidity providers', 'Accredited investors and institutions. Pass KYC, subscribe in USDT, paid senior → junior → cover back, then 85/15 residual. Cover absorbs the first loss because it is paid last.', '/waitlist/lp', 'Join the LP waitlist'],
-  ['Attestors', 'Inspectors, terminals, carriers and banks sign the documents they already issue as EIP-712 typed data, from keys registered to their role. Try it in the desk demo.', '/desk', 'Open the issuance desk'],
+  ['Attestors', 'Inspectors, terminals, carriers and banks sign an EIP-712 attestation over each document they already issue, from keys registered to their role. Try it in the desk demo.', '/desk', 'Open the issuance desk'],
 ]
 
 export default function Home() {
@@ -176,6 +176,7 @@ export default function Home() {
         .mid-verbs a{color:var(--on-midnight);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
         .mid-verbs a:hover{text-decoration-thickness:2px}
         .mid-scene .jy{height:clamp(220px,24vw,360px)}
+        @media (max-width:700px){.mid-scene .jy{height:auto}}
         .btn.light{background:var(--on-midnight);color:var(--midnight);border-color:var(--on-midnight)}
         .btn.light:hover{background:#fff;color:var(--midnight);border-color:#fff}
         .ix-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3.4vw,44px) clamp(24px,3vw,40px)}

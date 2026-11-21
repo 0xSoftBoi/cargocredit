@@ -12,6 +12,7 @@
 /* ---- rosettes and frames ---- */
 .eng-rosette { display: block; color: var(--navy); }
 .eng-frame { position: absolute; inset: 0; display: block; pointer-events: none; color: var(--navy); }
+.eng-frame-rule { position: absolute; display: block; border: 0.6px solid var(--navy); pointer-events: none; }
 /* the engine-turned medallion a denomination sits on */
 .eng-medal { position: absolute; left: 50%; top: 50%; translate: -50% -50%; max-width: 100%; pointer-events: none; color: var(--navy); }
 
