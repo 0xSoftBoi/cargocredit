@@ -1,4 +1,22 @@
-# Port and waterway registry — rail-sea legs (v2.1, 21 Nov 2026)
+# Port and waterway registry — rail-sea legs (v3.0, 21 Nov 2026)
+
+## 0. The pilot route: Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan
+
+**This is the route the site describes.** The sections after it cover Europe and the Caspian for later corridors and are not on the pilot route. Full analysis: `../pilot-1-ulaanbaatar-tianjin-busan.md`. Quotes: evidence file Part E.
+
+| Point | State | UN/LOCODE (function · status · coordinates) | Gauge | Role | Regime from here | Carrier's cap | Time to sue | JWC |
+|---|---|---|---|---|---|---|---|---|
+| Ulaanbaatar | MN | MNULN · ---45--- · AI · — | 1520 | Origin station | SMGS, Ulaanbaatar Railway | Value of the goods (Art. 42) | 9 months; 2 for delay | Not listed |
+| Zamyn-Üüd | MN | MNZUU · --3--6-- · RL · 4345N 11152E | 1520 | Border; gauge change | SMGS; +2 days (Art. 24 §3) | Same | Same | Not listed |
+| Erenhot (Erlian) | CN | CNERC · -23----- · AS · 4338N 11158E | 1435 | Entry into China; quarantine certificate | SMGS; customs-supervised transit | Same | Same | Not listed |
+| Tianjin Xingang | CN | CNTXG · 1------- · AS · 3859N 11742E | 1435 | Bonded tank terminal; end of rail, start of sea | Warehouse receipt, then sea contract | Sea: 666.67 / 2 units (Maritime Code Art. 57) | 1 year (Art. 284) | Not listed |
+| Busan | KR | KRPUS · 1234567- · AF · 3508N 12903E | — | Discharge; LC pays | — | 666.67 / 2 units (Commercial Act Art. 797) | 1 year (Art. 814) | Not listed |
+
+Three rules decide the security on this route. Goods under Chinese customs supervision cannot be pledged without customs permission (Customs Law Art. 37). A warehouse receipt pledge needs the word "质押" endorsed, the keeper's signature and delivery (Supreme People's Court interpretation, Art. 59). Chapter IV of the Chinese Maritime Code governs the sea leg whatever law the bill of lading chooses (Art. 295).
+
+---
+
+# Registry for later corridors (Europe and the Caspian)
 
 **Purpose.** A modular profile of every port that appears in the two official rail-ferry lists (SMGS Annex 5 Section 2 and OTIF's CIM List of Maritime and Inland Waterway Services), the Russian and Iranian Caspian ports a route engine must be able to reject with a reason, and the containership pairings that matter for the pilot. Each entry carries its UN/LOCODE (official release 2025-1), says which contract regime applies across the water, what the state's sea-carriage treaty position is, what its national code caps liability at, whether the port is inside the Joint War Committee's listed area (computed from the circular's own coordinates), and which sanctions flags attach. Machine-readable version: `ports.json`. Verbatim sources: `../evidence/pilot-1-source-quotes.md` (Part A10 for UN/LOCODE, B14–B26 for the national codes added in versions 2.0 and 2.1).
 

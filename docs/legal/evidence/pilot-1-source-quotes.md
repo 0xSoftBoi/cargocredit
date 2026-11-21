@@ -358,3 +358,101 @@ Retrieved 13 September 2026. Quotes are short extracts for verification; consult
 | Russia КТМ Art. 408 (limitation period) | **Not read**; heading only (B26). | — |
 | UN/LOCODE status codes | **Verified** from Recommendation 16 (A10a), except QQ, which the page does not define. | https://unlocode.unece.org/recommendation16 | — |
 | SMGS Annex 5 — current edition | **Still not verified** (unchanged from the row above). | — |
+
+---
+
+## Part E — The actual pilot route: Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan (added 21 Nov 2026)
+
+Route facts come from the site on `main`: `src/graphics/corridor.ts` ("export const CORRIDOR = { origin: 'Ulaanbaatar', border: 'Zamyn-Üüd', port: 'Tianjin', destination: 'Busan' }"), `src/lib/issuance.ts` (sample documents and the `advance()` function) and `src/pages/Legal.tsx` ("Mongolian biofuel transiting China to Korea").
+
+### E1. SMGS (OSJD English edition of 1 July 2025; PDF re-downloaded and read)
+- **Source:** https://en.osjd.org/api/media/resources/3922?action=download
+- **Parties (preamble list):** "… Republic of Bulgaria; • People's Republic of China; • Republic of Estonia; … • Democratic People's Republic of Korea; … • Mongolia; • Republic of Poland; • Russian Federation; …". The Republic of Korea is not in the list.
+- **Art. 24 §2–4:** "for containers: 1 day (24 hours) per 150 km or part thereof; - for other consignments: 1 day (24 hours) per 200 km or part thereof. … § 3. The goods delivery period shall increase by one day for operations connected with shipment of the goods. The goods delivery period shall increase by two days: - each time the goods are transshipped to wagons of a different gauge; - each time wagons or cargo on its own axles are changed over to bogies of another gauge; … § 4. The delivery period shall be extended for the duration of any delay en route for reasons beyond the control of the carrier."
+- **Art. 25 §1–3:** "The consignor and the consignee shall have the right to give instructions to the carrier in respect of the goods and thereby amend the contract of carriage. … § 2. The consignor may make the following amendments to the contract of carriage: 1) change the destination station; 2) change the consignee of the goods. § 3. The consignee may make the following amendments to the contract of carriage only within the country of destination … only as long as the goods are at the border station of entry into the country of destination."
+- **Art. 27 §1–2:** "If the goods have not been delivered to the consignee within 10 days upon the expiry of the goods delivery period, the consignor or the consignee shall have the right to apply … for the goods to be traced. … § 2. The goods shall be deemed lost if they have not been delivered to the consignee within 30 days upon expiry of the goods delivery period."
+- **Art. 42 §1:** "the amount of compensation shall be determined on the basis of the value of goods."
+- **Art. 46 §1:** "The right to make claims against the carrier shall belong to the consignor and the consignee. … Assignment of the right to make claims is not permitted".
+
+### E2. SMGS Annex 5 (2015 edition, Estonian State Gazette copy; PDF re-downloaded and read)
+- **Source:** https://www.riigiteataja.ee/aktilisa/2220/3201/6004/Pril%205_SMGS_pdf.pdf
+- **§1.3, China rows:** «Эрлянь – Замын-Ууд 1435 (КЖД) → 1520 (УБЖД) 1520 (УБЖД) → 1435 (КЖД) Эрлянь (КЖД)». **Mongolia rows:** «Монголия Замын-Ууд – Эрлянь 1520 (УБЖД) → 1435 (КЖД) Замын-Ууд (УБЖД) 1435 (КЖД)→ 1520 (УБЖД)».
+- **Carrier list:** «Монголия Акционерное общество «Улан-Баторская железная дорога» УБЖД 0031 Все участки железной дороги … г. Улан-Батор-13, Монголия».
+- No entry for Тяньцзинь or Синьган: Tianjin is an ordinary destination station, not a border or ferry point.
+
+### E3. 中华人民共和国海商法 (2025修订) — further articles (NPC Gazette 2025 No. 6, same PDF as B6; re-downloaded and read)
+- **第四十七条:** 「承运人对集装箱装运的货物的责任期间，是指从装货港接收货物时起至卸货港交付货物时止，货物处于承运人掌管之下的全部期间。」
+- **第五十二条 (extract):** 「在责任期间货物发生的灭失、损坏，或者迟延交付是由于下列原因之一造成的，承运人不承担赔偿责任：（一）船长、船员、引航员或者承运人的其他受雇人在驾驶船舶或者管理船舶中的过错；（二）船上火灾，但是由于承运人本人的过错所造成的除外；… （九）货物的自然特性或者固有缺陷；」
+- **第五十七条:** 「承运人对货物灭失或者损坏的赔偿限额，按照货物件数或者其他货运单位数计算，每件或者每个其他货运单位为666.67计算单位，或者按照货物毛重计算，每千克为2计算单位，以其中赔偿限额较高的为准。但是，托运人在货物装运前已经申报其性质和价值并在提单中载明，或者承运人与托运人已经另行约定高于本条规定的赔偿限额的除外。货物用集装箱、货盘、车辆或者类似装运器具集装的，提单中载明装在此类装运器具中的货物件数或者其他货运单位数，视为前款规定的货物件数或者其他货运单位数；未载明的，每一装运器具视为一件货物或者一个其他货运单位。」
+- **第五十八条:** 「承运人对于货物因迟延交付造成经济损失的赔偿限额，为所迟延交付的货物的运费数额。」
+- **第六十条:** 「经证明，货物的灭失、损坏或者迟延交付是由于承运人的故意或者明知可能造成损失而轻率地作为或者不作为造成的，承运人不得援用本法第五十七条或者第五十八条限制赔偿责任的规定。」
+- **第八十条:** 「记名提单不得转让。指示提单经过记名背书或者空白背书转让。不记名提单无需背书即可转让。」 **第八十一条:** 「承运人签发提单以外的单证用以证明收到待运货物的，… 承运人签发的此类单证不得转让。」
+- **第八十八条:** 「货物灭失或者损坏的情况非显而易见的，收货人应当在非集装箱货物交付的次日起连续七日内或者集装箱货物交付的次日起连续十五日内，向承运人提交书面通知」 **第八十九条:** 「承运人自向收货人交付货物的次日起连续六十日内，未收到收货人就货物因迟延交付造成经济损失而提交的书面通知的，不承担赔偿责任。」
+- **第二百八十四条:** 「海上货物运输请求赔偿的请求权，时效期间为一年。其中，请求承运人、实际承运人赔偿的，时效自货物交付或者应当交付之日起计算；… 被认定为负有责任的人对第三人享有的追偿请求权，时效期间为九十日」
+- **第二百九十五条:** 「合同当事人可以选择合同适用的法律，但是法律另有规定的除外。合同当事人没有选择的，适用与合同有最密切联系的国家的法律。装货港或者卸货港位于中华人民共和国境内的国际海上货物运输合同，适用本法第四章的规定。」
+
+### E4. 中华人民共和国海关法 (State Taxation Administration regulations database copy, raw HTML read)
+- **Source:** https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193057/content.html
+- **第三十六条:** 「过境、转运和通运货物，运输工具负责人应当向进境地海关如实申报，并应当在规定期限内运输出境。」
+- **第三十七条:** 「海关监管货物，未经海关许可，不得开拆、提取、交付、发运、调换、改装、抵押、质押、留置、转让、更换标记、移作他用或者进行其他处置。」
+- **第一百条 (definitions):** 「过境、转运和通运货物，是指由境外启运、通过中国境内继续运往境外的货物。其中，通过境内陆路运输的，称过境货物；… 海关监管货物，是指本法第二十三条所列的进出口货物，过境、转运、通运货物，特定减免税货物，以及暂时进出口货物、保税货物和其他尚未办结海关手续的进出境货物。保税货物，是指经海关批准未办理纳税手续进境，在境内储存、加工、装配后复运出境的货物。」
+
+### E5. 《中华人民共和国海关过境货物监管办法》(海关总署令第260号, in force 1 Nov 2022; Shanghai DRC copy of the GACC text, PDF read in full)
+- **Source:** https://fgw.sh.gov.cn/cmsres/4b/4bd835e9c0d149cb88d4040a4db412df/163febcc7dcabc8f9ff8019587442ac7.pdf
+- **第二条:** 「本办法所称过境货物是指由境外启运，通过中国境内陆路继续运往境外的货物。同我国缔结或者共同参加含有货物过境条款的国际条约、协定的国家或者地区的过境货物，按照有关条约、协定规定准予过境。」
+- **第四条:** 「过境货物，未经海关批准，任何单位和个人不得开拆、提取、交付、发运、调换、改装、抵押、质押、留置、转让、更换标记、移作他用或者进行其他处置。动植物、动植物产品和其他检疫物过境期间未经海关批准不得卸离运输工具。」
+- **第八条:** 「过境货物为动植物、动植物产品和其他检疫物的，应当提交输出国家或者地区政府动植物检疫机关出具的检疫证书」
+- **第十条:** 「过境货物不得与其他进出境货物、物品混拼厢式货车或者集装箱进行运输。」 **第十二条:** 「过境货物运离进境地后、运抵出境地前需要换装运输工具、集装箱的，运输工具负责人应当向换装地海关申请办理过境运输换装手续。过境货物应当在经海关指定或者同意的仓库或者场所内进行换装作业」
+- **第十七条:** 「过境货物自运输工具申报进境之日起超过三个月未向海关申报的，视为进口货物」 **第十八条:** 「过境货物应当自运输工具申报进境之日起六个月内运输出境；特殊情况下，经进境地海关同意可以延期，但是延长期限不得超过三个月。」
+
+### E6. 《中华人民共和国海关综合保税区管理办法》(海关总署令第256号, in force 1 Apr 2022; gov.cn policy library, raw HTML read)
+- **Source:** https://www.gov.cn/zhengce/zhengceku/2022-03/30/content_5682479.htm
+- **第五条:** 「区内企业可以依法开展以下业务：… （三）货物存储；（四）物流分拨；… （八）国际转口贸易；（九）国际中转；（十）港口作业；（十一）期货保税交割」
+- **第十条:** 「境外进入综合保税区的货物及其外包装、集装箱，应当由海关依法在进境口岸实施检疫。因口岸条件限制等原因，海关可以在区内符合条件的场所（场地）实施检疫。」 **第十一条:** 「境外进入综合保税区的货物予以保税」 **第三十三条:** 「除法律法规另有规定外，区内货物不设存储期限。」
+- The words 质押 and 抵押 do not appear in the Order; the pledge rule for zone goods is therefore Customs Law Art. 37.
+
+### E7. 《中华人民共和国进出境动植物检疫法》 第四章 过境检疫 (Shanghai DRC copy, PDF read)
+- **Source:** https://fgw.sh.gov.cn/cmsres/3f/3f141f71412c4c20a1eb2eadf1ef57c3/ac1a1bae6b10b9bbc58b67c4df2e3bd8.pdf
+- **第二十四条:** 「运输动植物、动植物产品和其他检疫物过境的，由承运人或者押运人持货运单和输出国家或者地区政府动植物检疫机关出具的检疫证书，在进境时向口岸动植物检疫机关报检，出境口岸不再检疫。」
+- **第二十六条:** 「对过境植物、动植物产品和其他检疫物，口岸动植物检疫机关检查运输工具或者包装，经检疫合格的，准予过境」
+- **第二十七条:** 「动植物、动植物产品和其他检疫物过境期间，未经动植物检疫机关批准，不得开拆包装或者卸离运输工具。」
+
+### E8. 《中华人民共和国民法典》 (Supreme People's Court site copy, raw HTML read)
+- **Source:** https://www.court.gov.cn/zixun/xiangqing/233181.html
+- **第四百四十条:** 「债务人或者第三人有权处分的下列权利可以出质：… （三）仓单、提单；」 **第四百四十一条:** 「以汇票、本票、支票、债券、存款单、仓单、提单出质的，质权自权利凭证交付质权人时设立；没有权利凭证的，质权自办理出质登记时设立。法律另有规定的，依照其规定。」
+- **第九百零八条:** 「存货人交付仓储物的，保管人应当出具仓单、入库单等凭证。」 **第九百一十条:** 「仓单是提取仓储物的凭证。存货人或者仓单持有人在仓单上背书并经保管人签名或者盖章的，可以转让提取仓储物的权利。」
+
+### E9. 最高人民法院关于适用《民法典》有关担保制度的解释 (court.gov.cn, raw HTML read)
+- **Source:** https://www.court.gov.cn/fabu/xiangqing/282721.html
+- **第五十九条:** 「存货人或者仓单持有人在仓单上以背书记载“质押”字样，并经保管人签章，仓单已经交付质权人的，人民法院应当认定质权自仓单交付质权人时设立。没有权利凭证的仓单，依法可以办理出质登记的，仓单质权自办理出质登记时设立。出质人既以仓单出质，又以仓储物设立担保，按照公示的先后确定清偿顺序；难以确定先后的，按照债权比例清偿。保管人为同一货物签发多份仓单，出质人在多份仓单上设立多个质权，按照公示的先后确定清偿顺序；难以确定先后的，按照债权比例受偿。」
+- **第六十条 (extract):** 「开证行依据其与开证申请人之间的约定或者跟单信用证的惯例持有提单，开证申请人未按照约定付款赎单，开证行主张对提单项下货物优先受偿的，人民法院应予支持；开证行主张对提单项下货物享有所有权的，人民法院不予支持。」
+
+### E10. Republic of Korea — 상법 (Commercial Act), two matching reproductions
+- **Sources:** https://korea.legal/wiki/상법-제797조/ and …/상법-제814조/ ; https://ko.wikisource.org/wiki/대한민국_상법 (raw HTML read; identical wording). Official https://www.law.go.kr/법령/상법 is script-rendered and returned no article text.
+- **제797조 ①:** "제794조부터 제796조까지의 규정에 따른 운송인의 손해배상의 책임은 당해 운송물의 매 포장당 또는 선적단위당 666과 100분의 67 계산단위의 금액과 중량 1킬로그램당 2 계산단위의 금액 중 큰 금액을 한도로 제한할 수 있다. 다만, 운송물에 관한 손해가 운송인 자신의 고의 또는 손해발생의 염려가 있음을 인식하면서 무모하게 한 작위 또는 부작위로 인하여 생긴 것인 때에는 그러하지 아니하다."
+- **제814조 ①:** "운송인의 송하인 또는 수하인에 대한 채권 및 채무는 그 청구원인의 여하에 불구하고 운송인이 수하인에게 운송물을 인도한 날 또는 인도할 날부터 1년 이내에 재판상 청구가 없으면 소멸한다. 다만, 이 기간은 당사자의 합의에 의하여 연장할 수 있다."
+- **제862조 ① (wikisource):** "운송인은 제852조 또는 제855조의 선하증권을 발행하는 대신에 송하인 또는 용선자의 동의를 받아 법무부장관이 지정하는 등록기관에 등록을 하는 방식으로 전자선하증권을 발행할 수 있다. 이 경우 전자선하증권은 제852조 및 제855조의 선하증권과 동일한 법적 효력을 갖는다."
+
+### E11. Treaty, war-risk and location checks for the route
+- Belgian depositary lists (A5d files): 1924 list "CHINE(Rép.pop.) Hong Kong Macao 1.7.1997 20.12.1999"; 1968 list "CHINE Hong Kong 1.7.1997"; "REPUBLIQUE DE CHINE" appears among 1968 signatories only. No entry for Corée or Mongolie in the 1924, 1968 or 1979 lists.
+- UN Hamburg status page: no entry for China, Korea or Mongolia.
+- JWLA-034 (29 July 2026), full text searched: the words "China", "Korea", "Yellow" and "Mongolia" do not occur.
+- UN/LOCODE 2025-1 rows: `CNTXG|Tianjin Xingang Pt|1-------|AS|1607|3859N 11742E`; `CNTNJ|Tianjin|12345---|AS|1401|3902N 11712E`; `CNTBS|Tianjinbaoshuiqu|1-------|AS|1401|`; `CNERC|Erlianhaote|-23-----|AS|1401|4338N 11158E`; `MNZUU|Zamyn-Uud|--3--6--|RL|2307|4345N 11152E`; `MNULN|Ulaanbaatar|---45---|AI|9601|`; `KRPUS|Busan|1234567-|AF|1001|3508N 12903E`; `KRBNP|Busan New Port|1-------|RL|1401|3505N 12849E`.
+
+### E12. Ulaanbaatar Railway and OFAC Directive 3
+- **Mongolian parliament document** (https://parliament.mn/files/6c493a12e3df4b45b6a0e91ebd2f4f4b/?d=1 , Word file, text decoded and read): «Монгол-Оросын хамтарсан “Улаанбаатар төмөр зам” хувь нийлүүлсэн нийгэмлэг» (the Mongolian–Russian joint "Ulaanbaatar Railway" joint-stock company). No percentage is stated in the passage.
+- **Railway Gazette International, 26 August 2009** (trade press, raw HTML read): "Russian Railways took control of 50% of the shares of Ulaanbaatar Railway (UBTZ) on August 25, when President Dmitry Medvedev signed a decree transferring the Russian government's stake in UBTZ for five years." — https://www.railwaygazette.com/news/rzd-takes-stake-in-ulaanbaatar-railway/34321.article . The current holding was not confirmed from an official source; ubtz.mn refused the connection.
+- **OFAC, Federal Register notice 87 FR 32303** (https://ofac.treasury.gov/system/files/126/fr87_32303.pdf , PDF read): "Directive 3 Under Executive Order 14024 Prohibitions Related to New Debt and Equity of Certain Russia-related Entities … the following activities by U.S. persons or within the United States are prohibited …: (1) For new debt or new equity of entities listed in Annex 1, or their property or interests in property, all transactions in, provision of financing for, and other dealings in new debt of longer than 14 days maturity or new equity where such new debt or new equity is issued on or after 12:01 a.m. eastern daylight time on March 26, 2022". Annex 1 as printed includes "OPEN JOINT STOCK COMPANY RUSSIAN RAILWAYS". The notice's "50 percent or more owned" wording appears in its description of the CAPTA directive (Directive 2); the text read does not say whether the same rule applies under Directive 3.
+
+### E13. Not verified for this route
+
+| Item | Status |
+|---|---|
+| Ulaanbaatar Railway shareholding today | Secondary source only (E12) |
+| Reach of OFAC Directive 3 over a 50%-held affiliate | Not found in the text read; for sanctions counsel |
+| China–Mongolia agreement on transit and access to the sea; designated ports | Not retrieved |
+| Korean Commercial Act on the official site | Script-rendered; two matching reproductions used (E10) |
+| Korean customs, quarantine and biofuel rules at Busan; Korean treatment of a foreign-platform eBL | Not researched |
+| Rail distances Ulaanbaatar–Zamyn-Üüd and Erlian–Tianjin | Approximate (about 710 km and 980 km); tariff tables not read |
+| Tianjin customs procedure for permitting a pledge of supervised goods | Statute read (E4); procedure not found |
+| Mongolian veterinary certification and export rules for tallow | Not researched |

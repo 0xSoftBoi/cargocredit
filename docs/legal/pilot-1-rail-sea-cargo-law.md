@@ -5,6 +5,8 @@
 **Scope:** the legal regimes that govern the cargo itself (carrier liability, transit periods, deemed loss, documents of title, insurance, customs, sanctions) for a first pilot shipment of roughly 30 days on rail and roughly 3 days at sea.
 **Not legal advice.** Have transport counsel confirm the final contract stack before money moves.
 
+> **Read this first.** The pilot route on the site is Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan. This memo assumed two China–Europe routes (section 1) and does not cover it. The route-specific analysis is in `pilot-1-ulaanbaatar-tianjin-busan.md`. What carries over from this memo: the SMGS rules in section 3.3, the document and electronic-bill analysis in section 5, and the insurance wordings in section 6. The CIM, Caspian, Black Sea and European material applies only to later corridors.
+
 **What changed in v3.2 (21 Nov).** Port registry rebuilt on official UN/LOCODE identifiers with computed war-risk placement and Caspian coverage (section 11). Two corrections from direct reading: Romania ratified the 1924 Convention in 1937 and denounced it with effect 21 March 2003 (it was not a mere signatory), and Georgia's Maritime Code gives a legal entity two years to sue, not one. Limitation periods are now recorded for every code read.
 
 **What changed in v3.1 (14 Sept).** Kazakhstan and Bulgaria maritime codes now read and quoted; Belgian depositary lists for 1924/1968/1979 read (Georgia is party to both Hague-Visby and Hamburg); every remaining tool-summarised source except the IMF rate re-read from the raw page.
