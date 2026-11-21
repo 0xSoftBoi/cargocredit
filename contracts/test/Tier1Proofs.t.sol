@@ -137,7 +137,8 @@ contract Tier1ProofsTest is Test {
     function _triggerAndSettle(AdvanceController c) internal {
         vm.prank(issuerA);
         c.triggerRedemption();
-        c.settle(); // permissionless after trigger
+        vm.warp(block.timestamp + c.SETTLE_GRACE());
+        c.settle(); // permissionless once the grace period has passed
     }
 
     /// @notice Pack ZK public inputs: [0..32) cargo bytes, [32] root,

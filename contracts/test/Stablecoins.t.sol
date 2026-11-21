@@ -207,6 +207,7 @@ abstract contract StablecoinLifecycleBase is Test {
         vm.prank(issuerA);
         controller.triggerRedemption();
         ITestStable(stable).mint(address(controller), collections);
+        vm.prank(issuerA); // the operator settles; others wait SETTLE_GRACE
         controller.settle();
     }
 

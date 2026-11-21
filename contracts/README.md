@@ -107,7 +107,7 @@ are unchanged.
 cd contracts
 forge build
 forge build --sizes   # fails if any contract exceeds 24,576 bytes
-forge test            # 111 tests (2026-11-21)
+forge test            # 120 tests (2026-11-21)
 ```
 
 ```sh
@@ -160,6 +160,10 @@ permanently — gate per cargo on whether attestation privacy is worth it.
   isolated (claims are pulled per holder), but a blocklisted controller freezes
   every claim. Sanctions screening at onboarding is part of the design, not an
   afterthought.
+- **Settlement timing**: after redemption is triggered only the operator can
+  `settle()` for `SETTLE_GRACE` (7 days); then anyone can. `settle()` runs once,
+  so deposit collections before settling: anything that arrives afterwards is
+  not distributed.
 - **Operator deposits**: `settle()` runs the waterfall on the controller's whole
   stablecoin balance. The operator should deposit what the trader owes the
   facility and no more; a surplus is split 85/15 to junior holders and the fee
