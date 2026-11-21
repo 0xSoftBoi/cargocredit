@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { HatchDefs } from './engraving'
+import { Box, cylinderBands, Figure, Shadow } from './modelling'
 import './engraved.css'
 
 /**
@@ -11,67 +12,6 @@ import './engraved.css'
 const W = 690, H = 480
 /** Everything above this line is the picture; below it is the engraver's caption, on clear paper. */
 const FOOT = 418
-
-/**
- * A cylinder, modelled the way an engraver models one: the shell is cut into vertical bands, and the hatching in each
- * band closes up as the surface turns away from the light. Paper is left untouched at the highlight, and the far edge
- * lifts by one tone for the light bouncing back off whatever stands beside it. Without this a tank is a white pill
- * with an outline round it, which is what a wireframe looks like and not what a plate looks like.
- *
- * Light is taken from the upper left throughout these plates, so every cast shadow falls to the right.
- */
-function cylinderBands(x: number, w: number, n = 9): { x0: number; x1: number; tone: string }[] {
-  const out = []
-  for (let i = 0; i < n; i++) {
-    // Bands are equal in WIDTH and the angle is recovered from the width, not the other way round. Stepping the
-    // angle evenly instead crowds the far side into three or four pixels, and the shadow that should give the shell
-    // its roundness disappears into the outline.
-    const f = (i + 0.5) / n
-    const th = Math.asin(Math.max(-1, Math.min(1, 2 * f - 1)))
-    const lum = Math.cos(th + Math.PI / 3.5)            // Lambert term, light from the upper left
-    // The deepest shade is crosshatched, not single-ruled: one set of lines cannot be laid close enough to reach a
-    // true dark without closing into a flat, and crossing a second set over it is how a plate gets there.
-    const far = i === n - 1                             // light bouncing back in off whatever stands beside it
-    const tone = far ? 'h2' : lum > 0.95 ? '' : lum > 0.78 ? 'h1' : lum > 0.55 ? 'h2' : lum > 0.35 ? 'h3' : lum > 0.1 ? 'h4' : 'x4'
-    out.push({ x0: x + (w * i) / n, x1: x + (w * (i + 1)) / n, tone })
-  }
-  return out
-}
-
-/** A cast shadow on the ground: a parallelogram sheared to the right, toned with the closest hatch. */
-function Shadow({ u, x, w, y, len = 26, tone = 'x4' }: { u: string; x: number; w: number; y: number; len?: number; tone?: string }) {
-  return <path d={`M${x} ${y} L${x + w} ${y} L${x + w + len} ${y + len * 0.42} L${x + len} ${y + len * 0.42} Z`} fill={`url(#${u}-${tone})`} stroke="none" />
-}
-
-/** A container in profile: the long side lit, the near end turned into shade, the corrugation ruled across it. */
-function Box({ u, x, y, w = 52, h = 22, tone = 'h1' }: { u: string; x: number; y: number; w?: number; h?: number; tone?: string }) {
-  const end = 7
-  return (
-    <g>
-      <rect x={x} y={y} width={w} height={h} fill="var(--field)" stroke="none" />
-      <rect x={x} y={y} width={w - end} height={h} fill={`url(#${u}-${tone})`} stroke="none" />
-      <rect x={x + w - end} y={y} width={end} height={h} fill={`url(#${u}-x3)`} stroke="none" />
-      {Array.from({ length: Math.floor((w - end) / 7) }, (_, i) => (
-        <line key={i} x1={x + 6 + i * 7} y1={y + 2} x2={x + 6 + i * 7} y2={y + h - 2} stroke="currentColor" strokeWidth="0.35" strokeOpacity="0.3" />
-      ))}
-      <rect x={x} y={y} width={w} height={h} fill="none" stroke="currentColor" strokeWidth="0.8" />
-      <line x1={x + w - end} y1={y} x2={x + w - end} y2={y + h} stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.5" />
-    </g>
-  )
-}
-
-/** A dock worker, for scale. Every engraver put one in, and without one a gantry could be three metres tall. */
-function Figure({ x, y, h = 21 }: { x: number; y: number; h?: number }) {
-  const s = h / 21
-  return (
-    <g stroke="currentColor" strokeWidth={0.9 * s} fill="none" strokeLinecap="round">
-      <circle cx={x} cy={y - h + 3 * s} r={2.5 * s} fill="currentColor" stroke="none" />
-      <path d={`M${x} ${y - h + 5.5 * s} L${x} ${y - 7 * s}`} />
-      <path d={`M${x - 3.6 * s} ${y - h + 12 * s} L${x} ${y - h + 7.5 * s} L${x + 3.6 * s} ${y - h + 12 * s}`} />
-      <path d={`M${x - 3.2 * s} ${y} L${x} ${y - 7 * s} L${x + 3.4 * s} ${y}`} />
-    </g>
-  )
-}
 
 /** The rule and the two caption lines an engraver set beneath every plate. */
 function Foot({ left, right }: { left: string; right: string }) {

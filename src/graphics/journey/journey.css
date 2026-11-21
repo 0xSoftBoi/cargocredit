@@ -4,7 +4,8 @@
  * keyframes are paused and scrubbed with a negative animation-delay computed from --jy-p (0..1).
  * Reduced motion: the scene freezes at the crane lift with three seals applied.
  */
-.jy { --jy-cycle: 28s; display: block; width: 100%; height: 100%; }
+/* `color` feeds currentColor to the hatch patterns, which resolve it from where they are defined, not where used */
+.jy { --jy-cycle: 28s; display: block; width: 100%; height: 100%; color: var(--art-stroke); }
 .jy text { font-family: var(--mono); letter-spacing: .1em; text-transform: uppercase; }
 .jy .jy-lbl { font-size: 10.5px; fill: var(--pencil); }
 .jy .jy-lbl-strong { font-size: 11px; font-weight: 500; fill: var(--ink); }
@@ -108,16 +109,13 @@
 
 /* ---------- the drawing: ink on the field, the financed container and the seals in navy ---------- */
 .jy .jy-sky { fill: var(--art-bg); }
-.jy .jy-sea-fill, .jy .jy-land { fill: none; }
-.jy .jy-mtn, .jy .jy-bldg, .jy .jy-tank, .jy .jy-quay, .jy .jy-dock { fill: none; stroke: var(--art-stroke); stroke-opacity: .32; stroke-width: 1; }
+.jy .jy-sea-fill { fill: none; }
 .jy .jy-rail { stroke: var(--art-stroke); stroke-opacity: .55; stroke-width: 1.2; }
 .jy .jy-sleeper { stroke: var(--art-stroke); stroke-opacity: .22; stroke-width: 1; }
 .jy .jy-ground { stroke: var(--art-stroke); stroke-width: 1; }
-.jy .jy-crane { fill: none; stroke: var(--art-stroke); stroke-opacity: .75; stroke-width: 1.2; }
 .jy .jy-crane-2 { fill: none; stroke: var(--art-stroke); stroke-opacity: .28; stroke-width: 1; }
 .jy .jy-cable { stroke: var(--art-stroke); stroke-opacity: .6; stroke-width: 1; }
 .jy .jy-spreader { fill: var(--art-bg); stroke: var(--art-stroke); stroke-width: 1.2; }
-.jy .jy-loco, .jy .jy-wagon, .jy .jy-hull, .jy .jy-super { fill: var(--art-bg); stroke: var(--art-stroke); stroke-opacity: .85; stroke-width: 1.2; }
 .jy .jy-wheel { fill: var(--art-bg); stroke: var(--art-stroke); stroke-opacity: .7; stroke-width: 1; }
 .jy .jy-wheel-spoke { stroke: var(--art-stroke); stroke-opacity: .5; stroke-width: 1; }
 .jy .jy-box-frame { fill: var(--navy); stroke: var(--navy-2); stroke-width: 1; }
@@ -126,8 +124,7 @@
 .jy .jy-wave-2 { fill: none; stroke: var(--art-stroke); stroke-opacity: .14; stroke-width: 1; }
 .jy .jy-border { stroke: var(--art-stroke); stroke-opacity: .5; stroke-width: 1; stroke-dasharray: 3 6; }
 .jy .jy-flag { fill: var(--art-stroke); fill-opacity: .6; }
-.jy .jy-sun { fill: none; stroke: var(--art-stroke); stroke-opacity: .3; }
-.jy .jy-smoke { fill: var(--art-stroke); fill-opacity: .18; }
+.jy .jy-smoke { fill: none; stroke: var(--art-stroke); stroke-opacity: .4; stroke-width: 1; } /* outlined puffs, as a woodcut draws smoke; a filled grey disc reads as a stain */
 .jy .jy-beacon { stroke: var(--gilt); }
 /* seals: navy where a document is executed, gilt on redemption */
 .jy .jy-stamp-ring { fill: var(--art-bg); stroke: var(--navy); stroke-width: 1.5; }

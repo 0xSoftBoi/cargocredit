@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, type CSSProperties } from 'react'
 import './journey.css'
+import { HatchDefs } from '../engraved/engraving'
+import { Box, Cylinder, Figure, Ridge, Shadow } from '../engraved/modelling'
 import { DEAL } from '../../deals'
 
 /**
@@ -29,8 +31,11 @@ const STAMPS: { key: string; x: number; y: number; at: number; short: string; da
   { key: 'assay', x: 742, y: 150, at: 0.395, short: 'Assay', day: 11, anchorY: 250 },
   { key: 'receipt', x: 878, y: 132, at: 0.425, short: 'Tank receipt', day: 11, anchorY: 258 },
   { key: 'ebl', x: 1180, y: 206, at: 0.585, short: 'eBL', day: 20, anchorY: 262 },
-  { key: 'lc', x: 1500, y: 176, at: 0.885, short: 'Letter of credit', day: 33, anchorY: 250 },
+  { key: 'lc', x: 1530, y: 176, at: 0.885, short: 'Letter of credit', day: 33, anchorY: 248 },
 ]
+
+/** The vessel's hull in its own coordinates: sheer rising forward to a raked stem, the stern quarter rounded. */
+const HULL = 'M0 302 C 80 301, 160 300, 232 298 L 246 294 L 232 338 C 228 348, 216 352, 202 352 L 28 352 C 12 352, 3 344, 0 330 Z'
 
 const PLACES: { x: number; name: string; sub: string; anchor?: 'start' | 'middle' | 'end' }[] = [
   { x: 150, name: DEAL.corridor.origin, sub: 'renderer\'s gate · 0%' },
@@ -110,22 +115,37 @@ export default function CargoJourney({ drive = 'loop', at = 0.43, className = ''
       <defs>
         <clipPath id={`${uid}-below-beam`}><rect x="860" y="146" width="380" height="300" /></clipPath>
         <clipPath id={`${uid}-sea`}><rect x="1000" y="300" width="600" height="140" /></clipPath>
+        <clipPath id={`${uid}-hull`}><path d={HULL} /></clipPath>
+        <HatchDefs uid={uid} />
         <style>{stampKeyframes(uid)}</style>
       </defs>
 
-      {/* ---- background ---- */}
+      {/* ---- background ----
+          Drawn as an engraving, by the same hand as the plates: ranges hatched on their shaded flanks, shells
+          modelled band by band, girders plated, light from the upper left. The actors keep their geometry exactly,
+          because the 28 s timeline translates them by fixed distances. */}
       <rect className="jy-sky" width="1600" height="440" />
-      <circle className="jy-sun" cx="1340" cy="118" r="24" />
-      {/* mountains, Mongolia */}
-      <path className="jy-mtn jy-mtn-2" d="M0 330 L40 290 L110 250 L170 288 L230 240 L300 300 L360 262 L430 306 L500 330 Z" />
-      <path className="jy-mtn" d="M0 330 L60 300 L120 268 L190 300 L260 262 L330 310 L390 284 L470 330 Z" />
-      {/* land: from the gate to the quay */}
-      <path className="jy-land jy-fill" d="M0 330 H1000 V440 H0 Z" />
+      {/* the horizon haze, ruled with the burin and thinning upward; kept below the stamps so their captions stay clean */}
+      <g stroke="currentColor" strokeWidth="0.6">
+        {Array.from({ length: 8 }, (_, i) => (
+          <line key={i} x1={0} y1={318 - i * 13} x2={1600} y2={318 - i * 13} strokeOpacity={0.1 - i * 0.011} />
+        ))}
+      </g>
+
+      {/* the Mongolian ranges: a far one, light, and a near one set over it in a darker tone so the eye reads depth */}
+      <Ridge u={uid} base={330} shade="h3" opacity={0.5} weight={0.7}
+        pts={[[0, 330], [34, 302], [72, 284], [112, 264], [150, 280], [192, 252], [238, 270], [282, 246], [330, 274], [374, 258], [420, 292], [470, 314], [520, 330]]} />
+      <Ridge u={uid} base={330} shade="h4" lit="h1" opacity={0.75}
+        pts={[[0, 330], [26, 314], [66, 294], [102, 306], [146, 288], [198, 306], [250, 292], [296, 314], [346, 302], [398, 324], [430, 330]]} />
+
+      {/* ground: a band of stipple under the line, the land itself left as paper so the place names stay legible */}
+      <rect x="0" y="330" width="1000" height="12" fill={`url(#${uid}-stip)`} />
       {/* sea */}
       <path className="jy-sea-fill" d="M1000 340 H1600 V440 H1000 Z" />
+      <rect x="1000" y="340" width="600" height="10" fill={`url(#${uid}-sea)`} />
       <g clipPath={`url(#${uid}-sea)`}>
-        <g className="jy-waves"><path className="jy-wave" d={wavePath(346)} /><path className="jy-wave-2" d={wavePath(372)} /></g>
-        <g className="jy-waves-2"><path className="jy-wave-2" d={wavePath(359)} /><path className="jy-wave-2" d={wavePath(392)} /></g>
+        <g className="jy-waves"><path className="jy-wave" d={wavePath(352)} /><path className="jy-wave-2" d={wavePath(374)} /></g>
+        <g className="jy-waves-2"><path className="jy-wave-2" d={wavePath(362)} /><path className="jy-wave-2" d={wavePath(394)} /></g>
       </g>
       <line className="jy-ground" x1="0" y1="330" x2="1000" y2="330" />
 
@@ -134,71 +154,158 @@ export default function CargoJourney({ drive = 'loop', at = 0.43, className = ''
       <line className="jy-rail" x1="-440" y1="327" x2="1000" y2="327" />
       <line className="jy-rail" x1="-440" y1="333" x2="1000" y2="333" />
 
-      {/* ---- renderer's gate, Ulaanbaatar ---- */}
+      {/* ---- the renderer's plant, Ulaanbaatar: a sawtooth shed, a rendering tower, the chimney ---- */}
       <g>
-        <rect className="jy-bldg" x="86" y="270" width="96" height="60" />
-        <rect className="jy-bldg jy-bldg-2" x="182" y="286" width="36" height="44" />
-        <rect className="jy-bldg" x="104" y="238" width="10" height="34" />
-        <path className="jy-crane-2" d="M226 330 V262 H236 V330" />
+        <Shadow u={uid} x={192} w={28} y={330} len={18} tone="x3" />
+        <Cylinder u={uid} x={192} y={250} w={28} h={80} />
+        {[0, 1, 2].map((i) => <line key={i} x1={192} y1={272 + i * 18} x2={220} y2={272 + i * 18} stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.45" />)}
+        {/* the shed: wall lit, the far gable in shade, a sawtooth roof whose sloped faces turn from the light */}
+        <rect x="82" y="288" width="104" height="42" fill="var(--field)" />
+        <rect x="82" y="288" width="96" height="42" fill={`url(#${uid}-h1)`} />
+        <rect x="178" y="288" width="8" height="42" fill={`url(#${uid}-x3)`} />
+        {[0, 1, 2, 3].map((i) => {
+          const x = 82 + i * 26
+          return (
+            <g key={i}>
+              <path d={`M${x} 288 L${x} 272 L${x + 26} 288 Z`} fill="var(--field)" />
+              <path d={`M${x} 272 L${x + 26} 288 L${x + 6} 288 L${x} 284 Z`} fill={`url(#${uid}-h3)`} />
+              <path d={`M${x} 288 L${x} 272 L${x + 26} 288`} fill="none" stroke="currentColor" strokeWidth="0.9" />
+            </g>
+          )
+        })}
+        <rect x="82" y="288" width="104" height="42" fill="none" stroke="currentColor" strokeWidth="1" />
+        {Array.from({ length: 6 }, (_, i) => <rect key={i} x={90 + i * 14} y={300} width="6" height="9" fill={`url(#${uid}-x4)`} stroke="currentColor" strokeWidth="0.4" />)}
+        <rect x="150" y="312" width="14" height="18" fill={`url(#${uid}-x4)`} stroke="currentColor" strokeWidth="0.6" />
+        {/* the chimney the smoke rises from */}
+        <rect x="104" y="238" width="10" height="34" fill="var(--field)" />
+        <rect x="109" y="238" width="5" height="34" fill={`url(#${uid}-h3)`} />
+        <rect x="104" y="238" width="10" height="34" fill="none" stroke="currentColor" strokeWidth="0.9" />
+        <line x1="103" y1="244" x2="115" y2="244" stroke="currentColor" strokeWidth="0.8" />
         <g className="jy-smoke"><circle cx="109" cy="236" r="5" /></g>
         <g className="jy-smoke"><circle cx="109" cy="236" r="5" /></g>
         <g className="jy-smoke"><circle cx="109" cy="236" r="5" /></g>
       </g>
 
-      {/* ---- border, Zamyn-Üüd ---- */}
+      {/* ---- the border gate, Zamyn-Üüd: two pylons and a lintel, the frontier drawn through them ---- */}
       <g>
         <line className="jy-border" x1="450" y1="120" x2="450" y2="330" />
-        <path className="jy-crane" d="M430 330 V250 H470 V330" />
-        <path className="jy-crane-2" d="M436 250 V236 M464 250 V236" />
+        {[429, 457].map((x) => (
+          <g key={x}>
+            <Shadow u={uid} x={x} w={14} y={330} len={12} tone="x3" />
+            <rect x={x} y="254" width="14" height="76" fill="var(--field)" />
+            <rect x={x} y="254" width="10" height="76" fill={`url(#${uid}-h1)`} />
+            <rect x={x + 10} y="254" width="4" height="76" fill={`url(#${uid}-x3)`} />
+            <rect x={x} y="254" width="14" height="76" fill="none" stroke="currentColor" strokeWidth="0.9" />
+            <rect x={x - 2} y="250" width="18" height="4" fill="var(--field)" stroke="currentColor" strokeWidth="0.8" />
+          </g>
+        ))}
+        <rect x="425" y="268" width="50" height="8" fill="var(--field)" />
+        <rect x="425" y="268" width="50" height="8" fill={`url(#${uid}-h2)`} stroke="currentColor" strokeWidth="0.8" />
+        <path d="M436 250 V236 M464 250 V236" fill="none" stroke="currentColor" strokeWidth="0.8" />
         <path className="jy-flag" d="M436 236 h14 l-3 4 3 4 h-14 z" />
         <path className="jy-flag" d="M464 236 h14 l-3 4 3 4 h-14 z" />
       </g>
 
-      {/* ---- Tianjin: bonded tank terminal + gantry crane ---- */}
+      {/* ---- Tianjin: the bonded tank farm, modelled, and the gantry over the quay ---- */}
       <g>
-        <rect className="jy-tank" x="748" y="252" width="44" height="78" rx="6" />
-        <rect className="jy-tank" x="802" y="252" width="44" height="78" rx="6" />
-        <rect className="jy-tank" x="856" y="262" width="36" height="68" rx="6" />
-        <path className="jy-crane-2" d="M748 262 H892 M748 300 H892" />
-        {/* quay: concrete edge stepping down to water */}
-        <path className="jy-quay" d="M940 318 H1000 V340 H960 V330 H940 Z" />
-        {/* crane: portal legs, back legs, beam with cantilever over water */}
-        <path className="jy-crane-2" d="M934 330 V150 M1074 330 V150 M934 150 H1210" />
-        <path className="jy-crane" d="M920 330 V140 M1060 330 V140 M880 140 H1200 M920 140 L960 200 M1060 140 L1020 200 M920 200 H1060" />
-        <path className="jy-crane-2" d="M1200 140 L1180 160 M880 140 L900 160 M1060 140 L1100 90 L1030 90" />
-        <path className="jy-beacon" d="M1100 90 v-8" style={{ strokeWidth: 2 } as CSSProperties} />
-        {/* trolley + hoist */}
+        <line x1="740" y1="300" x2="900" y2="300" stroke="currentColor" strokeWidth="2.2" strokeOpacity="0.35" />
+        <Cylinder u={uid} x={748} y={256} w={44} h={74} />
+        <Cylinder u={uid} x={800} y={256} w={44} h={74} />
+        <Cylinder u={uid} x={852} y={268} w={38} h={62} />
+        {[748, 800].map((x) => [282, 306].map((y) => <line key={`${x}${y}`} x1={x} y1={y} x2={x + 44} y2={y} stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.45" />))}
+        <path d="M792 266 l 6 0 l 0 58 l -6 0" fill="none" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.5" />
+        <Figure x={904} y={330} h={17} />
+
+        {/* the quay edge, in shade where it drops to the water */}
+        <path d="M940 318 H1000 V340 H960 V330 H940 Z" fill="var(--field)" />
+        <path d="M940 318 H1000 V340 H960 V330 H940 Z" fill={`url(#${uid}-x3)`} stroke="currentColor" strokeWidth="0.9" />
+
+        {/* the gantry: rear legs as hairlines for depth, the front pair plated box girders */}
+        <path className="jy-crane-2" d="M934 330 V150 M1074 330 V150" />
+        {[914, 1054].map((x) => (
+          <g key={x}>
+            <rect x={x} y="140" width="12" height="190" fill="var(--field)" />
+            <rect x={x} y="140" width="7" height="190" fill={`url(#${uid}-h1)`} />
+            <rect x={x + 7} y="140" width="5" height="190" fill={`url(#${uid}-h4)`} />
+            <rect x={x} y="140" width="12" height="190" fill="none" stroke="currentColor" strokeWidth="1" />
+            {[176, 232, 288].map((y) => <line key={y} x1={x} y1={y} x2={x + 12} y2={y} stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.6" />)}
+            <rect x={x - 8} y="318" width="28" height="12" fill={`url(#${uid}-h2)`} stroke="currentColor" strokeWidth="0.9" />
+            <circle cx={x - 1} cy="328" r="3" fill="var(--field)" stroke="currentColor" strokeWidth="0.7" />
+            <circle cx={x + 13} cy="328" r="3" fill="var(--field)" stroke="currentColor" strokeWidth="0.7" />
+          </g>
+        ))}
+        {/* portal beam and its braces */}
+        <rect x="914" y="196" width="152" height="9" fill="var(--field)" />
+        <rect x="914" y="196" width="152" height="9" fill={`url(#${uid}-h2)`} stroke="currentColor" strokeWidth="0.9" />
+        <path d="M926 140 L962 196 M1054 140 L1018 196" fill="none" stroke="currentColor" strokeWidth="1" />
+        <path d="M930 140 L966 196 M1050 140 L1014 196" fill="none" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.5" />
+        {/* the boom: a Warren truss, chords and diagonals, cantilevered over the water. The backreach is kept short so
+            the boom clears the tank-receipt seal, which is struck just landward of it. */}
+        <path d={`M902 126 H1206 M902 140 H1206 M902 126 V140 M1206 126 V140`} fill="none" stroke="currentColor" strokeWidth="1" />
+        <path d={Array.from({ length: 22 }, (_, i) => `M${902 + i * 14} ${i % 2 ? 126 : 140} L${916 + i * 14} ${i % 2 ? 140 : 126}`).join(' ')} fill="none" stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.7" />
+        {/* machinery house on the boom, the apex frame and its stays */}
+        <rect x="1032" y="110" width="44" height="16" fill="var(--field)" />
+        <rect x="1032" y="110" width="34" height="16" fill={`url(#${uid}-h1)`} />
+        <rect x="1066" y="110" width="10" height="16" fill={`url(#${uid}-x3)`} />
+        <rect x="1032" y="110" width="44" height="16" fill="none" stroke="currentColor" strokeWidth="0.9" />
+        <path d="M1060 110 L1100 86 L1112 110 M1100 86 L1206 126 M1100 86 L904 126" fill="none" stroke="currentColor" strokeWidth="0.7" strokeOpacity="0.75" />
+        <path className="jy-beacon" d="M1100 86 v-8" style={{ strokeWidth: 2 } as CSSProperties} />
+        {/* trolley and hoist */}
         <g clipPath={`url(#${uid}-below-beam)`}>
           <g className="jy-trolley">
-            <rect className="jy-spreader" x="-16" y="136" width="32" height="10" rx="2" />
+            <rect className="jy-spreader" x="-16" y="136" width="32" height="10" rx="1" />
             <g className="jy-hoist">
               <line className="jy-cable" x1="-10" y1="-300" x2="-10" y2="0" />
               <line className="jy-cable" x1="10" y1="-300" x2="10" y2="0" />
-              <rect className="jy-spreader" x="-30" y="0" width="60" height="8" rx="1.5" />
+              <rect className="jy-spreader" x="-30" y="0" width="60" height="8" rx="1" />
             </g>
           </g>
         </g>
       </g>
 
-      {/* ---- Busan: discharge dock + the bank ---- */}
+      {/* ---- Busan: the quay, and the issuing bank where the letter of credit pays ----
+          A temple front, because that is how a bank has always drawn itself on its own paper: light columns against
+          the dark of the portico, a pediment, three steps up from the quay. */}
       <g>
-        <path className="jy-dock" d="M1540 318 H1600 V340 H1540 Z" />
-        <rect className="jy-bldg" x="1500" y="250" width="30" height="68" />
-        <rect className="jy-bldg jy-bldg-2" x="1536" y="230" width="64" height="88" />
-        <path className="jy-crane-2" d="M1548 244 V318 M1560 244 V318 M1572 244 V318 M1584 244 V318 M1536 244 H1600" />
-        <rect className="jy-tank" x="1520" y="262" width="0" height="0" />
+        <rect x="1508" y="318" width="92" height="22" fill="var(--field)" />
+        <rect x="1508" y="318" width="92" height="22" fill={`url(#${uid}-x3)`} stroke="currentColor" strokeWidth="0.9" />
+        {[[1514, 312, 84], [1518, 308, 76], [1522, 304, 68]].map(([x, y, w]) => (
+          <rect key={y} x={x} y={y} width={w} height="4" fill="var(--field)" stroke="currentColor" strokeWidth="0.7" />
+        ))}
+        <rect x="1524" y="268" width="64" height="36" fill={`url(#${uid}-x4)`} />
+        {[1528, 1546, 1564, 1580].map((x) => (
+          <g key={x}>
+            <Cylinder u={uid} x={x} y={270} w={8} h={32} crown={false} n={4} stroke={0.7} />
+            <rect x={x - 2} y="266" width="12" height="4" fill="var(--field)" stroke="currentColor" strokeWidth="0.6" />
+            <rect x={x - 1.5} y="302" width="11" height="2" fill="var(--field)" stroke="currentColor" strokeWidth="0.5" />
+          </g>
+        ))}
+        <rect x="1520" y="256" width="72" height="10" fill="var(--field)" stroke="currentColor" strokeWidth="0.9" />
+        <line x1="1520" y1="260" x2="1592" y2="260" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.6" />
+        <path d="M1516 256 L1556 234 L1596 256 Z" fill="var(--field)" stroke="currentColor" strokeWidth="1" />
+        <path d="M1526 253 L1556 237.5 L1586 253 Z" fill={`url(#${uid}-h2)`} stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.7" />
       </g>
 
       {/* ---- actors ---- */}
       <g className="jy-train">
-        {/* flat wagon */}
-        <rect className="jy-wagon" x="0" y="306" width="80" height="10" rx="1" />
+        {/* flat wagon: the deck in the shadow of its own load, the bogies under it */}
+        <rect x="0" y="306" width="80" height="10" fill="var(--field)" />
+        <rect x="0" y="306" width="80" height="10" fill={`url(#${uid}-x3)`} stroke="currentColor" strokeWidth="1" />
+        <path d="M6 316 h28 M46 316 h28" fill="none" stroke="currentColor" strokeWidth="1.4" />
         <Wheel cx={14} cy={322} /><Wheel cx={30} cy={322} /><Wheel cx={50} cy={322} /><Wheel cx={66} cy={322} />
-        {/* coupling */}
-        <line className="jy-crane-2" x1="80" y1="311" x2="92" y2="311" />
-        {/* locomotive */}
-        <path className="jy-loco" d="M92 330 V300 H150 L164 296 H182 V330 Z" />
-        <rect className="jy-loco" x="150" y="286" width="26" height="14" rx="2" />
+        <line x1="80" y1="311" x2="92" y2="311" stroke="currentColor" strokeWidth="1.2" />
+        {/* locomotive: hood toned, the running gear in the shade under the footplate, the cab lit with a dark glass */}
+        <path d="M92 330 V300 H150 L164 296 H182 V330 Z" fill="var(--field)" />
+        <path d="M92 330 V300 H150 L164 296 H182 V330 Z" fill={`url(#${uid}-h2)`} />
+        <rect x="92" y="316" width="90" height="14" fill={`url(#${uid}-x4)`} />
+        <rect x="150" y="286" width="26" height="14" fill="var(--field)" />
+        <rect x="150" y="286" width="26" height="14" fill={`url(#${uid}-h1)`} />
+        <rect x="155" y="289" width="9" height="6" fill={`url(#${uid}-x4)`} stroke="currentColor" strokeWidth="0.5" />
+        <rect x="166" y="289" width="7" height="6" fill={`url(#${uid}-x4)`} stroke="currentColor" strokeWidth="0.5" />
+        <path d="M92 330 V300 H150 L164 296 H182 V330 Z M150 300 V286 H176 V296" fill="none" stroke="currentColor" strokeWidth="1.1" />
+        <line x1="92" y1="316" x2="182" y2="316" stroke="currentColor" strokeWidth="0.8" />
+        {[104, 116, 128, 140].map((x) => <line key={x} x1={x} y1="302" x2={x} y2="314" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.5" />)}
+        <circle cx="181" cy="306" r="1.8" fill="currentColor" />
         <Wheel cx={106} cy={322} r={6} /><Wheel cx={124} cy={322} r={6} /><Wheel cx={150} cy={322} r={6} /><Wheel cx={168} cy={322} r={6} />
         <g className="jy-smoke"><circle cx="100" cy="298" r="4" /></g>
         <g className="jy-smoke"><circle cx="100" cy="298" r="4" /></g>
@@ -206,13 +313,36 @@ export default function CargoJourney({ drive = 'loop', at = 0.43, className = ''
 
       <g className="jy-ship">
         <g className="jy-bob">
-          <path className="jy-hull" d="M0 300 H222 L244 316 L216 352 H16 L0 330 Z" />
-          <rect className="jy-super" x="14" y="262" width="48" height="38" rx="2" />
-          <rect className="jy-super" x="22" y="248" width="14" height="14" rx="1" />
-          <path className="jy-crane-2" d="M20 272 H56 M20 282 H56" />
-          {/* other boxes already on deck */}
-          <rect className="jy-wagon" x="130" y="286" width="40" height="14" rx="1" />
-          <rect className="jy-wagon" x="176" y="286" width="34" height="14" rx="1" />
+          {/* the hull: sheer rising to a raked stem, toned, with a crosshatched boot topping at the waterline */}
+          <path d={HULL} fill="var(--field)" />
+          <path d={HULL} fill={`url(#${uid}-h2)`} />
+          <g clipPath={`url(#${uid}-hull)`}>
+            <path d="M-10 334 C 80 337, 170 336, 260 326 L260 360 L-10 360 Z" fill={`url(#${uid}-x4)`} />
+            <rect x="-10" y="290" width="34" height="70" fill={`url(#${uid}-h3)`} />
+            <rect x="210" y="290" width="44" height="70" fill={`url(#${uid}-h3)`} />
+          </g>
+          <path d={HULL} fill="none" stroke="currentColor" strokeWidth="1.2" />
+          <line x1="2" y1="310" x2="238" y2="304" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.4" />
+          {/* accommodation aft, bridge deck with its windows, the funnel */}
+          <rect x="14" y="266" width="48" height="35" fill="var(--field)" />
+          <rect x="14" y="266" width="42" height="35" fill={`url(#${uid}-h1)`} />
+          <rect x="56" y="266" width="6" height="35" fill={`url(#${uid}-x3)`} />
+          <rect x="14" y="266" width="48" height="35" fill="none" stroke="currentColor" strokeWidth="1" />
+          {[274, 284, 294].map((y) => <line key={y} x1="18" y1={y} x2="52" y2={y} stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.5" />)}
+          <rect x="8" y="256" width="60" height="10" fill="var(--field)" stroke="currentColor" strokeWidth="1" />
+          {Array.from({ length: 7 }, (_, i) => <rect key={i} x={12 + i * 8} y={258.5} width="5" height="5" fill={`url(#${uid}-x4)`} />)}
+          <path d="M28 240 H42 L44 256 H26 Z" fill="var(--field)" />
+          <path d="M35 240 H42 L44 256 H35 Z" fill={`url(#${uid}-h4)`} />
+          <path d="M28 240 H42 L44 256 H26 Z" fill="none" stroke="currentColor" strokeWidth="0.9" />
+          <line x1="27" y1="245" x2="43" y2="245" stroke="currentColor" strokeWidth="0.7" />
+          {/* boxes already stowed, and the foremast */}
+          <Box u={uid} x={130} y={286} w={40} h={14} tone="h2" />
+          <Box u={uid} x={176} y={286} w={34} h={14} tone="h1" />
+          <path d="M228 298 V262 M220 272 H236" fill="none" stroke="currentColor" strokeWidth="0.9" />
+          {/* the hull's reflection, broken by the swell */}
+          <g stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.28" fill="none">
+            <path d="M24 358 h60 m14 0 h70 m12 0 h30" /><path d="M40 364 h40 m18 0 h56 m14 0 h22" /><path d="M60 370 h30 m20 0 h36" />
+          </g>
         </g>
       </g>
 

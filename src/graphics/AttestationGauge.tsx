@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
+import { HatchDefs } from './engraved/engraving'
 import './graphics.css'
 
 const ATT = [
@@ -19,14 +20,63 @@ export function advanceRate(present: Record<string, boolean>, loc: Loc) {
   return { pct, why }
 }
 
+const CODES: Record<string, string> = { security: 'SEC', transport: 'TRN', assay: 'ASY', location: 'LOC', payment: 'PAY' }
+
+/**
+ * The advance, drawn as an instrument in the house register rather than a dashboard dial.
+ *
+ * Above: the five documents as seals. An executed one is struck — double rule, tick, set a degree off square — and a
+ * withdrawn one is the same seal in a hairline, which is the identity's own rule for void. Below: a scale of contract
+ * value, ruled like a draught mark. The advance is crosshatched from zero; what lies beyond it is the haircut, left in
+ * light tone, because that gap is the lender's protection and deserves to be seen rather than implied. The caps at 40%
+ * (rail) and 80% (bonded or afloat) are ticked on the scale so the reader sees which rule the cargo is under.
+ */
+function AdvanceInstrument({ present, pct, loc }: { present: Record<string, boolean>; pct: number; loc: Loc }) {
+  const u = useId().replace(/:/g, '')
+  const x0 = 28, x1 = 292, w = x1 - x0, at = (v: number) => x0 + (w * v) / 100
+  const cap = loc === 'transit' ? 40 : loc === 'other' ? 0 : 80
+  return (
+    <svg viewBox="0 0 320 262" className="gfx adv" role="img" aria-label={`Advance rate ${pct} percent of contract value`}>
+      <defs><HatchDefs uid={u} /></defs>
+
+      <text x="160" y="66" textAnchor="middle" className="adv-fig">{pct}%</text>
+      <text x="160" y="90" textAnchor="middle" className="adv-k">advance · of contract value</text>
+
+      {ATT.map((a, i) => {
+        const cx = 48 + i * 56, cy = 136, on = !!present[a.k]
+        return (
+          <g key={a.k} transform={`rotate(${on ? -1.2 : 0} ${cx} ${cy})`} className={'adv-seal' + (on ? ' on' : '')}>
+            <circle cx={cx} cy={cy} r="17" fill="var(--field)" strokeWidth={on ? 1.5 : 0.6} />
+            <circle cx={cx} cy={cy} r="13.5" fill="none" strokeWidth={on ? 0.7 : 0.4} strokeDasharray={on ? undefined : '1.5 2.5'} />
+            {on && <path d={`M${cx - 6} ${cy} l4 4 l8 -8`} fill="none" strokeWidth="1.8" />}
+            <text x={cx} y={cy + 34} textAnchor="middle" className="adv-code">{CODES[a.k]}</text>
+          </g>
+        )
+      })}
+
+      {/* the scale: haircut in light tone across the whole length, the advance crosshatched over it from zero */}
+      <rect x={x0} y="196" width={w} height="16" fill={`url(#${u}-h1)`} stroke="none" />
+      <rect className="adv-fill" x={x0} y="196" width={(w * pct) / 100} height="16" fill={`url(#${u}-x3)`} stroke="none" />
+      <rect x={x0} y="196" width={w} height="16" fill="none" stroke="currentColor" strokeWidth="1" />
+      {Array.from({ length: 21 }, (_, i) => i * 5).map((v) => (
+        <line key={v} x1={at(v)} y1={212} x2={at(v)} y2={v % 10 ? 216 : 220} stroke="currentColor" strokeWidth={v % 10 ? 0.5 : 0.8} strokeOpacity="0.7" />
+      ))}
+      {[0, 40, 80, 100].map((v) => <text key={v} x={at(v)} y="232" textAnchor="middle" className="adv-num">{v}</text>)}
+      {/* the cap that applies where the cargo sits, ticked above the scale */}
+      {cap > 0 && <g>
+        <line x1={at(cap)} y1="186" x2={at(cap)} y2="196" stroke="currentColor" strokeWidth="1" />
+        <text x={at(cap)} y="182" textAnchor="middle" className="adv-num">cap {cap}</text>
+      </g>}
+      {pct > 0 && pct < 100 && <text x={(at(pct) + x1) / 2} y="248" textAnchor="middle" className="adv-k">haircut {100 - pct}%</text>}
+      {pct === 0 && <text x="160" y="248" textAnchor="middle" className="adv-k">nothing advanced</text>}
+    </svg>
+  )
+}
+
 export default function AttestationGauge() {
   const [present, setPresent] = useState<Record<string, boolean>>({ security: true, transport: true, assay: true, location: true, payment: true })
   const [loc, setLoc] = useState<Loc>('zone')
   const { pct, why } = useMemo(() => advanceRate(present, loc), [present, loc])
-
-  const R = 92, C = 2 * Math.PI * R, arc = C * 0.75
-  const off = arc - (arc * pct) / 100
-  const color = pct >= 80 ? 'var(--ok)' : pct > 0 ? 'var(--amber)' : 'var(--bad)'
 
   return (
     <div className="gauge-wrap">
@@ -49,17 +99,8 @@ export default function AttestationGauge() {
         </div>
       </div>
       <div className="gauge-face">
-        <svg viewBox="0 0 240 220" className="gfx" role="img" aria-label={`Advance rate ${pct} percent`}>
-          <g transform="translate(120 120) rotate(135)">
-            <circle r={R} fill="none" stroke="var(--line)" strokeWidth="14" strokeDasharray={`${arc} ${C}`} strokeLinecap="round" />
-            <circle className="gauge-arc" r={R} fill="none" stroke={color} strokeWidth="14" strokeDasharray={`${arc} ${C}`} strokeDashoffset={off} strokeLinecap="round" />
-          </g>
-          <text x="120" y="118" textAnchor="middle" fontFamily="var(--serif)" fontSize="58" fill="var(--ink)">{pct}%</text>
-          <text x="120" y="146" textAnchor="middle" className="lbl-mono" fill="var(--muted)">ADVANCE RATE</text>
-          <text x="52" y="204" className="lbl-mono" fill="var(--faint)">0</text>
-          <text x="176" y="204" className="lbl-mono" fill="var(--faint)">80</text>
-        </svg>
-        <p className="gauge-why" style={{ color: pct ? 'var(--ink-2)' : 'var(--bad)' }}>{why}</p>
+        <AdvanceInstrument present={present} pct={pct} loc={loc} />
+        <p className="gauge-why">{why}</p>
         <p className="small muted">The borrower's credit standing appears nowhere in this function. That is the underwriting model, and the same function applies to every borrower on the protocol.</p>
       </div>
       <style>{`
@@ -67,7 +108,19 @@ export default function AttestationGauge() {
         .gauge-controls{display:grid;gap:10px}
         .gauge-selects{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
         .gauge-face{position:sticky;top:90px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
-        .gauge-why{margin:6px 0 10px;font-size:15px;min-height:3.2em}
+        .gauge-why{margin:6px 0 10px;font-size:15px;min-height:3.2em;color:var(--ink-2)}
+        .adv{color:var(--ink);display:block;width:100%;height:auto}
+        .adv text{font-family:var(--mono);text-transform:uppercase}
+        .adv .adv-fig{font-family:var(--display);text-transform:none;font-weight:400;font-stretch:99%;letter-spacing:-.025em;font-size:60px;fill:var(--ink);font-variant-numeric:tabular-nums}
+        .adv .adv-k{font-size:8.5px;letter-spacing:.2em;fill:var(--pencil)}
+        .adv .adv-num{font-size:8.5px;letter-spacing:.06em;fill:var(--pencil)}
+        .adv .adv-code{font-size:8px;letter-spacing:.18em;fill:var(--faint)}
+        .adv .adv-seal{stroke:var(--faint);transition:stroke .2s}
+        .adv .adv-seal.on{stroke:var(--navy)}
+        .adv .adv-seal.on .adv-code{fill:var(--navy)}
+        .adv .adv-seal text{stroke:none}
+        .adv .adv-fill{transition:width .45s cubic-bezier(.2,.7,.2,1)}
+        @media(prefers-reduced-motion:reduce){.adv .adv-fill,.adv .adv-seal{transition:none}}
         @media(max-width:900px){.gauge-wrap{grid-template-columns:1fr}.gauge-face{position:static}}
       `}</style>
     </div>
