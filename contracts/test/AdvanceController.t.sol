@@ -55,11 +55,8 @@ contract AdvanceControllerTest is Test {
         // Fund the controller with USDT for drawdowns
         usdt.mint(address(controller), 1_000_000e6);
 
-        // Request a lien for the cargo
-        lienRegistry.requestLien(cargo, uint64(block.timestamp + 90 days));
-        // LienRegistry holder is this test contract; transfer holder role to controller
-        // by re-requesting from the controller's perspective — instead, prank:
-        // (simplification: the test holds the lien; controller checks lienHolder != 0)
+        // The controller takes the cargo's lien in its own name (drawdown requires it to hold it)
+        controller.requestLien(uint64(block.timestamp + 90 days));
     }
 
     function _attest(uint256 key, string memory docType, string memory role) internal {

@@ -24,12 +24,12 @@ AttestationRegistry ───────┘                              └─
 
 | Contract | Role |
 |---|---|
-| `LienRegistry` | Blind commitments: one live lien per cargo. `requestLien(commitment, until)` rejects a second live lien with `AlreadyPledged` and nothing else. |
+| `LienRegistry` | Blind commitments: one live lien per cargo. `requestLien(commitment, until)` rejects a second live lien with `AlreadyPledged` and nothing else. Each cargo's controller takes the lien in its own name (`AdvanceController.requestLien`), and `drawdown` requires the controller itself to hold it, so one cargo is financed once even across markets that share the registry. |
 | `AttestationRegistry` | On-chain EIP-712 attestations. `registerAttestor(addr, role)` (registrar-only); `attest(cargo, docType, docHash, role, issuedAt, sig)` verifies the signature and that the signer's registered role matches the document's required role — the trader can never attest its own cargo. `hasAttestation(cargo, docType)` drives the advance function. |
 | `IssuerRegistry` | KYB'd institutions. Deployer holds `APPROVER_ROLE`; `approveIssuer` / `approveIssuerViaSignature` (nonce'd EIP-712, gasless) admit issuers; `deactivateIssuer` / `reactivateIssuer` manage them. |
 | `LPRegistry` | Accredited investors and institutions, two tiers (`ACCREDITED`, `INSTITUTION`). Same approver/signature/deactivation pattern as issuers. `setUSPerson` flags US persons for Reg S tranche enforcement (approver-only; defaults false). |
 
-**Per-cargo stack** (deployed by `CargoFactory.createCargo`, issuer-sovereign):
+**Per-cargo stack** (deployed by `CargoFactory.createCargo`, issuer-sovereign). The factory creates controllers and hooks through `ControllerDeployer` and `HookDeployer`, which it creates in its own constructor. Embedding `new AdvanceController` directly made the factory about 32.5 KB, over the EIP-170 limit of 24,576 bytes, so it could not be deployed to mainnet. Each deployer can be called only by its factory and keeps no roles. `test/DeploySize.t.sol` and `forge build --sizes` in CI keep every contract under the limit. `ControllerDeployer` has about 1 KB of headroom (23.6 KB), so growing `AdvanceController` will need code moved out of it first:
 
 | Contract | Role |
 |---|---|
@@ -60,7 +60,8 @@ controller falls back to live on-chain attestations.
    value. Blocked after redemption is triggered.
 3. **Draw** — the operator draws USDT to the trader against the advance
    (`advanceRate()` × landed cost, capped at 90% LTV and at what the trader
-   paid out), only while a live lien exists.
+   paid out), only while the controller holds the cargo's lien (the operator
+   takes it with `requestLien(until)` and can `releaseLien()` after redemption).
 4. **Redeem** — the operator calls `triggerRedemption()` (or anyone can call
    `triggerRedemptionAfterLegalFinal()` once the notes' legal final passes —
    the liveness backstop). `settle()` runs the coded waterfall once: senior
@@ -104,7 +105,8 @@ are unchanged.
 ```sh
 cd contracts
 forge build
-forge test            # 72 tests, all passing (2026-10-16)
+forge build --sizes   # fails if any contract exceeds 24,576 bytes
+forge test            # 105 tests (2026-11-21)
 ```
 
 ```sh
@@ -146,11 +148,26 @@ permanently — gate per cargo on whether attestation privacy is worth it.
 
 ## Trust assumptions and known limitations
 
-- **USDT quirks**: the real USDT contract is non-standard (no revert/return on
-  `transfer`) — all USDT movement goes through OpenZeppelin `SafeERC20`.
-  USDT's owner can freeze/blacklist addresses; a blacklisted controller would
-  freeze funds. Sanctions screening at onboarding is part of the design, not an
+- **Stablecoin**: the contracts take the stablecoin as a constructor argument and
+  move it only through OpenZeppelin `SafeERC20`. Mainnet USDT is non-standard (no
+  return value on `transfer`/`transferFrom`/`approve`); USDC has an issuer
+  blocklist. `test/Stablecoins.t.sol` runs the full cargo lifecycle against both
+  behaviours. Deploy a USDC market alongside USDT with `STABLECOIN=` and the
+  existing registry addresses (see `script/Deploy.s.sol`). Under ESMA's opinion
+  of 8 Oct 2026, EU-licensed platforms stop services in non-MiCA stablecoins
+  (USDT) by 8 Jan 2027. Both issuers can freeze addresses: a blocklisted LP is
+  isolated (claims are pulled per holder), but a blocklisted controller freezes
+  every claim. Sanctions screening at onboarding is part of the design, not an
   afterthought.
+- **Operator deposits**: `settle()` runs the waterfall on the controller's whole
+  stablecoin balance. The operator should deposit what the trader owes the
+  facility and no more; a surplus is split 85/15 to junior holders and the fee
+  recipient as residual. Use `previewWaterfall(amount)` before depositing.
+- **Lien squatting**: `LienRegistry.requestLien` is open to anyone, and a cargo's
+  commitment is public once `createCargo` emits it. A third party can take the
+  lien first and block financing (it can no longer be used to draw, since
+  `drawdown` requires the controller's own lien). Restricting `requestLien` to
+  factory-created controllers would close it.
 - **paidOut is issuer-declared**: the "never more than the trader has paid out"
   cap relies on the issuer's figure; the rate itself comes from third-party
   attestations, and the issuer's first-loss cover is the economic bond.

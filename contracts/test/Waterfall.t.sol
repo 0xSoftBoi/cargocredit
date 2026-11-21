@@ -98,7 +98,8 @@ contract WaterfallTest is Test {
         _attest(inspectorKey, "assay", "inspector");
         _attest(bankKey, "lc", "bank");
         _attest(carrierKey, "ebl", "carrier");
-        lienRegistry.requestLien(cargo, uint64(block.timestamp + 90 days));
+        vm.prank(issuerA);
+        controller.requestLien(uint64(block.timestamp + 90 days));
         vm.prank(issuerA);
         controller.drawdown(trader, 1_200_000e6);
         // Controller now holds only the 90,800 cover

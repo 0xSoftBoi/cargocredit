@@ -30,3 +30,20 @@ jobs:
         run: npm run check:raise
       - name: Typecheck and build
         run: npm run build
+
+  contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+      # --sizes fails the build if any contract exceeds the EIP-170 limit (24,576 bytes):
+      # test runners lift that limit, so an oversized contract otherwise passes every test.
+      - name: Build with size check
+        run: forge build --sizes
+      - name: Test
+        run: forge test

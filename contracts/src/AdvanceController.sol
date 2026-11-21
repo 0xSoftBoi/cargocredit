@@ -327,13 +327,36 @@ contract AdvanceController is AccessControl {
     }
 
     /**
-     * @notice Draw USDT against the advance. Requires a live lien.
+     * @notice Take the cargo's lien in this controller's name.
+     * @dev One live lien per commitment (LienRegistry). Holding it here, rather than accepting a
+     * lien held by any address, is what stops the same cargo being financed twice: by a second
+     * market (a USDC factory sharing the registries) or by any other controller or lender that
+     * points at the same commitment. Reverts with `AlreadyPledged` if anyone else holds it.
+     * @param until Unix timestamp when the lien expires (at least the drawn period).
+     */
+    function requestLien(uint64 until) external onlyRole(OPERATOR_ROLE) {
+        if (redeemedAt != 0) revert AlreadyTriggered();
+        lienRegistry.requestLien(cargo, until);
+    }
+
+    /**
+     * @notice Release this controller's lien once redemption has been triggered, so the cargo
+     * can be financed again (e.g. a later voyage reusing the commitment).
+     */
+    function releaseLien() external onlyRole(OPERATOR_ROLE) {
+        if (redeemedAt == 0) revert NotTriggered();
+        lienRegistry.releaseLien(cargo);
+    }
+
+    /**
+     * @notice Draw USDT against the advance. Requires a live lien held by this controller
+     * (see requestLien): a lien held by any other address does not count.
      * @param to Trader address receiving USDT
      * @param amount USDT amount (6 decimals)
      */
     function drawdown(address to, uint256 amount) external onlyRole(OPERATOR_ROLE) {
         if (redeemedAt != 0) revert AlreadyTriggered();
-        if (lienRegistry.lienHolder(cargo) == address(0)) revert NoLien();
+        if (lienRegistry.lienHolder(cargo) != address(this)) revert NoLien();
         uint256 max = maxAdvance();
         if (drawn + amount > max) revert ExceedsAdvance(drawn + amount, max);
         drawn += amount;
