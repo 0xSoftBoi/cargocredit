@@ -57,10 +57,11 @@ export function cargo(t: CargoTerms, lcShortfall = 0) {
     landed, notes, senior, junior, cover, owedByTrader, deposit, seniorOwed: d(sOwed),
     seniorPaid: d(r.seniorPaid), seniorLoss, juniorPaid: d(r.juniorPaid), coverReturned: d(r.coverReturned),
     juniorResidual: d(r.juniorResidual), fee: d(r.feeShare),
-    juniorReturn: (d(r.juniorPaid) + d(r.juniorResidual)) / junior - 1,
+    juniorReturn: junior > 0 ? (d(r.juniorPaid) + d(r.juniorResidual)) / junior - 1 : 0,
     coverLost: cover - d(r.coverReturned),
-    /** LC shortfall (share of LC value) at which the senior starts to lose. */
+    /** LC shortfall (share of LC value) at which the senior starts to lose; Infinity if it never does. */
     seniorBreakeven: () => {
+      if (cargo(t, 1).seniorLoss <= 0.5) return Infinity
       let lo = 0, hi = 1
       for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (cargo(t, m).seniorLoss > 0.5) hi = m; else lo = m }
       return lo

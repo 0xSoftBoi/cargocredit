@@ -74,6 +74,7 @@ contract Tier1ArchitectureTest is Test {
             address(issuerRegistry),
             address(lpRegistry)
         );
+        lienRegistry.setFactory(address(factory), true);
         issuerRegistry.approveIssuer(issuerA, "Inter-Asia Energy", "Hong Kong");
         lpRegistry.approveLP(lp1, LPRegistry.Tier.INSTITUTION, "Switzerland");
         usdt.mint(issuerA, 2_000_000e6);

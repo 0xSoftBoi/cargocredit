@@ -45,6 +45,7 @@ contract DeploySizeTest is Test {
         issuerRegistry = new IssuerRegistry();
         lpRegistry = new LPRegistry();
         factory = new CargoFactory(address(stable), address(lienRegistry), address(attestationRegistry), address(issuerRegistry), address(lpRegistry));
+        lienRegistry.setFactory(address(factory), true);
         issuerRegistry.approveIssuer(issuer, "Inter-Asia Energy", "Hong Kong");
         stable.mint(issuer, 1_000_000e6);
         vm.prank(issuer);

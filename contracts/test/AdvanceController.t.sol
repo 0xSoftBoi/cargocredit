@@ -55,8 +55,10 @@ contract AdvanceControllerTest is Test {
         // Fund the controller with USDT for drawdowns
         usdt.mint(address(controller), 1_000_000e6);
 
-        // The controller takes the cargo's lien in its own name (drawdown requires it to hold it)
-        controller.requestLien(uint64(block.timestamp + 90 days));
+        // The controller takes the cargo's lien in its own name (drawdown requires it to hold it).
+        // Deployed directly here, not by a factory, so the registry admin authorizes it.
+        lienRegistry.setRegistrar(address(controller), true);
+        controller.requestLien();
     }
 
     function _attest(uint256 key, string memory docType, string memory role) internal {

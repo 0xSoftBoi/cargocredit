@@ -147,6 +147,7 @@ abstract contract StablecoinLifecycleBase is Test {
             stable, address(lienRegistry), address(attestationRegistry),
             address(issuerRegistry), address(lpRegistry)
         );
+        lienRegistry.setFactory(address(factory), true);
         issuerRegistry.approveIssuer(issuerA, "Inter-Asia Energy", "Hong Kong");
         lpRegistry.approveLP(lpSenior, LPRegistry.Tier.INSTITUTION, "Switzerland");
         lpRegistry.approveLP(lpJunior, LPRegistry.Tier.ACCREDITED, "Singapore");
@@ -183,7 +184,7 @@ abstract contract StablecoinLifecycleBase is Test {
         _attest(bankKey, "lc", "bank");
         _attest(carrierKey, "ebl", "carrier");
         vm.prank(issuerA);
-        controller.requestLien(uint64(block.timestamp + 90 days));
+        controller.requestLien();
         vm.prank(issuerA);
         controller.drawdown(trader, 1_200_000e6);
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BASE_TERMS, cargo } from './cargo.ts'
-import { COMPANY_BASE, FEES_BOTH, FEES_TODAY, FEES_UPSIDE, LOSS_STRESS, RAMPS, cargoRevenue, simulate } from './program.ts'
+import { COMPANY_BASE, FEES_BOTH, FEES_TODAY, FEES_UPSIDE, LOSS, LOSS_STRESS, RAMPS, cargoRevenue, lossToShortfall, rng, simulate, tri } from './program.ts'
 
 const T = { ...BASE_TERMS, couponPct: 10.92 } // SOFR 3.92% (NY Fed, 5 Nov 2026) + 7.00%
 const ANNUAL_COST_Y2 = (COMPANY_BASE.opex[COMPANY_BASE.opex.length - 1] + COMPANY_BASE.bdPartnerPerQuarter) * 4
@@ -30,6 +30,26 @@ describe('one cargo on the contract waterfall', () => {
     expect(cargo({ ...T, coverBps: 1000 }).seniorBreakeven()).toBeGreaterThan(cargo(T).seniorBreakeven())
   })
 
+  it('a senior-only cargo (no junior) and an over-covered cargo give finite answers', () => {
+    expect(Number.isFinite(cargo({ ...T, juniorShare: 0 }).juniorReturn)).toBe(true)
+    expect(cargo({ ...T, coverBps: 9_000 }).seniorBreakeven()).toBe(Infinity)
+  })
+
+  it('loss severities are losses on the drawn loan, as calibrated (defaults 17–23%, frauds about 87%)', () => {
+    const loanLoss = (sev: readonly [number, number, number]) => {
+      const r = rng(1); let sum = 0; const n = 20_000
+      for (let i = 0; i < n; i++) {
+        const c = cargo(T, lossToShortfall(T, tri(r, sev)))
+        sum += Math.max(0, c.notes - c.deposit) / c.notes
+      }
+      return sum / n
+    }
+    const d = loanLoss(LOSS.defaultLoss)
+    expect(d).toBeGreaterThan(0.17)
+    expect(d).toBeLessThan(0.23)
+    expect(loanLoss(LOSS.fraudLoss)).toBeCloseTo(0.87, 2)
+  })
+
   it('a protocol fee adds 0.5% of LC value per cargo to company revenue', () => {
     expect(cargoRevenue(T, { ...FEES_TODAY, protocolFeePct: 0.5 }) - cargoRevenue(T, FEES_TODAY)).toBeCloseTo(T.lcUsd * 0.005, 6)
   })
@@ -55,10 +75,12 @@ describe('the program over 36 months (seeded, benchmarked costs)', () => {
   it('US$4m with the same fees runs out by month 36 in a large share of paths: US$5m is the floor', () => {
     expect(simulate({ terms: T, paths: 2000, fees: FEES_BOTH, company: { ...COMPANY_BASE, raise: 4_000_000 } }).pOutOfCash36).toBeGreaterThan(0.25)
   })
-  it('base-case fees do not reach break-even at mid volume; high volume or upside fees are needed', () => {
+  it('base-case fees do not reach break-even at mid volume; high volume does, upside fees come within 5%', () => {
     expect(base.runRate36.p50).toBeLessThan(ANNUAL_COST_Y2)
     expect(simulate({ terms: T, paths: 1000, fees: FEES_BOTH, ramp: RAMPS.high }).runRate36.p50).toBeGreaterThan(ANNUAL_COST_Y2)
-    expect(simulate({ terms: T, paths: 1000, fees: FEES_UPSIDE }).runRate36.p50).toBeGreaterThan(ANNUAL_COST_Y2 * 0.95)
+    const upside = simulate({ terms: T, paths: 1000, fees: FEES_UPSIDE }).runRate36.p50
+    expect(upside).toBeGreaterThan(ANNUAL_COST_Y2 * 0.95)
+    expect(upside).toBeLessThan(ANNUAL_COST_Y2)
   })
   it('senior expected loss on base losses is a small fraction of the coupon', () => {
     expect(today.seniorElPa).toBeLessThan(T.couponPct / 5)

@@ -24,7 +24,7 @@ AttestationRegistry ───────┘                              └─
 
 | Contract | Role |
 |---|---|
-| `LienRegistry` | Blind commitments: one live lien per cargo. `requestLien(commitment, until)` rejects a second live lien with `AlreadyPledged` and nothing else. Each cargo's controller takes the lien in its own name (`AdvanceController.requestLien`), and `drawdown` requires the controller itself to hold it, so one cargo is financed once even across markets that share the registry. |
+| `LienRegistry` | Blind commitments: one live lien per cargo. `requestLien(commitment, until)` rejects a second live lien with `AlreadyPledged` and nothing else. Each cargo's controller takes the lien in its own name (`AdvanceController.requestLien`), and `drawdown` requires the controller itself to hold it, so one cargo is financed once even across markets that share the registry. Only authorized registrars can take a lien (no squatting on a public commitment): the registry admin approves factories with `setFactory`, and each factory authorizes the controllers it creates. |
 | `AttestationRegistry` | On-chain EIP-712 attestations. `registerAttestor(addr, role)` (registrar-only); `attest(cargo, docType, docHash, role, issuedAt, sig)` verifies the signature and that the signer's registered role matches the document's required role — the trader can never attest its own cargo. `hasAttestation(cargo, docType)` drives the advance function. |
 | `IssuerRegistry` | KYB'd institutions. Deployer holds `APPROVER_ROLE`; `approveIssuer` / `approveIssuerViaSignature` (nonce'd EIP-712, gasless) admit issuers; `deactivateIssuer` / `reactivateIssuer` manage them. |
 | `LPRegistry` | Accredited investors and institutions, two tiers (`ACCREDITED`, `INSTITUTION`). Same approver/signature/deactivation pattern as issuers. `setUSPerson` flags US persons for Reg S tranche enforcement (approver-only; defaults false). |
@@ -61,7 +61,8 @@ controller falls back to live on-chain attestations.
 3. **Draw** — the operator draws USDT to the trader against the advance
    (`advanceRate()` × landed cost, capped at 90% LTV and at what the trader
    paid out), only while the controller holds the cargo's lien (the operator
-   takes it with `requestLien(until)` and can `releaseLien()` after redemption).
+   takes it with `requestLien()`; it never expires, and `releaseLien()` works
+   only after `settle()`, so no second market can finance an unpaid cargo).
 4. **Redeem** — the operator calls `triggerRedemption()` (or anyone can call
    `triggerRedemptionAfterLegalFinal()` once the notes' legal final passes —
    the liveness backstop). `settle()` runs the coded waterfall once: senior
@@ -106,7 +107,7 @@ are unchanged.
 cd contracts
 forge build
 forge build --sizes   # fails if any contract exceeds 24,576 bytes
-forge test            # 105 tests (2026-11-21)
+forge test            # 111 tests (2026-11-21)
 ```
 
 ```sh
@@ -163,11 +164,15 @@ permanently — gate per cargo on whether attestation privacy is worth it.
   stablecoin balance. The operator should deposit what the trader owes the
   facility and no more; a surplus is split 85/15 to junior holders and the fee
   recipient as residual. Use `previewWaterfall(amount)` before depositing.
-- **Lien squatting**: `LienRegistry.requestLien` is open to anyone, and a cargo's
-  commitment is public once `createCargo` emits it. A third party can take the
-  lien first and block financing (it can no longer be used to draw, since
-  `drawdown` requires the controller's own lien). Restricting `requestLien` to
-  factory-created controllers would close it.
+- **LienRegistry admin**: approves factories and can authorize other registrars.
+  It cannot move or release a lien someone else holds. Hand it to the ops
+  multisig with `transferAdmin`. A new factory must be approved (`setFactory`)
+  before its cargoes can take liens; `Deploy.s.sol` does this when the deployer
+  is the admin.
+- **Same commitment, two approved issuers**: two issuers can each create a cargo
+  on the same commitment through approved factories; the first controller to
+  take the lien wins and the other cannot draw. Issuers are KYB'd, so this is a
+  dispute between known parties rather than an anonymous attack.
 - **paidOut is issuer-declared**: the "never more than the trader has paid out"
   cap relies on the issuer's figure; the rate itself comes from third-party
   attestations, and the issuer's first-loss cover is the economic bond.

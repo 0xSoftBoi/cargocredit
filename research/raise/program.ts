@@ -2,18 +2,27 @@
  * The marketplace over three years: many cargoes, each through the contract waterfall (cargo.ts), with credit outcomes
  * drawn per cargo, and the company's cash under a chosen fee model and raise.
  *
- * Loss calibration (research/raise-2026-11.md §5): ordinary default 0.33% per cargo with the LC 18–60% short
- * (mode 28%), about a 20% loss on the loan (ICC Trade Register drawn LGD 17–23%); fraud 0.13% per cargo with the LC
- * 75–100% short (Agritrade ≈80%, Hin Leong ≈93%, Trafigura nickel ≈98% lost). Stress: 0.9% and 0.5%.
+ * Loss calibration (research/raise-2026-11.md §5). Severities are losses on the drawn loan, the measure the sources
+ * report, and are turned into the LC shortfall that produces them (lossToShortfall), since collections only fall
+ * below what the trader owes once the LC is short by more than the trader's margin. Ordinary default 0.33% per
+ * cargo, loan loss 5–40% (mode 15%, mean 20%; ICC Trade Register drawn LGD 17–23%); fraud 0.13% per cargo, loan
+ * loss 75–100% (mean 87%; Agritrade ≈80%, Hin Leong ≈93%, Trafigura nickel ≈98% lost). Stress: 0.9% and 0.5%.
  *
  * Volume ramps are cargoes per quarter at US$2m, sized to UN Comtrade mid-tier flows (about US$115m / 210m / 370m a
  * year of cargo by year 3).
  */
 import { BASE_TERMS, cargo, type CargoTerms } from './cargo.ts'
 
-export interface LossInputs { pdPerCargo: number; defaultShortfall: [number, number, number]; fraudPerCargo: number; fraudShortfall: [number, number, number] }
-export const LOSS: LossInputs = { pdPerCargo: 0.0033, defaultShortfall: [0.18, 0.28, 0.6], fraudPerCargo: 0.0013, fraudShortfall: [0.75, 0.86, 1] }
-export const LOSS_STRESS: LossInputs = { pdPerCargo: 0.009, defaultShortfall: [0.25, 0.45, 0.7], fraudPerCargo: 0.005, fraudShortfall: [0.9, 1, 1] }
+/** Probabilities per cargo; losses as a share of drawn principal, triangular [low, mode, high]. */
+export interface LossInputs { pdPerCargo: number; defaultLoss: [number, number, number]; fraudPerCargo: number; fraudLoss: [number, number, number] }
+export const LOSS: LossInputs = { pdPerCargo: 0.0033, defaultLoss: [0.05, 0.15, 0.4], fraudPerCargo: 0.0013, fraudLoss: [0.75, 0.86, 1] }
+export const LOSS_STRESS: LossInputs = { pdPerCargo: 0.009, defaultLoss: [0.1, 0.3, 0.6], fraudPerCargo: 0.005, fraudLoss: [0.9, 1, 1] }
+
+/** The LC shortfall (share of LC value) at which collections fall short of drawn principal by `loanLoss`. */
+export function lossToShortfall(t: CargoTerms, loanLoss: number) {
+  const notes = cargo(t).notes
+  return Math.min(1, Math.max(0, 1 - (notes * (1 - loanLoss)) / t.lcUsd))
+}
 
 /** Cargoes financed per quarter (US$2m each), 12 quarters. Pilot cargoes first, then the volume corridors. */
 export const RAMPS = {
@@ -45,8 +54,6 @@ export interface CompanyInputs {
   bdPartnerPerQuarter: number
   /** One-off broker-dealer / ATS partner set-up, paid in quarter 2. */
   bdPartnerSetup: number
-  /** The company seeds the first cargo's cover and junior itself (CN-001 style), USD, returned after redemption less losses. */
-  pilotCapital: number
 }
 /**
  * Benchmarked 21 Nov 2026 (research/raise-2026-11.md §8): four people at Singapore senior pay plus counsel, audit
@@ -56,7 +63,7 @@ export interface CompanyInputs {
  */
 export const COMPANY_BASE: CompanyInputs = {
   raise: 5_000_000, setup: 375_000, opex: [330_000, 330_000, 330_000, 330_000, 400_000],
-  bdPartnerPerQuarter: 40_000, bdPartnerSetup: 37_500, pilotCapital: 0,
+  bdPartnerPerQuarter: 40_000, bdPartnerSetup: 37_500,
 }
 
 /** Fee models from the benchmarks: a US$36k issuer subscription (range US$24–60k) and a 25 bps protocol fee (Polytrade 25 bps, Centrifuge 30 bps). */
@@ -94,15 +101,15 @@ export function simulate(o: SimOptions = {}) {
   for (let n = 0; n < N; n++) {
     let x = r(), delay = 0
     for (const [dq, p] of delays) { if (x < p) { delay = dq; break } x -= p }
-    let cash = co.raise - co.setup - co.pilotCapital, low = cash, hitSenior = false, broke24 = false, broke36 = false, lastQRevenue = 0
+    let cash = co.raise - co.setup, low = cash, hitSenior = false, broke24 = false, broke36 = false, lastQRevenue = 0
     for (let q = 0; q < ramp.length; q++) {
       const k = q < delay ? 0 : ramp[q - delay]
       let revenue = 0
       for (let i = 0; i < k; i++) {
         const y = r()
         let s = 0
-        if (y < L.fraudPerCargo) s = tri(r, L.fraudShortfall)
-        else if (y < L.fraudPerCargo + L.pdPerCargo) s = tri(r, L.defaultShortfall)
+        if (y < L.fraudPerCargo) s = lossToShortfall(t, tri(r, L.fraudLoss))
+        else if (y < L.fraudPerCargo + L.pdPerCargo) s = lossToShortfall(t, tri(r, L.defaultLoss))
         if (s > 0) {
           const c = cargo(t, s)
           revenue += cargoRevenue(t, fees, s)
@@ -120,7 +127,6 @@ export function simulate(o: SimOptions = {}) {
       if (cash < 0 && q < 8) broke24 = true
       if (cash < 0) broke36 = true
     }
-    if (co.pilotCapital > 0) cash += co.pilotCapital
     if (hitSenior) anySenior++
     if (broke24) out24++
     if (broke36) out36++

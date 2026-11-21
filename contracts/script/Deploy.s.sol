@@ -32,7 +32,8 @@ import { CargoFactory } from "../src/CargoFactory.sol";
  *   LienRegistry → AttestationRegistry → IssuerRegistry → LPRegistry → CargoFactory
  *
  * The deployer receives DEFAULT_ADMIN_ROLE on every registry it deploys plus the
- * registrar/approver roles. After deployment, transfer those roles to the
+ * registrar/approver roles, and is the LienRegistry admin (it approves this factory there,
+ * so the factory's controllers can take liens). After deployment, transfer those roles to the
  * ops multisig and revoke them from the deployer key (see contracts/README).
  *
  * The ZK verifier (contracts/verifier/, a separate Foundry project because the
@@ -58,7 +59,20 @@ contract Deploy is Script {
         if (attestAddr == address(0)) attestAddr = address(new AttestationRegistry());
         if (issuerAddr == address(0)) issuerAddr = address(new IssuerRegistry());
         if (lpAddr == address(0)) lpAddr = address(new LPRegistry());
+        // A typo or an EOA here would deploy a market that cannot take liens or check issuers.
+        require(
+            stablecoin.code.length > 0 && lienAddr.code.length > 0 && attestAddr.code.length > 0
+                && issuerAddr.code.length > 0 && lpAddr.code.length > 0,
+            "stablecoin or registry address has no code"
+        );
         CargoFactory factory = new CargoFactory(stablecoin, lienAddr, attestAddr, issuerAddr, lpAddr);
+        // Only controllers from approved factories may take liens (blocks lien squatting).
+        // Needs the LienRegistry admin: true for a fresh registry; for a reused one, run this
+        // with the admin key or have the admin call setFactory afterwards.
+        LienRegistry lien = LienRegistry(lienAddr);
+        (, address deployer,) = vm.readCallers();
+        if (lien.admin() == deployer) lien.setFactory(address(factory), true);
+        else console.log("NOTE: LienRegistry admin must call setFactory(factory, true) before cargoes can draw");
 
         vm.stopBroadcast();
 

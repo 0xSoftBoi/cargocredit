@@ -60,7 +60,9 @@ contract LienBindingTest is Test {
         usdt = new MockStable("USDT");
         usdc = new MockStable("USDC");
         usdtFactory = new CargoFactory(address(usdt), address(lienRegistry), address(attestationRegistry), address(issuerRegistry), address(lpRegistry));
+        lienRegistry.setFactory(address(usdtFactory), true);
         usdcFactory = new CargoFactory(address(usdc), address(lienRegistry), address(attestationRegistry), address(issuerRegistry), address(lpRegistry));
+        lienRegistry.setFactory(address(usdcFactory), true);
         issuerRegistry.approveIssuer(issuer, "Inter-Asia Energy", "Hong Kong");
         lpRegistry.approveLP(lp, LPRegistry.Tier.INSTITUTION, "Switzerland");
         onUsdt = _createAndFund(usdtFactory, usdt);
@@ -102,7 +104,7 @@ contract LienBindingTest is Test {
     /// The controller that takes the lien can draw; the other market cannot finance the same cargo.
     function test_oneLien_onlyItsControllerCanDraw() public {
         vm.prank(issuer);
-        onUsdt.requestLien(uint64(block.timestamp + 90 days));
+        onUsdt.requestLien();
         assertEq(lienRegistry.lienHolder(cargo), address(onUsdt));
 
         vm.prank(issuer);
@@ -114,36 +116,74 @@ contract LienBindingTest is Test {
 
         vm.prank(issuer);
         vm.expectRevert(LienRegistry.AlreadyPledged.selector);
-        onUsdc.requestLien(uint64(block.timestamp + 90 days));
+        onUsdc.requestLien();
 
         assertEq(usdt.balanceOf(trader) + usdc.balanceOf(trader), 1_200_000e6, "financed once, not twice");
     }
 
-    /// A lien taken by anyone else (a squatter, or another lender) does not let this controller draw.
-    function test_lienHeldByAnotherAddress_doesNotCount() public {
+    /// Nobody outside the authorized registrars can take a lien: a public commitment cannot be squatted.
+    function test_squatterCannotTakeLien() public {
         vm.prank(squatter);
+        vm.expectRevert(LienRegistry.NotRegistrar.selector);
+        lienRegistry.requestLien(cargo, uint64(block.timestamp + 90 days));
+        vm.prank(issuer);
+        onUsdt.requestLien();
+        assertEq(lienRegistry.lienHolder(cargo), address(onUsdt));
+    }
+
+    /// Only an approved factory can authorize registrars, so a rogue factory cannot mint squatters.
+    function test_unapprovedFactoryCannotAuthorize() public {
+        vm.prank(squatter);
+        vm.expectRevert(LienRegistry.NotFactory.selector);
+        lienRegistry.authorizeRegistrar(squatter);
+    }
+
+    /// A lien held by any other registrar (e.g. an outside lender) does not let this controller draw.
+    function test_lienHeldByAnotherAddress_doesNotCount() public {
+        address lender = address(0x1E7D);
+        lienRegistry.setRegistrar(lender, true);
+        vm.prank(lender);
         lienRegistry.requestLien(cargo, uint64(block.timestamp + 90 days));
         vm.prank(issuer);
         vm.expectRevert(AdvanceController.NoLien.selector);
         onUsdt.drawdown(trader, 1_000e6);
     }
 
+    /// While an advance is unpaid the lien neither lapses nor can be released, so no second
+    /// market can finance the cargo.
+    function test_unpaidAdvance_keepsLien() public {
+        vm.startPrank(issuer);
+        onUsdt.requestLien();
+        onUsdt.drawdown(trader, 1_000e6);
+        vm.warp(block.timestamp + 3650 days);
+        assertEq(lienRegistry.lienHolder(cargo), address(onUsdt), "lien must not lapse");
+        onUsdt.triggerRedemption();
+        vm.expectRevert(AdvanceController.NotSettled.selector);
+        onUsdt.releaseLien();
+        vm.expectRevert(LienRegistry.AlreadyPledged.selector);
+        onUsdc.requestLien();
+        vm.stopPrank();
+    }
+
     /// Only the operator can make the controller take a lien.
     function test_requestLien_operatorOnly() public {
         vm.prank(squatter);
         vm.expectRevert();
-        onUsdt.requestLien(uint64(block.timestamp + 90 days));
+        onUsdt.requestLien();
     }
 
-    /// After redemption the controller can release its lien so the cargo can be financed again.
-    function test_releaseLien_afterRedemption() public {
+    /// Once the waterfall has settled the controller can release its lien so the cargo can be
+    /// financed again.
+    function test_releaseLien_afterSettlement() public {
         vm.startPrank(issuer);
-        onUsdt.requestLien(uint64(block.timestamp + 90 days));
-        vm.expectRevert(AdvanceController.NotTriggered.selector);
+        onUsdt.requestLien();
+        vm.expectRevert(AdvanceController.NotSettled.selector);
         onUsdt.releaseLien();
         onUsdt.triggerRedemption();
+        onUsdt.settle();
         onUsdt.releaseLien();
+        onUsdc.requestLien();
         vm.stopPrank();
-        assertEq(lienRegistry.lienHolder(cargo), address(0));
+        assertEq(lienRegistry.lienHolder(cargo), address(onUsdc));
     }
 }

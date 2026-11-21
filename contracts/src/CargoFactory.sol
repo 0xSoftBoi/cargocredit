@@ -138,6 +138,9 @@ contract CargoFactory is AccessControl {
             landedCost,
             paidOut
         );
+        // Only controllers this factory creates may take liens (LienRegistry blocks squatting).
+        // The registry admin must have approved this factory with setFactory.
+        lienRegistry.authorizeRegistrar(address(c));
         c.deployNotes(
             seniorName, seniorSymbol, juniorName, juniorSymbol,
             faceValue, legalFinal, couponRateBps, feeRecipient
