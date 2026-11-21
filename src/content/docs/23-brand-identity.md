@@ -57,12 +57,14 @@ Everything else the site draws is engraved. The reference is not a web page but 
 
 Rules of the system:
 
-- **Tone is spacing, never opacity.** Hatching runs at four densities (9, 6, 4 and 2.5 units between lines, struck at 38°), with a crosshatch and a stipple. A flat grey fill is not used anywhere.
+- **Tone is spacing, never opacity.** Hatching runs at four densities (7, 5, 3.4 and 2.4 units between lines, struck at 38°), with a crosshatch and a stipple. A flat grey fill is not used anywhere. The ramp reaches a true dark only by crossing a second set of lines over the first, exactly as a plate does: one set laid close enough to go black closes into a flat.
+- **Light falls from the upper left, on every plate.** A cylinder is modelled in vertical bands whose hatching closes as the shell turns away, with paper left untouched at the highlight and the far edge lifted a tone for the light bouncing back off whatever stands beside it. Every object casts its shadow to the right. Without this the plates are wireframes: correct in their line work and flat as a drawing on graph paper.
+- **Something in every plate gives it a size.** A man at the foot of the gantry, a load line on the hull. An engraving of a tank farm with nothing human in it could be three metres tall or thirty.
 - **Strokes are hairlines**, 0.4–1.2 px at low opacity, so the work reads as texture at arm's length and as line up close.
 - **Guilloché is parametric.** Rosettes are `r(θ) = R + a·sin(kθ + φ)` layered five or six deep at slightly different petal counts and phases; bands are braided sine waves. The petal count is an integer, or the curve leaves a visible seam.
 - **Every plate carries a caption**, set as a rule with a line of small caps beneath it: the subject on the left, the instrument on the right.
 - **One navy object per plate.** The financed container is drawn in navy; everything else is line and hatch. The eye finds the collateral without being told.
-- **The certificate is a certificate.** The note is set as a specimen: guilloché border, corner rosettes, watermark, SPECIMEN struck across, the denomination large with the amount written out, six numbered fields, a signature rule and the seal.
+- **The certificate is a certificate.** The note is set as a specimen: a braided guilloché border, the denomination large over an engine-turned medallion with the amount written out beneath it, six numbered fields, SPECIMEN struck across the clear ground below them, a signature rule and the seal. There are no corner ornaments — a rosette of thirty-odd pixels cannot resolve into line work and silts up into a smudge, so the engine-turning goes where a bank note puts it, around the value.
 - **The chart is a chart.** Graticule, neat line, graduated border, 32-point rose with rhumb lines, soundings in fathoms, a contour, a chequered scale bar, a title block with the projection and the disclaimer. Coastlines are traced to a few dozen points and toned with shore hachures rather than filled, so the sheet is honest that it says SCHEMATIC.
 
 ## Language

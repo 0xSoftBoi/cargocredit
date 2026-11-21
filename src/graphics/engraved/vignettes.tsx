@@ -12,6 +12,67 @@ const W = 690, H = 480
 /** Everything above this line is the picture; below it is the engraver's caption, on clear paper. */
 const FOOT = 418
 
+/**
+ * A cylinder, modelled the way an engraver models one: the shell is cut into vertical bands, and the hatching in each
+ * band closes up as the surface turns away from the light. Paper is left untouched at the highlight, and the far edge
+ * lifts by one tone for the light bouncing back off whatever stands beside it. Without this a tank is a white pill
+ * with an outline round it, which is what a wireframe looks like and not what a plate looks like.
+ *
+ * Light is taken from the upper left throughout these plates, so every cast shadow falls to the right.
+ */
+function cylinderBands(x: number, w: number, n = 9): { x0: number; x1: number; tone: string }[] {
+  const out = []
+  for (let i = 0; i < n; i++) {
+    // Bands are equal in WIDTH and the angle is recovered from the width, not the other way round. Stepping the
+    // angle evenly instead crowds the far side into three or four pixels, and the shadow that should give the shell
+    // its roundness disappears into the outline.
+    const f = (i + 0.5) / n
+    const th = Math.asin(Math.max(-1, Math.min(1, 2 * f - 1)))
+    const lum = Math.cos(th + Math.PI / 3.5)            // Lambert term, light from the upper left
+    // The deepest shade is crosshatched, not single-ruled: one set of lines cannot be laid close enough to reach a
+    // true dark without closing into a flat, and crossing a second set over it is how a plate gets there.
+    const far = i === n - 1                             // light bouncing back in off whatever stands beside it
+    const tone = far ? 'h2' : lum > 0.95 ? '' : lum > 0.78 ? 'h1' : lum > 0.55 ? 'h2' : lum > 0.35 ? 'h3' : lum > 0.1 ? 'h4' : 'x4'
+    out.push({ x0: x + (w * i) / n, x1: x + (w * (i + 1)) / n, tone })
+  }
+  return out
+}
+
+/** A cast shadow on the ground: a parallelogram sheared to the right, toned with the closest hatch. */
+function Shadow({ u, x, w, y, len = 26, tone = 'x4' }: { u: string; x: number; w: number; y: number; len?: number; tone?: string }) {
+  return <path d={`M${x} ${y} L${x + w} ${y} L${x + w + len} ${y + len * 0.42} L${x + len} ${y + len * 0.42} Z`} fill={`url(#${u}-${tone})`} stroke="none" />
+}
+
+/** A container in profile: the long side lit, the near end turned into shade, the corrugation ruled across it. */
+function Box({ u, x, y, w = 52, h = 22, tone = 'h1' }: { u: string; x: number; y: number; w?: number; h?: number; tone?: string }) {
+  const end = 7
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} fill="var(--field)" stroke="none" />
+      <rect x={x} y={y} width={w - end} height={h} fill={`url(#${u}-${tone})`} stroke="none" />
+      <rect x={x + w - end} y={y} width={end} height={h} fill={`url(#${u}-x3)`} stroke="none" />
+      {Array.from({ length: Math.floor((w - end) / 7) }, (_, i) => (
+        <line key={i} x1={x + 6 + i * 7} y1={y + 2} x2={x + 6 + i * 7} y2={y + h - 2} stroke="currentColor" strokeWidth="0.35" strokeOpacity="0.3" />
+      ))}
+      <rect x={x} y={y} width={w} height={h} fill="none" stroke="currentColor" strokeWidth="0.8" />
+      <line x1={x + w - end} y1={y} x2={x + w - end} y2={y + h} stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.5" />
+    </g>
+  )
+}
+
+/** A dock worker, for scale. Every engraver put one in, and without one a gantry could be three metres tall. */
+function Figure({ x, y, h = 21 }: { x: number; y: number; h?: number }) {
+  const s = h / 21
+  return (
+    <g stroke="currentColor" strokeWidth={0.9 * s} fill="none" strokeLinecap="round">
+      <circle cx={x} cy={y - h + 3 * s} r={2.5 * s} fill="currentColor" stroke="none" />
+      <path d={`M${x} ${y - h + 5.5 * s} L${x} ${y - 7 * s}`} />
+      <path d={`M${x - 3.6 * s} ${y - h + 12 * s} L${x} ${y - h + 7.5 * s} L${x + 3.6 * s} ${y - h + 12 * s}`} />
+      <path d={`M${x - 3.2 * s} ${y} L${x} ${y - 7 * s} L${x + 3.4 * s} ${y}`} />
+    </g>
+  )
+}
+
 /** The rule and the two caption lines an engraver set beneath every plate. */
 function Foot({ left, right }: { left: string; right: string }) {
   return (
@@ -55,13 +116,16 @@ export function PlateVessel() {
         <path d={`M40 ${sea} l 30 -9 l 24 3 l 28 -6 l 26 8 l 22 -2 l 18 6 Z`} fill={`url(#${u}-h1)`} stroke="currentColor" strokeWidth="0.55" strokeOpacity="0.45" />
 
         <g>
-          {/* hull: light plate above, a dark boot topping at the waterline, as a lithographer would tone it */}
+          {/* hull: plate above, a dark boot topping at the waterline, and the quarters turned into shade at each end */}
           <path d={HULL} fill="var(--field)" stroke="none" />
-          <path d={HULL} fill={`url(#${u}-h1)`} stroke="none" />
+          <path d={HULL} fill={`url(#${u}-h2)`} stroke="none" />
           <g clipPath={`url(#${u}-hull)`}>
-            <path d="M100 318 C 250 328, 430 328, 600 310 L 600 360 L 100 360 Z" fill={`url(#${u}-x3)`} />
+            {/* the ends fall away from the light, so they take a tone over the body colour */}
+            <rect x="100" y="270" width="78" height="90" fill={`url(#${u}-h3)`} />
+            <rect x="524" y="270" width="80" height="90" fill={`url(#${u}-h3)`} />
+            <path d="M100 318 C 250 328, 430 328, 600 310 L 600 360 L 100 360 Z" fill={`url(#${u}-x4)`} />
             {/* plating seams */}
-            {[0, 1].map((i) => <path key={i} d={`M116 ${306 + i * 8} C 250 ${299 + i * 8}, 430 ${294 + i * 8}, 588 ${288 + i * 8}`} fill="none" stroke="currentColor" strokeWidth="0.4" strokeOpacity="0.28" />)}
+            {[0, 1].map((i) => <path key={i} d={`M116 ${306 + i * 8} C 250 ${299 + i * 8}, 430 ${294 + i * 8}, 588 ${288 + i * 8}`} fill="none" stroke="currentColor" strokeWidth="0.4" strokeOpacity="0.3" />)}
             {/* draught marks forward */}
             {Array.from({ length: 5 }, (_, i) => <line key={i} x1={548} y1={294 + i * 7} x2={558} y2={293 + i * 7} stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.5" />)}
           </g>
@@ -84,14 +148,14 @@ export function PlateVessel() {
           <line x1="564" y1={deck(564)} x2="564" y2="218" stroke="currentColor" strokeWidth="1" />
           <line x1="550" y1="232" x2="578" y2="232" stroke="currentColor" strokeWidth="0.8" />
 
-          {/* deck stow: six bays, two tiers, each sitting on the sheer where it falls */}
+          {/* deck stow: six bays, two tiers. The tones alternate bay to bay, because a stow of identical boxes in
+              one tone reads as a wall; and the lower tier takes a step of shade from the tier standing over it. */}
           {Array.from({ length: 6 }, (_, i) => {
             const x = 240 + i * 52, d = deck(x)
             return (
               <g key={i}>
-                <rect x={x} y={d - 36} width="46" height="18" fill={`url(#${u}-h2)`} stroke="currentColor" strokeWidth="0.8" />
-                <rect x={x} y={d - 18} width="46" height="18" fill={`url(#${u}-h1)`} stroke="currentColor" strokeWidth="0.8" />
-                {[0, 1].map((j) => <line key={j} x1={x + 15 + j * 16} y1={d - 36} x2={x + 15 + j * 16} y2={d} stroke="currentColor" strokeWidth="0.4" strokeOpacity="0.28" />)}
+                <Box u={u} x={x} y={d - 36} w={46} h={18} tone={i % 2 ? 'h1' : 'h2'} />
+                <Box u={u} x={x} y={d - 18} w={46} h={18} tone={i % 2 ? 'h2' : 'h3'} />
               </g>
             )
           })}
@@ -149,19 +213,24 @@ export function PlateTerminal() {
         {Array.from({ length: 6 }, (_, i) => <path key={'r' + i} d={`M${44 + i * 54} 168 l 0 14 m -8 -14 l 16 0`} strokeWidth="0.5" strokeOpacity="0.35" />)}
       </g>
 
-      {/* tank farm */}
+      {/* tank farm: each shell modelled in bands, each throwing a shadow across the apron to the right */}
+      {[0, 1, 2].map((i) => <Shadow key={"s" + i} u={u} x={54 + i * 82} w={60} y={quay} len={30} />)}
       {[0, 1, 2].map((i) => {
-        const x = 54 + i * 82
+        const x = 54 + i * 82, top = 228
         return (
           <g key={i}>
-            <ellipse cx={x + 30} cy="228" rx="30" ry="9" fill="var(--field)" stroke="currentColor" strokeWidth="0.9" />
             {/* an opaque ground first, so the pipe rack behind does not read through the shell */}
-            <path d={`M${x} 228 L${x} ${quay} L${x + 60} ${quay} L${x + 60} 228`} fill="var(--field)" stroke="none" />
-            <path d={`M${x} 228 L${x} ${quay} L${x + 60} ${quay} L${x + 60} 228`} fill={`url(#${u}-h${i === 1 ? 2 : 1})`} stroke="currentColor" strokeWidth="0.9" />
-            <line x1={x} y1="276" x2={x + 60} y2="276" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.4" />
-            <line x1={x} y1="324" x2={x + 60} y2="324" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.4" />
-            {/* the gauge stair wound round the shell */}
-            <path d={`M${x + 60} 244 l 10 0 l 0 108 l -10 0`} fill="none" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.4" />
+            <rect x={x} y={top} width="60" height={quay - top} fill="var(--field)" stroke="none" />
+            {cylinderBands(x, 60).map((b, j) => (
+              b.tone ? <rect key={j} x={b.x0} y={top} width={Math.max(0.4, b.x1 - b.x0)} height={quay - top} fill={`url(#${u}-${b.tone})`} stroke="none" /> : null
+            ))}
+            <path d={`M${x} ${top} L${x} ${quay} M${x + 60} ${top} L${x + 60} ${quay}`} fill="none" stroke="currentColor" strokeWidth="1" />
+            {/* the crown, lit from within the same direction */}
+            <ellipse cx={x + 30} cy={top} rx="30" ry="9" fill="var(--field)" stroke="currentColor" strokeWidth="0.9" />
+            <path d={`M${x + 4} ${top + 3.5} a 30 9 0 0 0 52 0`} fill={`url(#${u}-h1)`} stroke="none" />
+            {/* courses of plate, and the gauge stair wound round the shell */}
+            {[276, 324].map((y) => <line key={y} x1={x} y1={y} x2={x + 60} y2={y} stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.45" />)}
+            <path d={`M${x + 60} ${top + 16} l 10 0 l 0 108 l -10 0`} fill="none" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.45" />
           </g>
         )
       })}
@@ -193,21 +262,23 @@ export function PlateTerminal() {
       </g>
 
       {/* stacked boxes on the apron, opaque so the tank farm does not read through them */}
+      {[0, 1, 2, 3].map((i) => <Shadow key={'bs' + i} u={u} x={72 + i * 58} w={52} y={quay} len={16} tone="x3" />)}
       {[0, 1, 2, 3].map((i) => (
         <g key={i}>
-          <rect x={72 + i * 58} y={quay - (i < 3 ? 44 : 22)} width="52" height={i < 3 ? 44 : 22} fill="var(--field)" stroke="none" />
-          <rect x={72 + i * 58} y={quay - 22} width="52" height="22" fill={`url(#${u}-h1)`} stroke="currentColor" strokeWidth="0.8" />
-          {i < 3 && <rect x={72 + i * 58} y={quay - 44} width="52" height="22" fill={`url(#${u}-h2)`} stroke="currentColor" strokeWidth="0.8" />}
+          <Box u={u} x={72 + i * 58} y={quay - 22} />
+          {i < 3 && <Box u={u} x={72 + i * 58} y={quay - 44} tone="h2" />}
         </g>
       ))}
       {/* a second block under the seaward cantilever, waiting to be lifted */}
+      {[0, 1].map((i) => <Shadow key={'rs' + i} u={u} x={562 + i * 58} w={52} y={quay} len={16} tone="x3" />)}
       {[0, 1].map((i) => (
         <g key={'r' + i}>
-          <rect x={562 + i * 58} y={quay - 44} width="52" height="44" fill="var(--field)" stroke="none" />
-          <rect x={562 + i * 58} y={quay - 22} width="52" height="22" fill={`url(#${u}-h1)`} stroke="currentColor" strokeWidth="0.8" />
-          <rect x={562 + i * 58} y={quay - 44} width="52" height="22" fill={`url(#${u}-h2)`} stroke="currentColor" strokeWidth="0.8" />
+          <Box u={u} x={562 + i * 58} y={quay - 22} />
+          <Box u={u} x={562 + i * 58} y={quay - 44} tone="h2" />
         </g>
       ))}
+      {/* a man at the foot of the landward leg, so the gantry has a size */}
+      <Figure x={296} y={quay} />
       </g>
 
       <Foot left="TIANJIN · BONDED ZONE" right="TANK RECEIPT TJ-BT-5521 · ≤ 80%" />

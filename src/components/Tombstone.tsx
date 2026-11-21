@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { BASE, deal } from '../lib/note'
 import { DEAL, P } from '../deals'
 import { useLeadRate } from '../lib/useLeadRate'
-import { GuillocheFrame, Rosette, Seal } from '../graphics/engraved/engraving'
+import { GuillocheFrame, Medallion, Seal } from '../graphics/engraved/engraving'
 import '../graphics/engraved/engraved.css'
 
 /**
@@ -32,9 +32,7 @@ export default function Tombstone({ compact = false }: { compact?: boolean }) {
   ]
   return (
     <div className={'spec' + (compact ? ' compact' : '')}>
-      <div className="spec-wm"><Rosette size={520} R={196} a={54} petals={19} layers={9} opacity={1} /></div>
-      <div className="spec-specimen">SPECIMEN</div>
-      <GuillocheFrame corner={compact ? 26 : 32} band={compact ? 11 : 13} />
+      <GuillocheFrame band={compact ? 11 : 14} pitch={compact ? 15 : 19} />
 
       <div className="spec-inner">
         <div className="spec-head">
@@ -45,7 +43,9 @@ export default function Tombstone({ compact = false }: { compact?: boolean }) {
           <div className="spec-no">No. {DEAL.id}<br />{DEAL.series}</div>
         </div>
 
+        {/* the denomination over its medallion */}
         <div className="spec-denom">
+          <Medallion width={compact ? 280 : 350} height={compact ? 86 : 106} />
           <span className="spec-amt">CHF {n(m.total)}</span>
         </div>
         <div className="spec-words">{inWords(m.total)} · subscribed in ZCHF</div>
@@ -57,12 +57,15 @@ export default function Tombstone({ compact = false }: { compact?: boolean }) {
           ))}
         </dl>
 
+        {/* SPECIMEN is struck across the clear ground below the particulars, where it has nothing to fight */}
+        <div className="spec-overprint"><span>SPECIMEN</span></div>
+
         <div className="spec-foot">
           <div className="spec-sig">
             <div className="spec-sig-rule" />
             <div className="spec-sig-k">For the Issuer · not executed</div>
           </div>
-          <div className="spec-seal"><Seal size={compact ? 62 : 74} top="CARGO CREDIT" bottom="ISSUER OF RECORD" /></div>
+          <div className="spec-seal"><Seal size={compact ? 66 : 82} top="CARGO CREDIT" bottom="ISSUER OF RECORD" /></div>
         </div>
 
         <p className="spec-terms">

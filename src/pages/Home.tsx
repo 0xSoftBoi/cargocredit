@@ -7,9 +7,33 @@ import { PlateDocuments, PlateTerminal, PlateVessel } from '../graphics/engraved
 import CargoJourney from '../graphics/journey/CargoJourney'
 import JourneyDivider from '../graphics/journey/JourneyDivider'
 import Tombstone from '../components/Tombstone'
+import { BASE, deal } from '../lib/note'
+import { useLeadRate } from '../lib/useLeadRate'
 import TrackRecord from '../components/TrackRecord'
 import Disclaimer from '../components/Disclaimer'
 import { DEAL, P } from '../deals'
+
+/**
+ * The four figures that decide whether a reader keeps reading, set as ruled fields with the date they were struck.
+ * The coupon tracks the live lead rate, so the row is read from the same model as the certificate, never typed in.
+ */
+function HeroFigures() {
+  const { leadRate } = useLeadRate()
+  const m = deal(BASE, leadRate)
+  const figures: [string, string, string][] = [
+    ['Coupon', `${m.coupon.toFixed(2)}%`, 'p.a., senior'],
+    ['Advance', `≤ ${BASE.advanceCap}%`, 'of contract value'],
+    ['Tenor', `${m.redeemDay} d`, `${m.legalFinal} d legal final`],
+    ['Cover', `${m.collateralCover.toFixed(2)}×`, 'cargo to senior'],
+  ]
+  return (
+    <dl className="hero-figs">
+      {figures.map(([k, v, note]) => (
+        <div key={k}><dt>{k}</dt><dd>{v}</dd><span>{note}</span></div>
+      ))}
+    </dl>
+  )
+}
 
 export default function Home() {
   return (
@@ -29,6 +53,9 @@ export default function Home() {
                 <Link to="/desk" className="btn primary">Issue a cargo note</Link>
                 <Link to={DEAL.contactHref} className="btn">{DEAL.contactLabel}</Link>
               </div>
+              {/* The terms of the first issuance, ruled as fields. They belong above the fold, and they square the
+                  column against the certificate, which is the taller of the two by some 200px. */}
+              <HeroFigures />
             </div>
             <Reveal delay={1}><div className="hero-tomb"><Tombstone compact /></div></Reveal>
           </div>
@@ -239,8 +266,18 @@ export default function Home() {
           .offer dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
           .offer dd{margin:3px 0 0;font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
           @media(max-width:900px){.offers{grid-template-columns:1fr}}
-          .hero-split{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:end}
+          /* The two columns are a ruled row of a form: the eyebrow and the certificate's top edge start on the same
+             line. Hanging them from the bottom instead left a hand's width of dead paper above the headline, because
+             the certificate is the taller column by some 200px. */
+          .hero-split{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start}
           .hero-tomb{justify-self:end;width:min(440px,100%)}
+          .hero-figs{margin:clamp(34px,4vw,52px) 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--rule)}
+          .hero-figs>div{padding:14px 16px 0 0}
+          .hero-figs>div+div{padding-left:18px;border-left:1px solid var(--line)}
+          .hero-figs dt{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--pencil)}
+          .hero-figs dd{margin:7px 0 0;font-family:var(--display);font-weight:420;font-stretch:99%;letter-spacing:-.015em;font-size:clamp(20px,2.2vw,27px);line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+          .hero-figs span{display:block;margin-top:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--faint)}
+          @media(max-width:600px){.hero-figs{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-figs>div:nth-child(3){border-left:0;padding-left:0}.hero-figs>div:nth-child(n+3){border-top:1px solid var(--line);margin-top:14px}}
           .hero-journey{position:relative;border-top:1px solid var(--rule);background:var(--art-bg)}
           .hero-journey .jy{height:clamp(210px,23vw,350px)}
           .hero-journey-cap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:12px;border-top:1px solid var(--rule)}

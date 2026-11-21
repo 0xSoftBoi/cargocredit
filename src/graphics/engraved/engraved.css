@@ -11,21 +11,14 @@
 
 /* ---- rosettes and frames ---- */
 .eng-rosette { display: block; color: var(--navy); }
-.eng-frame { position: absolute; inset: 0; pointer-events: none; color: var(--navy); }
-.eng-band { display: block; width: 100%; height: 100%; }
-.eng-frame-t, .eng-frame-b { position: absolute; left: var(--eng-corner); right: var(--eng-corner); height: var(--eng-band); }
-.eng-frame-t { top: 0; } .eng-frame-b { bottom: 0; }
-.eng-frame-l, .eng-frame-r { position: absolute; top: var(--eng-corner); bottom: var(--eng-corner); width: var(--eng-band); overflow: hidden; }
-.eng-frame-l { left: 0; } .eng-frame-r { right: 0; }
-/* one horizontal plate serves the vertical edges: rotate it a quarter turn about its own centre */
-.eng-rot { position: absolute; top: 0; left: 50%; height: var(--eng-band); width: 100%; transform-origin: 0 0; transform: rotate(90deg) translateY(calc(var(--eng-band) / -2)); }
-.eng-frame-l .eng-rot { width: 1000px; } .eng-frame-r .eng-rot { width: 1000px; }
-.eng-corner { position: absolute; width: var(--eng-corner); height: var(--eng-corner); }
-.eng-tl { top: 0; left: 0; } .eng-tr { top: 0; right: 0; } .eng-bl { bottom: 0; left: 0; } .eng-br { bottom: 0; right: 0; }
+.eng-frame { position: absolute; inset: 0; display: block; pointer-events: none; color: var(--navy); }
+/* the engine-turned medallion a denomination sits on */
+.eng-medal { position: absolute; left: 50%; top: 50%; translate: -50% -50%; max-width: 100%; pointer-events: none; color: var(--navy); }
 
 /* ---- seal ---- */
 .eng-seal { display: block; color: var(--navy); }
-.eng-seal-legend { font-family: var(--mono); font-size: 7.4px; letter-spacing: .2em; }
+/* at 80-odd pixels across, a legend set smaller or looser than this stops being readable and becomes grey fur */
+.eng-seal-legend { font-family: var(--mono); font-weight: 500; font-size: 8.2px; letter-spacing: .1em; }
 .eng-seal-initials { font-family: var(--display); font-weight: 450; font-size: 19px; letter-spacing: .04em; }
 
 /* ---- plates ---- */
@@ -39,14 +32,18 @@
 .spec { position: relative; background: var(--field); border: 1px solid var(--line-2); box-shadow: var(--shadow); overflow: hidden; }
 .spec-inner { position: relative; z-index: 2; padding: 28px 30px 30px; }
 .spec.compact .spec-inner { padding: 24px 26px 26px; }
-.spec-wm { position: absolute; inset: 0; z-index: 0; display: grid; place-items: center; pointer-events: none; overflow: hidden; }
-.spec-wm .eng-rosette { opacity: .07; width: 132%; height: auto; }
-.spec-specimen { position: absolute; z-index: 1; left: 50%; top: 52%; transform: translate(-50%, -50%) rotate(-8deg); font-family: var(--mono); font-size: clamp(30px, 6vw, 58px); letter-spacing: .3em; color: var(--navy); opacity: .055; pointer-events: none; white-space: nowrap; }
+/* the overprint sits in the clear band between the particulars and the signature rule, so it fills what would
+   otherwise be dead paper and stays legible instead of being lost behind the fields */
+.spec-overprint { display: flex; justify-content: center; align-items: center; min-height: 54px; margin: 2px 0 -8px; pointer-events: none; overflow: hidden; }
+.spec-overprint span { rotate: -4deg; font-family: var(--mono); font-weight: 500; font-size: clamp(22px, 3.6vw, 32px); letter-spacing: .5em; text-indent: .5em; color: var(--navy); opacity: .2; white-space: nowrap; }
+.spec.compact .spec-overprint { min-height: 40px; }
+.spec.compact .spec-overprint span { font-size: 20px; letter-spacing: .4em; text-indent: .4em; }
 .spec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .spec-issuer { font-family: var(--mono); font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--pencil); }
 .spec-title { font-family: var(--display); font-weight: 420; font-stretch: 98%; letter-spacing: -.012em; font-size: 20px; margin-top: 8px; line-height: 1.2; }
 .spec-no { font-family: var(--mono); font-size: 9.5px; letter-spacing: .18em; color: var(--pencil); text-align: right; white-space: nowrap; }
-.spec-denom { display: flex; align-items: baseline; justify-content: center; gap: 14px; margin: 18px 0 4px; }
+.spec-denom { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 14px; margin: 22px 0 6px; }
+.spec-denom .spec-amt { position: relative; z-index: 2; }
 .spec-amt { font-family: var(--display); font-weight: 400; font-stretch: 99%; letter-spacing: -.024em; font-size: clamp(38px, 4.4vw, 56px); line-height: 1; font-variant-numeric: tabular-nums; }
 .spec-words { text-align: center; font-family: var(--mono); font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--pencil); }
 .spec-rule { height: 1px; background: var(--line); margin: 16px 0 0; }

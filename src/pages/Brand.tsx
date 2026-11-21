@@ -17,7 +17,7 @@ function HatchScale() {
       {['1', '2', '3', '4'].map((k, i) => (
         <g key={k}>
           <rect x={i * 80 + 4} y="4" width="72" height="66" fill={`url(#${u}-h${k})`} stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.55" />
-          <text x={i * 80 + 40} y="88" textAnchor="middle" className="eng-num" fill="currentColor">{['9', '6', '4', '2.5'][i]}</text>
+          <text x={i * 80 + 40} y="88" textAnchor="middle" className="eng-num" fill="currentColor">{['7', '5', '3.4', '2.4'][i]}</text>
         </g>
       ))}
     </svg>
@@ -170,17 +170,17 @@ export default function Brand() {
         <div className="wrap">
           <Reveal><div className="eyebrow">06 · The engraving</div>
             <h2 className="h2">Tone is the space between lines, never a grey.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Every graphic on this site is engraved and drawn parametrically: no bitmaps, no icon set, no library. The reference is the object a bank produced when it wanted to be believed — the bearer certificate, the Admiralty chart, the shipping line's vignette. Rosettes are <code>r(θ) = R + a·sin(kθ + φ)</code>, layered five deep at slightly different petal counts. Hatching carries tone by how close the burin runs, at four densities, struck at 38°. Strokes are hairlines, 0.4–1.2 px.</p></Reveal>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Every graphic on this site is engraved and drawn parametrically: no bitmaps, no icon set, no library. The reference is the object a bank produced when it wanted to be believed — the bearer certificate, the Admiralty chart, the shipping line's vignette. Rosettes are <code>r(θ) = R + a·sin(kθ + φ)</code>, layered six deep at slightly different petal counts. Hatching carries tone by how close the burin runs, struck at 38°, and crosses itself to reach a true dark. Light falls from the upper left on every plate, so each shell is modelled band by band and each shadow falls to the right.</p></Reveal>
           <div className="grid cols-3" style={{ marginTop: 32 }}>
             <Reveal delay={1}><div className="box" style={{ height: '100%' }}>
               <div className="box-k"><i>6.1</i>Guilloché</div>
               <div style={{ display: 'grid', placeItems: 'center', padding: '10px 0', color: 'var(--navy)' }}><Rosette size={132} R={46} a={13} petals={11} layers={6} opacity={0.85} /></div>
-              <p className="small" style={{ color: 'var(--ink-2)' }}>The corner ornament, the watermark and the medallion behind a denomination are one object at three sizes.</p>
+              <p className="small" style={{ color: 'var(--ink-2)' }}>The same curve serves the medallion under a denomination and the braid round a border. The border repeats at a pitch fixed in pixels, so it never stretches into a doily.</p>
             </div></Reveal>
             <Reveal delay={2}><div className="box" style={{ height: '100%' }}>
               <div className="box-k"><i>6.2</i>Hatching</div>
               <div style={{ padding: '10px 0' }}><HatchScale /></div>
-              <p className="small" style={{ color: 'var(--ink-2)' }}>Four tones at 9, 6, 4 and 2.5 units between lines. A flat grey fill appears nowhere on the site.</p>
+              <p className="small" style={{ color: 'var(--ink-2)' }}>Four tones at 7, 5, 3.4 and 2.4 units between lines, crosshatching to about 60% for the deepest shade. A flat grey fill appears nowhere on the site.</p>
             </div></Reveal>
             <Reveal delay={3}><div className="box" style={{ height: '100%' }}>
               <div className="box-k"><i>6.3</i>The seal</div>

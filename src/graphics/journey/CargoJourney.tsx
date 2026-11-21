@@ -16,11 +16,18 @@ import { DEAL } from '../../deals'
  */
 export type JourneyDrive = 'loop' | 'scroll' | 'still'
 
-/** The five documents, where they are signed in the scene and when (fraction of the cycle). */
+/**
+ * The five documents, where they are signed in the scene and when (fraction of the cycle).
+ *
+ * The assay and the tank receipt are both executed at Tianjin within a day of each other, so their rings stand close
+ * together and their captions used to sit on one baseline and read as a single sentence. The receipt is carried up
+ * and along to break that line, as a chart does with crowded names. It cannot go much higher: the scene is sliced
+ * from the bottom (`xMidYMax slice`), so anything above y≈75 is cropped away at the widths this runs at.
+ */
 const STAMPS: { key: string; x: number; y: number; at: number; short: string; day: number; anchorY: number }[] = [
   { key: 'smgs', x: 150, y: 196, at: 0.10, short: 'SMGS note', day: 2, anchorY: 300 },
   { key: 'assay', x: 742, y: 150, at: 0.395, short: 'Assay', day: 11, anchorY: 250 },
-  { key: 'receipt', x: 866, y: 150, at: 0.425, short: 'Tank receipt', day: 11, anchorY: 258 },
+  { key: 'receipt', x: 878, y: 132, at: 0.425, short: 'Tank receipt', day: 11, anchorY: 258 },
   { key: 'ebl', x: 1180, y: 206, at: 0.585, short: 'eBL', day: 20, anchorY: 262 },
   { key: 'lc', x: 1500, y: 176, at: 0.885, short: 'Letter of credit', day: 33, anchorY: 250 },
 ]
