@@ -5,11 +5,11 @@ import { LEARN, KIND_PATH } from './src/content/learn.ts'
 
 /**
  * Emits sitemap.xml and robots.txt into the build. Absolute URLs need the site's origin, which is taken from SITE_URL,
- * or from Vercel's production URL during a Vercel build. Without either, robots.txt is emitted without a sitemap line
+ * SURGE_DOMAIN, or from Vercel's production URL during a Vercel build. Without either, robots.txt is emitted without a sitemap line
  * and no sitemap is written, rather than guessing a domain.
  */
 function sitemap(): Plugin {
-  const origin = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')).replace(/\/$/, '')
+  const origin = (process.env.SITE_URL || (process.env.SURGE_DOMAIN ? `https://${process.env.SURGE_DOMAIN}` : '') || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')).replace(/\/$/, '')
   return {
     name: 'cc-sitemap',
     apply: 'build',
