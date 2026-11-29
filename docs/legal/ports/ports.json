@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "CargoCredit port and waterway registry (rail-sea legs)",
-    "version": "3.0",
-    "date": "2026-11-21",
+    "version": "4.0",
+    "date": "2026-11-29",
     "purpose": "Modular legal profile per port and per water crossing so a pilot leg can be composed from (origin port, destination port) instead of a fixed route. Every field cites the official list it was read from; fields not read from an official text are marked verification=unverified.",
     "primary_sources": {
       "smgs_annex5": "OSJD, Информационное руководство (Annex 5 to SMGS), Section 1.3 gauge/regime-change stations and Section 2 railway-ferry waterways; edition 1 July 2015 (Estonian State Gazette copy https://www.riigiteataja.ee/aktilisa/2220/3201/6004/Pril%205_SMGS_pdf.pdf ; Rail Cargo Hungaria copy with 2015 notices). Later OSJD amendments are issued as separate notices and were not consolidated.",
@@ -15,7 +15,8 @@
       "un_locode": "UN/LOCODE release 2025-1, official publication artifact of the UNECE UN/LOCODE project (opensource.unicc.org/un/unece/uncefact/vocab-locode, job package-release, tag 2025-1; files release/csv/UNLOCODE CodeListPart1-3.csv and release/UNLOCODE.ttl). Linked from https://unlocode.unece.org/publications/ . Function-code meanings from the release's vocabulary file; status-code meanings from Recommendation No. 16 as published at https://unlocode.unece.org/recommendation16 (read directly).",
       "ru_kz_ferry_rules_2007": "Правила перевозок грузов в прямом международном железнодорожно-паромном сообщении через порты Астраханского водно-транспортного узла и Махачкала (Россия) и Актау (Казахстан), 19.05.2007 (CIS Rail Transport Council); read from a reproduction (consultant.parus.ua)",
       "national_codes_read_this_round": "SE Sjölag (1994:1009) 13 kap. 30 § (riksdagen.se, official); FI Merilaki 674/1994 13 luku 30 § (Finlex open-data Akoma Ntoso XML, official); NL Burgerlijk Wetboek Boek 8 art. 388 (wetten.overheid.nl, official, version 2025-07-01); AZ Ticarət Gəmiçiliyi Məcəlləsi maddə 132 (frameworks.e-qanun.az f_4355, official); TM Кодекс торгового мореплавания 2008 ст. 158–159 (FAOLEX copy); PL Kodeks morski Dz.U. 2001 nr 138 poz. 1545 art. 108, 167 (Sejm ELI PDF of the original act; later amendments not consolidated); RO Decret 343/1981 art. 2 (reproduction, legex.ro; Buletinul Oficial 95/28.11.1981)",
-      "national_codes_read_final_round": "TR Türk Ticaret Kanunu 6102 m. 1186, 1188 (official mevzuat.gov.tr .doc, text decoded directly); BG КТК чл. 177, 357 (FAOLEX consolidation with amendments to ДВ бр. 108 от 22.12.2020); DE HGB § 504, § 605 (two independent reproductions, dejure.org and buzer.de, both citing BGBl. I 2013 S. 831); DK Søloven § 280, § 501 (one reproduction, danskelove.dk); GE Maritime Code Art. 369 (FAOLEX copy of the matsne text); AZ maddə 318.1 (FAOLEX copy); TM ст. 373 (FAOLEX copy); SE 19 kap. 1 § (riksdagen.se); FI 19 luku 1 § (Finlex open data); NL art. 8:1711 (wetten.overheid.nl)"
+      "national_codes_read_final_round": "TR Türk Ticaret Kanunu 6102 m. 1186, 1188 (official mevzuat.gov.tr .doc, text decoded directly); BG КТК чл. 177, 357 (FAOLEX consolidation with amendments to ДВ бр. 108 от 22.12.2020); DE HGB § 504, § 605 (two independent reproductions, dejure.org and buzer.de, both citing BGBl. I 2013 S. 831); DK Søloven § 280, § 501 (one reproduction, danskelove.dk); GE Maritime Code Art. 369 (FAOLEX copy of the matsne text); AZ maddə 318.1 (FAOLEX copy); TM ст. 373 (FAOLEX copy); SE 19 kap. 1 § (riksdagen.se); FI 19 luku 1 § (Finlex open data); NL art. 8:1711 (wetten.overheid.nl)",
+      "sea_layer_2026_11_29": "East and Southeast Asian sea carriage, read 29 Nov 2026: CN Maritime Code 2025 (NPC Gazette PDF); KR 상법 (law.go.kr, official, 시행 2026.9.10, 법률 제21044호); JP 国際海上物品運送法 and 商法 (e-Gov law API, official); JP bill amending the Commercial Code for electronic bills of lading (Ministry of Justice PDFs and House of Representatives bill text); TW 海商法 (law.moj.gov.tw, official); HK Cap. 462 and Cap. 553 (elegislation.gov.hk, official, rendered in a browser); SG Carriage of Goods by Sea Act 1972 and Electronic Transactions Act 2010 (sso.agc.gov.sg, official, rendered in a browser); VN Bộ luật Hàng hải 2015 (signed original on datafiles.chinhphu.vn is a scan; articles read from a reproduction); MY Act A1613 and P.U.(A) 305/2021 (law-firm notes only); China–Mongolia transit agreement of 21 Aug 2014 (treaty.mfa.gov.cn PDF)."
     },
     "gauge_note": "1520 mm: KZ, AZ, GE, AM, UA, RU, BY, TM, LT, LV, EE, MD, MN. 1435 mm: BG, RO, TR, PL, DE, and all other EU states, UK, CN. Source for the change points: SMGS Annex 5 Section 1.3.",
     "jwc_method": "jwc.inside_defined_area is computed: a port with UN/LOCODE coordinates is 'inside' the JWLA-034 Black Sea/Azov defined waters when it lies north of the boundary line (a)–(e) interpolated at the port's longitude and east of the boundary's western start (29° 45.929'E); ports west of that start or south of the line are 'outside'. Ports without UN/LOCODE coordinates are placed from the boundary description (the line ends at the Russia–Georgia border at 43° 23.126'N, so every Georgian port is south of it; Varna and Burgas lie west of 29° 45.929'E). jwc.named_country is true where JWLA-034 lists the state ('Russia', 'Iran': ports and coastal waters to 12 nm). jwc.listed = inside_defined_area or named_country.",
@@ -34,7 +35,8 @@
       "RN": "Request from credible national sources for locations in their own country (legacy)",
       "QQ": "not defined on the Recommendation page read; appears in the release on old, unverified entries (Poti, Derince, Baltiysk, Sirkeci, Haydarpasa, Varna-Zapad)"
     },
-    "pilot_route_note": "Version 3.0 adds the actual pilot route from the site on main (Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan). The European and Caspian entries below remain as the registry for later corridors; they are not on the pilot route. Sources and verbatim quotes: evidence file Part E; analysis: ../pilot-1-ulaanbaatar-tianjin-busan.md."
+    "pilot_route_note": "Version 3.0 adds the actual pilot route from the site on main (Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan). The European and Caspian entries below remain as the registry for later corridors; they are not on the pilot route. Sources and verbatim quotes: evidence file Part E; analysis: ../pilot-1-ulaanbaatar-tianjin-busan.md.",
+    "sea_layer_note": "Version 4.0 adds every sea lane the site's corridors imply: exits from the Chinese ports open to Mongolian transit cargo and from Shandong and Jiangsu, Chinese domestic coastal carriage, and discharge in Korea, Japan, Taiwan, Hong Kong, Vietnam, Singapore and Malaysia. Russian Far East ports are carried so a route engine can reject them. Lanes are composed from sea_network and each state's sea_profile by sea-lanes.mjs; the output is sea-lanes.json."
   },
   "countries": {
     "KZ": {
@@ -254,7 +256,28 @@
         "Russian Railways: UK designated person (OFSI INT/2022/1438977); OFAC EO 14024 Directive 3",
         "Russian Resolution 313/1374: transit ban for Annex 3 goods",
         "EU Art. 3l: road hauliers established in Russia banned (rail not covered)"
-      ]
+      ],
+      "sea_profile": {
+        "regime": "Кодекс торгового мореплавания РФ",
+        "applies_when": "Rejected for the pilot: Russia is a JWLA-034 named country and Russian counterparties carry EU, UK and US sanctions exposure",
+        "limit": {
+          "per_package": 666.67,
+          "per_kg": 2,
+          "unit": "SDR",
+          "article": "Art. 170"
+        },
+        "delay": "Freight (Art. 170(2))",
+        "time_bar": {
+          "years": null,
+          "article": "Art. 408 not read",
+          "from": ""
+        },
+        "ebl": {
+          "status": "not_researched",
+          "basis": "Not researched"
+        },
+        "verification": "Art. 170 from a reproduction"
+      }
     },
     "UA": {
       "name": "Ukraine",
@@ -569,7 +592,45 @@
         "verification": "read directly from the NPC Standing Committee Gazette 2025 No. 6 PDF"
       },
       "war_risk": "not in JWLA-034",
-      "sanctions_flags": []
+      "sanctions_flags": [],
+      "sea_profile": {
+        "regime": "中华人民共和国海商法 (2025修订), Chapter IV",
+        "applies_when": "Mandatory for international carriage where the port of loading or discharge is in mainland China (Art. 295); also governs carriage between Chinese ports (Art. 43)",
+        "limit": {
+          "per_package": 666.67,
+          "per_kg": 2,
+          "unit": "SDR",
+          "article": "Art. 57"
+        },
+        "delay": "Freight on the delayed goods (Art. 58)",
+        "time_bar": {
+          "years": 1,
+          "article": "Art. 284",
+          "from": "delivery, or the day it should have been made"
+        },
+        "ebl": {
+          "status": "recognised",
+          "basis": "Maritime Code Arts. 82–87 (negotiable electronic transport records, delivery to the holder); Electronic Documents Provisions in force 1 Sep 2026"
+        },
+        "domestic": {
+          "cabotage": "Only Chinese-flag ships may carry between Chinese ports without Ministry approval (Art. 5)",
+          "defences": "The nautical-fault and fire defences in Art. 52(1)–(2) do not apply to domestic carriage",
+          "delay": "Delay is failure to deliver within a reasonable time (Art. 51); deemed lost 60 days after the period",
+          "seaworthiness": "Due diligence throughout the voyage, not only at sailing (Art. 48)"
+        },
+        "verification": "read directly from the NPC Standing Committee Gazette 2025 No. 6"
+      },
+      "mongolia_transit": {
+        "instrument": "Agreement between the Governments of China and Mongolia on Mongolia's access to and from the sea and transit transport through Chinese territory, signed Ulaanbaatar 21 Aug 2014 (replaces the 1991 agreement)",
+        "designated_ports": "The open ports of North-East China (Liaoning) and North China (Hebei, Tianjin) (Art. 2(1)(2))",
+        "other_ports": "Art. 2(1)(3): the designation does not stop Mongolia using other Chinese ports in the ordinary way under SMGS and international practice",
+        "designated_provinces": [
+          "Liaoning",
+          "Hebei",
+          "Tianjin"
+        ],
+        "verification": "read directly from the treaty text on treaty.mfa.gov.cn"
+      }
     },
     "KR": {
       "name": "Republic of Korea",
@@ -592,7 +653,280 @@
         "unit": "계산단위 (SDR)",
         "time_bar_years": 1,
         "articles": "797 (limits), 814 (one year, extendable by agreement), 862 (electronic bill of lading only via a registry designated by the Minister of Justice)",
-        "verification": "read from two matching reproductions (korea.legal, ko.wikisource); law.go.kr is script-rendered"
+        "verification": "read directly from law.go.kr (official): 상법 [시행 2026. 9. 10.] [법률 제21044호, 2025. 9. 9., 일부개정]; matches the two reproductions read earlier"
+      },
+      "war_risk": "not in JWLA-034",
+      "sanctions_flags": [],
+      "sea_profile": {
+        "regime": "상법 Part V (해상)",
+        "applies_when": "When Korean law governs the contract. Korean conflict-of-laws rules on bills choosing another law were not researched",
+        "limit": {
+          "per_package": 666.67,
+          "per_kg": 2,
+          "unit": "계산단위 (SDR)",
+          "article": "Art. 797"
+        },
+        "delay": "Not separately capped in the articles read",
+        "time_bar": {
+          "years": 1,
+          "article": "Art. 814",
+          "from": "delivery, or the day it should have been made; extendable by agreement"
+        },
+        "ebl": {
+          "status": "registry_only",
+          "basis": "Art. 862: an electronic bill of lading has the effect of a paper bill when issued by registration with a registry designated by the Minister of Justice"
+        },
+        "verification": "read directly from law.go.kr"
+      }
+    },
+    "HK": {
+      "name": "Hong Kong SAR",
+      "customs": "separate customs territory",
+      "sea_treaties": {
+        "hague_1924": "applied from 1 Jul 1997 (Belgian list: China, Hong Kong)",
+        "hague_visby_1968": "applied from 1 Jul 1997 (Belgian list: CHINE Hong Kong)",
+        "sdr_1979": "not in the Belgian 1979 list for China",
+        "hamburg_1978": false
+      },
+      "national_code": {
+        "name": "Carriage of Goods by Sea Ordinance (Cap. 462)",
+        "limit_per_package": 666.67,
+        "limit_per_kg": 2,
+        "unit": "units of account (SDR)",
+        "time_bar_years": 1,
+        "articles": "s. 3; Schedule Art. IV r. 5(a), Art. III r. 6",
+        "verification": "read directly from elegislation.gov.hk (rendered in a browser)"
+      },
+      "sea_profile": {
+        "regime": "Hague-Visby Rules with SDR limits (Cap. 462)",
+        "applies_when": "The Rules have force of law, and also apply where the port of shipment is in Hong Kong (s. 3(1)–(2)), for contracts providing for a bill of lading or similar document of title (s. 3(3))",
+        "limit": {
+          "per_package": 666.67,
+          "per_kg": 2,
+          "unit": "units of account",
+          "article": "Sch. Art. IV r. 5(a)"
+        },
+        "delay": "No delay cap in the Rules",
+        "time_bar": {
+          "years": 1,
+          "article": "Sch. Art. III r. 6",
+          "from": "delivery, or the date it should have been made"
+        },
+        "ebl": {
+          "status": "no_statute",
+          "basis": "The Electronic Transactions Ordinance (Cap. 553) gives general effect to electronic writing and signatures; its exclusion list (Schedule 1 item 13) names negotiable instruments but not bills of lading. No provision on control or transfer of an electronic document of title was found"
+        },
+        "verification": "read directly from elegislation.gov.hk"
+      },
+      "war_risk": "not in JWLA-034",
+      "sanctions_flags": []
+    },
+    "JP": {
+      "name": "Japan",
+      "customs": "national",
+      "sea_treaties": {
+        "hague_1924": "ratified 1957, denounced with effect 1 Jun 1993",
+        "hague_visby_1968": "via the 1979 Protocol",
+        "sdr_1979": "ratified 1 Mar 1993, in force 1 Jun 1993",
+        "hamburg_1978": false
+      },
+      "national_code": {
+        "name": "国際海上物品運送法 (Act No. 172 of 1957)",
+        "limit_per_package": 666.67,
+        "limit_per_kg": 2,
+        "unit": "一計算単位 (SDR, Art. 2(4))",
+        "time_bar_years": 1,
+        "articles": "1 (scope), 9 (limits), 11 (no contracting out), 15 (applies Commercial Code carriage rules incl. Art. 585)",
+        "verification": "read directly from the e-Gov law API (official)"
+      },
+      "sea_profile": {
+        "regime": "国際海上物品運送法 (Hague-Visby with SDR)",
+        "applies_when": "Carriage by ship where the port of loading or discharge is outside Japan (Art. 1)",
+        "limit": {
+          "per_package": 666.67,
+          "per_kg": 2,
+          "unit": "SDR",
+          "article": "Art. 9"
+        },
+        "delay": "Limits cover delay as well as loss and damage (Art. 9(1)(i))",
+        "time_bar": {
+          "years": 1,
+          "article": "Commercial Code Art. 585, applied by Art. 15",
+          "from": "delivery, or the day it should have been made; extendable by agreement after the loss"
+        },
+        "ebl": {
+          "status": "bill_pending",
+          "basis": "Bill to amend the Commercial Code and the International Carriage of Goods by Sea Act, approved by Cabinet 23 Oct 2026, would add 'electronic bill of lading records' (new Arts. 771–780), in force within one year of promulgation. The official Commercial Code still shows Arts. 771–787 as deleted"
+        },
+        "verification": "read directly from e-Gov; bill from the Ministry of Justice and the House of Representatives"
+      },
+      "war_risk": "not in JWLA-034",
+      "sanctions_flags": []
+    },
+    "TW": {
+      "name": "Taiwan",
+      "customs": "separate customs territory",
+      "sea_treaties": {
+        "hague_1924": false,
+        "hague_visby_1968": "'REPUBLIQUE DE CHINE' appears among 1968 signatories only",
+        "sdr_1979": false,
+        "hamburg_1978": false
+      },
+      "national_code": {
+        "name": "海商法 (Maritime Act)",
+        "limit_per_package": 666.67,
+        "limit_per_kg": 2,
+        "unit": "特別提款權 (SDR)",
+        "time_bar_years": 1,
+        "articles": "56 (one year), 70 (limits), 77 (applicable law)",
+        "verification": "read directly from law.moj.gov.tw (official)"
+      },
+      "sea_profile": {
+        "regime": "海商法",
+        "applies_when": "Where the bill's port of loading or discharge is in Taiwan, the law chosen by the conflicts statute applies, but the Maritime Act applies where it protects a Taiwanese consignee or shipper better (Art. 77)",
+        "limit": {
+          "per_package": 666.67,
+          "per_kg": 2,
+          "unit": "SDR",
+          "article": "Art. 70"
+        },
+        "delay": "Not separately capped in the articles read",
+        "time_bar": {
+          "years": 1,
+          "article": "Art. 56",
+          "from": "receipt of the goods, or the day they should have been received"
+        },
+        "ebl": {
+          "status": "not_researched",
+          "basis": "Not researched"
+        },
+        "verification": "read directly from law.moj.gov.tw"
+      },
+      "war_risk": "not in JWLA-034",
+      "sanctions_flags": []
+    },
+    "VN": {
+      "name": "Vietnam",
+      "customs": "national",
+      "sea_treaties": {
+        "hague_1924": false,
+        "hague_visby_1968": false,
+        "sdr_1979": false,
+        "hamburg_1978": false
+      },
+      "national_code": {
+        "name": "Bộ luật Hàng hải Việt Nam 2015 (95/2015/QH13), in force 1 Jul 2017",
+        "limit_per_package": 666.67,
+        "limit_per_kg": 2,
+        "unit": "đơn vị tính toán (SDR)",
+        "time_bar_years": 1,
+        "articles": "152 (limits), 169 (one year)",
+        "verification": "the signed original on datafiles.chinhphu.vn is a scanned PDF with no text layer; articles read from a reproduction (hethongphapluat.com); a 2025 consolidated text exists and was not compared"
+      },
+      "sea_profile": {
+        "regime": "Bộ luật Hàng hải 2015",
+        "applies_when": "Scope and conflict rules not researched",
+        "limit": {
+          "per_package": 666.67,
+          "per_kg": 2,
+          "unit": "SDR",
+          "article": "Art. 152"
+        },
+        "delay": "Not researched",
+        "time_bar": {
+          "years": 1,
+          "article": "Art. 169",
+          "from": "delivery, or the day it should have been made"
+        },
+        "ebl": {
+          "status": "not_researched",
+          "basis": "Not researched"
+        },
+        "verification": "reproduction; official file is a scan"
+      },
+      "war_risk": "not in JWLA-034",
+      "sanctions_flags": []
+    },
+    "SG": {
+      "name": "Singapore",
+      "customs": "national",
+      "sea_treaties": {
+        "hague_1924": "extended 1930–31 (UK territory)",
+        "hague_visby_1968": "acceded 25 Apr 1972, in force 23 Jun 1977",
+        "sdr_1979": "signatory only (21 Dec 1979)",
+        "hamburg_1978": "signatory only (31 Mar 1978)"
+      },
+      "national_code": {
+        "name": "Carriage of Goods by Sea Act 1972",
+        "limit_per_package": "10,000 (gold) francs per package or unit",
+        "limit_per_kg": "30 francs per kg",
+        "unit": "francs; the Minister may fix equivalents by order (s. 3(8))",
+        "time_bar_years": 1,
+        "articles": "s. 3; Schedule Art. IV r. 5(a), Art. III r. 6",
+        "verification": "read directly from sso.agc.gov.sg (rendered in a browser), current version as at 29 Nov 2026"
+      },
+      "sea_profile": {
+        "regime": "Hague-Visby Rules without the 1979 SDR Protocol",
+        "applies_when": "The Rules have force of law, and also apply where the port of shipment is in Singapore (s. 3(1)–(2))",
+        "limit": {
+          "per_package": "10,000 francs",
+          "per_kg": "30 francs",
+          "unit": "francs (equivalent fixed by ministerial order, not found)",
+          "article": "Sch. Art. IV r. 5(a); s. 3(8)"
+        },
+        "delay": "No delay cap in the Rules",
+        "time_bar": {
+          "years": 1,
+          "article": "Sch. Art. III r. 6",
+          "from": "delivery, or the date it should have been made"
+        },
+        "ebl": {
+          "status": "recognised",
+          "basis": "Electronic Transactions Act 2010 Part 2A (2021) adopts the UNCITRAL Model Law on Electronic Transferable Records; 'bill of lading' includes one under the 1972 Act; possession is met by a reliable method establishing exclusive control (ss. 16B, 16H, 16I)"
+        },
+        "verification": "read directly from sso.agc.gov.sg"
+      },
+      "war_risk": "not in JWLA-034",
+      "sanctions_flags": []
+    },
+    "MY": {
+      "name": "Malaysia",
+      "customs": "national",
+      "sea_treaties": {
+        "hague_1924": "not found in the Belgian list under Malaysia",
+        "hague_visby_1968": false,
+        "sdr_1979": false,
+        "hamburg_1978": false
+      },
+      "national_code": {
+        "name": "Carriage of Goods by Sea Act 1950 (Act 527) as amended by Act A1613 and P.U.(A) 305/2021",
+        "limit_per_package": 666.67,
+        "limit_per_kg": 2,
+        "unit": "SDR (by inference from the Hague-Visby Rules with the 1979 Protocol)",
+        "time_bar_years": 1,
+        "articles": "First Schedule (replaced 15 Jul 2021)",
+        "verification": "NOT read from the official text: law-firm notes (Skrine, Christopher & Lee Ong, Rajah & Tann) and Bernama; figures inferred from the Hague-Visby Rules. Peninsular Malaysia only; Sabah and Sarawak keep the Hague Rules"
+      },
+      "sea_profile": {
+        "regime": "Hague-Visby Rules with SDR (Peninsular Malaysia, since 15 Jul 2021)",
+        "applies_when": "Peninsular Malaysia; Sabah and Sarawak keep the 1924 Hague Rules",
+        "limit": {
+          "per_package": 666.67,
+          "per_kg": 2,
+          "unit": "SDR (inferred)",
+          "article": "First Schedule Art. IV r. 5(a)"
+        },
+        "delay": "No delay cap in the Rules",
+        "time_bar": {
+          "years": 1,
+          "article": "First Schedule Art. III r. 6 (inferred)",
+          "from": "delivery"
+        },
+        "ebl": {
+          "status": "not_researched",
+          "basis": "Not researched"
+        },
+        "verification": "secondary sources only"
       },
       "war_risk": "not in JWLA-034",
       "sanctions_flags": []
@@ -2055,7 +2389,9 @@
       "notes": "End of the SMGS rail contract and start of the sea contract on the pilot route. Bonded tank storage: receipt pledge needs endorsement '质押', keeper's signature, delivery (SPC interpretation Art. 59) and customs permission (Customs Law Art. 37). Animal products in transit may not be opened or unloaded without approval (Quarantine Law Art. 27).",
       "sources": [
         "evidence Part E: E3–E9, E11"
-      ]
+      ],
+      "sea_gate": "BOHAI_W",
+      "province": "Tianjin"
     },
     "BUSAN": {
       "name": "Busan (부산)",
@@ -2096,7 +2432,1014 @@
       "notes": "Discharge port; LC is CFR Busan. Korean Commercial Act Art. 862 recognises an electronic bill of lading only when registered with a designated registry: confirm how the carrier delivers against a foreign-platform eBL.",
       "sources": [
         "evidence Part E: E10, E11"
-      ]
+      ],
+      "sea_gate": "KS_W"
+    },
+    "CAOFEIDIAN": {
+      "name": "Caofeidian (曹妃甸)",
+      "country": "CN",
+      "sea": "Bohai",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "BOHAI_W",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNCFD",
+        "name_in_locode": "Caofeidian Pt",
+        "function": "1-------",
+        "status": "AS",
+        "date": "1401",
+        "coordinates": "3857N 11832E",
+        "lat": 38.95,
+        "lon": 118.5333
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Hebei",
+      "role": "Coal and ore port; Mongolian-transit province"
+    },
+    "TANGSHAN": {
+      "name": "Tangshan (Jingtang, 京唐)",
+      "country": "CN",
+      "sea": "Bohai",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "BOHAI_W",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNTGS",
+        "name_in_locode": "Tangshan Pt",
+        "function": "1-------",
+        "status": "AS",
+        "date": "1407",
+        "coordinates": "3936N 11811E",
+        "lat": 39.6,
+        "lon": 118.1833
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Hebei",
+      "role": "Coal port; Mongolian-transit province"
+    },
+    "QINHUANGDAO": {
+      "name": "Qinhuangdao (秦皇岛)",
+      "country": "CN",
+      "sea": "Bohai",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "BOHAI_N",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNSHP",
+        "name_in_locode": "Qinhuangdao Pt",
+        "function": "1-------",
+        "status": "AS",
+        "date": "1601",
+        "coordinates": "3955N 11935E",
+        "lat": 39.9167,
+        "lon": 119.5833
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Hebei",
+      "role": "China's largest coal port; Mongolian-transit province"
+    },
+    "HUANGHUA": {
+      "name": "Huanghua (黄骅)",
+      "country": "CN",
+      "sea": "Bohai",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "BOHAI_W",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNHUH",
+        "name_in_locode": "Huanghua Pt",
+        "function": "1-------",
+        "status": "AS",
+        "date": "1601",
+        "coordinates": "3821N 11721E",
+        "lat": 38.35,
+        "lon": 117.35
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Hebei",
+      "role": "Coal port; Mongolian-transit province"
+    },
+    "DALIAN": {
+      "name": "Dalian (大连)",
+      "country": "CN",
+      "sea": "Yellow Sea",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "DALIAN_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNDAL",
+        "name_in_locode": "Dalian",
+        "function": "12-45---",
+        "status": "AS",
+        "date": "2007",
+        "coordinates": "3855N 12136E",
+        "lat": 38.9167,
+        "lon": 121.6
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Liaoning",
+      "role": "Mongolian-transit province"
+    },
+    "YINGKOU": {
+      "name": "Yingkou (Bayuquan, 鲅鱼圈)",
+      "country": "CN",
+      "sea": "Bohai",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "LIAODONG",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNBYQ",
+        "name_in_locode": "Bayuquan",
+        "function": "1-------",
+        "status": "AS",
+        "date": "1407",
+        "coordinates": null
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "approx": {
+        "lat": 40.27,
+        "lon": 122.08,
+        "source": "approximate (no coordinates in UN/LOCODE)"
+      },
+      "province": "Liaoning",
+      "role": "Mongolian-transit province",
+      "notes": "UN/LOCODE has no 'Yingkou' entry; Bayuquan is Yingkou port's main harbour area"
+    },
+    "JINZHOU": {
+      "name": "Jinzhou (锦州)",
+      "country": "CN",
+      "sea": "Bohai",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "LIAODONG",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNJNZ",
+        "name_in_locode": "Jinzhou Pt",
+        "function": "1-------",
+        "status": "AS",
+        "date": "1601",
+        "coordinates": "4107N 12109E",
+        "lat": 41.1167,
+        "lon": 121.15
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Liaoning",
+      "role": "Mongolian-transit province"
+    },
+    "DANDONG": {
+      "name": "Dandong (丹东)",
+      "country": "CN",
+      "sea": "Yellow Sea",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "DANDONG_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNDDZ",
+        "name_in_locode": "Dandong",
+        "function": "123----B",
+        "status": "AS",
+        "date": "1601",
+        "coordinates": "4008N 12422E",
+        "lat": 40.1333,
+        "lon": 124.3667
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Liaoning",
+      "role": "Mongolian-transit province"
+    },
+    "QINGDAO": {
+      "name": "Qingdao (青岛)",
+      "country": "CN",
+      "sea": "Yellow Sea",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "QINGDAO_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNQIN",
+        "name_in_locode": "Qingdao",
+        "function": "12-45---",
+        "status": "AS",
+        "date": "2007",
+        "coordinates": "3603N 12019E",
+        "lat": 36.05,
+        "lon": 120.3167
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Shandong",
+      "role": "Outside the designated provinces"
+    },
+    "RIZHAO": {
+      "name": "Rizhao (日照)",
+      "country": "CN",
+      "sea": "Yellow Sea",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "RIZHAO_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNRZH",
+        "name_in_locode": "Rizhao",
+        "function": "123-----",
+        "status": "AS",
+        "date": "2107",
+        "coordinates": "3523N 11932E",
+        "lat": 35.3833,
+        "lon": 119.5333
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Shandong",
+      "role": "Outside the designated provinces"
+    },
+    "LIANYUNGANG": {
+      "name": "Lianyungang (连云港)",
+      "country": "CN",
+      "sea": "Yellow Sea",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "LYG_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNLYG",
+        "name_in_locode": "Lianyungang",
+        "function": "1-------",
+        "status": "AS",
+        "date": "1601",
+        "coordinates": "3443N 11926E",
+        "lat": 34.7167,
+        "lon": 119.4333
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Jiangsu",
+      "role": "Eastern end of the China–Kazakhstan rail corridor; outside the Mongolian-transit provinces"
+    },
+    "SHANGHAI": {
+      "name": "Shanghai (Yangshan)",
+      "country": "CN",
+      "sea": "East China Sea",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "SHANGHAI_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNSHG",
+        "name_in_locode": "Shanghai Pt",
+        "function": "1-------",
+        "status": "AS",
+        "date": "2407",
+        "coordinates": "3038N 12204E",
+        "lat": 30.6333,
+        "lon": 122.0667
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Shanghai",
+      "role": "Domestic discharge or transhipment"
+    },
+    "NINGBO": {
+      "name": "Ningbo-Zhoushan (宁波)",
+      "country": "CN",
+      "sea": "East China Sea",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "SHANGHAI_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNNBG",
+        "name_in_locode": "Ningbo Pt",
+        "function": "1-------",
+        "status": "AS",
+        "date": "1401",
+        "coordinates": "2955N 12140E",
+        "lat": 29.9167,
+        "lon": 121.6667
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Zhejiang",
+      "role": "Domestic discharge"
+    },
+    "FUZHOU": {
+      "name": "Fuzhou (福州)",
+      "country": "CN",
+      "sea": "Taiwan Strait",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "FUZHOU_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNFZH",
+        "name_in_locode": "Fuzhou",
+        "function": "1--45---",
+        "status": "AS",
+        "date": "1401",
+        "coordinates": "2605N 11918E",
+        "lat": 26.0833,
+        "lon": 119.3
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Fujian",
+      "role": "Domestic discharge (coastal coal)"
+    },
+    "XIAMEN": {
+      "name": "Xiamen (厦门)",
+      "country": "CN",
+      "sea": "Taiwan Strait",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "XIAMEN_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNXMG",
+        "name_in_locode": "Xiamen Pt",
+        "function": "1-------",
+        "status": "AS",
+        "date": "1401",
+        "coordinates": "2421N 11812E",
+        "lat": 24.35,
+        "lon": 118.2
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Fujian",
+      "role": "Domestic discharge (coastal coal)"
+    },
+    "GUANGZHOU": {
+      "name": "Guangzhou (广州)",
+      "country": "CN",
+      "sea": "South China Sea",
+      "rail_ferry_terminal": false,
+      "customs": "CN",
+      "sea_gate": "PEARL",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "CNGZG",
+        "name_in_locode": "Guangzhou Pt",
+        "function": "1-------",
+        "status": "AS",
+        "date": "2407",
+        "coordinates": "2308N 11314E",
+        "lat": 23.1333,
+        "lon": 113.2333
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "province": "Guangdong",
+      "role": "Domestic discharge (coastal coal)"
+    },
+    "HONGKONG": {
+      "name": "Hong Kong",
+      "country": "HK",
+      "sea": "South China Sea",
+      "rail_ferry_terminal": false,
+      "customs": "HK",
+      "sea_gate": "PEARL",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "HKHKG",
+        "name_in_locode": "Hong Kong",
+        "function": "1--45---",
+        "status": "AI",
+        "date": "2407",
+        "coordinates": "2219N 11410E",
+        "lat": 22.3167,
+        "lon": 114.1667
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "role": "Trader domicile on the pilot; separate legal system"
+    },
+    "INCHEON": {
+      "name": "Incheon (인천)",
+      "country": "KR",
+      "sea": "Yellow Sea",
+      "rail_ferry_terminal": false,
+      "customs": "KR",
+      "sea_gate": "INCHEON_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "KRINC",
+        "name_in_locode": "Incheon",
+        "function": "123-----",
+        "status": "AF",
+        "date": "0901",
+        "coordinates": "3727N 12637E",
+        "lat": 37.45,
+        "lon": 126.6167
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      }
+    },
+    "PYEONGTAEK": {
+      "name": "Pyeongtaek-Dangjin (평택)",
+      "country": "KR",
+      "sea": "Yellow Sea",
+      "rail_ferry_terminal": false,
+      "customs": "KR",
+      "sea_gate": "INCHEON_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "KRPTK",
+        "name_in_locode": "Pyeongtaek",
+        "function": "123--6--",
+        "status": "AF",
+        "date": "1207",
+        "coordinates": "3658N 12706E",
+        "lat": 36.9667,
+        "lon": 127.1
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      }
+    },
+    "GWANGYANG": {
+      "name": "Gwangyang (광양)",
+      "country": "KR",
+      "sea": "Korea Strait",
+      "rail_ferry_terminal": false,
+      "customs": "KR",
+      "sea_gate": "KS_W",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "KRKAN",
+        "name_in_locode": "Gwangyang",
+        "function": "123-----",
+        "status": "AF",
+        "date": "0507",
+        "coordinates": "3456N 12742E",
+        "lat": 34.9333,
+        "lon": 127.7
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "role": "Steel and bulk port"
+    },
+    "ULSAN": {
+      "name": "Ulsan (울산)",
+      "country": "KR",
+      "sea": "Sea of Japan",
+      "rail_ferry_terminal": false,
+      "customs": "KR",
+      "sea_gate": "KS_E",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "KRUSN",
+        "name_in_locode": "Ulsan",
+        "function": "1234----",
+        "status": "AF",
+        "date": "0507",
+        "coordinates": "3532N 12919E",
+        "lat": 35.5333,
+        "lon": 129.3167
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "role": "Liquid bulk and refining"
+    },
+    "POHANG": {
+      "name": "Pohang (포항)",
+      "country": "KR",
+      "sea": "Sea of Japan",
+      "rail_ferry_terminal": false,
+      "customs": "KR",
+      "sea_gate": "KS_E",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "KRKPO",
+        "name_in_locode": "Pohang",
+        "function": "1234----",
+        "status": "AF",
+        "date": "0507",
+        "coordinates": "3602N 12922E",
+        "lat": 36.0333,
+        "lon": 129.3667
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "role": "Steel port"
+    },
+    "MOJI": {
+      "name": "Moji / Kitakyushu (門司)",
+      "country": "JP",
+      "sea": "Kanmon Strait",
+      "rail_ferry_terminal": false,
+      "customs": "JP",
+      "sea_gate": "KANMON",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "JPMOJ",
+        "name_in_locode": "Moji/Kitakyushu",
+        "function": "123-5---",
+        "status": "AF",
+        "date": "0401",
+        "coordinates": "3354N 13058E",
+        "lat": 33.9,
+        "lon": 130.9667
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      }
+    },
+    "HAKATA": {
+      "name": "Hakata / Fukuoka (博多)",
+      "country": "JP",
+      "sea": "Genkai Sea",
+      "rail_ferry_terminal": false,
+      "customs": "JP",
+      "sea_gate": "TSUSHIMA_E",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "JPHKT",
+        "name_in_locode": "Hakata/Fukuoka",
+        "function": "123-5---",
+        "status": "AF",
+        "date": "0401",
+        "coordinates": "3336N 13025E",
+        "lat": 33.6,
+        "lon": 130.4167
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      }
+    },
+    "KOBE": {
+      "name": "Kobe (神戸)",
+      "country": "JP",
+      "sea": "Seto Inland Sea",
+      "rail_ferry_terminal": false,
+      "customs": "JP",
+      "sea_gate": "OSAKA_BAY",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "JPUKB",
+        "name_in_locode": "Kobe",
+        "function": "12345---",
+        "status": "AF",
+        "date": "0401",
+        "coordinates": "3441N 13510E",
+        "lat": 34.6833,
+        "lon": 135.1667
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      }
+    },
+    "OSAKA": {
+      "name": "Osaka (大阪)",
+      "country": "JP",
+      "sea": "Seto Inland Sea",
+      "rail_ferry_terminal": false,
+      "customs": "JP",
+      "sea_gate": "OSAKA_BAY",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "JPOSA",
+        "name_in_locode": "Osaka",
+        "function": "1--45---",
+        "status": "AF",
+        "date": "1101",
+        "coordinates": "3440N 13530E",
+        "lat": 34.6667,
+        "lon": 135.5
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      }
+    },
+    "NAGOYA": {
+      "name": "Nagoya (名古屋)",
+      "country": "JP",
+      "sea": "Pacific",
+      "rail_ferry_terminal": false,
+      "customs": "JP",
+      "sea_gate": "ISE_BAY",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "JPNGO",
+        "name_in_locode": "Nagoya, Aichi",
+        "function": "1--45---",
+        "status": "AF",
+        "date": "9907",
+        "coordinates": null
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "approx": {
+        "lat": 35.03,
+        "lon": 136.85,
+        "source": "approximate (no coordinates in UN/LOCODE)"
+      }
+    },
+    "YOKOHAMA": {
+      "name": "Yokohama (横浜)",
+      "country": "JP",
+      "sea": "Pacific",
+      "rail_ferry_terminal": false,
+      "customs": "JP",
+      "sea_gate": "TOKYO_BAY",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "JPYOK",
+        "name_in_locode": "Yokohama",
+        "function": "12345---",
+        "status": "AF",
+        "date": "0401",
+        "coordinates": "3527N 13939E",
+        "lat": 35.45,
+        "lon": 139.65
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      }
+    },
+    "KAOHSIUNG": {
+      "name": "Kaohsiung (高雄)",
+      "country": "TW",
+      "sea": "Taiwan Strait",
+      "rail_ferry_terminal": false,
+      "customs": "TW",
+      "sea_gate": "KAOHSIUNG_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "TWKHH",
+        "name_in_locode": "Kaohsiung",
+        "function": "1--4----",
+        "status": "AI",
+        "date": "9601",
+        "coordinates": null
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "approx": {
+        "lat": 22.6,
+        "lon": 120.28,
+        "source": "approximate (no coordinates in UN/LOCODE)"
+      }
+    },
+    "TAICHUNG": {
+      "name": "Taichung (台中)",
+      "country": "TW",
+      "sea": "Taiwan Strait",
+      "rail_ferry_terminal": false,
+      "customs": "TW",
+      "sea_gate": "TAICHUNG_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "TWTXG",
+        "name_in_locode": "Taichung",
+        "function": "1--4----",
+        "status": "AI",
+        "date": "1701",
+        "coordinates": null
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "approx": {
+        "lat": 24.27,
+        "lon": 120.51,
+        "source": "approximate (no coordinates in UN/LOCODE)"
+      }
+    },
+    "HAIPHONG": {
+      "name": "Hai Phong",
+      "country": "VN",
+      "sea": "Gulf of Tonkin",
+      "rail_ferry_terminal": false,
+      "customs": "VN",
+      "sea_gate": "TONKIN",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "VNHPH",
+        "name_in_locode": "Haiphong",
+        "function": "1234----",
+        "status": "AI",
+        "date": "2407",
+        "coordinates": "2051N 10641E",
+        "lat": 20.85,
+        "lon": 106.6833
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      }
+    },
+    "CAIMEP": {
+      "name": "Cai Mep",
+      "country": "VN",
+      "sea": "South China Sea",
+      "rail_ferry_terminal": false,
+      "customs": "VN",
+      "sea_gate": "VN_SE",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "VNCMT",
+        "name_in_locode": "Cai Mep International Terminal",
+        "function": "1-3-----",
+        "status": "AA",
+        "date": "1207",
+        "coordinates": "1031N 10700E",
+        "lat": 10.5167,
+        "lon": 107.0
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      }
+    },
+    "SINGAPORE": {
+      "name": "Singapore",
+      "country": "SG",
+      "sea": "Singapore Strait",
+      "rail_ferry_terminal": false,
+      "customs": "SG",
+      "sea_gate": "SG_STRAIT",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "SGSIN",
+        "name_in_locode": "Singapore",
+        "function": "1--45---",
+        "status": "AI",
+        "date": "2407",
+        "coordinates": "0117N 10351E",
+        "lat": 1.2833,
+        "lon": 103.85
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "role": "The SPV's governing law on the pilot"
+    },
+    "TANJUNGPELEPAS": {
+      "name": "Tanjung Pelepas",
+      "country": "MY",
+      "sea": "Singapore Strait",
+      "rail_ferry_terminal": false,
+      "customs": "MY",
+      "sea_gate": "SG_STRAIT",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "MYTPP",
+        "name_in_locode": "Tanjung Pelepas",
+        "function": "123-----",
+        "status": "RL",
+        "date": "0601",
+        "coordinates": "0122N 10333E",
+        "lat": 1.3667,
+        "lon": 103.55
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      }
+    },
+    "PORTKLANG": {
+      "name": "Port Klang",
+      "country": "MY",
+      "sea": "Strait of Malacca",
+      "rail_ferry_terminal": false,
+      "customs": "MY",
+      "sea_gate": "MALACCA",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "MYPKG",
+        "name_in_locode": "Port Klang (Pelabuhan Klang)",
+        "function": "123-5---",
+        "status": "RL",
+        "date": "1101",
+        "coordinates": "0300N 10124E",
+        "lat": 3.0,
+        "lon": 101.4
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      }
+    },
+    "VOSTOCHNY": {
+      "name": "Vostochny (Восточный)",
+      "country": "RU",
+      "sea": "Sea of Japan",
+      "rail_ferry_terminal": false,
+      "customs": "RU",
+      "sea_gate": "PETER_BAY",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "RUVYP",
+        "name_in_locode": "Vostochnyy Port",
+        "function": "12------",
+        "status": "RL",
+        "date": "2007",
+        "coordinates": "4246N 13303E",
+        "lat": 42.7667,
+        "lon": 133.05
+      },
+      "jwc": {
+        "named_country": true,
+        "inside_defined_area": false,
+        "listed": true,
+        "method": "Russia is a JWLA-034 named country"
+      },
+      "role": "Coal port; rejected",
+      "sanctions": "Rejected: Russia is a JWLA-034 named country; EU, UK and US Russia regimes apply to counterparties"
+    },
+    "VLADIVOSTOK": {
+      "name": "Vladivostok (Владивосток)",
+      "country": "RU",
+      "sea": "Sea of Japan",
+      "rail_ferry_terminal": false,
+      "customs": "RU",
+      "sea_gate": "PETER_BAY",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "RUFIP",
+        "name_in_locode": "Vladivostok",
+        "function": "12------",
+        "status": "RL",
+        "date": "2007",
+        "coordinates": "4308N 13154E",
+        "lat": 43.1333,
+        "lon": 131.9
+      },
+      "jwc": {
+        "named_country": true,
+        "inside_defined_area": false,
+        "listed": true,
+        "method": "Russia is a JWLA-034 named country"
+      },
+      "role": "Rejected",
+      "sanctions": "Rejected: Russia is a JWLA-034 named country; EU, UK and US Russia regimes apply to counterparties"
+    },
+    "ZARUBINO": {
+      "name": "Zarubino (Зарубино)",
+      "country": "RU",
+      "sea": "Sea of Japan",
+      "rail_ferry_terminal": false,
+      "customs": "RU",
+      "sea_gate": "PETER_BAY",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "RUZAR",
+        "name_in_locode": "Zarubino",
+        "function": "1-------",
+        "status": "RL",
+        "date": "0212",
+        "coordinates": "4237N 13105E",
+        "lat": 42.6167,
+        "lon": 131.0833
+      },
+      "jwc": {
+        "named_country": true,
+        "inside_defined_area": false,
+        "listed": true,
+        "method": "Russia is a JWLA-034 named country"
+      },
+      "role": "Rejected",
+      "sanctions": "Rejected: Russia is a JWLA-034 named country; EU, UK and US Russia regimes apply to counterparties"
     }
   },
   "waterways": [
@@ -2489,7 +3832,8 @@
     "10. War-risk placement is computed, not asserted: see meta.jwc_method. Re-run the computation whenever the Joint War Committee issues a new circular (JWLA-034 of 29 July 2026 is the edition used); only the boundary coordinates and the named-country list need updating.",
     "11. Russian Caspian ferry routes (Olya, Makhachkala → Aktau) are not SMGS Annex 5 waterways; they run under the 2007 CIS Rail Council Rules, which fall back to SMGS for everything they do not regulate. Iranian Caspian ports have no official rail-ferry listing at all. Both are named-country ports for war risk and sanctions-exposed; the registry carries them so that a route engine can reject them with a reason, not so that the pilot uses them.",
     "12. Time bars differ by forum even where the limit figures match: one year in KZ, AZ, TM, TR, BG, UA, PL (bill-of-lading claims), DE, DK, SE, FI, NL and UK; two years under Hamburg (RO by treaty) and under the Georgian Maritime Code for legal entities (Art. 369(1)). Diarise to the shortest period that any forum on the leg could apply, and to nine months where SMGS governs the crossing.",
-    "13. Pilot route (Ulaanbaatar → Tianjin → Busan): SMGS governs rail to Tianjin with a two-day gauge-change allowance at Zamyn-Üüd / Erlian; in China the goods are customs-supervised and cannot be pledged without customs permission; the sea leg is a separate contract under Chapter IV of the Chinese Maritime Code whatever law the bill chooses; neither state is party to a sea convention and both cap at 666.67 / 2 SDR with a one-year bar."
+    "13. Pilot route (Ulaanbaatar → Tianjin → Busan): SMGS governs rail to Tianjin with a two-day gauge-change allowance at Zamyn-Üüd / Erlian; in China the goods are customs-supervised and cannot be pledged without customs permission; the sea leg is a separate contract under Chapter IV of the Chinese Maritime Code whatever law the bill chooses; neither state is party to a sea convention and both cap at 666.67 / 2 SDR with a one-year bar.",
+    "14. Sea lanes in East and Southeast Asia: compose them with sea_lane_rules and sea-lanes.mjs; the computed matrix is sea-lanes.json."
   ],
   "pilot_route": {
     "id": "MN-TJ-KR",
@@ -2593,5 +3937,483 @@
       "Insurance: under CFR the seller buys none; the SPV must insure its own interest",
       "Sanctions: Ulaanbaatar Railway and OFAC Directive 3, unverified, for counsel"
     ]
-  }
+  },
+  "sea_network": {
+    "note": "Schematic shipping lanes for drawing and for indicative distances. Not a navigational chart; distances are great-circle sums between waypoints and understate real sailings.",
+    "nodes": {
+      "BOHAI_W": {
+        "lat": 38.9,
+        "lon": 118.9
+      },
+      "BOHAI_N": {
+        "lat": 39.6,
+        "lon": 120.3
+      },
+      "LIAODONG": {
+        "lat": 40.2,
+        "lon": 121.4
+      },
+      "BOHAI_STRAIT": {
+        "lat": 38.35,
+        "lon": 121.0
+      },
+      "DALIAN_OFF": {
+        "lat": 38.75,
+        "lon": 121.95
+      },
+      "DANDONG_OFF": {
+        "lat": 39.4,
+        "lon": 124.0
+      },
+      "YS_N": {
+        "lat": 38.2,
+        "lon": 123.2
+      },
+      "SHANDONG_E": {
+        "lat": 37.4,
+        "lon": 123.0
+      },
+      "QINGDAO_OFF": {
+        "lat": 35.85,
+        "lon": 120.75
+      },
+      "RIZHAO_OFF": {
+        "lat": 35.2,
+        "lon": 120.1
+      },
+      "LYG_OFF": {
+        "lat": 34.6,
+        "lon": 120.4
+      },
+      "YS_C": {
+        "lat": 35.4,
+        "lon": 123.6
+      },
+      "YS_S": {
+        "lat": 33.6,
+        "lon": 124.0
+      },
+      "INCHEON_OFF": {
+        "lat": 37.0,
+        "lon": 125.9
+      },
+      "KR_SW": {
+        "lat": 34.2,
+        "lon": 125.6
+      },
+      "JEJU_N": {
+        "lat": 33.95,
+        "lon": 126.9
+      },
+      "KS_W": {
+        "lat": 34.6,
+        "lon": 128.6
+      },
+      "KS_E": {
+        "lat": 35.0,
+        "lon": 129.6
+      },
+      "TSUSHIMA_E": {
+        "lat": 33.95,
+        "lon": 130.0
+      },
+      "KANMON": {
+        "lat": 33.95,
+        "lon": 130.95
+      },
+      "SETO_W": {
+        "lat": 33.85,
+        "lon": 131.9
+      },
+      "SETO_C": {
+        "lat": 34.25,
+        "lon": 133.3
+      },
+      "OSAKA_BAY": {
+        "lat": 34.45,
+        "lon": 135.15
+      },
+      "KII": {
+        "lat": 33.6,
+        "lon": 135.1
+      },
+      "ISE_BAY": {
+        "lat": 34.45,
+        "lon": 136.9
+      },
+      "TOKYO_BAY": {
+        "lat": 35.05,
+        "lon": 139.75
+      },
+      "ENSHU": {
+        "lat": 34.25,
+        "lon": 137.9
+      },
+      "SOJ_S": {
+        "lat": 36.3,
+        "lon": 130.8
+      },
+      "SOJ_N": {
+        "lat": 40.5,
+        "lon": 132.2
+      },
+      "PETER_BAY": {
+        "lat": 42.6,
+        "lon": 132.2
+      },
+      "ECS_N": {
+        "lat": 31.8,
+        "lon": 124.6
+      },
+      "SHANGHAI_OFF": {
+        "lat": 30.6,
+        "lon": 122.7
+      },
+      "ECS_S": {
+        "lat": 28.5,
+        "lon": 122.6
+      },
+      "FUZHOU_OFF": {
+        "lat": 26.0,
+        "lon": 120.3
+      },
+      "TW_STRAIT_N": {
+        "lat": 25.4,
+        "lon": 120.2
+      },
+      "TAICHUNG_OFF": {
+        "lat": 24.3,
+        "lon": 120.15
+      },
+      "XIAMEN_OFF": {
+        "lat": 24.2,
+        "lon": 118.55
+      },
+      "TW_STRAIT_S": {
+        "lat": 23.3,
+        "lon": 118.9
+      },
+      "KAOHSIUNG_OFF": {
+        "lat": 22.45,
+        "lon": 120.05
+      },
+      "PEARL": {
+        "lat": 22.0,
+        "lon": 114.15
+      },
+      "SCS_N": {
+        "lat": 20.3,
+        "lon": 115.6
+      },
+      "HAINAN_S": {
+        "lat": 17.6,
+        "lon": 109.8
+      },
+      "TONKIN": {
+        "lat": 20.4,
+        "lon": 107.3
+      },
+      "SCS_W": {
+        "lat": 14.5,
+        "lon": 110.3
+      },
+      "VN_SE": {
+        "lat": 10.1,
+        "lon": 107.6
+      },
+      "SCS_SW": {
+        "lat": 5.5,
+        "lon": 105.9
+      },
+      "SG_STRAIT": {
+        "lat": 1.25,
+        "lon": 104.0
+      },
+      "MALACCA": {
+        "lat": 2.6,
+        "lon": 101.3
+      }
+    },
+    "edges": [
+      [
+        "BOHAI_W",
+        "BOHAI_STRAIT"
+      ],
+      [
+        "BOHAI_W",
+        "BOHAI_N"
+      ],
+      [
+        "BOHAI_N",
+        "LIAODONG"
+      ],
+      [
+        "BOHAI_N",
+        "BOHAI_STRAIT"
+      ],
+      [
+        "LIAODONG",
+        "BOHAI_STRAIT"
+      ],
+      [
+        "BOHAI_STRAIT",
+        "DALIAN_OFF"
+      ],
+      [
+        "BOHAI_STRAIT",
+        "SHANDONG_E"
+      ],
+      [
+        "DALIAN_OFF",
+        "YS_N"
+      ],
+      [
+        "YS_N",
+        "DANDONG_OFF"
+      ],
+      [
+        "YS_N",
+        "SHANDONG_E"
+      ],
+      [
+        "YS_N",
+        "INCHEON_OFF"
+      ],
+      [
+        "SHANDONG_E",
+        "YS_C"
+      ],
+      [
+        "SHANDONG_E",
+        "INCHEON_OFF"
+      ],
+      [
+        "SHANDONG_E",
+        "QINGDAO_OFF"
+      ],
+      [
+        "QINGDAO_OFF",
+        "RIZHAO_OFF"
+      ],
+      [
+        "RIZHAO_OFF",
+        "LYG_OFF"
+      ],
+      [
+        "QINGDAO_OFF",
+        "YS_C"
+      ],
+      [
+        "LYG_OFF",
+        "YS_C"
+      ],
+      [
+        "LYG_OFF",
+        "YS_S"
+      ],
+      [
+        "LYG_OFF",
+        "ECS_N"
+      ],
+      [
+        "YS_C",
+        "YS_S"
+      ],
+      [
+        "YS_C",
+        "INCHEON_OFF"
+      ],
+      [
+        "INCHEON_OFF",
+        "KR_SW"
+      ],
+      [
+        "YS_S",
+        "KR_SW"
+      ],
+      [
+        "YS_S",
+        "ECS_N"
+      ],
+      [
+        "KR_SW",
+        "JEJU_N"
+      ],
+      [
+        "YS_S",
+        "JEJU_N"
+      ],
+      [
+        "JEJU_N",
+        "KS_W"
+      ],
+      [
+        "KS_W",
+        "KS_E"
+      ],
+      [
+        "KS_W",
+        "TSUSHIMA_E"
+      ],
+      [
+        "KS_E",
+        "TSUSHIMA_E"
+      ],
+      [
+        "KS_E",
+        "SOJ_S"
+      ],
+      [
+        "TSUSHIMA_E",
+        "KANMON"
+      ],
+      [
+        "TSUSHIMA_E",
+        "SOJ_S"
+      ],
+      [
+        "SOJ_S",
+        "SOJ_N"
+      ],
+      [
+        "SOJ_N",
+        "PETER_BAY"
+      ],
+      [
+        "KANMON",
+        "SETO_W"
+      ],
+      [
+        "SETO_W",
+        "SETO_C"
+      ],
+      [
+        "SETO_C",
+        "OSAKA_BAY"
+      ],
+      [
+        "OSAKA_BAY",
+        "KII"
+      ],
+      [
+        "KII",
+        "ISE_BAY"
+      ],
+      [
+        "KII",
+        "ENSHU"
+      ],
+      [
+        "ENSHU",
+        "ISE_BAY"
+      ],
+      [
+        "ENSHU",
+        "TOKYO_BAY"
+      ],
+      [
+        "ECS_N",
+        "SHANGHAI_OFF"
+      ],
+      [
+        "ECS_N",
+        "JEJU_N"
+      ],
+      [
+        "SHANGHAI_OFF",
+        "ECS_S"
+      ],
+      [
+        "ECS_S",
+        "FUZHOU_OFF"
+      ],
+      [
+        "FUZHOU_OFF",
+        "TW_STRAIT_N"
+      ],
+      [
+        "TW_STRAIT_N",
+        "TAICHUNG_OFF"
+      ],
+      [
+        "TW_STRAIT_N",
+        "XIAMEN_OFF"
+      ],
+      [
+        "TAICHUNG_OFF",
+        "TW_STRAIT_S"
+      ],
+      [
+        "XIAMEN_OFF",
+        "TW_STRAIT_S"
+      ],
+      [
+        "TW_STRAIT_S",
+        "KAOHSIUNG_OFF"
+      ],
+      [
+        "TW_STRAIT_S",
+        "PEARL"
+      ],
+      [
+        "TW_STRAIT_S",
+        "SCS_N"
+      ],
+      [
+        "KAOHSIUNG_OFF",
+        "SCS_N"
+      ],
+      [
+        "PEARL",
+        "SCS_N"
+      ],
+      [
+        "PEARL",
+        "HAINAN_S"
+      ],
+      [
+        "SCS_N",
+        "SCS_W"
+      ],
+      [
+        "SCS_N",
+        "HAINAN_S"
+      ],
+      [
+        "HAINAN_S",
+        "TONKIN"
+      ],
+      [
+        "HAINAN_S",
+        "SCS_W"
+      ],
+      [
+        "SCS_W",
+        "VN_SE"
+      ],
+      [
+        "VN_SE",
+        "SCS_SW"
+      ],
+      [
+        "SCS_SW",
+        "SG_STRAIT"
+      ],
+      [
+        "SG_STRAIT",
+        "MALACCA"
+      ]
+    ],
+    "speed_knots": 13
+  },
+  "sea_lane_rules": [
+    "1. A sea lane is any pair of ports in different places on the network. Its law is composed from each end's sea_profile; nothing is assumed from the contract.",
+    "2. If either end is in mainland China and the other is not, Chapter IV of the Chinese Maritime Code applies mandatorily (Art. 295), whatever law the bill chooses.",
+    "3. If both ends are in mainland China, the carriage is domestic: Chapter IV still applies (Art. 43); only Chinese-flag ships may carry (Art. 5); the carrier loses the nautical-fault and fire defences (Art. 52); delay means failure to deliver in a reasonable time (Art. 51).",
+    "4. A shipment from Hong Kong carries Cap. 462 (Hague-Visby with SDR) by statute; a shipment from Singapore carries the 1972 Act (Hague-Visby limits in francs); any carriage to or from Japan is within the scope of Japan's Act (Art. 1); a bill to or from Taiwan gives way to Taiwan's Act where that protects a Taiwanese party better (Art. 77).",
+    "5. Every regime in this layer gives one year to sue, and every one except Singapore caps at 666.67 SDR per package or 2 SDR per kg.",
+    "6. Electronic bills: title works in mainland China and Singapore; Korea only through a designated registry; Japan's law is a bill, not yet in force; Hong Kong has no statute on control of an electronic document of title. Check both ends: title moves at loading, delivery happens at discharge.",
+    "7. Mongolian transit cargo: the 2014 China–Mongolia agreement designates the open ports of Liaoning, Hebei and Tianjin. Ports elsewhere (Qingdao, Rizhao, Lianyungang, the south) are usable only under its Art. 2(1)(3), the ordinary SMGS route; check with the forwarder before choosing one.",
+    "8. Russian Far East ports are rejected: Russia is a JWLA-034 named country and sanctions-exposed. No other East or Southeast Asian waters are listed in JWLA-034."
+  ]
 }

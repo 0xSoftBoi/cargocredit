@@ -94,13 +94,16 @@ A receipt "held to the order of the SPV" without the keeper's countersignature a
 | eBL → 80% | Title in China; Chapter IV mandatory; Korean recognition tied to a designated registry | Confirm with the carrier how delivery at Busan is made against a foreign-platform eBL, or switch to paper for discharge (Maritime Code Art. 86 allows conversion) |
 | LC, CFR Busan, sight | Under CFR the seller buys no insurance | The SPV's collateral is uninsured at sea unless the SPV insures its own interest. Cover the financed value |
 
+## 5a. Other sea lanes
+
+Alternative exits and destinations (other Chinese ports, Chinese coastal shipping, Japan, Taiwan, Hong Kong, Singapore, Vietnam, Malaysia) are covered in `sea-routes-east-asia.md`. Korean Articles 797, 814 and 862 have since been read on the official law.go.kr site (evidence F3).
+
 ## 6. Not verified, stated plainly
 
 - Ulaanbaatar Railway's shareholding. A Mongolian parliament document calls it the "Монгол-Оросын хамтарсан" (Mongolian–Russian joint) company; the 50% figure and the role of Russian Railways come from Railway Gazette (2009), a trade source. The railway's own site refused the connection.
 - Whether OFAC Directive 3 reaches entities 50% owned by a listed entity. The directive's text was read and names Russian Railways; its application to affiliates was not found in the text read.
 - The China–Mongolia agreement on transit and access to the sea, which Order 260 Art. 2 relies on, and the list of designated ports.
 - Korean customs, quarantine and biofuel-feedstock rules at Busan, and Korean law on a foreign electronic bill of lading beyond the text of Art. 862.
-- Korean Commercial Act articles were read from two matching reproductions; law.go.kr is script-rendered.
 - Rail distances, and therefore the 15-day delivery period, are approximate.
 - Mongolian export controls, veterinary certification practice and any export duty on tallow.
 - How Tianjin customs handles pledge permissions in practice. The statute requires permission; the procedure was not found.
