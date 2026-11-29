@@ -869,9 +869,9 @@
         "regime": "Hague-Visby Rules without the 1979 SDR Protocol",
         "applies_when": "The Rules have force of law, and also apply where the port of shipment is in Singapore (s. 3(1)–(2))",
         "limit": {
-          "per_package": "10,000 francs",
-          "per_kg": "30 francs",
-          "unit": "francs (equivalent fixed by ministerial order, not found)",
+          "per_package": "10,000",
+          "per_kg": "30",
+          "unit": "gold francs; the equivalent is fixed by ministerial order, not found",
           "article": "Sch. Art. IV r. 5(a); s. 3(8)"
         },
         "delay": "No delay cap in the Rules",
