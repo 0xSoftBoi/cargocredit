@@ -1,6 +1,6 @@
 # Sea routes for the corridors: China, Korea, Japan, Taiwan, Hong Kong and Southeast Asia
 
-**Status:** research memo v1.2, 30 November 2026 (v1.0 was 29 November; v1.1 earlier the same day). v1.2 adds the Korean, Japanese and Taiwanese quarantine notices in force and official Philippine and Thai texts (evidence Part H). Not legal advice. Every figure is quoted verbatim in `evidence/pilot-1-source-quotes.md`, Parts F and G. The lane data is `ports/sea-lanes.json`, generated from `ports/ports.json` by `ports/sea-lanes.mjs`.
+**Status:** research memo v1.3, 30 November 2026 (v1.0 was 29 November; v1.1 earlier the same day). v1.2 adds the Korean, Japanese and Taiwanese quarantine notices in force and official Philippine and Thai texts (evidence Part H). v1.3 records the pilot cargo as solidified tallow pellets, bulk in lined dry containers. Not legal advice. Every figure is quoted verbatim in `evidence/pilot-1-source-quotes.md`, Parts F and G. The lane data is `ports/sea-lanes.json`, generated from `ports/ports.json` by `ports/sea-lanes.mjs`.
 
 **Scope.** The site's corridors end at sea in three ways:
 - **Rail to a Chinese port, then ship abroad.** Mongolian and Central Asian cargo goes this way. The pilot ships tallow from Tianjin to Busan for a Hong Kong trader.
@@ -27,7 +27,7 @@ This memo covers every sea lane those imply. Land routes come later.
 ## 0. Bottom line
 
 1. **Tallow needs veterinary clearance almost everywhere it lands. At Busan it needs a case-by-case decision.**
-   - **Korea.** Untreated animal fat is a designated quarantine article. The processing notice in force (고시 제2023-42호) exempts beef tallow only when it is sterilised and sealed in airtight containers, and lists HS 1502.10 as a BSE-related item. Mongolia and China are not ban regions, but Korea has no import health conditions for tallow. Under the ban notice (고시 제2026-106호 Art. 3③) such an article "cannot be imported" unless it carries an export certificate and the head of the quarantine agency finds no risk. Ask for that finding before the pilot ships.
+   - **Korea.** Untreated animal fat is a designated quarantine article. The processing notice in force (고시 제2023-42호) exempts beef tallow only when it is sterilised and sealed in airtight containers, and lists HS 1502.10 as a BSE-related item. Mongolia and China are not ban regions, but Korea has no import health conditions for tallow. Under the ban notice (고시 제2026-106호 Art. 3③) such an article "cannot be imported" unless it carries an export certificate and the head of the quarantine agency finds no risk. Ask for that finding before the pilot ships. The pilot cargo is solidified tallow pellets, which store at room temperature. That supports the notice's heat-treatment route for BSE-related items from non-BSE countries (Art. 3③, wet heat 121℃ for 15–20 minutes or equivalent) if the rendering records prove the heat. Mongolia is not on Korea's BSE list.
    - **Japan.** Rendered tallow heated to 100℃ for an hour, or an equivalent, is outside the quarantine articles (8動検第252号). It still needs an application every shipment and an export certificate of insoluble impurities of 0.15% or less.
    - **Taiwan.** Rendered tallow (1502.10) is not on the quarantine list; only unrendered fat (1502.90) is.
    - **Vietnam and Indonesia.** Quarantine, with an origin certificate.
@@ -41,7 +41,7 @@ This memo covers every sea lane those imply. Land routes come later.
 3. **Carrier caps converge at 666.67 SDR per package or 2 SDR per kilogram, with four exceptions, and every state gives one year to sue.**
    - Singapore: S$1,563.65 per package or S$4.69 per kg, fixed by the only order under its Act (G.N. No. S 172/1982).
    - Thailand: 10,000 baht per unit or 30 baht per kg.
-   - The Philippines: US$500 per package with no weight alternative.
+   - The Philippines: US$500 per package with no weight alternative. Bulk pellets in five lined containers could be capped at US$2,500, so declare value on the bill.
    - Indonesia: no statutory cap at all. A carrier may stipulate one as low as 600 rupiah (KUHD Art. 470). On an Indonesian lane, write a declared value or a contractual limit into the bill.
 4. **Any lane touching mainland China runs under Chinese law.** Chapter IV of the 2025 Maritime Code applies whatever law the bill chooses (Art. 295).
 5. **The electronic bill of lading is where lanes really differ.**
