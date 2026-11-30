@@ -107,11 +107,11 @@ are unchanged.
 cd contracts
 forge build
 forge build --sizes   # fails if any contract exceeds 24,576 bytes
-forge test            # 111 tests (2026-11-21)
+forge test            # 111 tests in 15 files, also run in CI
 ```
 
 ```sh
-cd circuits/advance && nargo test   # 9 tests, all passing
+cd circuits/advance && nargo test   # 10 tests, all passing; also run in CI
 ```
 
 Deploy the marketplace stack (dry-run first without `--broadcast`):
