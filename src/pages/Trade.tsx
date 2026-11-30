@@ -28,10 +28,10 @@ export default function Trade() {
   return (
     <main className="pg">
       <PageHero dark
-        kicker={<><Link to="/about">About</Link> · Trade</>}
-        title="Trade cargo notes on a live book."
-        lede={<>Full depth of market, real-time positions and P&amp;L, and transfer checks enforced by the note itself. Senior and junior tranches of every cargo, quoted per 100 of face value, settled in USDT.</>}
-        actions={<><Link to="/contact" className="btn primary">Get in touch</Link><Link to="/dashboard" className="btn">Log in</Link></>}
+        crumbs={[['Markets', '/markets/cargo-notes'], ['Trade']]}
+        title="Trade"
+        lede={<>Secondary trading in senior and junior Cargo Notes among approved liquidity providers, quoted per 100 of face value and settled in USDT. The order book is a preview; block transfers between approved LPs settle on-chain.</>}
+        actions={<><Link to="/markets/cargo-notes" className="tl">Contract specifications</Link><a href="#transfer" className="tl">Block transfer</a><Link to="/markets/cargo-notes/fees" className="tl">Fees</Link></>}
         art={<Ticker />} />
 
       <section className="section tight">
@@ -50,7 +50,7 @@ export default function Trade() {
       <section className="section" id="transfer">
         <div className="wrap">
           <div className="sec-head"><h2 className="sec-label">Block transfer</h2><span className="sec-count">Live · Ethereum mainnet</span></div>
-          <h3 className="pg-statement">Until the venue opens, two approved LPs can already settle a trade directly. The desk runs the note’s own transfer rules before you sign.</h3>
+          <p className="xp-p">Two approved LPs can settle an agreed trade by direct transfer. The desk applies the note’s transfer rules to both parties and simulates the transfer before it is signed.</p>
           <TransferDesk />
           <p className="small muted" style={{ marginTop: 12, maxWidth: '90ch' }}>A block transfer moves notes only (free of payment). Agree price and settle the USDT leg between the two parties, or through an escrow you both trust. Delivery-versus-payment in one transaction arrives with the venue partner.</p>
         </div>
@@ -59,7 +59,7 @@ export default function Trade() {
       <section className="section">
         <div className="wrap">
           <div className="sec-head"><h2 className="sec-label">Why a book</h2></div>
-          <h3 className="pg-statement">Trade finance is still placed by phone. There is no screen where a cargo exposure can be priced, hedged or exited.</h3>
+          <p className="xp-p">Trade-finance exposures are placed and transferred bilaterally today. The table compares that process with the note’s on-chain transfer.</p>
           <div className="table-wrap">
             <table className="table stack">
               <thead><tr><th /><th>Today</th><th>On Cargo Credit</th></tr></thead>
@@ -82,7 +82,7 @@ export default function Trade() {
         <div className="wrap split top">
           <div>
             <div className="sec-head"><h2 className="sec-label">Fees</h2></div>
-            <h3 className="pg-statement">One schedule, published.</h3>
+            <p className="xp-p"><Link to="/markets/cargo-notes/fees">Full fee schedule (CC-FS-001)</Link></p>
             <p className="muted">Indicative, for the preview; the definitive schedule is set with the venue partner and stated in the offering documents.</p>
           </div>
           <dl className="kvl">

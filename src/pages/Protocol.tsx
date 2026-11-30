@@ -18,7 +18,7 @@ export default function Protocol() {
         <div className="wrap split" style={{ position: 'relative' }}>
           <div>
             <div className="eyebrow">The protocol</div>
-            <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Signatures in. <em>Credit out.</em></h1>
+            <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>The Cargo Credit protocol</h1>
             <p className="lede" style={{ marginTop: 22 }}>
               CargoCredit is an open marketplace on Ethereum. KYB-verified issuers deploy per-cargo advance facilities with senior and junior USDT notes through CargoFactory. Inspectors, terminals, carriers and banks sign the documents they already issue; the protocol prices the advance from those signatures and settles the waterfall on-chain. Same function for every issuer and every cargo.
             </p>
