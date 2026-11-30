@@ -5,7 +5,7 @@ import { usePageMeta } from '../lib/seo'
 const ROWS: [string, string, string][] = [
   ['Smart-contract audit', 'Not performed', 'Planned before the first note is deployed. See audit reports.'],
   ['Source code', 'Public', 'Contracts, circuit, server and site are open source.'],
-  ['Automated tests', 'More than 100 Foundry tests in 15 suites', 'Run in continuous integration on every push. The circuit’s Noir tests run locally, not yet in CI.'],
+  ['Automated tests', 'More than 100 Foundry tests in 15 suites', 'Run in continuous integration on every push to main and every pull request, as are the circuit’s Noir tests.'],
   ['Change control', '48-hour timelock', 'Hook, LP registry and attestor root changes take effect 48 hours after proposal.'],
   ['ZK verifier', 'Immutable', 'Fixed at deployment; no setter. The emergency role can suspend the ZK path only.'],
   ['Privileged API requests', 'Signed per request', 'EIP-191 signature over method, path, body hash and time, valid five minutes, from an allowlisted reviewer wallet.'],
