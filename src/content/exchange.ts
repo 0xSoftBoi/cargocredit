@@ -17,7 +17,7 @@ export const SPEC_ROWS: SpecRow[] = [
   { field: 'Price quotation', value: 'Per 100 of face value' },
   { field: 'Minimum price fluctuation', value: '0.01 per 100 of face value' },
   { field: 'Minimum subscription', value: 'USD 200,000 (accredited individuals); USD 1,000,000 (institutions)', note: 'AdvanceController.MIN_INVESTMENT_ACCREDITED / _INSTITUTION' },
-  { field: 'Senior return', value: 'Fixed coupon set at creation, accrued from the coupon accrual start to settlement', note: 'AdvanceController.couponRateBps' },
+  { field: 'Senior return', value: 'Fixed coupon set at creation, accrued from the close of the cargo to the redemption trigger', note: 'AdvanceController.couponRateBps; accrual closedAt → redeemedAt' },
   { field: 'Junior return', value: 'Principal after senior, then 85% of the residual after the issuer’s cover is returned' },
   { field: 'Tenor', value: 'Term-matched to the cargo; redemption at settlement of the letter of credit or at legal final' },
   { field: 'Legal final', value: 'Set per note at creation; after it, redemption may be triggered by any address', note: 'CargoNote.legalFinal' },

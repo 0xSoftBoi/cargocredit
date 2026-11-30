@@ -1,65 +1,86 @@
-import { usePageMeta } from '../lib/seo'
-import { useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link, NavLink, useParams } from 'react-router-dom'
 import { marked } from 'marked'
+import { usePageMeta } from '../lib/seo'
 import { DOCS, GROUP_ORDER } from '../lib/docs'
+import Crumbs from '../components/Crumbs'
 import Fold from '../components/Fold'
 import Prose from '../components/Prose'
+
+/** Documents written for the current marketplace design; the rest are research papers from the earlier single-deal design. */
+const CURRENT = new Set(['16-attestation-schema', '25-api-and-connectivity', '22-design-benchmark', '23-brand-identity', '24-elite-frontends'])
 
 export default function Docs() {
   const { slug } = useParams()
   const doc = DOCS.find((d) => d.slug === slug) ?? DOCS[0]
   usePageMeta(doc.title, `Cargo Credit documentation: ${doc.title}.`)
   const html = useMemo(() => marked.parse(doc.md, { gfm: true }) as string, [doc])
+  const [toc, setToc] = useState<{ id: string; text: string }[]>([])
+  const onHeadings = useCallback((h: { id: string; text: string }[]) => setToc(h), [])
   const i = DOCS.indexOf(doc)
   const prev = DOCS[i - 1], next = DOCS[i + 1]
+  const ref = 'DOC-' + doc.slug.slice(0, 2)
+  const words = doc.md.split(/\s+/).length
+  const current = CURRENT.has(doc.slug)
 
   return (
-    <main className="section tight">
-      <div className="wrap docs">
-        <aside className="docs-nav">
-          <Fold summary="All documents" hint={`${DOCS.length} · reading: ${doc.title}`}>
-          <div className="eyebrow muted" style={{ marginBottom: 6 }}>Documentation</div>
-          {GROUP_ORDER.map((g) => {
-            const items = DOCS.filter((d) => d.group === g)
-            if (!items.length) return null
-            return (
-              <div key={g} style={{ marginBottom: 18 }}>
-                <div className="mono" style={{ fontSize: 11, letterSpacing: '.1em', color: 'var(--faint)', textTransform: 'uppercase', marginBottom: 6 }}>{g}</div>
-                <ul>
-                  {items.map((d) => (
-                    <li key={d.slug}><NavLink to={`/docs/${d.slug}`} className={({ isActive }) => (isActive || (!slug && d === DOCS[0]) ? 'active' : '')}>{d.title}</NavLink></li>
-                  ))}
-                </ul>
+    <main className="xp">
+      <section className="xp-head">
+        <div className="wrap">
+          <Crumbs trail={[['Resources'], ['Documentation', '/docs'], [doc.title]]} />
+          <div className="xp-title">
+            <div>
+              <h1>{doc.title}</h1>
+              <p className="xp-sub">{ref} · {doc.group} · {current ? 'Current' : 'Research paper'} · about {Math.max(1, Math.round(words / 230))} min read</p>
+            </div>
+            <div className="xp-actions">
+              <a className="btn sm" href={`https://github.com/0xSoftBoi/cargocredit/blob/main/src/content/docs/${doc.slug}.md`} target="_blank" rel="noreferrer">View source</a>
+              <button className="btn sm" onClick={() => window.print()}>Print</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="xp-body">
+        <div className="wrap dc">
+          <aside className="dc-nav">
+            <Fold summary="All documents" hint={`${DOCS.length} documents`}>
+              {GROUP_ORDER.map((g) => {
+                const items = DOCS.filter((d) => d.group === g)
+                if (!items.length) return null
+                return (
+                  <div key={g} className="dc-grp">
+                    <b>{g}</b>
+                    {items.map((d) => (
+                      <NavLink key={d.slug} to={`/docs/${d.slug}`} className={({ isActive }) => (isActive || (!slug && d === DOCS[0]) ? 'on' : '')}>
+                        <span className="mono">{d.slug.slice(0, 2)}</span>{d.title}
+                      </NavLink>
+                    ))}
+                  </div>
+                )
+              })}
+            </Fold>
+          </aside>
+          <article>
+            {!current && (
+              <div className="rb-draft">
+                Research paper. Written for an earlier single-deal design (CHF notes subscribed in ZCHF). The market, competition and risk analysis still applies; deal-specific terms are superseded by the <Link to="/markets/cargo-notes">contract specifications</Link>, the <Link to="/protocol">protocol reference</Link> and the <Link to="/legal">legal framework</Link>.
               </div>
-            )
-          })}
-          </Fold>
-        </aside>
-        <article>
-          <div className="card" style={{ marginBottom: 22, borderColor: 'rgba(242,184,75,0.45)', background: 'var(--amber-dim)' }}>
-            <b style={{ color: 'var(--amber)' }}>Research-phase documents.</b> <span style={{ color: 'var(--ink-2)', fontSize: 14.5 }}>These were drafted around an earlier single-deal design (CHF notes subscribed in ZCHF). The current protocol is an open marketplace on Ethereum: KYB-verified issuers deploy per-cargo AdvanceController and senior/junior USDT notes via CargoFactory, KYC/accredited LPs subscribe in USDT, and advances are priced from EIP-712 attestations with optional ZK privacy. The market, competition and risk sections still apply; deal-specific sections are being revised. The current legal framework is on the Legal page.</span>
-          </div>
-          <div className="mono small" style={{ color: 'var(--faint)', marginBottom: 12 }}>docs/{doc.slug}.md</div>
-          <Prose html={html} />
-          <div className="docs-pn">
-            {prev ? <Link to={`/docs/${prev.slug}`}>← {prev.title}</Link> : <span />}
-            {next ? <Link to={`/docs/${next.slug}`}>{next.title} →</Link> : <span />}
-          </div>
-        </article>
-      </div>
-      <style>{`
-        .docs{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start}
-        .docs-nav{position:sticky;top:84px}
-        .docs-nav ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-        .docs-nav a{display:block;padding:6px 10px;border-radius:7px;font-size:14px;color:var(--muted)}
-        .docs-nav a:hover{background:var(--panel-2);color:var(--ink)}
-        .docs-nav a.active{background:var(--ok-dim);color:var(--ok)}
-        .docs-pn{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
-        .docs-pn a{color:var(--ok)}
-        @media(max-width:900px){.docs{grid-template-columns:minmax(0,1fr)}.docs-nav{position:static}.docs-nav ul{display:flex;flex-wrap:wrap;gap:4px}}
-        @media(max-width:700px){.docs-nav ul{display:grid;gap:2px}.docs-nav a{padding:10px 12px;font-size:15px}}
-      `}</style>
+            )}
+            <Prose html={html} className="prose dc-prose" onHeadings={onHeadings} />
+            <nav className="xp-pager">
+              {prev ? <Link to={`/docs/${prev.slug}`}>← {prev.title}</Link> : <span />}
+              <Link to="/documents">Document library</Link>
+              {next ? <Link to={`/docs/${next.slug}`}>{next.title} →</Link> : <span />}
+            </nav>
+          </article>
+          {toc.length > 1 && (
+            <aside className="dc-toc" aria-label="On this page">
+              <b>On this page</b>
+              {toc.map((h) => <a key={h.id} href={'#' + h.id} onClick={(e) => { e.preventDefault(); document.getElementById(h.id)?.scrollIntoView({ behavior: 'smooth' }) }}>{h.text}</a>)}
+            </aside>
+          )}
+        </div>
+      </section>
     </main>
   )
 }
