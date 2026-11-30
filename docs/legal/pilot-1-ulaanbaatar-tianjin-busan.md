@@ -1,14 +1,14 @@
 # Pilot 1 — the actual route: Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan
 
-**Status:** research memo v1.3, 30 November 2026 (v1.0: 21 November). Not legal advice. Every figure is quoted verbatim in `evidence/pilot-1-source-quotes.md`, Parts E and G. v1.1 adds the Busan end: Korean quarantine, customs and conflict-of-laws rules (bottom line 8; §4; §5). v1.2 (same day) adds the Korean notices in force, the Ulaanbaatar Railway ownership and sanctions lists, Mongolian export rules and the Chinese customs pledge procedure (evidence Part H). v1.3 records the cargo as the founder describes it: solidified tallow pellets, bulk in lined dry containers. The site's sample documents still describe ISO tanks and a heated tank farm, and should be brought into line.
+**Status:** research memo v1.3, 30 November 2026 (v1.0: 21 November). Not legal advice. Every figure is quoted verbatim in `evidence/pilot-1-source-quotes.md`, Parts E and G. v1.1 adds the Busan end: Korean quarantine, customs and conflict-of-laws rules (bottom line 8; §4; §5). v1.2 (same day) adds the Korean notices in force, the Ulaanbaatar Railway ownership and sanctions lists, Mongolian export rules and the Chinese customs pledge procedure (evidence Part H). v1.3 records the cargo as the founder describes it: solidified tallow pellets, bulk in lined dry containers.
 
 **Why this memo exists.** The earlier memo (`pilot-1-rail-sea-cargo-law.md`) assumed two China–Europe routes. The site on `main` describes a different pilot, and this memo covers it. Route facts are taken from the site: `src/graphics/corridor.ts` ("Ulaanbaatar … Zamyn-Üüd … Tianjin … Busan"), `src/lib/issuance.ts` (the five documents and the advance function) and `src/pages/Legal.tsx`.
 
 | | What the site says |
 |---|---|
-| Cargo | 100 t rendered animal fat (tallow, biofuel feedstock), solidified into pellets for safer transport, carried bulk in lined 20′ dry containers (five on the site's figures). Still HS 1502: the form does not change the heading. The site's sample documents still say "5 × 20′ ISO tank containers" |
+| Cargo | 100 t rendered animal fat (tallow, biofuel feedstock), solidified into pellets for safer transport, carried bulk in lined 20′ dry containers (five on the site's figures). Still HS 1502: the form does not change the heading |
 | Rail | SMGS consignment note, Ulaanbaatar → Tianjin via Zamyn-Üüd |
-| Terminal | Tianjin comprehensive bonded zone; warehouse receipt "held to the order of the SPV"; surveyor's assay sampled there. With pellets this is a bonded warehouse or container yard, not the "heated tank farm" in the site's sample receipt |
+| Terminal | Tianjin comprehensive bonded zone; bonded warehouse receipt for the pellets, "held to the order of the SPV"; surveyor's assay sampled at the bonded warehouse |
 | Sea | Electronic bill of lading Tianjin → Busan, "to order of the SPV" |
 | Payment | Sight letter of credit, US$100,000, CFR Busan, beneficiary the SPV |
 | Advance rule | Nothing without assay and LC; 40% on the consignment note alone; 80% on the warehouse receipt or the eBL |
@@ -73,7 +73,7 @@
 | Mixing | May not share a container with other goods (Order 260 Art. 10) | — |
 | Pledge | Barred without customs approval (Order 260 Art. 4) | Barred without customs permission (Customs Law Art. 37) |
 
-The route still has to be chosen. If the five containers stay sealed from Erenhot to the ship, transit in the same units under Order 260 fits, and no warehouse receipt is issued: the 80% gate then rests on the eBL alone. If the pellets are unstuffed into a bonded warehouse and a warehouse receipt issued, that is the bonded-zone route, with quarantine approval to unload. (The site's sample documents still describe ISO tanks on the note and the bill and a lot "in tank farm 3, heated" on the receipt, which no longer matches the cargo.)
+The route still has to be chosen. If the five containers stay sealed from Erenhot to the ship, transit in the same units under Order 260 fits, and no warehouse receipt is issued: the 80% gate then rests on the eBL alone. If the pellets are unstuffed into a bonded warehouse and a warehouse receipt issued, that is the bonded-zone route, with quarantine approval to unload.
 
 **Quarantine.** Tallow is an animal product. The carrier or escort must present "输出国家或者地区政府动植物检疫机关出具的检疫证书" at entry (Quarantine Law Art. 24; Order 260 Art. 8), and the goods may not be opened or unloaded during transit without approval (Art. 27).
 

@@ -4206,7 +4206,7 @@
   "pilot_route": {
     "id": "MN-TJ-KR",
     "source": "site on main: src/graphics/corridor.ts, src/lib/issuance.ts",
-    "cargo": "100 t rendered animal fat (tallow) solidified into pellets, bulk in lined 20′ dry containers (the site's sample documents still say 5 × 20′ ISO tank containers); LC USD 100,000 CFR Busan, sight, beneficiary the SPV",
+    "cargo": "100 t rendered animal fat (tallow) solidified into pellets, bulk in lined 20′ dry containers; LC USD 100,000 CFR Busan, sight, beneficiary the SPV",
     "points": [
       {
         "id": "ULAANBAATAR",
