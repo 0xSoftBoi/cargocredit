@@ -6,7 +6,7 @@ const ATT = [
   { k: 'security', t: 'Registered security', d: 'Registered charge or pledge from the borrower over the cargo and the receivable, perfected in the cargo\'s jurisdiction; issuer named on the warehouse receipt and eBL' },
   { k: 'transport', t: 'Transport document', d: 'Rail consignment note, or an electronic bill of lading on an MLETR-compliant platform once the cargo is at sea' },
   { k: 'assay', t: 'Independent inspection', d: 'Survey and assay on the lot by an independent inspection firm, signed by the inspector: quantity and the parameters the buyer\'s specification names' },
-  { k: 'location', t: 'Location attestation', d: 'Bonded terminal receipt, or the carrier\'s signed eBL at sea. Signed by the terminal or carrier, never the borrower' },
+  { k: 'location', t: 'Location attestation', d: 'Bonded warehouse receipt, or the carrier\'s signed eBL at sea. Signed by the warehouse operator or carrier, never the borrower' },
   { k: 'payment', t: 'Payment instrument', d: 'Offtaker letter of credit or bank guarantee payable to the issuer, confirmed by the issuing bank; duplicate-financing check clear' },
 ] as const
 
@@ -90,7 +90,7 @@ export default function AttestationGauge() {
         <div className="gauge-selects">
           <label className="field">Where the cargo sits
             <select value={loc} onChange={(e) => setLoc(e.target.value as Loc)}>
-              <option value="zone">Bonded zone, terminal receipt to the issuer's order</option>
+              <option value="zone">Bonded zone, warehouse receipt to the issuer's order</option>
               <option value="sea">At sea under eBL to the issuer's order</option>
               <option value="transit">In transit, consignment note only</option>
               <option value="other">Plant gate, attestation only</option>

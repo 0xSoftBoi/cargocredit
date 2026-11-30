@@ -71,7 +71,7 @@ type Node = { k: string; lon: number; lat: number; name: string; sub: string; ho
 const NODES: Node[] = [
   { k: 'ub', lon: 106.9, lat: 47.9, name: CORRIDOR.origin, sub: "renderer's gate · advance nil", anchor: 'start', dx: 13, dy: 0 },
   { k: 'zy', lon: 111.9, lat: 43.6, name: CORRIDOR.border, sub: 'border · rail · ≤ 40%', anchor: 'start', dx: 13, dy: 0 },
-  { k: 'tj', lon: 117.7, lat: 39.1, name: CORRIDOR.port, sub: 'bonded terminal · ≤ 80%', hot: true, anchor: 'end', dx: -13, dy: 22 },
+  { k: 'tj', lon: 117.7, lat: 39.1, name: CORRIDOR.port, sub: 'bonded warehouse · ≤ 80%', hot: true, anchor: 'end', dx: -13, dy: 22 },
   { k: 'bs', lon: 129.0, lat: 35.1, name: CORRIDOR.destination, sub: 'discharge · LC paid', hot: true, anchor: 'start', dx: 20, dy: 2 },
 ]
 const RAIL: [number, number][] = [[106.9, 47.9], [108.4, 46.2], [110.2, 44.6], [111.9, 43.6], [113.1, 41.8], [113.9, 40.9], [115.5, 40.4], [116.4, 39.9], [117.7, 39.1]]

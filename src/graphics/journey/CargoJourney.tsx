@@ -6,10 +6,11 @@ import { CORRIDOR } from '../corridor'
 import { DOCS } from '../../lib/issuance'
 
 /**
- * The cargo journey. One tank container of biofuel feedstock goes by rail from the renderer's gate in Mongolia, across
- * the border at Zamyn-Üüd, into the Tianjin bonded tank terminal, up on a gantry crane, onto a ship, across the Yellow
- * Sea to Busan. Five stamps appear where each document is signed: SMGS note at the gate, assay and tank receipt at the
- * terminal, eBL when the ship sails, the LC at the buyer. The note is repaid at the end.
+ * The cargo journey. One lined 20′ dry container of tallow pellets (biofuel feedstock, solidified for transport and
+ * carried in bulk) goes by rail from the renderer's gate in Mongolia, across the border at Zamyn-Üüd, into the Tianjin
+ * bonded warehouse, up on a gantry crane, onto a ship, across the Yellow Sea to Busan. Five stamps appear where each
+ * document is signed: SMGS note at the gate, assay and warehouse receipt in the bonded zone, eBL when the ship sails,
+ * the LC at the buyer. The note is repaid at the end.
  *
  * Scene: 1600 × 440 user units. Ground at y = 330, water at y = 340. See journey.css for the timeline.
  *
@@ -22,7 +23,7 @@ export type JourneyDrive = 'loop' | 'scroll' | 'still'
 /**
  * The five documents, where they are signed in the scene and when (fraction of the cycle).
  *
- * The assay and the tank receipt are both executed at Tianjin within a day of each other, so their rings stand close
+ * The assay and the warehouse receipt are both executed at Tianjin within a day of each other, so their rings stand close
  * together and their captions used to sit on one baseline and read as a single sentence. The receipt is carried up
  * and along to break that line, as a chart does with crowded names. It cannot go much higher: the scene is sliced
  * from the bottom (`xMidYMax slice`), so anything above y≈75 is cropped away at the widths this runs at.
@@ -30,7 +31,7 @@ export type JourneyDrive = 'loop' | 'scroll' | 'still'
 const STAMPS: { key: string; x: number; y: number; at: number; short: string; day: number; anchorY: number }[] = [
   { key: 'smgs', x: 150, y: 196, at: 0.10, short: 'SMGS note', day: 2, anchorY: 300 },
   { key: 'assay', x: 742, y: 150, at: 0.395, short: 'Assay', day: 11, anchorY: 250 },
-  { key: 'receipt', x: 878, y: 132, at: 0.425, short: 'Tank receipt', day: 11, anchorY: 258 },
+  { key: 'receipt', x: 878, y: 132, at: 0.425, short: 'Warehouse receipt', day: 11, anchorY: 258 },
   { key: 'ebl', x: 1180, y: 206, at: 0.585, short: 'eBL', day: 20, anchorY: 262 },
   { key: 'lc', x: 1530, y: 176, at: 0.885, short: 'Letter of credit', day: 33, anchorY: 248 },
 ]
@@ -41,7 +42,7 @@ const HULL = 'M0 302 C 80 301, 160 300, 232 298 L 246 294 L 232 338 C 228 348, 2
 const PLACES: { x: number; name: string; sub: string; anchor?: 'start' | 'middle' | 'end' }[] = [
   { x: 150, name: CORRIDOR.origin, sub: 'renderer\'s gate · 0%' },
   { x: 450, name: CORRIDOR.border, sub: 'border · rail · 40%' },
-  { x: 830, name: CORRIDOR.port, sub: 'bonded tank terminal · 80%' },
+  { x: 830, name: CORRIDOR.port, sub: 'bonded warehouse · 80%' },
   { x: 1180, name: 'Yellow Sea', sub: 'at sea under eBL · 80%' },
   { x: 1560, name: CORRIDOR.destination, sub: 'discharge · LC · repaid', anchor: 'end' },
 ]
@@ -53,13 +54,17 @@ function stampKeyframes(id: string) {
   }).join('')
 }
 
-/** A 20′ ISO tank container drawn at its own origin: 56 × 24, frame plus the horizontal tank. */
-function TankContainer() {
+/**
+ * A 20′ dry container drawn at its own origin: 56 × 24. The frame, its corner posts, the corrugation ruled across the
+ * side wall and the door end with its locking bars. The liner and the pellets are inside, so nothing of them shows.
+ */
+function DryContainer() {
   return (
     <g>
       <rect className="jy-box-frame" x="0" y="0" width="56" height="24" rx="2" />
-      <rect className="jy-box-tank" x="6" y="5" width="44" height="14" rx="7" />
-      <path className="jy-box-tank" d="M4 0v24M52 0v24" />
+      <path className="jy-box-rib" d="M4 0v24M52 0v24" />
+      <path className="jy-box-rib jy-box-corr" d={Array.from({ length: 7 }, (_, i) => `M${9 + i * 5} 4v16`).join('')} />
+      <path className="jy-box-rib jy-box-corr" d="M46 4v16M49 4v16" />
     </g>
   )
 }
@@ -112,7 +117,7 @@ export default function CargoJourney({ drive = 'loop', at = 0.43, className = ''
 
   return (
     <svg ref={ref} className={cls} style={svgStyle} viewBox="0 0 1600 440" preserveAspectRatio="xMidYMax slice" role="img"
-      aria-label="A tank container of biofuel feedstock travels by rail from Mongolia across the border to the Tianjin bonded terminal, is lifted by a gantry crane onto a ship, and sails to Busan where the letter of credit pays and the note is repaid. Stamps mark where each document is signed.">
+      aria-label="A lined dry container of tallow pellets, a biofuel feedstock, travels by rail from Mongolia across the border to the Tianjin bonded warehouse, is lifted by a gantry crane onto a ship, and sails to Busan where the letter of credit pays and the note is repaid. Stamps mark where each document is signed.">
       <defs>
         <clipPath id={`${uid}-below-beam`}><rect x="860" y="146" width="380" height="300" /></clipPath>
         <clipPath id={`${uid}-sea`}><rect x="1000" y="300" width="600" height="140" /></clipPath>
@@ -207,14 +212,32 @@ export default function CargoJourney({ drive = 'loop', at = 0.43, className = ''
         <path className="jy-flag" d="M464 236 h14 l-3 4 3 4 h-14 z" />
       </g>
 
-      {/* ---- Tianjin: the bonded tank farm, modelled, and the gantry over the quay ---- */}
+      {/* ---- Tianjin: the bonded warehouse, modelled, and the gantry over the quay ----
+          A low portal-frame shed in the customs-controlled zone, where the pellets are held under a warehouse receipt
+          to the SPV's order. The long wall is lit, the gable end turned into shade; roller doors stand open on the
+          apron. The roof sits under both seal anchors (assay at x 742, receipt at x 878) so their lines land on it. */}
       <g>
-        <line x1="740" y1="300" x2="900" y2="300" stroke="currentColor" strokeWidth="2.2" strokeOpacity="0.35" />
-        <Cylinder u={uid} x={748} y={256} w={44} h={74} />
-        <Cylinder u={uid} x={800} y={256} w={44} h={74} />
-        <Cylinder u={uid} x={852} y={268} w={38} h={62} />
-        {[748, 800].map((x) => [282, 306].map((y) => <line key={`${x}${y}`} x1={x} y1={y} x2={x + 44} y2={y} stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.45" />))}
-        <path d="M792 266 l 6 0 l 0 58 l -6 0" fill="none" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.5" />
+        <Shadow u={uid} x={740} w={154} y={330} len={18} />
+        {/* the long wall: cladding ruled vertically, a band of rooflights under the eaves */}
+        <rect x="740" y="268" width="134" height="62" fill="var(--field)" />
+        <rect x="740" y="268" width="134" height="62" fill={`url(#${uid}-h1)`} />
+        {Array.from({ length: 22 }, (_, i) => <line key={i} x1={744 + i * 6} y1="270" x2={744 + i * 6} y2="330" stroke="currentColor" strokeWidth="0.35" strokeOpacity="0.3" />)}
+        <rect x="740" y="268" width="134" height="62" fill="none" stroke="currentColor" strokeWidth="1" />
+        <line x1="740" y1="276" x2="874" y2="276" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.5" />
+        {/* the gable end, in shade */}
+        <path d="M874 268 L884 256 L894 268 L894 330 L874 330 Z" fill="var(--field)" />
+        <path d="M874 268 L884 256 L894 268 L894 330 L874 330 Z" fill={`url(#${uid}-x3)`} stroke="currentColor" strokeWidth="0.9" />
+        {/* the roof, a shallow pitch seen from the long side, hatched as it falls away from the light */}
+        <path d="M736 268 L744 256 L884 256 L874 268 Z" fill="var(--field)" />
+        <path d="M736 268 L744 256 L884 256 L874 268 Z" fill={`url(#${uid}-h2)`} stroke="currentColor" strokeWidth="0.9" />
+        {/* roller doors, one shut and two open on the dark interior */}
+        {[752, 790, 828].map((x, i) => (
+          <g key={x}>
+            <rect x={x} y="292" width="28" height="38" fill="var(--field)" />
+            <rect x={x} y="292" width="28" height="38" fill={`url(#${uid}-${i === 0 ? 'h2' : 'x4'})`} stroke="currentColor" strokeWidth="0.8" />
+            {i === 0 && [298, 304, 310, 316, 322].map((y) => <line key={y} x1={x + 1} y1={y} x2={x + 27} y2={y} stroke="currentColor" strokeWidth="0.4" strokeOpacity="0.5" />)}
+          </g>
+        ))}
         <Figure x={904} y={330} h={17} />
 
         {/* the quay edge, in shade where it drops to the water */}
@@ -241,7 +264,7 @@ export default function CargoJourney({ drive = 'loop', at = 0.43, className = ''
         <path d="M926 140 L962 196 M1054 140 L1018 196" fill="none" stroke="currentColor" strokeWidth="1" />
         <path d="M930 140 L966 196 M1050 140 L1014 196" fill="none" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.5" />
         {/* the boom: a Warren truss, chords and diagonals, cantilevered over the water. The backreach is kept short so
-            the boom clears the tank-receipt seal, which is struck just landward of it. */}
+            the boom clears the warehouse-receipt seal, which is struck just landward of it. */}
         <path d={`M902 126 H1206 M902 140 H1206 M902 126 V140 M1206 126 V140`} fill="none" stroke="currentColor" strokeWidth="1" />
         <path d={Array.from({ length: 22 }, (_, i) => `M${902 + i * 14} ${i % 2 ? 126 : 140} L${916 + i * 14} ${i % 2 ? 140 : 126}`).join(' ')} fill="none" stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.7" />
         {/* machinery house on the boom, the apex frame and its stays */}
@@ -347,7 +370,7 @@ export default function CargoJourney({ drive = 'loop', at = 0.43, className = ''
         </g>
       </g>
 
-      <g className="jy-box"><g className="jy-bob"><TankContainer /></g></g>
+      <g className="jy-box"><g className="jy-bob"><DryContainer /></g></g>
 
       {/* ---- stamps ---- */}
       {STAMPS.map((s) => {

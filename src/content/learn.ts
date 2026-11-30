@@ -25,11 +25,11 @@ export const LEARN: LearnEntry[] = [
   /* ------------------------------ explainers ------------------------------ */
   E('the-first-corridor', 'Where the cargo comes from: the first corridor', '2026-11-18',
     'Rendered animal fat from Mongolia, by rail through Zamyn-Üüd to Tianjin, by sea to Busan. Why this route first, and what each leg produces on paper.',
-    `The first corridor is deliberately unglamorous: **rendered animal fat (tallow)** from Mongolian processors, sold CFR Busan to Korean buyers who pay by letter of credit.
+    `The first corridor is deliberately unglamorous: **rendered animal fat (tallow)** from Mongolian processors, sold CFR Busan to Korean buyers who pay by letter of credit. The tallow is solidified into pellets for safer transport and carried in bulk in lined 20′ dry containers: five boxes, about 100 t.
 
 ## Why this route
 
-- **Standard documents.** Every leg produces a document an independent party already issues: the rail consignment note, the bonded terminal receipt, the inspection report, the ocean bill of lading, the letter of credit.
+- **Standard documents.** Every leg produces a document an independent party already issues: the rail consignment note, the bonded warehouse receipt, the inspection report, the ocean bill of lading, the letter of credit.
 - **Bank-paid offtake.** Korean buyers pay by documentary credit, so repayment comes from a bank, not from the trader.
 - **Under-served traders.** Mongolian exporters are small, far from their buyers' banks, and routinely refused working capital.
 
@@ -38,7 +38,7 @@ export const LEARN: LearnEntry[] = [
 | Leg | Document | Signed by | Proves | Advance tier |
 |---|---|---|---|---|
 | Ulaanbaatar → Zamyn-Üüd → Tianjin | SMGS consignment note | Rail carrier | Carriage | 40% |
-| Tianjin bonded zone | Tank-farm receipt to the SPV's order | Terminal | Location, control | 80% |
+| Tianjin bonded zone | Bonded-warehouse receipt to the SPV's order | Warehouse operator | Location, control | 80% |
 | Tianjin bonded zone | Inspection and assay | Surveyor | Quantity, quality | gate |
 | Tianjin → Busan | eBL to the SPV's order | Ocean carrier | Title | 80% |
 | Busan | Letter of credit | Offtaker's bank | Payment | gate |
@@ -53,7 +53,7 @@ The demo cargo — 100 t at USD 1,000/t — walks this route in the [attestation
 The rail carrier holds the goods under an SMGS consignment note. The note proves carriage but is not a document of title, which is why only 40% can be advanced at this stage.
 
 ## In the bonded zone
-The goods sit in a customs-controlled tank farm. The terminal issues a receipt **to the order of the SPV**: it will release the goods only on the SPV's instruction. A surveyor samples and assays the lot in place.
+The pellets sit in a customs-controlled bonded warehouse. The warehouse operator issues a warehouse receipt **to the order of the SPV**: it will release the goods only on the SPV's instruction. A surveyor samples and assays the lot in place.
 
 ## At sea
 The ocean carrier issues an electronic bill of lading to the SPV's order on an MLETR-compliant platform. Whoever controls the eBL controls the cargo; the SPV does.
@@ -97,7 +97,7 @@ The bank attests the letter of credit; the rail carrier attests the consignment 
 With assay, LC and rail note attested, up to 40% can be drawn — never more than the trader has paid out.
 
 ## Days 10–20 — bonded zone and title
-The terminal receipt and assay arrive; the eBL follows at loading. The advance rises to 80%.
+The bonded warehouse receipt and assay arrive; the eBL follows at loading. The advance rises to 80%.
 
 ## Days 30–60 — delivery and payment
 The cargo discharges in Busan, the documents are presented, the LC pays. Proceeds return to the controller.
@@ -111,7 +111,7 @@ At every stage, the [cargo page](/marketplace) and [Proof of reserves](/reserves
     'The advance rate on a cargo is a function of which independent parties have signed which documents. The borrower’s credit is not an input.',
     `A bank lending against a cargo asks two questions: does the cargo exist, and will it be paid for? It answers them with documents — an assay, a warehouse receipt, a bill of lading, a letter of credit — and with its view of the borrower.
 
-Cargo Credit keeps the documents and drops the view of the borrower. Each document is signed, as an **EIP-712 attestation**, by the party that issued it: the inspector signs the assay, the terminal signs the receipt, the carrier signs the bill of lading, the bank signs the letter of credit. The signature binds the document’s hash, the cargo commitment, the signer’s registered role and a timestamp.
+Cargo Credit keeps the documents and drops the view of the borrower. Each document is signed, as an **EIP-712 attestation**, by the party that issued it: the inspector signs the assay, the bonded warehouse operator signs the warehouse receipt, the carrier signs the bill of lading, the bank signs the letter of credit. The signature binds the document’s hash, the cargo commitment, the signer’s registered role and a timestamp.
 
 ## The rules
 
@@ -119,7 +119,7 @@ Cargo Credit keeps the documents and drops the view of the borrower. Each docume
 |---|---|
 | No assay, or no letter of credit | 0% |
 | Assay + LC + rail consignment note (carriage, not title) | up to 40% |
-| Assay + LC + bonded terminal receipt to the SPV’s order | up to 80% |
+| Assay + LC + bonded warehouse receipt to the SPV’s order | up to 80% |
 | Assay + LC + electronic bill of lading to the SPV’s order | up to 80% |
 
 Two caps sit on top: never more than **90% loan-to-value**, and never more than the trader has **actually paid out** for the goods.
@@ -289,7 +289,7 @@ Two design choices address this directly:
 1. **A shared lien registry.** Every financed cargo registers a salted commitment. A second lien on a live commitment reverts. Lenders do not need to trust each other or share data; they only need to use the same registry.
 2. **Role-bound signatures.** A document only counts when signed by a registered party of the right role. A trader cannot attest its own warehouse receipt.
 
-Neither makes fraud impossible — a corrupt terminal can still sign a false receipt — but both move the failure from the courtroom to the registration step, and put a named, registered signer on every document.`, ['lien-registry', 'warehouse-receipt']),
+Neither makes fraud impossible — a corrupt warehouse operator can still sign a false receipt — but both move the failure from the courtroom to the registration step, and put a named, registered signer on every document.`, ['lien-registry', 'warehouse-receipt']),
 
   I('bilateral-vs-marketplace', 'Bilateral lending versus an open marketplace', '2026-10-30',
     'Trade finance is placed one bank at a time. A marketplace changes who can fund, how prices form, and what an investor can verify.',
@@ -340,7 +340,7 @@ For Cargo Credit this matters at the 80% advance tier: an eBL made out to the SP
   G('advance-rate', 'Advance rate', 'The share of a cargo’s contract value that can be drawn against it.', 'On Cargo Credit it is set by which documents are attested: 0% without assay and LC, 40% on a rail consignment note, 80% on title. Capped at 90% LTV and at the amount paid out.', ['how-attestations-price-an-advance']),
   G('assay', 'Assay', 'An independent inspector’s certificate of a cargo’s quantity and quality.', 'For rendered fats: net weight, free fatty acids, moisture and impurities, titre, sulphur. Required for any advance.'),
   G('attestation', 'Attestation', 'A signature by a registered party over the hash of a document it issued.', 'Cargo Credit attestations are EIP-712 typed data binding the cargo commitment, document type and hash, role and time.', ['eip-712']),
-  G('bonded-warehouse', 'Bonded warehouse', 'A customs-controlled store where goods sit before duty is paid.', 'A receipt from a bonded terminal, made out to the SPV’s order, locates the cargo under customs control and supports the 80% tier.'),
+  G('bonded-warehouse', 'Bonded warehouse', 'A customs-controlled store where goods sit before duty is paid.', 'A warehouse receipt from the bonded warehouse operator, made out to the SPV’s order, locates the cargo under customs control and supports the 80% tier.'),
   G('cargo-commitment', 'Cargo commitment', 'A salted hash identifying a cargo on-chain without describing it.', 'Computed from trader, commodity, quantity, route and a secret salt. Liens and attestations bind to it.', ['lien-registry']),
   G('cfr', 'CFR (Cost and Freight)', 'An Incoterm: the seller pays carriage to the named port; risk passes when goods are loaded.', 'The demo cargo is priced CFR Busan.'),
   G('controller', 'Advance controller', 'The per-cargo contract that holds subscriptions, makes advances and runs the waterfall.', 'Deployed by CargoFactory with the cargo’s two notes. Cash never leaves it except as an advance or through settlement.'),

@@ -1,6 +1,5 @@
 import { useId } from 'react'
 import { HatchDefs } from './engraving'
-import { cylinderBands } from './geometry'
 import { Box, Figure, Shadow } from './modelling'
 import './engraved.css'
 
@@ -25,7 +24,7 @@ function Foot({ left, right }: { left: string; right: string }) {
   )
 }
 
-/** Plate I. The vessel under way, the financed tank container on deck. Sea in engraved rules. */
+/** Plate I. The vessel under way, the financed container (lined, tallow pellets in bulk) on deck. Sea in engraved rules. */
 export function PlateVessel() {
   const u = useId().replace(/:/g, '')
   const sea = 334
@@ -33,7 +32,7 @@ export function PlateVessel() {
   const HULL = 'M116 300 C 250 293, 430 287, 590 280 L 578 330 C 570 341, 552 343, 520 343 L 190 343 C 150 343, 118 332, 116 314 Z'
   const deck = (x: number) => 300 - (x - 116) * 0.042
   return (
-    <svg className="eng" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Engraved plate: a container vessel under way, the financed tank container on deck.">
+    <svg className="eng" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Engraved plate: a container vessel under way, the financed dry container on deck.">
       <defs>
         <HatchDefs uid={u} />
         <clipPath id={`${u}-scene`}><rect x="0" y="0" width={W} height={FOOT - 14} /></clipPath>
@@ -105,7 +104,9 @@ export function PlateVessel() {
             return (
               <g>
                 <rect x={x} y={d - 55} width="46" height="18" fill="var(--navy)" stroke="var(--navy)" strokeWidth="0.8" />
-                <rect x={x + 5} y={d - 50} width="36" height="9" rx="4.5" fill="none" stroke="var(--field)" strokeOpacity="0.85" strokeWidth="0.8" />
+                {/* corrugation across the side wall and the door end's locking bars: a dry box, not a tank frame */}
+                <path d={`M${x + 4} ${d - 54} v16 M${x + 42} ${d - 54} v16`} fill="none" stroke="var(--field)" strokeOpacity="0.85" strokeWidth="0.8" />
+                <path d={Array.from({ length: 7 }, (_, i) => `M${x + 9 + i * 4.5} ${d - 52} v12`).join(' ')} fill="none" stroke="var(--field)" strokeOpacity="0.55" strokeWidth="0.6" />
                 <line x1={x + 23} y1={d - 67} x2={x + 23} y2={d - 55} stroke="var(--navy)" strokeWidth="0.8" />
                 <text className="eng-lbl-strong" x={x + 23} y={d - 75} textAnchor="middle" fill="var(--navy)">TKLU 740211-5</text>
               </g>
@@ -125,12 +126,12 @@ export function PlateVessel() {
   )
 }
 
-/** Plate II. The bonded terminal: gantry, tank farm, the box under the spreader. */
+/** Plate II. The bonded zone: gantry, the bonded warehouse that holds the pellets, the box under the spreader. */
 export function PlateTerminal() {
   const u = useId().replace(/:/g, '')
   const quay = 372
   return (
-    <svg className="eng" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Engraved plate: a gantry crane over a bonded tank terminal, lifting the financed container.">
+    <svg className="eng" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Engraved plate: a gantry crane beside a bonded warehouse, lifting the financed container.">
       <defs>
         <HatchDefs uid={u} />
         <clipPath id={`${u}-scene`}><rect x="0" y="0" width={W} height={FOOT - 14} /></clipPath>
@@ -143,39 +144,51 @@ export function PlateTerminal() {
       <line x1="0" y1={quay} x2={W} y2={quay} stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.55" />
       {[380, 392].map((y) => <line key={y} x1="0" y1={y} x2={W} y2={y} stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.3" />)}
 
-      {/* the bonded zone behind: a warehouse row and the pipe rack that feeds the farm */}
+      {/* the bonded zone behind: a warehouse row and the customs fence that bounds the zone */}
       <g stroke="currentColor" fill="none">
         <path d="M34 152 L34 128 L96 108 L158 128 L158 152" strokeWidth="0.8" strokeOpacity="0.8" />
         <path d="M158 152 L158 132 L214 114 L270 132 L270 152" strokeWidth="0.8" strokeOpacity="0.65" />
         <line x1="28" y1="152" x2="284" y2="152" strokeWidth="0.9" strokeOpacity="0.75" />
         {Array.from({ length: 9 }, (_, i) => <line key={i} x1={40 + i * 28} y1="152" x2={40 + i * 28} y2="140" strokeWidth="0.45" strokeOpacity="0.32" />)}
-        {/* pipe rack, running out to the gantry */}
-        <path d="M28 172 L318 172 M28 178 L318 178" strokeWidth="0.6" strokeOpacity="0.45" />
-        {Array.from({ length: 6 }, (_, i) => <path key={'r' + i} d={`M${44 + i * 54} 168 l 0 14 m -8 -14 l 16 0`} strokeWidth="0.5" strokeOpacity="0.35" />)}
+        {/* the customs fence, running out to the gantry: posts, three wires, the top raked outward */}
+        <path d="M28 170 L318 170 M28 176 L318 176 M28 182 L318 182" strokeWidth="0.5" strokeOpacity="0.4" />
+        {Array.from({ length: 13 }, (_, i) => <path key={'f' + i} d={`M${32 + i * 23} 186 L${32 + i * 23} 166 l 3 -3`} strokeWidth="0.55" strokeOpacity="0.45" />)}
       </g>
 
-      {/* tank farm: each shell modelled in bands, each throwing a shadow across the apron to the right */}
-      {[0, 1, 2].map((i) => <Shadow key={"s" + i} u={u} x={54 + i * 82} w={60} y={quay} len={30} />)}
-      {[0, 1, 2].map((i) => {
-        const x = 54 + i * 82, top = 228
+      {/* the bonded warehouse: a portal-frame shed, long wall lit, gable end in shade, throwing its shadow across the
+          apron to the right. The pellets are held here, unstuffed from their liners, under a receipt to the SPV's order. */}
+      <Shadow u={u} x={44} w={252} y={quay} len={30} />
+      {(() => {
+        const x0 = 44, x1 = 272, gx = 296, eave = 246, ridge = 226
         return (
-          <g key={i}>
-            {/* an opaque ground first, so the pipe rack behind does not read through the shell */}
-            <rect x={x} y={top} width="60" height={quay - top} fill="var(--field)" stroke="none" />
-            {cylinderBands(x, 60).map((b, j) => (
-              b.tone ? <rect key={j} x={b.x0} y={top} width={Math.max(0.4, b.x1 - b.x0)} height={quay - top} fill={`url(#${u}-${b.tone})`} stroke="none" /> : null
+          <g>
+            {/* an opaque ground first, so the fence behind does not read through the shed */}
+            <rect x={x0} y={eave} width={gx - x0} height={quay - eave} fill="var(--field)" stroke="none" />
+            {/* long wall in light tone, cladding ruled vertically */}
+            <rect x={x0} y={eave} width={x1 - x0} height={quay - eave} fill={`url(#${u}-h1)`} stroke="none" />
+            {Array.from({ length: Math.floor((x1 - x0) / 6) }, (_, i) => (
+              <line key={i} x1={x0 + 4 + i * 6} y1={eave + 2} x2={x0 + 4 + i * 6} y2={quay} stroke="currentColor" strokeWidth="0.35" strokeOpacity="0.28" />
             ))}
-            <path d={`M${x} ${top} L${x} ${quay} M${x + 60} ${top} L${x + 60} ${quay}`} fill="none" stroke="currentColor" strokeWidth="1" />
-            {/* the crown, lit from within the same direction */}
-            <ellipse cx={x + 30} cy={top} rx="30" ry="9" fill="var(--field)" stroke="currentColor" strokeWidth="0.9" />
-            <path d={`M${x + 4} ${top + 3.5} a 30 9 0 0 0 52 0`} fill={`url(#${u}-h1)`} stroke="none" />
-            {/* courses of plate, and the gauge stair wound round the shell */}
-            {[276, 324].map((y) => <line key={y} x1={x} y1={y} x2={x + 60} y2={y} stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.45" />)}
-            <path d={`M${x + 60} ${top + 16} l 10 0 l 0 108 l -10 0`} fill="none" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.45" />
+            {/* a band of rooflights under the eaves */}
+            <line x1={x0} y1={eave + 10} x2={x1} y2={eave + 10} stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.5" />
+            {Array.from({ length: 12 }, (_, i) => <rect key={'w' + i} x={x0 + 8 + i * 19} y={eave + 3} width="11" height="5" fill={`url(#${u}-x4)`} stroke="none" />)}
+            <rect x={x0} y={eave} width={x1 - x0} height={quay - eave} fill="none" stroke="currentColor" strokeWidth="1" />
+            {/* the gable end, turned into shade */}
+            <path d={`M${x1} ${eave} L${(x1 + gx) / 2} ${ridge} L${gx} ${eave} L${gx} ${quay} L${x1} ${quay} Z`} fill={`url(#${u}-x3)`} stroke="currentColor" strokeWidth="0.9" />
+            {/* the roof, a shallow pitch seen from the long side, falling away from the light */}
+            <path d={`M${x0 - 8} ${eave} L${x0 + 6} ${ridge} L${(x1 + gx) / 2} ${ridge} L${x1} ${eave} Z`} fill="var(--field)" stroke="none" />
+            <path d={`M${x0 - 8} ${eave} L${x0 + 6} ${ridge} L${(x1 + gx) / 2} ${ridge} L${x1} ${eave} Z`} fill={`url(#${u}-h2)`} stroke="currentColor" strokeWidth="0.9" />
+            {/* roller doors on the apron, slatted; the stacked boxes stand in front of their feet */}
+            {[64, 144, 224].map((dx) => (
+              <g key={dx}>
+                <rect x={dx} y={284} width="40" height={quay - 284} fill={`url(#${u}-h2)`} stroke="currentColor" strokeWidth="0.8" />
+                {Array.from({ length: 8 }, (_, j) => <line key={j} x1={dx + 1} y1={290 + j * 6} x2={dx + 39} y2={290 + j * 6} stroke="currentColor" strokeWidth="0.4" strokeOpacity="0.45" />)}
+              </g>
+            ))}
           </g>
         )
-      })}
-      <text className="eng-lbl" x="54" y="212">BONDED TANK FARM No. 3 · HEATED</text>
+      })()}
+      <text className="eng-lbl" x="44" y="212">BONDED WAREHOUSE No. 3 · TIANJIN</text>
 
       {/* gantry */}
       <g fill="none" stroke="currentColor">
@@ -198,11 +211,12 @@ export function PlateTerminal() {
         <line x1="482" y1="100" x2="482" y2="206" stroke="currentColor" strokeWidth="0.6" />
         <rect x="444" y="206" width="56" height="7" fill="var(--field)" stroke="currentColor" strokeWidth="0.9" />
         <rect x="444" y="215" width="56" height="23" fill="var(--navy)" stroke="var(--navy)" strokeWidth="0.8" />
-        <rect x="450" y="220" width="44" height="13" rx="6.5" fill="none" stroke="var(--field)" strokeOpacity="0.85" strokeWidth="0.8" />
-        <text className="eng-lbl-strong" x="516" y="230" fill="var(--navy)">20′ ISO TANK · 21 t</text>
+        <path d="M448 215 v23 M496 215 v23" fill="none" stroke="var(--field)" strokeOpacity="0.85" strokeWidth="0.8" />
+        <path d={Array.from({ length: 8 }, (_, i) => `M${453 + i * 5} 218 v17`).join(' ')} fill="none" stroke="var(--field)" strokeOpacity="0.55" strokeWidth="0.6" />
+        <text className="eng-lbl-strong" x="516" y="230" fill="var(--navy)">20′ DRY, LINED</text>
       </g>
 
-      {/* stacked boxes on the apron, opaque so the tank farm does not read through them */}
+      {/* stacked boxes on the apron, opaque so the warehouse does not read through them */}
       {[0, 1, 2, 3].map((i) => <Shadow key={'bs' + i} u={u} x={72 + i * 58} w={52} y={quay} len={16} tone="x3" />)}
       {[0, 1, 2, 3].map((i) => (
         <g key={i}>
@@ -222,7 +236,7 @@ export function PlateTerminal() {
       <Figure x={296} y={quay} />
       </g>
 
-      <Foot left="TIANJIN · BONDED ZONE" right="TANK RECEIPT TJ-BT-5521 · ≤ 80%" />
+      <Foot left="TIANJIN · BONDED ZONE" right="WAREHOUSE RECEIPT TJ-BT-5521 · ≤ 80%" />
     </svg>
   )
 }
@@ -233,7 +247,7 @@ export function PlateDocuments() {
   const sheets = [
     { x: 92, y: 120, t: 'SMGS 00417' },
     { x: 128, y: 148, t: 'INSPECTION TJ-26-0912' },
-    { x: 164, y: 176, t: 'TANK RECEIPT TJ-BT-5521' },
+    { x: 164, y: 176, t: 'WAREHOUSE RECEIPT TJ-BT-5521' },
     { x: 200, y: 204, t: 'eBL TJBU-88112' },
     { x: 236, y: 232, t: 'LC 2026-3391' },
   ]

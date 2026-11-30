@@ -34,7 +34,7 @@ The house style is recorded in the [brand notes](/docs/23-brand-identity). The a
 
 3. **The corridor is an Admiralty sheet.** Graticule, neat line and graduated border, a 32-point compass rose with rhumb lines, soundings in fathoms, a ten-fathom contour, a chequered scale bar, and a title block carrying the projection and the disclaimer. Coastlines are hand-traced to a few dozen points and toned with shore hachures rather than filled, which is why the sheet says SCHEMATIC. The advance rate is marked at each leg, so the plate is a credit document that happens to be a chart.
 
-4. **Three plates carry the collateral.** The vessel under way, the bonded terminal under the gantry, and the five instruments laid one over another with the seal on the uppermost. In each, the financed container is the single navy object; everything else is line and hatch. The eye finds the collateral without a caption telling it to.
+4. **Three plates carry the collateral.** The vessel under way, the bonded warehouse beside the gantry, and the five instruments laid one over another with the seal on the uppermost. In each, the financed container is the single navy object; everything else is line and hatch. The eye finds the collateral without a caption telling it to.
 
 5. **Nothing is photographed.** There is no stock imagery on this site and no logo wall. Where the incumbents would place a photograph of a terminal, there is a drawing of one.
 

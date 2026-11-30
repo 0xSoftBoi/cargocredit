@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { CORRIDOR } from '../corridor'
 
 /**
- * Global journey strip: sits under the nav on every page. A tiny tank container moves along a rail-then-sea line as the
+ * Global journey strip: sits under the nav on every page. A tiny dry container moves along a rail-then-sea line as the
  * page scrolls; five ticks mark where each document is signed. Cheap: one transform per scroll frame.
  */
 const DOCS = [
@@ -44,7 +44,7 @@ export default function JourneyStrip() {
         <span className="jstrip-rail" />
         <span className="jstrip-sea" />
         {DOCS.map((d) => <span key={d.key} className="jstrip-tick" style={{ left: `${d.at * 100}%` }}><i>{d.short}</i></span>)}
-        <span className="jstrip-box"><svg viewBox="0 0 28 12" width="28" height="12"><rect x=".75" y=".75" width="26.5" height="10.5" rx="1.5" /><rect x="4" y="3" width="20" height="6" rx="3" /></svg></span>
+        <span className="jstrip-box"><svg viewBox="0 0 28 12" width="28" height="12"><rect x=".75" y=".75" width="26.5" height="10.5" rx="1.5" /><path d="M4 1v10M24 1v10M8 3v6M11 3v6M14 3v6M17 3v6M20 3v6" /></svg></span>
       </div>
       <span className="jstrip-lbl jstrip-l"><b>{CORRIDOR.origin}</b></span>
       <span className="jstrip-lbl jstrip-r"><b>{CORRIDOR.destination}</b></span>
@@ -60,7 +60,7 @@ export default function JourneyStrip() {
         .jstrip-box{position:absolute;top:5px;left:calc(var(--sp,0) * 100%);margin-left:-14px;width:28px;height:12px;will-change:left}
         .jstrip-box svg{display:block}
         .jstrip-box rect:first-child{fill:var(--navy);stroke:none}
-        .jstrip-box rect:last-child{fill:none;stroke:var(--field);stroke-opacity:.8;stroke-width:1}
+        .jstrip-box path{fill:none;stroke:var(--field);stroke-opacity:.8;stroke-width:1}
         .jstrip-lbl{font:500 10px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--pencil);white-space:nowrap}
         /* row pinned: the track comes first in source order, so without it auto-placement drops both labels to a second
            row that spills out of the 22px strip and over the page beneath */

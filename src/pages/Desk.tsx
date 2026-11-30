@@ -12,7 +12,7 @@ const fmt = (v: number) => Math.round(v).toLocaleString('en-US')
 /** Generic role labels — no party names. Production roles are the same; the labels there name real attestors. */
 const ROLES: { role: Role; label: string }[] = [
   { role: 'inspector', label: 'Inspector' },
-  { role: 'terminal', label: 'Bonded terminal' },
+  { role: 'terminal', label: 'Bonded warehouse' },
   { role: 'carrier', label: 'Carrier / eBL platform' },
   { role: 'bank', label: "Offtaker's bank (LC issuer)" },
   { role: 'registrar', label: 'Registrar' },
@@ -32,7 +32,7 @@ export default function Desk() {
   const [attestors, setAttestors] = useState<Attestor[] | null>(null)
   const [trader, setTrader] = useState('Acme Trading (demo)')
   const [commodity, setCommodity] = useState('rendered animal fat (tallow)')
-  const [quantity, setQuantity] = useState('100.0 t · 5 ISO tank containers')
+  const [quantity, setQuantity] = useState('100.0 t · pellets in bulk · 5 lined 20′ dry containers')
   const [route, setRoute] = useState('Ulaanbaatar → Tianjin → Busan (demo)')
   const [salt] = useState(randomSalt())
   const [cargoUsd, setCargoUsd] = useState(100000)

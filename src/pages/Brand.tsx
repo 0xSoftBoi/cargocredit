@@ -140,7 +140,7 @@ export default function Brand() {
             <div className="box-row" style={{ marginTop: 24, border: '1px solid var(--rule)' }}>
               <div className="box" style={{ border: 0 }}><div className="box-k"><i>01</i>Shipper</div><div className="box-v">the Trader (Hong Kong)</div></div>
               <div className="box" style={{ border: 0 }}><div className="box-k"><i>02</i>Consignee</div><div className="box-v">to order of the Issuer SPV</div></div>
-              <div className="box" style={{ border: 0 }}><div className="box-k"><i>03</i>Goods</div><div className="box-v mono">99.6 t rendered animal fat · 5 × 20′ ISO tank</div></div>
+              <div className="box" style={{ border: 0 }}><div className="box-k"><i>03</i>Goods</div><div className="box-v mono">99.6 t tallow pellets · 5 × 20′ dry, lined</div></div>
             </div>
             <div className="btn-row" style={{ marginTop: 22 }}>
               <button className="btn primary">Issue a cargo note</button>
@@ -163,7 +163,7 @@ export default function Brand() {
         <div className="wrap">
           <Reveal><div className="eyebrow">05 · The drawing</div>
             <h2 className="h2">The corridor, drawn in ink and sealed at each execution.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>The only illustration in the identity. A tank container moves by rail from the renderer's gate, across the border, into the bonded terminal, up the gantry, aboard the vessel and on to Busan. The financed container is the single navy object. Five seals are applied where the documents are executed and a gilt one on redemption. Under reduced motion the scene holds at the lift. The same corridor runs as the rule beneath the navigation on every page.</p></Reveal>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>The only illustration in the identity. A lined dry container of tallow pellets moves by rail from the renderer's gate, across the border, into the bonded warehouse, out to the gantry, aboard the vessel and on to Busan. The financed container is the single navy object. Five seals are applied where the documents are executed and a gilt one on redemption. Under reduced motion the scene holds at the lift. The same corridor runs as the rule beneath the navigation on every page.</p></Reveal>
           <div className="brand-scene" style={{ marginTop: 28 }}><CargoJourney drive="scroll" /></div>
           <p className="small muted" style={{ marginTop: 10 }}>Advanced here by scrolling; on the overview it runs as a 28-second cycle.</p>
         </div>

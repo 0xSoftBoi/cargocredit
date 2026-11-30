@@ -38,13 +38,13 @@ export const TYPES = {
 /** Illustrative document set for the demo desk. Production attestations follow the same five gates. */
 export const DOCS: DocSpec[] = [
   { key: 'smgs', title: 'Rail consignment note (SMGS)', role: 'carrier', who: 'Rail carrier', law: 'OSJD SMGS · proves carriage, not title', gate: 'route',
-    sample: 'SMGS 00417 · 5 × 20′ ISO tank containers TKLU 740211-5 · rendered animal fat (tallow) 100.0 t · Ulaanbaatar → Tianjin via Zamyn-Üüd · loaded 2026-09-14' },
+    sample: 'SMGS 00417 · 5 × 20′ dry containers, lined, TKLU 740211-5 · rendered animal fat (tallow), solidified pellets in bulk, 100.0 t · Ulaanbaatar → Tianjin via Zamyn-Üüd · loaded 2026-09-14' },
   { key: 'assay', title: 'Independent inspection and assay', role: 'inspector', who: 'Surveyor, bonded zone', law: 'signed survey report on the lot', gate: 'quality',
-    sample: 'Inspection report TJ-26-0912 · 99.6 t net · FFA 4.8% · MIU 1.1% · titre 43.5 °C · sulphur 22 ppm · sampled at the bonded tank terminal 2026-09-19' },
-  { key: 'receipt', title: 'Bonded tank-farm receipt', role: 'terminal', who: 'Bonded terminal', law: "goods in a customs-controlled zone · to the SPV's order", gate: 'location',
-    sample: "Tank receipt TJ-BT-5521 · lot 99.6 t rendered animal fat · comprehensive bonded zone, tank farm 3, heated · held to the order of the SPV · 2026-09-18" },
+    sample: 'Inspection report TJ-26-0912 · 99.6 t net · FFA 4.8% · MIU 1.1% · titre 43.5 °C · sulphur 22 ppm · sampled at the bonded warehouse 2026-09-19' },
+  { key: 'receipt', title: 'Bonded warehouse receipt', role: 'terminal', who: 'Bonded warehouse operator', law: "goods in a customs-controlled zone · to the SPV's order", gate: 'location',
+    sample: "Warehouse receipt TJ-BT-5521 · lot 99.6 t rendered animal fat (tallow), pellets in bulk · comprehensive bonded zone, bonded warehouse 3 · held to the order of the SPV · 2026-09-18" },
   { key: 'ebl', title: 'Electronic bill of lading', role: 'carrier', who: 'Ocean carrier via MLETR platform', law: 'UK ETDA 2023 / SG ETA 2021 · document of title', gate: 'title',
-    sample: 'eBL TJBU-88112 · Tianjin → Busan · 5 × 20′ ISO tanks · 99.6 t rendered animal fat · to order of the SPV · 2026-09-24' },
+    sample: 'eBL TJBU-88112 · Tianjin → Busan · 5 × 20′ dry containers, lined · 99.6 t rendered animal fat (tallow) pellets in bulk · to order of the SPV · 2026-09-24' },
   { key: 'lc', title: 'Offtaker letter of credit', role: 'bank', who: "Offtaker's bank", law: 'UCP 600 · beneficiary: the SPV', gate: 'payment',
     sample: 'LC 2026-3391 · USD 100,000 · 100 t rendered animal fat at USD 1,000/t CFR Busan · sight · beneficiary the SPV · 2026-09-10' },
 ]
@@ -90,7 +90,7 @@ export function advance(valid: Record<string, boolean>): { pct: number; why: str
   const have = (k: string) => valid[k] === true
   if (!have('assay') || !have('lc')) return { pct: 0, why: 'No assay or no payment instrument: nothing is advanced.' }
   if (have('ebl')) return { pct: ADVANCE_CAP, why: `Title in an eBL to the SPV's order, assayed, LC in place: advance up to ${ADVANCE_CAP}%.` }
-  if (have('receipt')) return { pct: ADVANCE_CAP, why: `In the bonded zone under a terminal receipt, assayed, LC in place: advance up to ${ADVANCE_CAP}%.` }
+  if (have('receipt')) return { pct: ADVANCE_CAP, why: `In the bonded zone under a warehouse receipt, assayed, LC in place: advance up to ${ADVANCE_CAP}%.` }
   if (have('smgs')) return { pct: ADVANCE_IN_TRANSIT, why: `On rail under a consignment note only: carriage proven, not title. Advance capped at ${ADVANCE_IN_TRANSIT}%.` }
   return { pct: 0, why: 'Cargo not yet located by an independent party.' }
 }

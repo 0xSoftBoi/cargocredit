@@ -16,7 +16,7 @@ Eligibility Criteria (per cargo, indicative; attestor-signed evidence for each):
 1. Registered security over the cargo and the receivable, perfected in the cargo's jurisdiction — attestation-only, 0% advance, where enforcement is not practicable.
 2. Transport document hash bound to the cargo commitment (bill of lading or rail consignment note).
 3. Independent assay on the lot within the window the terms name.
-4. Location attestation: bonded terminal receipt, or the carrier's signed eBL at sea. Never the borrower.
+4. Location attestation: bonded warehouse receipt, or the carrier's signed eBL at sea. Never the borrower.
 5. Offtaker LC or bank guarantee payable to the issuer; duplicate-financing check clear.
 Advance: ≤ 80% of the lower of LC contract value and assay-adjusted value in a bonded zone or at sea under a title document to the issuer's order; ≤ 40% in transit under a non-title transport document; 0% otherwise. The advance is priced from the attestations only; the borrower's credit does not enter the function.
 Privacy: per cargo, the issuer may elect the Noir/Honk ZK mode — attestations are proved rather than published, at materially higher gas cost (order of $200/week at current gas prices). Direct mode, with attestations on-chain, is the default.

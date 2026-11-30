@@ -130,7 +130,8 @@
 .jy .jy-wheel { fill: var(--art-bg); stroke: var(--art-stroke); stroke-opacity: .7; stroke-width: 1; }
 .jy .jy-wheel-spoke { stroke: var(--art-stroke); stroke-opacity: .5; stroke-width: 1; }
 .jy .jy-box-frame { fill: var(--navy); stroke: var(--navy-2); stroke-width: 1; }
-.jy .jy-box-tank { fill: none; stroke: var(--field); stroke-opacity: .8; stroke-width: 1; }
+.jy .jy-box-rib { fill: none; stroke: var(--field); stroke-opacity: .8; stroke-width: 1; }
+.jy .jy-box-corr { stroke-opacity: .5; stroke-width: .7; }
 .jy .jy-wave { fill: none; stroke: var(--art-stroke); stroke-opacity: .32; stroke-width: 1; }
 .jy .jy-wave-2 { fill: none; stroke: var(--art-stroke); stroke-opacity: .14; stroke-width: 1; }
 .jy .jy-border { stroke: var(--art-stroke); stroke-opacity: .5; stroke-width: 1; stroke-dasharray: 3 6; }
