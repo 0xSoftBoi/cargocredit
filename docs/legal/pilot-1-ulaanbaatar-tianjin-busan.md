@@ -86,6 +86,18 @@ The route still has to be chosen. If the five containers stay sealed from Erenho
 
 A receipt "held to the order of the SPV" without the keeper's countersignature and customs permission is evidence of location. It is not yet a perfected pledge.
 
+**How customs permission is actually obtained (evidence H9). Which bonded area holds the pellets decides everything.**
+
+| Where the pellets are stored | Route to a pledge | Source |
+|---|---|---|
+| **Dongjiang** (天津东疆, the former bonded port area, now Dongjiang comprehensive bonded zone) | **Tianjin Customs Announcement 2019 No. 5.** It covers pledges to financial institutions of bonded goods stored there. The warehouse operator gives customs a guarantee and files a copy of the pledge contract, stamped with its seal, within 10 working days of signing. While pledged, transfers follow zone rules and customs may inspect. The goods leave the zone only after clearance | Dongjiang management committee site (reproduction); still in force is not confirmed |
+| Any other Tianjin bonded area | **No published procedure for ordinary bonded goods.** GACC's pledge filing covers only bonded standard warehouse receipts of exchange-listed futures products (GACC Ann. 2019 No. 158). Its mortgage procedure covers processing-trade goods only, mortgaged to a domestic bank against a duty deposit (GACC Ann. 2018 No. 104) | MOFCOM and Beijing Commerce Bureau reproductions |
+
+Three practical points follow:
+- **Put the pellets in Dongjiang.** If the SPV wants the warehouse receipt to count toward the 80% gate, store the pellets in Dongjiang and have the warehouse operator make the customs filing.
+- **Check the pledgee.** No text says whether a foreign lender counts as a "financial institution". The GACC filing forms ask for a PRC unified social credit code. Plan for a PRC bank or a PRC-registered fronting lender as pledgee, or confirm with Tianjin Customs.
+- **Register the pledge.** Warehouse-receipt and bill-of-lading pledges are registrable in the PBOC Credit Reference Center's unified registry. The secured party registers itself, and the registry does not review content (State Council 国发〔2020〕18号; PBOC Order 〔2021〕第7号 Art. 7). Register it, so the site's lien register is matched by the one Chinese courts look at.
+
 ## 4. The sea leg: Tianjin to Busan
 
 - **No convention applies.** China appears in the Belgian depositary lists only for Hong Kong and Macao; South Korea and Mongolia appear in none; none of the three is in the Hamburg Rules list.
@@ -105,7 +117,7 @@ A receipt "held to the order of the SPV" without the keeper's countersignature a
 |---|---|---|
 | SMGS note → 40% | Not title; claims and control belong to consignor and consignee only | The SPV needs to be the consignee, or have the shipper's instructions under contract. Otherwise 40% rests on carriage evidence alone |
 | Assay at the bonded terminal | Sampling an animal product in transit needs quarantine and customs approval | Record the approval reference in the attestation, or take the assay before loading in Mongolia |
-| Warehouse receipt → 80% | Pledge needs "质押" endorsement, keeper's signature, delivery, and customs permission. Bonded goods may not be pledged "未经海关批准" (GACC guide). A mortgage to a financial institution requires a customs guarantee (海关事务担保条例 Art. 5(7)). There is no separate licensing item | Add three fields to the receipt attestation: endorsement, keeper countersignature, customs permission. Budget for the customs guarantee |
+| Warehouse receipt → 80% | Pledge needs "质押" endorsement, keeper's signature, delivery, and customs permission. Bonded goods may not be pledged "未经海关批准" (GACC guide). A mortgage to a financial institution requires a customs guarantee (海关事务担保条例 Art. 5(7)). There is no separate licensing item | Store in Dongjiang, where Tianjin Customs Ann. 2019 No. 5 gives a pledge route (operator's guarantee, contract filed within 10 working days). Add four fields to the receipt attestation: endorsement, keeper countersignature, the customs filing, and the PBOC registry entry |
 | eBL → 80% | Title in China; Chapter IV mandatory; Korean recognition tied to a designated registry | Confirm with the carrier how delivery at Busan is made against a foreign-platform eBL, or switch to paper for discharge (Maritime Code Art. 86 allows conversion) |
 | Release at Busan | Tallow is a Korean quarantine article and a BSE-related item; with no import health conditions, import needs the quarantine agency head's finding of no risk (수입금지지역 고시 Art. 3③) | Obtain that finding before the 80% eBL advance. Put the Mongolian veterinary certificate and the heat-treatment record in the document set. Watch the bonded storage period: a customs sale overrides the pledge (관세법 Art. 208) |
 | LC, CFR Busan, sight | Under CFR the seller buys no insurance | The SPV's collateral is uninsured at sea unless the SPV insures its own interest. Cover the financed value |
@@ -122,4 +134,4 @@ Alternative exits and destinations are covered in `sea-routes-east-asia.md` (v1.
 - Korean law on a foreign-platform electronic bill of lading beyond the text of Art. 862.
 - Rail distances, and therefore the 15-day delivery period, are approximate.
 - Whether any Mongolian act other than the 1996 export-duty law (timber only) levies export duty on tallow; veterinary certification practice.
-- The documents Tianjin customs requires for a pledge approval; its site was bot-protected.
+- Whether Tianjin Customs Announcement 2019 No. 5 (Dongjiang pledges) is still in force, and whether a foreign financial institution can be the pledgee; tianjin.customs.gov.cn was bot-protected.

@@ -731,3 +731,10 @@ Same method as Part G: every quote was matched by text search against the raw fi
 | Mongolian holder of the other 50% of Ulaanbaatar Railway (official statement) | legalinfo.mn gives no percentage; UBTZ and RZD sites unreachable |
 | Required documents for Chinese customs approval of a pledge | Tianjin customs site bot-protected; the only copy of the relevant announcement could not be downloaded |
 | Pub. 151 edition | 2001 edition used; msi.nga.mil in maintenance |
+
+### H9. China — how a pledge of bonded goods is permitted in practice
+- **Tianjin Customs Announcement 2019 No. 5** ("天津海关关于东疆保税港区保税仓储货物质押融资业务有关事项的公告", dated 2019年6月13日), reproduced on the Dongjiang comprehensive bonded zone management committee's site (https://www.dongjiang.gov.cn/contents/25/4307.html, posted 2019-09-23): "一、以天津东疆保税港区内仓储的保税货物向金融机构进行质押融资适用本公告。二、存储质押融资保税货物的仓储企业（以下简称“仓储企业”），应向海关提供相应担保，并在相关企业与金融机构签订质押合同之日起10个工作日内，将加盖仓储企业公章的质押合同复印件向主管海关备案。三、保税货物质押期间，仓储企业应按照保税港区现有规定办理货物转让、转库等手续，并接受海关核查；需提离保税港区的，相关企业须办结海关通关手续后方可提离 …" Its basis is 署加发〔2015〕114号 (not found). Whether it is still in force was not confirmed (tianjin.customs.gov.cn returned 412).
+- **GACC Announcement 2019 No. 158** (MOFCOM repost, http://www.mofcom.gov.cn/zcfb/zgdwjjmywg/art/2019/art_fe6e1a10f8b44378ab2af5e14f96c916.html): "（九）保税标准仓单持有人（以下简称“仓单持有人”）需要开展保税标准仓单质押业务的，仓单持有人应当委托交割仓库向主管海关办理仓单质押备案手续 …" Limited to exchange-listed futures products under bonded delivery.
+- **GACC Announcement 2018 No. 104** (Beijing Commerce Bureau repost, https://sw.beijing.gov.cn/phone/zt/kjmyphone/zyjc/201912/t20191220_1355069.html), on processing-trade goods: documents "1．正式书面申请；2．银行抵押贷款书面意向材料。"; after a deposit or bank guarantee, "主管海关准予其向境内银行办理加工贸易货物抵押". Processing trade only.
+- **Unified registration:** 国发〔2020〕18号 (gov.cn): "（三）存款单、仓单、提单质押；" are within unified registration from 1 Jan 2021, done by the parties in the PBOC Credit Reference Center's system, and "登记机构不对登记内容进行实质审查"; PBOC Order 〔2021〕第7号 (pbc.gov.cn) Art. 7: "担保权人办理登记。"
+- **Comprehensive bonded zone rules** (Order 256 as amended by Order 273, customs.gov.cn PDF): no 质押 or 抵押 text.
