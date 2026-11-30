@@ -83,10 +83,10 @@ export default function Reserves() {
   return (
     <main className="pg">
       <PageHero
-        kicker={<><Link to="/about">About</Link> · Proof of reserves</>}
-        title="Every note, reconciled against its cargo, on-chain."
-        lede="Each note set is backed by one cargo, one live lien and the USDT in its own controller. This page reads all three from Ethereum in your browser, the same figures are published as a public JSON feed, and monthly third-party attestations will sit beside them."
-        actions={<><a href="#feed" className="btn">Public feed</a><Link to="/reports" className="btn ghost">Auditor reports</Link></>}
+        crumbs={[['Risk and compliance'], ['Proof of reserves']]}
+        title="Proof of reserves"
+        lede="Reconciliation of each cargo’s USDT, advances, first-loss cover, notes outstanding and lien, read from Ethereum mainnet in your browser and published as a JSON feed. Monthly independent attestation is planned and not yet engaged."
+        actions={<><a href="#feed" className="tl">Public feed</a><Link to="/reports" className="tl">Auditor reports</Link></>}
         art={<PlateTerminal />} />
 
       <section className="section tight">
@@ -154,7 +154,7 @@ export default function Reserves() {
         <div className="wrap feed">
           <div>
             <div className="sec-head"><h2 className="sec-label">Public feed</h2></div>
-            <h3 className="pg-statement">The same reconciliation, as one JSON document.</h3>
+            
             <p className="muted">For risk systems, fund administrators and oracles. Readable from any origin, refreshed at most once a minute, every amount in USDT. Schema and fields are in the <Link to="/docs/25-api-and-connectivity" style={{ textDecoration: 'underline' }}>connectivity reference</Link>.</p>
             <pre className="code" style={{ marginTop: 18 }}>{`curl -s https://<host>/api/reserves | jq .totals`}</pre>
             <div className="btn-row" style={{ marginTop: 16 }}>
@@ -169,8 +169,8 @@ export default function Reserves() {
       <section className="section">
         <div className="wrap split top">
           <div>
-            <div className="sec-head"><h2 className="sec-label">Verify it yourself</h2></div>
-            <h3 className="pg-statement">Don’t trust this page. Ask the chain.</h3>
+            <div className="sec-head"><h2 className="sec-label">Independent verification</h2></div>
+            
             <p className="muted">With Foundry’s <span className="mono">cast</span> and any mainnet RPC, the same reads take four commands per cargo.</p>
           </div>
           <pre className="code">{`# every cargo the factory has created
