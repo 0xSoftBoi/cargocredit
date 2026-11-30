@@ -20,7 +20,10 @@ circuits/advance    Noir 1.0 circuit: attestations → advance rate (10 nargo te
 src/                Web app (Vite + React): landing, protocol, marketplace, trade
                     terminal (simulated book), issuance and settlement, proof of
                     reserves (live on-chain reconciliation), about, Learn library,
-                    contact, auditor reports, issuer/LP waitlists, issuance desk, docs
+                    contact, auditor reports, issuer/LP waitlists, issuance desk, docs;
+                    exchange pages: Cargo Note product page (specs, market data,
+                    hours, fees), notices, document library, draft rulebook,
+                    compliance and security statements (src/content/exchange.ts)
 research/           RWA code archaeology (Centrifuge/Ondo/Maple/Goldfinch patterns)
                     and the waitlist → KYB/KYC → on-chain registration spec
   raise/            Raise analysis: contract-waterfall port, per-cargo economics,

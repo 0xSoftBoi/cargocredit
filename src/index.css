@@ -8,8 +8,9 @@
  * quietly: nothing is heavier than medium. No italics, no gradients, no glows, no radius over 2 px.
  */
 :root {
-  --font: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-  --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --font: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --display: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --brand: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
   --serif: var(--display);
   --sans-display: var(--display);
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;

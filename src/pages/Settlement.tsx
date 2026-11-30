@@ -37,10 +37,10 @@ export default function Settlement() {
   return (
     <main className="pg">
       <PageHero dark
-        kicker={<><Link to="/about">About</Link> · Issuance and settlement</>}
-        title="Turn a cargo into notes, and notes back into cash."
-        lede="The first marketplace for cargo-backed credit with both issuance and redemption on-chain: one identified cargo in, senior and junior USDT notes out, and a coded waterfall when the letter of credit pays."
-        actions={<><Link to="/contact" className="btn primary">Get in touch</Link><Link to="/desk" className="btn">Try the attestation desk</Link></>}
+        crumbs={[['Issuance'], ['Issuance and settlement']]}
+        title="Issuance and settlement"
+        lede="How a registered issuer creates a cargo, takes advances against attested documents, and redeems the notes through a fixed waterfall when the letter of credit pays."
+        actions={<><Link to="/contact" className="tl">Get in touch</Link><Link to="/desk" className="tl">Try the attestation desk</Link></>}
         art={<CargoJourney drive="loop" caption={false} />} />
 
       <section className="section tight">
