@@ -128,7 +128,7 @@ Alternative exits and destinations are covered in `sea-routes-east-asia.md` (v1.
 
 ## 6. Not verified, stated plainly
 
-- Who holds the Mongolian 50% of Ulaanbaatar Railway (no official percentage found). The Russian 50% is federal property in trust management by Russian Railways (evidence H7).
+- Ulaanbaatar Railway's current shareholding in writing. A Mongolian minister told Parliament in 2010 that it is held "50.0, 50.0" by Russia and Mongolia. A 2012 Government resolution names the Minister of Road and Transport as the Mongolian side's general shareholder. The Russian 50% is federal property in trust management by Russian Railways (evidence H7, H11). No later document confirming the split was found.
 - Whether Russian state ownership of half of Ulaanbaatar Railway engages any measure other than Directive 3. This is for sanctions counsel.
 - Korean import health conditions for tallow (none found), and how the quarantine agency handles a case-by-case request for Mongolian tallow. Korean biofuel-feedstock rules were not checked.
 - Korean law on a foreign-platform electronic bill of lading beyond the text of Art. 862.

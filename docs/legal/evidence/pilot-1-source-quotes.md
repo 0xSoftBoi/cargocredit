@@ -743,3 +743,21 @@ Same method as Part G: every quote was matched by text search against the raw fi
 - **Royal Gazette** (https://ratchakitcha.soc.go.th/documents/1613322.pdf, 29-page scan without a text layer; quotes typed from the page images). Page header: "ฉบับพิเศษ หน้า ๖๘ / เล่ม ๑๐๘ ตอนที่ ๒๐๓ ราชกิจจานุเบกษา ๒๒ พฤศจิกายน ๒๕๓๔". มาตรา ๕๘ (Gazette p. ๙๒): "ภายใต้บังคับมาตรา ๖๐ ในกรณีที่ของซึ่งผู้ขนส่งได้รับมอบหมายสูญหายหรือเสียหายไม่ว่าทั้งหมดหรือบางส่วน ให้จำกัดความรับผิดของผู้ขนส่งไว้เพียงหนึ่งหมื่นบาทต่อหนึ่งหน่วยการขนส่ง หรือกิโลกรัมละสามสิบบาทต่อน้ำหนักสุทธิแห่งของนั้น แล้วแต่เงินจำนวนใดจะมากกว่า" and "ในกรณีที่มีการส่งมอบของชักช้า ให้จำกัดความรับผิดของผู้ขนส่งไว้เพียงสองเท่าครึ่งของค่าระวางแห่งของเฉพาะที่ส่งมอบชักช้า แต่รวมกันต้องไม่เกินค่าระวางทั้งหมดตามสัญญารับขนของทางทะเล". Sections ๔ and ๔๖ read as quoted in G12. The document id was located through a third-party copy of the Gazette catalogue (Hugging Face, open-law-data-thailand/soc-ratchakitcha); a title search of that catalogue from 1992 to 30 Nov 2026 for "รับขน" found no amending act.
 - **Taiwan, APHIA notice of 25 Nov 2026** (https://www.aphia.gov.tw/ws.php?id=24281; 農授防字第1151869232號), item 1: "未列於表一之國家（地區）屬於疫情不明或已發生疫病等國家（地區）…". Table 1, FMD row, Asia: "亞洲：日本、新加坡". Mongolia and China are not listed.
 - **Pub. 151:** the official MSI site script archived on 8 Jan 2025 by the End of Term archive still labels the publication "Distances Between Ports, 2001 - Pub. 151". No later edition or withdrawal notice was found; msi.nga.mil returned a maintenance page on 30 Nov 2026.
+
+### H11. Vietnam's 2025 planning amendment; Ulaanbaatar Railway's Mongolian half; Malaysia COGSA scope
+- **Vietnam, Law on Planning 112/2025/QH15** (official signed scan on datafiles.chinhphu.vn; Công báo .docx), Art. 55(14): "14. Sửa đổi, bổ sung một số điều của Bộ luật Hàng hải Việt Nam số 95/2015/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 35/2018/QH14, Luật số 16/2023/QH15 và Luật số 81/2025/QH15 như sau:". The items amend Arts. 7(2), 12(12), 81, 82, 82a, 83(1), 88(2)–(3), 92(1), 102(1), (3) and 126(1)(đ); neither "Điều 152" nor "Điều 169" occurs in the law. Art. 57(1): "Luật này có hiệu lực thi hành từ ngày 01 tháng 3 năm 2026". The 51 laws of the 10th session (Resolution 265/2025/QH15), the 9 laws of the 1st session of 2026 (Resolution 31/2026/QH16) and laws 10–24/2026/QH16 were searched for "hàng hải"; no other amendment to the Code.
+- **Mongolia, Ulaanbaatar Railway:** State Great Khural plenary transcript of 5 May 2010 (parliament.mn): "Одоогийн байгаа Улаанбаатар төмөр зам маань, та бүхэн мэдэж байгаа. 50.0, 50.0 хувийн Орос, Монголын хамтарсан байгууллага байдаг." Government Resolution No. 160 of 8 Dec 2012 (legalinfo.mn lawId=8858): "Монгол-Оросын Хувь нийлүүлсэн "Улаанбаатар төмөр зам" нийгэмлэгийн Монголын талын Ерөнхий хувь нийлүүлэгчээр Зам, тээврийн сайдыг томилсугай."
+- **Malaysia, Act 527 s. 1(2)** in the latest official text on lom.agc.gov.my (re-downloaded 30 Nov 2026): "(2) This Act shall apply to the States of *Peninsular Malaysia only." The Act's timeline shows only Act A1613 (2020) and P.U.(A) 305/2021, neither of which touches s. 1(2). The text of Sarawak G.N.S. 240/1960 remains unfound: no digitised Sarawak Government Gazette for 1960 was located, and Sarawak LawNet lists only state laws.
+
+### H12. Status after Part H
+Resolved since H8: Thailand's Carriage Act (Royal Gazette scan, H10); Taiwan's FMD list (H10); Vietnam's post-2025 amendments (H11); Ulaanbaatar Railway's split (H11, a 2010 statement); the Chinese customs pledge route (H9, Dongjiang only). Still open:
+
+| Item | Why |
+|---|---|
+| Korean import health conditions for tallow, and how the quarantine agency treats a request for Mongolian tallow pellets | None found; needs a request to the agency |
+| Korean treatment of a foreign-platform eBL beyond Commercial Act Art. 862 | Research stopped at the founder's request |
+| Japan's promulgation date, law number and commencement order | Not yet issued (30 Nov 2026) |
+| Text of Sarawak G.N.S. 240/1960 | No digitised copy on any official host reached |
+| Whether Tianjin Customs Ann. 2019 No. 5 is in force, and whether a foreign lender can be pledgee | tianjin.customs.gov.cn bot-protected |
+| Vietnamese laws voted 20–21 Nov 2026 | Not yet published |
+| Pub. 151 after January 2025 | msi.nga.mil in maintenance |
