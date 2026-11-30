@@ -14,9 +14,9 @@ valid attestation set without revealing cargo details.
 contracts/          Foundry protocol: registries, CargoFactory, AdvanceController,
                     CargoNote, NoteTransferHook, ZK verifier wiring (see contracts/README.md)
   script/           Deploy.s.sol — full marketplace stack deployment
-  test/             48 forge tests, all passing
+  test/             108 forge tests in 15 suites, all passing
   verifier/         Generated Honk verifier (separate Foundry project: via_ir=false)
-circuits/advance    Noir 1.0 circuit: attestations → advance rate (9 nargo tests passing)
+circuits/advance    Noir 1.0 circuit: attestations → advance rate (10 nargo tests passing)
 src/                Web app (Vite + React): landing, protocol, marketplace, trade
                     terminal (simulated book), issuance and settlement, proof of
                     reserves (live on-chain reconciliation), about, Learn library,
@@ -142,7 +142,7 @@ key — and revoking a compromised approver kills its un-submitted signatures
 
 ## Status and open decisions
 
-- Contracts: 48/48 forge tests, 9/9 nargo tests, web build green. **Not audited.**
+- Contracts: 108/108 forge tests, 10/10 nargo tests (both in CI), web build green. **Not audited.**
 - Onboarding: Sumsub flow built end-to-end (forms → verification → manual
   review → on-chain relay). Needs a real Sumsub account (credentials above)
   before it does anything live; no Sumsub account exists yet.
