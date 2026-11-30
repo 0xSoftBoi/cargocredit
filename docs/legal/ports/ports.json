@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "CargoCredit port and waterway registry (rail-sea legs)",
-    "version": "4.1",
+    "version": "4.2",
     "date": "2026-11-30",
     "purpose": "Modular legal profile per port and per water crossing so a pilot leg can be composed from (origin port, destination port) instead of a fixed route. Every field cites the official list it was read from; fields not read from an official text are marked verification=unverified.",
     "primary_sources": {
@@ -17,7 +17,8 @@
       "national_codes_read_this_round": "SE Sjölag (1994:1009) 13 kap. 30 § (riksdagen.se, official); FI Merilaki 674/1994 13 luku 30 § (Finlex open-data Akoma Ntoso XML, official); NL Burgerlijk Wetboek Boek 8 art. 388 (wetten.overheid.nl, official, version 2025-07-01); AZ Ticarət Gəmiçiliyi Məcəlləsi maddə 132 (frameworks.e-qanun.az f_4355, official); TM Кодекс торгового мореплавания 2008 ст. 158–159 (FAOLEX copy); PL Kodeks morski Dz.U. 2001 nr 138 poz. 1545 art. 108, 167 (Sejm ELI PDF of the original act; later amendments not consolidated); RO Decret 343/1981 art. 2 (reproduction, legex.ro; Buletinul Oficial 95/28.11.1981)",
       "national_codes_read_final_round": "TR Türk Ticaret Kanunu 6102 m. 1186, 1188 (official mevzuat.gov.tr .doc, text decoded directly); BG КТК чл. 177, 357 (FAOLEX consolidation with amendments to ДВ бр. 108 от 22.12.2020); DE HGB § 504, § 605 (two independent reproductions, dejure.org and buzer.de, both citing BGBl. I 2013 S. 831); DK Søloven § 280, § 501 (one reproduction, danskelove.dk); GE Maritime Code Art. 369 (FAOLEX copy of the matsne text); AZ maddə 318.1 (FAOLEX copy); TM ст. 373 (FAOLEX copy); SE 19 kap. 1 § (riksdagen.se); FI 19 luku 1 § (Finlex open data); NL art. 8:1711 (wetten.overheid.nl)",
       "sea_layer_2026_11_29": "East and Southeast Asian sea carriage, read 29 Nov 2026: CN Maritime Code 2025 (NPC Gazette PDF); KR 상법 (law.go.kr, official, 시행 2026.9.10, 법률 제21044호); JP 国際海上物品運送法 and 商法 (e-Gov law API, official); JP bill amending the Commercial Code for electronic bills of lading (Ministry of Justice PDFs and House of Representatives bill text); TW 海商法 (law.moj.gov.tw, official); HK Cap. 462 and Cap. 553 (elegislation.gov.hk, official, rendered in a browser); SG Carriage of Goods by Sea Act 1972 and Electronic Transactions Act 2010 (sso.agc.gov.sg, official, rendered in a browser); VN Bộ luật Hàng hải 2015 (signed original on datafiles.chinhphu.vn is a scan; articles read from a reproduction); MY Act A1613 and P.U.(A) 305/2021 (law-firm notes only); China–Mongolia transit agreement of 21 Aug 2014 (treaty.mfa.gov.cn PDF).",
-      "verify_round_2026_11_30": "Read 30 Nov 2026 from official texts: VN Maritime Code (OCR of the signed scan; consolidations 101/VBHN-VPQH 2025, 36/VBHN-VPQH 2026, 80/VBHN-VPQH 2026; Circular 01/2026/TT-BNNMT); MY Act 527, Act A1613, P.U.(A) 305/2021, P.U.(B) 363/2021, Act 658, Act 235, Act 438, Act 728, Act 647 (lom.agc.gov.my); JP bill progress (shugiin.go.jp, sangiin.go.jp, moj.go.jp, kanpo.go.jp), 家畜伝染病予防法 and 施行規則, 関税法 (e-Gov); KR 국제사법, 가축전염병 예방법 and 시행규칙, 관세법 (law.go.kr); KR quarantine processing notice (2018 draft, WTO members.wto.org); TW 海商法, 民法, 電子簽章法, 動物傳染病防治條例, 關稅法 (law.moj.gov.tw); SG Currency Equivalents Order, Free Trade Zones Act, Customs Act, Animals and Birds Act and Importation Order, Wholesome Meat and Fish Act (sso.agc.gov.sg); HK Electronic Transactions (Amendment) Bill 2026 (elegislation.gov.hk, info.gov.hk), Caps 60, 109, 132AK, 139, 612; ID KUHD, UU 17/2008, UU 17/2006, UU 1/2024 (jdih.kemenkeu.go.id, jdih.komdigi.go.id) and UU 21/2019 (FAOLEX copy); PH Commonwealth Act No. 65, RA 8792, RA 10863, Civil Code (lawphil.net reproduction) and US COGSA 1936 (Statutes at Large, govinfo.gov); TH Carriage of Goods by Sea Act B.E. 2534 (reproduction, drthawip.com); NGA Pub. 151 (2001); China–Kazakhstan Lianyungang transit agreement of 11 Sep 1995 (treaty.mfa.gov.cn). Verbatim quotes: evidence file Part G."
+      "verify_round_2026_11_30": "Read 30 Nov 2026 from official texts: VN Maritime Code (OCR of the signed scan; consolidations 101/VBHN-VPQH 2025, 36/VBHN-VPQH 2026, 80/VBHN-VPQH 2026; Circular 01/2026/TT-BNNMT); MY Act 527, Act A1613, P.U.(A) 305/2021, P.U.(B) 363/2021, Act 658, Act 235, Act 438, Act 728, Act 647 (lom.agc.gov.my); JP bill progress (shugiin.go.jp, sangiin.go.jp, moj.go.jp, kanpo.go.jp), 家畜伝染病予防法 and 施行規則, 関税法 (e-Gov); KR 국제사법, 가축전염병 예방법 and 시행규칙, 관세법 (law.go.kr); KR quarantine processing notice (2018 draft, WTO members.wto.org); TW 海商法, 民法, 電子簽章法, 動物傳染病防治條例, 關稅法 (law.moj.gov.tw); SG Currency Equivalents Order, Free Trade Zones Act, Customs Act, Animals and Birds Act and Importation Order, Wholesome Meat and Fish Act (sso.agc.gov.sg); HK Electronic Transactions (Amendment) Bill 2026 (elegislation.gov.hk, info.gov.hk), Caps 60, 109, 132AK, 139, 612; ID KUHD, UU 17/2008, UU 17/2006, UU 1/2024 (jdih.kemenkeu.go.id, jdih.komdigi.go.id) and UU 21/2019 (FAOLEX copy); PH Commonwealth Act No. 65, RA 8792, RA 10863, Civil Code (lawphil.net reproduction) and US COGSA 1936 (Statutes at Large, govinfo.gov); TH Carriage of Goods by Sea Act B.E. 2534 (reproduction, drthawip.com); NGA Pub. 151 (2001); China–Kazakhstan Lianyungang transit agreement of 11 Sep 1995 (treaty.mfa.gov.cn). Verbatim quotes: evidence file Part G.",
+      "verify_round_2026_11_30_b": "Second pass, 30 Nov 2026: PH CA 65 and Civil Code (ldr.senate.gov.ph), RA 8792 (docs.congress.hrep.online), RA 10863 (dof.gov.ph), DA DC 14 s. 2025 (da.gov.ph); TH Customs Act B.E. 2560 (customs.go.th), Animal Epidemics Act B.E. 2558 (legal.dld.go.th), ETA draft hearing (law.go.th); ID UU 66/2024 (jdih.dephub.go.id), UU 6/2023 and UU 11/2020 (jdih.kemenkeu.go.id); MY Sabah Merchant Shipping Ordinance 1960 and 1961 Regulations (sagc.sabah.gov.my), Act A1393 (lom.agc.gov.my); HK LegCo bills data (legco.gov.hk); VN National Assembly press conference of 21 Nov 2026 (quochoi.vn); OFAC FAQs 398 and 985, SDN and consolidated lists, EU and UK lists; Kremlin decrees 965/2009 and 957/2024 on the Ulaanbaatar Railway shares; Mongolian export-duty, border-quarantine and animal-health laws (legalinfo.mn); GACC service guides (online.customs.gov.cn). Quotes: evidence Part H. Quarantine notices: KR 농림축산검역본부고시 제2023-42호 and 농림축산식품부고시 제2026-106호 (law.go.kr); JP 8動検第252号 (maff.go.jp); TW 應實施動物檢疫品目 (law.moa.gov.tw)."
     },
     "gauge_note": "1520 mm: KZ, AZ, GE, AM, UA, RU, BY, TM, LT, LV, EE, MD, MN. 1435 mm: BG, RO, TR, PL, DE, and all other EU states, UK, CN. Source for the change points: SMGS Annex 5 Section 1.3.",
     "jwc_method": "jwc.inside_defined_area is computed: a port with UN/LOCODE coordinates is 'inside' the JWLA-034 Black Sea/Azov defined waters when it lies north of the boundary line (a)–(e) interpolated at the port's longitude and east of the boundary's western start (29° 45.929'E); ports west of that start or south of the line are 'outside'. Ports without UN/LOCODE coordinates are placed from the boundary description (the line ends at the Russia–Georgia border at 43° 23.126'N, so every Georgian port is south of it; Varna and Burgas lie west of 29° 45.929'E). jwc.named_country is true where JWLA-034 lists the state ('Russia', 'Iran': ports and coastal waters to 12 nm). jwc.listed = inside_defined_area or named_country.",
@@ -37,7 +38,7 @@
       "QQ": "not defined on the Recommendation page read; appears in the release on old, unverified entries (Poti, Derince, Baltiysk, Sirkeci, Haydarpasa, Varna-Zapad)"
     },
     "pilot_route_note": "Version 3.0 adds the actual pilot route from the site on main (Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan). The European and Caspian entries below remain as the registry for later corridors; they are not on the pilot route. Sources and verbatim quotes: evidence file Part E; analysis: ../pilot-1-ulaanbaatar-tianjin-busan.md.",
-    "sea_layer_note": "Version 4.0 adds every sea lane the site's corridors imply: exits from the Chinese ports open to Mongolian transit cargo and from Shandong and Jiangsu, Chinese domestic coastal carriage, and discharge in Korea, Japan, Taiwan, Hong Kong, Vietnam, Singapore and Malaysia. Russian Far East ports are carried so a route engine can reject them. Lanes are composed from sea_network and each state's sea_profile by sea-lanes.mjs; the output is sea-lanes.json. Version 4.1 (30 Nov 2026) verifies Vietnam and Malaysia from official texts, records the destination customs and quarantine layer, updates the Japanese and Hong Kong electronic-bill status, fixes Singapore's limits in dollars, reroutes the network clear of land checks it against NGA Pub. 151, and adds Indonesia, the Philippines and Thailand (six ports)."
+    "sea_layer_note": "Version 4.0 adds every sea lane the site's corridors imply: exits from the Chinese ports open to Mongolian transit cargo and from Shandong and Jiangsu, Chinese domestic coastal carriage, and discharge in Korea, Japan, Taiwan, Hong Kong, Vietnam, Singapore and Malaysia. Russian Far East ports are carried so a route engine can reject them. Lanes are composed from sea_network and each state's sea_profile by sea-lanes.mjs; the output is sea-lanes.json. Version 4.1 (30 Nov 2026) verifies Vietnam and Malaysia from official texts, records the destination customs and quarantine layer, updates the Japanese and Hong Kong electronic-bill status, fixes Singapore's limits in dollars, reroutes the network clear of land checks it against NGA Pub. 151, and adds Indonesia, the Philippines and Thailand (six ports). Version 4.2 (same day) adds the quarantine notices in force in Korea, Japan and Taiwan, official Philippine and Thai texts, the Indonesian amendments, the Sabah and Sarawak chain, and Hong Kong and Vietnam status updates."
   },
   "countries": {
     "KZ": {
@@ -695,9 +696,9 @@
         },
         "destination": {
           "customs": "Foreign goods may be kept only in a bonded area (관세법 Art. 155); moving them in or out needs a report (Art. 157); no removal before the declaration is accepted (Art. 248(3)). No rule bars transfer: a transferee before declaration becomes liable for duty (Art. 19(1)1다). Customs may sell goods left past the storage period, and the pledgee must hand them to the buyer (Art. 208)",
-          "quarantine": "Animal fat is a designated quarantine article when not processed or sterilised (가축전염병예방법 시행규칙 Art. 31(1)10); import needs the exporting country's quarantine certificate (Act Art. 34) and inspection on arrival, which may happen in the bonded area (Art. 36). The agency's processing notice, in the 2018 draft notified to the WTO, excludes beef tallow only when sterilised and sealed in airtight containers for room-temperature storage, and lists HS 1502.10 beef tallow as a BSE-related item",
-          "tallow": "quarantine",
-          "source": "law.go.kr (Act 시행 2026.10.1, Rule 시행 2026.10.1; 관세법 시행 2026.10.2); WTO members.wto.org 18_3903 (draft notice, 2018)"
+          "quarantine": "Animal fat is a designated quarantine article unless processed or sterilised (가축전염병예방법 시행규칙 Art. 31(1)10); import needs the exporting country's quarantine certificate (Act Art. 34) and inspection on arrival, which may take place in the bonded area (Art. 36). The agency's processing notice in force (농림축산검역본부고시 제2023-42호) exempts beef tallow only when sterilised and sealed in airtight containers for room-temperature storage, and lists HS 1502.10 beef tallow as a BSE-related item, importable from a non-BSE country only after wet heat (121℃ 15–20 min or 115℃ 35 min) or dry heat (160–170℃ 1–2 h) and room-temperature stability (Art. 3③). Mongolia and China are not import-ban regions (농림축산식품부고시 제2026-106호), but no import health conditions for tallow were found, and an article with neither a ban region nor health conditions 'cannot be imported' unless it carries an export quarantine certificate and the head of the quarantine agency finds no risk (Art. 3③)",
+          "tallow": "approval",
+          "source": "law.go.kr: 농림축산검역본부고시 제2023-42호 (2023.10.5) and 농림축산식품부고시 제2026-106호 (2026.11.6); Act and Rule 시행 2026.10.1"
         }
       }
     },
@@ -736,7 +737,7 @@
         },
         "ebl": {
           "status": "bill_pending",
-          "basis": "Cap. 553 Schedule 1 item 13 still excludes negotiable instruments. The Electronic Transactions (Amendment) Bill 2026, gazetted 6 Nov 2026 (L.S. No. 3), adopts the UNCITRAL Model Law on Electronic Transferable Records, names bills of lading among transferable documents, and applies only where all parties consent (new s. 17D). First Reading 18 Nov 2026; Second Reading debate adjourned. Not enacted as of 20 Nov 2026"
+          "basis": "Cap. 553 Schedule 1 item 13 still excludes negotiable instruments. The Electronic Transactions (Amendment) Bill 2026, gazetted 6 Nov 2026, adopts the UNCITRAL Model Law on Electronic Transferable Records, names bills of lading among transferable documents, and applies only where all parties consent (new s. 17D). First Reading 18 Nov 2026; Bills Committee formed 20 Nov 2026, first meeting 8 Dec 2026; no Second or Third Reading as of 30 Nov 2026 (LegCo bills data)"
         },
         "verification": "read directly from elegislation.gov.hk",
         "destination": {
@@ -789,9 +790,9 @@
         "verification": "read directly from e-Gov; bill status from the House of Representatives and House of Councillors progress pages, the Ministry of Justice page and the Official Gazette contents to 30 Nov 2026",
         "destination": {
           "customs": "Foreign goods may be kept only in bonded areas (関税法 Art. 30); bonded storage up to two years (Art. 43-2); removal needs import permission (Art. 67) or security for duty (Art. 73). No article bars transfer or pledge; the Act assumes pledges: a pledgee must surrender seized goods (Art. 80-2) and is paid first from any surplus of a customs sale (Art. 85)",
-          "quarantine": "Fat of cloven-hoofed animals and horses, and products made from it, are designated quarantine articles unless the process clearly removes the disease risk (家畜伝染病予防法施行規則 Art. 45(3), (7)); import needs the exporting government's inspection certificate (Act Art. 37) and inspection on arrival (Art. 40). Which rendered fats fall in the exception was not read",
-          "tallow": "quarantine",
-          "source": "e-Gov law API"
+          "quarantine": "Fat of cloven-hoofed animals is a designated quarantine article unless the process clearly removes the risk (施行規則 Art. 45). Under the Animal Quarantine Service's criteria (8動検第252号, 1 Jul 2026), animal fat extracted after heating bone, fat or hide at 100℃ for 1 hour or more, or an equivalent (e.g. 115℃ 2 min, 105℃ 19 min), or filtered of visible solids and then heated at 100℃ for 10 minutes, is outside the designated articles (rows 16–17; tallow is named). It stays under the processed-animal-protein rules: an import application every shipment, and an exporting-government certificate of insoluble impurities of 0.15% or less",
+          "tallow": "conditional",
+          "source": "e-Gov law API; maff.go.jp/aqs (8動検第252号; PAP rules 96-8; Q&A of 24 Jun 2026)"
         }
       },
       "war_risk": "not in JWLA-034",
@@ -837,9 +838,9 @@
         "verification": "read directly from law.moj.gov.tw",
         "destination": {
           "customs": "Goods may go into a bonded warehouse before release, and the owner or the warehouse-receipt holder may have them sorted or repacked there (關稅法 Art. 58). The only transfer ban covers goods on instalment or deferred duty (Art. 55). Customs sells goods not declared in time (Art. 73); unpaid duty ranks ahead of ordinary claims (Art. 95)",
-          "quarantine": "Fat is a quarantine article (動物傳染病防治條例 Art. 5); for articles the authority lists, the importer applies for quarantine on arrival with the exporting country's certificate, and the goods may not be moved until quarantine ends (Art. 34). The authority's list was not found, so whether tallow is on it is not verified",
-          "tallow": "unresolved",
-          "source": "law.moj.gov.tw"
+          "quarantine": "Fat is a quarantine article in principle (動物傳染病防治條例 Art. 5), but the list of articles subject to quarantine (應實施動物檢疫品目, last amended 30 Aug 2023) names only unrendered bovine, sheep and goat fat (HS 1502.90) and other animal oils and fats (1506); rendered tallow (1502.10) is not on it. Listed articles from foot-and-mouth zones are banned (Import Quarantine Guidelines Art. 15)",
+          "tallow": "not_listed",
+          "source": "law.moa.gov.tw (GL001088, 農授防字第1121482860號); law.moj.gov.tw (M0130048)"
         }
       },
       "war_risk": "not in JWLA-034",
@@ -882,7 +883,7 @@
           "status": "general_only",
           "basis": "The Maritime Code has no electronic bill of lading provision; order bills transfer by endorsement (Art. 162). The Law on Electronic Transactions 2023 gives data messages general effect (Arts. 8, 10) and allows transfer of an 'electronic certificate' (chứng thư điện tử, Art. 20), but defines that as a licence or certificate issued by a competent authority (Art. 3(5)), which a carrier's bill is not. No implementing decree on electronic bills of lading found"
         },
-        "verification": "OCR of the signed official scan (datafiles.chinhphu.vn), checked word for word against the official consolidation 101/VBHN-VPQH of 26 Aug 2025 (no amendment to Arts. 152 or 169). A later consolidation 52/VBHN-VPQH (18 Mar 2026) was not reachable",
+        "verification": "OCR of the signed official scan (datafiles.chinhphu.vn), checked word for word against the official consolidation 101/VBHN-VPQH of 26 Aug 2025 (no amendment to Arts. 152 or 169). A later consolidation 52/VBHN-VPQH (18 Mar 2026) was not reachable. The draft Maritime and Waterway Code was discussed, not passed, at the 2nd session of the 16th National Assembly (closed 21 Nov 2026); passage is planned for the 3rd session",
         "destination": {
           "customs": "The owner of goods in a bonded warehouse may transfer ownership (Customs Law Art. 63(1)(b), and Decree 08/2015 Art. 83); storage up to 12 months, extendable once (Art. 61; 24 months from 1 Mar 2027). Transhipment, storage, splitting or a change of transport mode for goods under customs supervision needs prior customs approval (Art. 64(4)). Pledge is not mentioned",
           "quarantine": "Animal products on the Ministry's list must be quarantined before import, bonded storage or transit (Veterinary Law Art. 37(2)); the importer registers for quarantine (Art. 46). The list (Circular 01/2026/TT-BNNMT, Annex I, in force 1 Jan 2026, replacing Circular 25/2016) names 'mỡ' (fat) in processed or semi-processed form",
@@ -961,7 +962,7 @@
       },
       "sea_profile": {
         "regime": "Hague-Visby Rules with SDR (Peninsular Malaysia, since 15 Jul 2021)",
-        "applies_when": "Act 527 applies to Peninsular Malaysia only (s. 1(2)); Port Klang and Tanjung Pelepas are inside it. The Sabah and Sarawak regime was not found on the official portal",
+        "applies_when": "Act 527 applies to Peninsular Malaysia only (s. 1(2)); Port Klang and Tanjung Pelepas are inside it. In Sabah and Sarawak the carriage rules sit in the Sarawak Merchant Shipping (Implementation of Conventions Relating to Carriage of Goods by Sea and to Liability of Shipowners and Others) Regulations 1960 (G.N.S. 240/1960), applied to Sabah by the Merchant Shipping (Applied Subsidiary Legislation) Regulations 1961; their text was not found online, and Act A1393 s. 35 repealed only Part III (shipowners' liability)",
         "limit": {
           "per_package": 666.67,
           "per_kg": 2,
@@ -1028,7 +1029,7 @@
           "status": "general_only",
           "basis": "The Electronic Information and Transactions Law (UU 11/2008, Art. 5 as replaced by UU 1/2024) makes electronic documents valid evidence unless another law provides otherwise; it has no rule on transferable records or control. Under KUHD Art. 517a, handing over the bill of lading (konosemen) before delivery counts as handing over the goods"
         },
-        "verification": "KUHD and UU 17/2008 from the Ministry of Finance legal database; UU 1/2024 from the Ministry of Communication legal database (jdih.komdigi.go.id). The 2024 amendment to the Shipping Law (UU 66/2024) was not read: peraturan.bpk.go.id and berkas.dpr.go.id refused automated access",
+        "verification": "KUHD and UU 17/2008 from the Ministry of Finance legal database; UU 1/2024 from the Ministry of Communication legal database. The amending laws UU 11/2020, UU 6/2023 (both Ministry of Finance database) and UU 66/2024 (Ministry of Transport database) do not amend Arts. 40–41; the Cipta Kerja laws rewrote Art. 51 (the multimodal operator is liable from receipt to delivery) and Art. 52 (the multimodal document 'dapat berupa dokumen elektronik')",
         "destination": {
           "customs": "A bonded storage area (tempat penimbunan berikat) may store imported goods, sell them to designated persons and auction them before export or import (Customs Law Art. 44(1), as replaced by UU 17/2006). No rule on pledge found",
           "quarantine": "Anyone bringing in an animal product must carry a health certificate from the country of origin, enter through a designated point and hand the goods to the quarantine officer (UU 21/2019 Art. 33(1)); 'animal product' includes processed material of animal origin for any use (Art. 1(20))",
@@ -1055,7 +1056,7 @@
         "unit": "US dollars per package or customary freight unit",
         "time_bar_years": 1,
         "articles": "COGSA ss. 3(6), 4(5); CA 65 s. 1; Civil Code Arts. 1733, 1749–1753, 1766",
-        "verification": "CA 65 and the Civil Code from a reproduction (lawphil.net); COGSA figures from the official Statutes at Large, 49 Stat. 1207 (govinfo.gov)"
+        "verification": "official: Senate LRB (CA 65, Civil Code), House legisdocs (RA 8792), Department of Finance (RA 10863), US Statutes at Large (COGSA)"
       },
       "sea_profile": {
         "regime": "US Carriage of Goods by Sea Act 1936, accepted by Commonwealth Act No. 65, alongside the Civil Code on common carriers",
@@ -1075,14 +1076,14 @@
         },
         "ebl": {
           "status": "unique_message",
-          "basis": "The Electronic Commerce Act (RA 8792) s. 26(3): where a right must be conveyed by transferring a paper document, the requirement is met if it is conveyed by one or more unique electronic data messages; s. 26(5): once data messages are used to transfer rights in goods, a paper document is valid only after the electronic use is ended and replaced (the UNCITRAL e-commerce Model Law Art. 17 approach; no control-based register)"
+          "basis": "The Electronic Commerce Act (RA 8792) s. 26(3): where a right must be conveyed to one person and no other by transferring a paper document, the requirement is met by electronic data messages or documents, 'Provided, That a reliable method is used to render such electronic data messages or electronic documents unique'; s. 26(5): once data messages are used to transfer rights in goods, a paper document is valid only after the electronic use is ended and replaced (the UNCITRAL e-commerce Model Law Art. 17 approach; no control-based register)"
         },
-        "verification": "CA 65, RA 8792 and the Civil Code read from lawphil.net (the Senate, Official Gazette and Supreme Court e-Library hosts refused automated access); COGSA limit and time bar confirmed from the official Statutes at Large. lawphil's copy of COGSA misprints the limit as $600",
+        "verification": "Official texts: CA 65 and the Civil Code from the Senate Legislative Reference Bureau (Supreme Court E-Library text); RA 8792 from the House of Representatives legislative documents; RA 10863 from the Department of Finance (scan of the enrolled Act); COGSA limit and time bar from the US Statutes at Large. The lawphil.net reproduction drops the reliability proviso in RA 8792 s. 26(3) and misprints the COGSA limit as $600",
         "destination": {
-          "customs": "Bonded warehouses are designated and supervised by the District Collector (Customs Modernization and Tariff Act s. 801); goods in transit move under a transit permit and may be transferred between means of transport only with seals intact (s. 600). No rule on pledge found",
-          "quarantine": "Not read",
-          "tallow": "not_researched",
-          "source": "lawphil.net reproduction of RA 10863"
+          "customs": "Bonded warehouses are designated and supervised by the District Collector (Customs Modernization and Tariff Act s. 801); goods in transit move under a transit permit and may change means of transport only with seals intact (s. 600). No rule on pledge found",
+          "quarantine": "Importing products of animal origin for agricultural or industrial use needs a Sanitary and Phytosanitary Import Clearance from the Bureau of Animal Industry; consignments without it are not released (DA Department Circular No. 14 s. 2025, Secs. 1(c), 5(a), 54). Tallow is not named; industrial tallow falls within 'products of animal origin for … industrial use'. Transshipped goods are outside the Circular (Sec. 3)",
+          "tallow": "permit",
+          "source": "dof.gov.ph (RA 10863); da.gov.ph (DC 14 s. 2025)"
         }
       },
       "war_risk": "not in JWLA-034",
@@ -1123,15 +1124,15 @@
           "from": "delivery, or the date delivery fell due; suit or arbitration"
         },
         "ebl": {
-          "status": "not_researched",
-          "basis": "Not researched"
+          "status": "bill_pending",
+          "basis": "The Electronic Transactions Act B.E. 2544 (as amended to No. 4, 2562) has no transferable-record provision. ETDA's draft revised Electronic Transactions Act, put to public hearing 11 May–14 Jun 2026 (law.go.th survey 7113), adds electronic transferable instruments in line with the UNCITRAL Model Law on Electronic Transferable Records, with 'control' to reflect non-duplicability. Not enacted"
         },
-        "verification": "read from a reproduction (drthawip.com); the Royal Gazette and Office of the Council of State copies were not retrieved",
+        "verification": "Carriage Act read from a reproduction (drthawip.com): the Royal Gazette site and the Council of State hosts could not be reached (Cloudflare challenge; TLS failure). Customs and animal-epidemics law from Gazette prints hosted by the Customs Department and the Department of Livestock Development; eBL status from law.go.th",
         "destination": {
-          "customs": "Not read",
-          "quarantine": "Not read",
-          "tallow": "not_researched",
-          "source": ""
+          "customs": "A bonded warehouse may store, display and sell, and process goods (Customs Act B.E. 2560 s. 116); moving goods in or out, storage and control follow the Director-General's rules (s. 123; free zones s. 156). No rule on pledge",
+          "quarantine": "Every import, export or transit of animals or 'carcasses' needs a licence from the Director-General of Livestock Development (Animal Epidemics Act B.E. 2558 s. 31). 'Carcass' includes anything derived from a living or dead animal (s. 4); processed articles are carcasses only where the Minister so notifies, so the status of rendered tallow is arguable",
+          "tallow": "permit",
+          "source": "customs.go.th (Gazette print of the Customs Act); legal.dld.go.th (Gazette print of the Animal Epidemics Act)"
         }
       },
       "war_risk": "not in JWLA-034",
@@ -5456,7 +5457,7 @@
     "6. Electronic bills: title works by statute in mainland China and Singapore; Korea only through a designated registry; Japan's law passed the Diet on 25 Nov 2026 but is not promulgated or in force; Hong Kong's Model Law bill is before LegCo; Malaysia applies the carriage Rules to electronic documents but gives them no title effect; Taiwan, Vietnam and Indonesia have only general e-document equivalence; the Philippines lets rights in goods pass by a unique data message; Thailand was not researched. Check both ends: title moves at loading, delivery happens at discharge.",
     "7. Mongolian transit cargo: the 2014 China–Mongolia agreement designates the open ports of Liaoning, Hebei and Tianjin. Ports elsewhere (Qingdao, Rizhao, Lianyungang, the south) are usable only under its Art. 2(1)(3), the ordinary SMGS route; check with the forwarder before choosing one.",
     "8. Russian Far East ports are rejected: Russia is a JWLA-034 named country and sanctions-exposed. No other East or Southeast Asian waters are listed in JWLA-034.",
-    "9. Destination: rendered animal fat needs veterinary clearance at every discharge state read except Hong Kong (where no instrument names it). Korea, Japan and Vietnam treat untreated animal fat as a quarantine article needing the exporting country's certificate; Singapore and Malaysia need a permit for any animal product, Singapore even in transit. Indonesia also requires an origin health certificate for any animal product. Philippine and Thai quarantine were not read. Customs law at every destination read controls removal, not ownership; none bars a pledge, and Korea and Japan expressly contemplate pledgees of goods in bond.",
+    "9. Destination: rendered animal fat needs veterinary clearance at most discharge states. Korea: a quarantine article and a BSE-related item; with no import health conditions for tallow, import needs the quarantine agency head's case-by-case finding of no risk plus an export certificate. Japan: outside quarantine if heat-treated to the stated standard, but an application every shipment and an export certificate of impurities of 0.15% or less. Taiwan: rendered tallow (1502.10) is not on the quarantine list. Vietnam and Indonesia: quarantine with an origin certificate. Singapore, Malaysia, the Philippines and Thailand: a permit or licence (Singapore and Thailand even in transit). Hong Kong: no instrument names it. Customs law at every destination read controls removal, not ownership; none bars a pledge, and Korea and Japan expressly contemplate pledgees of goods in bond.",
     "10. Distances are indicative. Where NGA Pub. 151 lists the pair, use its figure (reported as official_nm)."
   ]
 }

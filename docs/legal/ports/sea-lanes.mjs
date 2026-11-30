@@ -110,7 +110,7 @@ export function composeLane(reg, fromKey, toKey) {
   const dest = dp.destination || null;
   if (dest && !domestic && dest.tallow === 'not_researched') flags.push({ level: 'note', text: `Customs and import quarantine were not read for ${reg.countries[dc].name}.` });
   else if (dest && !domestic) {
-    flags.push({ level: ['quarantine', 'permit'].includes(dest.tallow) ? 'warn' : 'note', text: `Tallow at ${reg.countries[dc].name}: ${dest.quarantine}.` });
+    flags.push({ level: dest.tallow === 'approval' ? 'crit' : ['quarantine', 'permit', 'conditional'].includes(dest.tallow) ? 'warn' : 'note', text: `Tallow at ${reg.countries[dc].name}: ${dest.quarantine}.` });
   }
 
   const rejected = oc === 'RU' || dc === 'RU';

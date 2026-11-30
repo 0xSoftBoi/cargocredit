@@ -1,6 +1,6 @@
 # Sea routes for the corridors: China, Korea, Japan, Taiwan, Hong Kong and Southeast Asia
 
-**Status:** research memo v1.1, 30 November 2026 (v1.0 was 29 November). Not legal advice. Every figure is quoted verbatim in `evidence/pilot-1-source-quotes.md`, Parts F and G. The lane data is `ports/sea-lanes.json`, generated from `ports/ports.json` by `ports/sea-lanes.mjs`.
+**Status:** research memo v1.2, 30 November 2026 (v1.0 was 29 November; v1.1 earlier the same day). v1.2 adds the Korean, Japanese and Taiwanese quarantine notices in force and official Philippine and Thai texts (evidence Part H). Not legal advice. Every figure is quoted verbatim in `evidence/pilot-1-source-quotes.md`, Parts F and G. The lane data is `ports/sea-lanes.json`, generated from `ports/ports.json` by `ports/sea-lanes.mjs`.
 
 **Scope.** The site's corridors end at sea in three ways:
 - **Rail to a Chinese port, then ship abroad.** Mongolian and Central Asian cargo goes this way. The pilot ships tallow from Tianjin to Busan for a Hong Kong trader.
@@ -26,11 +26,13 @@ This memo covers every sea lane those imply. Land routes come later.
 
 ## 0. Bottom line
 
-1. **Tallow needs veterinary clearance almost everywhere it lands. At Busan the pilot cargo should be treated as a quarantine article.**
-   - Korea lists animal fat as a designated quarantine article unless it is processed or sterilised (가축전염병예방법 시행규칙 Art. 31(1)10). Import then needs the exporting country's quarantine certificate (Act Art. 34) and inspection on arrival (Art. 36).
-   - The agency's processing notice, in the 2018 draft Korea notified to the WTO, excludes beef tallow only when it is sterilised and sealed in airtight containers for room-temperature storage. Bulk tallow in ISO tanks does not meet that. The same draft lists HS 1502.10 beef tallow as a BSE-related item.
-   - Add a Korean import-quarantine certificate to the release conditions. Confirm the current notice and the import conditions for the origin country before the pilot ships.
-   - Japan, Vietnam and Indonesia also require an exporting-country certificate. Singapore and Malaysia require a permit for any animal product; Singapore requires it even for cargo in transit.
+1. **Tallow needs veterinary clearance almost everywhere it lands. At Busan it needs a case-by-case decision.**
+   - **Korea.** Untreated animal fat is a designated quarantine article. The processing notice in force (고시 제2023-42호) exempts beef tallow only when it is sterilised and sealed in airtight containers, and lists HS 1502.10 as a BSE-related item. Mongolia and China are not ban regions, but Korea has no import health conditions for tallow. Under the ban notice (고시 제2026-106호 Art. 3③) such an article "cannot be imported" unless it carries an export certificate and the head of the quarantine agency finds no risk. Ask for that finding before the pilot ships.
+   - **Japan.** Rendered tallow heated to 100℃ for an hour, or an equivalent, is outside the quarantine articles (8動検第252号). It still needs an application every shipment and an export certificate of insoluble impurities of 0.15% or less.
+   - **Taiwan.** Rendered tallow (1502.10) is not on the quarantine list; only unrendered fat (1502.90) is.
+   - **Vietnam and Indonesia.** Quarantine, with an origin certificate.
+   - **Singapore, Malaysia, the Philippines and Thailand.** A permit or licence. Singapore and Thailand require it even for cargo in transit.
+   - **Hong Kong.** No instrument names it.
 2. **Customs never blocks a pledge; it controls removal.**
    - No destination read bars the transfer or pledge of goods in bond.
    - Korea and Japan expressly contemplate a pledgee of goods in a bonded area (관세법 Art. 208(3); 関税法 Arts. 80-2, 85).
@@ -69,16 +71,16 @@ This memo covers every sea lane those imply. Land routes come later.
 | State | Treaty position | Statute and scope | Carrier's cap | Time to sue | Electronic bill as title | Tallow on landing |
 |---|---|---|---|---|---|---|
 | **Mainland China** | None (Hague and Visby apply to Hong Kong and Macao only) | Maritime Code 2025, Chapter IV: mandatory from or to China (Art. 295); domestic carriage too (Art. 43) | 666.67 / 2 SDR (Art. 57) | 1 year (Art. 284) | **Yes** (Arts. 82–87) | Origin only in this layer |
-| **Hong Kong** | Hague and Hague-Visby from 1 Jul 1997 | Cap. 462: force of law; applies to shipments from Hong Kong (s. 3) | 666.67 / 2 units of account | 1 year | **Bill pending** (Model Law bill gazetted 6 Nov 2026; consent-based) | No instrument names it |
-| **Korea** | None | Commercial Act Part V when Korean law governs; party choice (국제사법 Art. 45) | 666.67 / 2 계산단위 (Art. 797) | 1 year (Art. 814) | **Registry only** (Art. 862) | **Quarantine article**; BSE-related item in the 2018 draft notice |
-| **Japan** | Hague-Visby with SDR | International Carriage of Goods by Sea Act (Art. 1) | 666.67 / 2 SDR, delay too (Art. 9) | 1 year (Commercial Code Art. 585) | **Enacted 25 Nov 2026, not in force** | **Quarantine article** unless the process clearly removes the risk |
-| **Taiwan** | None | Maritime Act; applies where it protects a Taiwanese party better (Art. 77) | 666.67 / 2 SDR (Art. 70) | 1 year (Art. 56) | General e-document law only | Fat is a quarantine article; the authority's list not found |
+| **Hong Kong** | Hague and Hague-Visby from 1 Jul 1997 | Cap. 462: force of law; applies to shipments from Hong Kong (s. 3) | 666.67 / 2 units of account | 1 year | **Bill pending** (gazetted 6 Nov 2026; Bills Committee from 20 Nov; consent-based) | No instrument names it |
+| **Korea** | None | Commercial Act Part V when Korean law governs; party choice (국제사법 Art. 45) | 666.67 / 2 계산단위 (Art. 797) | 1 year (Art. 814) | **Registry only** (Art. 862) | **Case-by-case approval**: quarantine article, BSE-related item, no import health conditions |
+| **Japan** | Hague-Visby with SDR | International Carriage of Goods by Sea Act (Art. 1) | 666.67 / 2 SDR, delay too (Art. 9) | 1 year (Commercial Code Art. 585) | **Enacted 25 Nov 2026, not in force** | Exempt if heated 100℃ / 1 h or equivalent; application every shipment; impurities ≤ 0.15% |
+| **Taiwan** | None | Maritime Act; applies where it protects a Taiwanese party better (Art. 77) | 666.67 / 2 SDR (Art. 70) | 1 year (Art. 56) | General e-document law only | Rendered tallow (1502.10) not on the quarantine list |
 | **Vietnam** | None | Maritime Code 2015 | 666.67 / 2 SDR (Art. 152(1)); a container is one package unless the packages are listed (Art. 152(2)) | 1 year (Art. 169) | General e-document law only | **Quarantine article** (Circular 01/2026 lists "mỡ") |
 | **Singapore** | Hague-Visby; SDR Protocol signed only | 1972 Act: force of law; applies to shipments from Singapore (s. 3) | **S$1,563.65 / S$4.69 per kg** (1982 order) | 1 year | **Yes** (ETA Part 2A) | **Permit**, even in transit |
 | **Malaysia** | None by treaty | Act 527 with Hague-Visby and SDR since 15 Jul 2021; Peninsular only (s. 1(2)) | 666.67 / 2 SDR (Art. IV r. 5) | 1 year (Art. III r. 6) | Rules extend to e-documents; no title effect | **Permit** (MAQIS Act s. 11) |
 | **Indonesia** | None | Commercial Code Arts. 466–517d: all carriage from Indonesian ports (Art. 517c) | **No statutory cap**; stipulated cap ≥ 600 rupiah (Art. 470) | 1 year (Art. 487) | General e-document law only | **Quarantine**: origin health certificate (UU 21/2019 Art. 33) |
-| **Philippines** | Visby and Hamburg signed only | US COGSA via Commonwealth Act 65 (foreign trade); Civil Code applies the destination's law (Art. 1753) | **US$500 per package**, no weight alternative | 1 year (COGSA s. 3(6)) | Unique data message (RA 8792 s. 26) | Not read |
-| **Thailand** | None | COGSA B.E. 2534; overrides a foreign-law clause if a party is Thai (s. 4) | **10,000 / 30 baht** (s. 58) | 1 year (s. 46) | Not researched | Not read |
+| **Philippines** | Visby and Hamburg signed only | US COGSA via Commonwealth Act 65 (foreign trade); Civil Code applies the destination's law (Art. 1753) | **US$500 per package**, no weight alternative | 1 year (COGSA s. 3(6)) | Unique data message with a reliable method (RA 8792 s. 26) | **Permit**: BAI import clearance (DA DC 14 s. 2025) |
+| **Thailand** | None | COGSA B.E. 2534; overrides a foreign-law clause if a party is Thai (s. 4) | **10,000 / 30 baht** (s. 58) | 1 year (s. 46) | **Bill pending** (Model Law draft, hearing May–Jun 2026) | **Licence**, even in transit (Animal Epidemics Act s. 31) |
 | **Russia** | Hague-Visby with SDR | Rejected for the pilot | 666.67 / 2 SDR | Not read | Not researched | Not read |
 
 ---
@@ -89,7 +91,7 @@ Days are at 13 knots with no port time. Where NGA Pub. 151 lists the pair, its d
 
 | Lane | Distance | Days | Status | What decides it |
 |---|---|---|---|---|
-| Tianjin → Busan (the pilot) | 702 nm (Pub. 151, via Dagu) | 2.3 | Caution | Chinese law at sea. Delivery at Busan needs the Korean registry or paper. Tallow needs Korean import quarantine |
+| Tianjin → Busan (the pilot) | 702 nm (Pub. 151, via Dagu) | 2.3 | Caution | Chinese law at sea. Delivery at Busan needs the Korean registry or paper. Tallow import needs the Korean quarantine agency's case-by-case finding |
 | Caofeidian → Guangzhou (coastal coal) | 1,530 nm (network) | 4.9 | Clear | Domestic carriage; Chinese-flag ship only |
 | Qinhuangdao → Xiamen (coastal coal) | 1,114 nm (Pub. 151) | 3.6 | Clear | As above |
 | Dalian → Incheon | 290 nm (Pub. 151) | 0.9 | Caution | Korean eBL delivery and quarantine |
@@ -101,8 +103,8 @@ Days are at 13 knots with no port time. Where NGA Pub. 151 lists the pair, its d
 | Qingdao → Port Klang | 2,686 nm (Pub. 151, via Singapore) | 8.6 | Caution | No eBL title rule in Malaysia; MAQIS permit |
 | Hong Kong → Busan | 1,144 nm (Pub. 151) | 3.7 | Caution | Cap. 462 from Hong Kong; Korean eBL delivery and quarantine |
 | Tianjin → Jakarta | 3,088 nm (Pub. 151, via Dagu) | 9.9 | Caution | No statutory cap in Indonesia; no eBL title rule; origin health certificate |
-| Hong Kong → Manila | 631 nm (Pub. 151) | 2.0 | Caution | US$500 package cap; unique-message eBL rule; quarantine not read |
-| Qingdao → Laem Chabang | 2,603 nm (network) | 8.3 | Caution | Thai Act overrides foreign-law clauses with a Thai party; eBL not researched |
+| Hong Kong → Manila | 631 nm (Pub. 151) | 2.0 | Caution | US$500 package cap; unique-message eBL rule; BAI import clearance |
+| Qingdao → Laem Chabang | 2,603 nm (network) | 8.3 | Caution | Thai Act overrides foreign-law clauses with a Thai party; eBL law still a draft; livestock licence |
 | Vostochny → Busan | 508 nm (Pub. 151, Nakhodka) | 1.6 | Rejected | Russia: named country and sanctions |
 
 `sea-lanes.json` holds all 727 lanes. A flag marked `~` is a clearance or permit to obtain; `!` is critical.
@@ -113,8 +115,8 @@ Days are at 13 knots with no port time. Where NGA Pub. 151 lists the pair, its d
 
 | Gate | Lanes where it holds | Lanes where it needs work |
 |---|---|---|
-| eBL → 80% | Delivery in mainland China or Singapore | Korea: designated registry or paper at discharge. Japan: paper until the Act is in force. Hong Kong: until the bill passes, and then only with every party's consent. Malaysia, Taiwan, Vietnam, Indonesia: no title rule. Philippines: unique-message rule, untested for a lender. Thailand: unresearched |
-| Release of cargo to the buyer | Hong Kong (no instrument names tallow) | Every other destination read: make the veterinary certificate or permit a condition of release and of the borrowing base |
+| eBL → 80% | Delivery in mainland China or Singapore | Korea: designated registry or paper at discharge. Japan: paper until the Act is in force. Hong Kong: until the bill passes, and then only with every party's consent. Malaysia, Taiwan, Vietnam, Indonesia: no title rule. Philippines: unique-message rule, untested for a lender. Thailand: Model Law draft only |
+| Release of cargo to the buyer | Hong Kong; Taiwan for rendered tallow | Korea: obtain the quarantine agency's finding before advancing. Japan: per-shipment application and impurity certificate. Elsewhere: make the veterinary certificate or permit a condition of release and of the borrowing base |
 | Security over goods in bond | All destinations read: no bar on pledge | Track the storage period. A customs sale after it lapses overrides the pledge |
 | Port choice for Mongolian cargo | Liaoning, Hebei and Tianjin ports | Shandong, Jiangsu and southern ports: ordinary SMGS route only |
 | Sea-leg cover | Every lane except Russia | Russian Far East: reject |
@@ -124,11 +126,11 @@ Days are at 13 knots with no port time. Where NGA Pub. 151 lists the pair, its d
 
 ## 4. Not verified, stated plainly
 
-The full table is in the evidence file, Part G13. The items that matter for the pilot:
+The full table is in the evidence file, Part H8. The items that matter for the pilot:
 
-- **Korea's processing notice as now in force.** Only the 2018 draft was read, through the WTO copy; law.go.kr reset every connection. Confirm before shipping whether bulk tallow can ever count as processed. Until then, assume quarantine.
-- **Japan's** promulgation date, law number and commencement order have not been issued.
-- **Hong Kong's** bill status after 16 November 2026 (legco.gov.hk was unreachable).
-- **Philippines and Thailand:** the texts come from reproductions, because the official hosts refused automated access. The Philippine limit was confirmed against the official US Statutes at Large; the reproduction misprints it as $600. Their quarantine rules, and Thailand's eBL and customs rules, were not read.
-- **Indonesia's** Shipping Law amendments of 2020, 2023 and 2024 were not read (official hosts blocked). The KUHD cap and time bar come from the Ministry of Finance database.
-- **Distances** use the 2001 edition of Pub. 151; msi.nga.mil was in maintenance.
+- **Korea** has no import health conditions for tallow that a title search could find. How the quarantine agency handles a case-by-case request for Mongolian tallow is unknown until someone asks.
+- **Japan's** promulgation date, law number and commencement order are not yet issued.
+- **Thailand's** Carriage of Goods by Sea Act is still read from a reproduction, because the Royal Gazette site sits behind a challenge this session cannot pass. Thai customs and animal-epidemics law were read from Gazette prints on ministry sites.
+- **Malaysia's** Sabah and Sarawak regime is traced to Sarawak G.N.S. 240/1960, whose text was not found online.
+- **Vietnam's** 2026 consolidation was not found. The draft Maritime and Waterway Code was discussed, not passed, on 21 November 2026.
+- **Distances** use the 2001 edition of Pub. 151.
