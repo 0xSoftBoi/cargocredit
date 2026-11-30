@@ -838,7 +838,7 @@
         "verification": "read directly from law.moj.gov.tw",
         "destination": {
           "customs": "Goods may go into a bonded warehouse before release, and the owner or the warehouse-receipt holder may have them sorted or repacked there (關稅法 Art. 58). The only transfer ban covers goods on instalment or deferred duty (Art. 55). Customs sells goods not declared in time (Art. 73); unpaid duty ranks ahead of ordinary claims (Art. 95)",
-          "quarantine": "Fat is a quarantine article in principle (動物傳染病防治條例 Art. 5), but the list of articles subject to quarantine (應實施動物檢疫品目, last amended 30 Aug 2023) names only unrendered bovine, sheep and goat fat (HS 1502.90) and other animal oils and fats (1506); rendered tallow (1502.10) is not on it. Listed articles from foot-and-mouth zones are banned (Import Quarantine Guidelines Art. 15)",
+          "quarantine": "Fat is a quarantine article in principle (動物傳染病防治條例 Art. 5), but the list of articles subject to quarantine (應實施動物檢疫品目, last amended 30 Aug 2023) names only unrendered bovine, sheep and goat fat (HS 1502.90) and other animal oils and fats (1506); rendered tallow (1502.10) is not on it. Listed articles from foot-and-mouth zones are banned (Import Quarantine Guidelines Art. 15). Mongolia and China are not on Taiwan's FMD-free list (APHIA notice of 25 Nov 2026), so they count as FMD zones for any listed product",
           "tallow": "not_listed",
           "source": "law.moa.gov.tw (GL001088, 農授防字第1121482860號); law.moj.gov.tw (M0130048)"
         }
@@ -1106,7 +1106,7 @@
         "unit": "baht per shipping unit or per kg of net weight",
         "time_bar_years": 1,
         "articles": "4, 46, 58, 59, 60",
-        "verification": "reproduction (drthawip.com); the Royal Gazette and Council of State copies were not retrieved"
+        "verification": "official: Royal Gazette scan, Vol. 108 Part 203 (Special), 22 Nov 2534, pp. 68–96"
       },
       "sea_profile": {
         "regime": "Carriage of Goods by Sea Act B.E. 2534 (1991)",
@@ -1127,7 +1127,7 @@
           "status": "bill_pending",
           "basis": "The Electronic Transactions Act B.E. 2544 (as amended to No. 4, 2562) has no transferable-record provision. ETDA's draft revised Electronic Transactions Act, put to public hearing 11 May–14 Jun 2026 (law.go.th survey 7113), adds electronic transferable instruments in line with the UNCITRAL Model Law on Electronic Transferable Records, with 'control' to reflect non-duplicability. Not enacted"
         },
-        "verification": "Carriage Act read from a reproduction (drthawip.com): the Royal Gazette site and the Council of State hosts could not be reached (Cloudflare challenge; TLS failure). Customs and animal-epidemics law from Gazette prints hosted by the Customs Department and the Department of Livestock Development; eBL status from law.go.th",
+        "verification": "Carriage Act read from the Royal Gazette's own scan (ratchakitcha.soc.go.th/documents/1613322.pdf; Vol. 108, Part 203, Special Issue, pp. 68–96, 22 Nov 2534), confirming ss. 4, 46 and 58 as read earlier from a reproduction; no amending act found in a title search of the Gazette catalogue to 30 Nov 2026 (third-party index). Customs and animal-epidemics law from Gazette prints hosted by the Customs Department and the Department of Livestock Development; eBL status from law.go.th",
         "destination": {
           "customs": "A bonded warehouse may store, display and sell, and process goods (Customs Act B.E. 2560 s. 116); moving goods in or out, storage and control follow the Director-General's rules (s. 123; free zones s. 156). No rule on pledge",
           "quarantine": "Every import, export or transit of animals or 'carcasses' needs a licence from the Director-General of Livestock Development (Animal Epidemics Act B.E. 2558 s. 31). 'Carcass' includes anything derived from a living or dead animal (s. 4); processed articles are carcasses only where the Minister so notifies, so the status of rendered tallow is arguable",

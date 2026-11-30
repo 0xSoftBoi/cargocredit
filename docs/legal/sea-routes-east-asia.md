@@ -130,7 +130,7 @@ The full table is in the evidence file, Part H8. The items that matter for the p
 
 - **Korea** has no import health conditions for tallow that a title search could find. How the quarantine agency handles a case-by-case request for Mongolian tallow is unknown until someone asks.
 - **Japan's** promulgation date, law number and commencement order are not yet issued.
-- **Thailand's** Carriage of Goods by Sea Act is still read from a reproduction, because the Royal Gazette site sits behind a challenge this session cannot pass. Thai customs and animal-epidemics law were read from Gazette prints on ministry sites.
+- **Thailand's** Carriage of Goods by Sea Act is now read from the Royal Gazette's own scan (Vol. 108, Part 203, 22 Nov 1991). Whether it has been amended rests on a title search of a third-party Gazette catalogue, which found no amending act.
 - **Malaysia's** Sabah and Sarawak regime is traced to Sarawak G.N.S. 240/1960, whose text was not found online.
 - **Vietnam's** 2026 consolidation was not found. The draft Maritime and Waterway Code was discussed, not passed, on 21 November 2026.
 - **Distances** use the 2001 edition of Pub. 151.
