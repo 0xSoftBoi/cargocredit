@@ -1,6 +1,6 @@
 # Pilot 1 — the actual route: Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan
 
-**Status:** research memo v1.0, 21 November 2026. Not legal advice; every figure is quoted verbatim in `evidence/pilot-1-source-quotes.md`, Part E.
+**Status:** research memo v1.1, 30 November 2026 (v1.0: 21 November). Not legal advice. Every figure is quoted verbatim in `evidence/pilot-1-source-quotes.md`, Parts E and G. v1.1 adds the Busan end: Korean quarantine, customs and conflict-of-laws rules (bottom line 8; §4; §5).
 
 **Why this memo exists.** The earlier memo (`pilot-1-rail-sea-cargo-law.md`) assumed two China–Europe routes. The site on `main` describes a different pilot, and this memo covers it. Route facts are taken from the site: `src/graphics/corridor.ts` ("Ulaanbaatar … Zamyn-Üüd … Tianjin … Busan"), `src/lib/issuance.ts` (the five documents and the advance function) and `src/pages/Legal.tsx`.
 
@@ -24,6 +24,11 @@
 5. **The eBL works in China, and is uncertain in Korea.** China gives a negotiable electronic transport record the same effect as a paper bill if it is kept on a reliable system with exclusive control (Maritime Code Arts. 82–85; Electronic Documents Provisions in force 1 September 2026). Korea recognises an electronic bill of lading only when it is issued by registration with a registry designated by the Minister of Justice (Commercial Act Art. 862). An eBL on a foreign platform under the UK Act is outside that article. Delivery at Busan is where this matters.
 6. **"30 days on rail" is about twice the SMGS delivery period.** For containers SMGS allows one day per 150 km, plus one day for dispatch and two for the gauge change (Art. 24). At roughly 1,700 km that is about 15 days. If the 30 days are one consignment note, the railway is in delay from about day 16 and the goods are deemed lost 30 days after that (Art. 27). If the 30 days include dwell at the border or in Tianjin, say so in the documents.
 7. **One sanctions point is specific to this route.** The Mongolian carrier is Ulaanbaatar Railway, a Mongolian–Russian joint company; trade press reports the Russian half is held by Russian Railways. Russian Railways is named in Annex 1 to OFAC Directive 3 (new debt over 14 days and new equity). Whether that reaches a 50%-held company, and what it means for a US-person manager paying freight or extending credit, is a question for sanctions counsel. It is not on the site's list.
+8. **At Busan the tallow should be treated as a Korean quarantine article. Korean law decides who owns it while it is at sea.**
+   - **Quarantine.** Korea lists animal fat as a designated quarantine article unless it is processed or sterilised (가축전염병예방법 시행규칙 Art. 31(1)10). Import needs the exporting country's quarantine certificate (Act Art. 34) and inspection on arrival, which may take place in the bonded area (Art. 36). The quarantine agency's processing notice, in the 2018 draft Korea notified to the WTO, excludes beef tallow only when it is sterilised and sealed in airtight containers for room-temperature storage. Bulk tallow in ISO tanks does not meet that. The same draft lists HS 1502.10 beef tallow as a BSE-related item.
+   - **Title at sea.** Rights in goods in transit follow the law of the destination country (국제사법 Art. 36). A security right over a bill of lading follows the law governing the right it represents (Art. 37).
+   - **Customs.** The customs law does not bar a pledge. It contemplates a pledgee of goods in a bonded area, who must hand them to the buyer if customs sells them after the storage period (관세법 Art. 208(3)).
+   - **What to add.** Make a Korean import-quarantine certificate and a Mongolian veterinary certificate conditions of the 80% eBL advance. Have the pledge over the cargo reviewed under Korean law as well as Chinese law.
 
 ---
 
@@ -81,8 +86,10 @@ A receipt "held to the order of the SPV" without the keeper's countersignature a
 - **Worked figure.** The higher of the two limits applies. For 99.6 t the weight limit is 99,600 kg × 2 = 199,200 units of account, against 5 × 666.67 = 3,333 on a five-container count. The weight limit governs and sits well above a US$100,000 cargo, so the cap is unlikely to bite on a total loss. The eBL should still state the gross weight, since the weight limit is computed from it.
 - **Title.** An order bill is transferred by endorsement (Art. 80). A negotiable electronic transport record has the same effect as a paper document if it meets the statutory conditions (Art. 82), and delivery is made to its holder (Art. 87(4)). The detailed standards are the Electronic Documents Provisions, in force 1 September 2026.
 - **Korea.** Limit: "매 포장당 또는 선적단위당 666과 100분의 67 계산단위의 금액과 중량 1킬로그램당 2 계산단위의 금액 중 큰 금액" (Commercial Act Art. 797). Time bar: one year from delivery, extendable by agreement (Art. 814). Electronic bills: issued "법무부장관이 지정하는 등록기관에 등록을 하는 방식으로", by registration with a registry the Minister of Justice designates (Art. 862).
+- **Korean conflict rules.** A contract follows the law the parties chose (국제사법 Art. 45). Without a choice, it follows the most closely connected law (Art. 46). The maritime chapter (Art. 94) has no rule for carriage contracts or bills of lading. Rights in goods in transit follow the law of the destination (Art. 36).
+- **Korean customs and quarantine at Busan.** Foreign goods stay in a bonded area until the import declaration is accepted (관세법 Arts. 155, 248(3)). Storage in a bonded warehouse runs up to one year as the Korea Customs Service sets, extendable by up to one year (Art. 177). A transfer before declaration makes the transferee liable for duty (Art. 19). Quarantine: see bottom line 8.
 - **War risk.** JWLA-034 (29 July 2026) has no entry for China, Korea or the Yellow Sea.
-- **Ports.** Tianjin Xingang `CN TXG` (38°59′N 117°42′E); Busan `KR PUS` (35°08′N 129°03′E).
+- **Ports and distance.** Tianjin Xingang `CN TXG` (38°59′N 117°42′E); Busan `KR PUS` (35°08′N 129°03′E). NGA Pub. 151 gives Busan – Dagu (via Maenggol Sudo) as 702 nautical miles, about 2.3 days at 13 knots. Dagu is at the Hai He mouth beside Xingang.
 
 ## 5. What this means for the site's five gates
 
@@ -92,18 +99,19 @@ A receipt "held to the order of the SPV" without the keeper's countersignature a
 | Assay at the bonded terminal | Sampling an animal product in transit needs quarantine and customs approval | Record the approval reference in the attestation, or take the assay before loading in Mongolia |
 | Tank receipt → 80% | Pledge needs "质押" endorsement, keeper's signature, delivery, and customs permission | Add three fields to the receipt attestation: endorsement, keeper countersignature, customs permission |
 | eBL → 80% | Title in China; Chapter IV mandatory; Korean recognition tied to a designated registry | Confirm with the carrier how delivery at Busan is made against a foreign-platform eBL, or switch to paper for discharge (Maritime Code Art. 86 allows conversion) |
+| Release at Busan | Tallow is a Korean quarantine article; it stays in bond until quarantine and the import declaration clear | Make the Korean quarantine certificate (and the Mongolian veterinary certificate behind it) a condition of the 80% advance. Watch the bonded storage period: a customs sale overrides the pledge (관세법 Art. 208) |
 | LC, CFR Busan, sight | Under CFR the seller buys no insurance | The SPV's collateral is uninsured at sea unless the SPV insures its own interest. Cover the financed value |
 
 ## 5a. Other sea lanes
 
-Alternative exits and destinations (other Chinese ports, Chinese coastal shipping, Japan, Taiwan, Hong Kong, Singapore, Vietnam, Malaysia) are covered in `sea-routes-east-asia.md`. Korean Articles 797, 814 and 862 have since been read on the official law.go.kr site (evidence F3).
+Alternative exits and destinations are covered in `sea-routes-east-asia.md` (v1.1): other Chinese ports, Chinese coastal shipping, Japan, Taiwan, Hong Kong, Singapore, Vietnam, Malaysia, Indonesia, the Philippines and Thailand. Korean Articles 797, 814 and 862 have since been read on the official law.go.kr site (evidence F3). The China–Mongolia transit agreement and its designated ports were read on the Chinese treaty database (evidence F2).
 
 ## 6. Not verified, stated plainly
 
 - Ulaanbaatar Railway's shareholding. A Mongolian parliament document calls it the "Монгол-Оросын хамтарсан" (Mongolian–Russian joint) company; the 50% figure and the role of Russian Railways come from Railway Gazette (2009), a trade source. The railway's own site refused the connection.
 - Whether OFAC Directive 3 reaches entities 50% owned by a listed entity. The directive's text was read and names Russian Railways; its application to affiliates was not found in the text read.
-- The China–Mongolia agreement on transit and access to the sea, which Order 260 Art. 2 relies on, and the list of designated ports.
-- Korean customs, quarantine and biofuel-feedstock rules at Busan, and Korean law on a foreign electronic bill of lading beyond the text of Art. 862.
+- The Korean quarantine agency's processing notice as now in force. Only the 2018 draft was read, through the WTO copy; law.go.kr reset every connection. Also not checked: the import conditions for tallow from Mongolia (or China, if re-exported), and Korean biofuel-feedstock rules.
+- Korean law on a foreign-platform electronic bill of lading beyond the text of Art. 862.
 - Rail distances, and therefore the 15-day delivery period, are approximate.
 - Mongolian export controls, veterinary certification practice and any export duty on tallow.
 - How Tianjin customs handles pledge permissions in practice. The statute requires permission; the procedure was not found.

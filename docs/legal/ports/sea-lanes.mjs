@@ -4,8 +4,9 @@
 //   import { composeLane } from './sea-lanes.mjs'  composes one lane on demand
 //
 // No dependencies. Distances are great-circle sums over the schematic network in ports.json
-// (sea_network) and understate real sailings. Every legal statement comes from a state's
-// sea_profile, whose sources are quoted in ../evidence/pilot-1-source-quotes.md, Part F.
+// (sea_network); where NGA Pub. 151 lists the pair, its figure is reported as official_nm.
+// Every legal statement comes from a state's sea_profile, whose sources are quoted in
+// ../evidence/pilot-1-source-quotes.md, Parts F and G.
 
 const NM = 3440.065;
 const rad = (x) => (x * Math.PI) / 180;
@@ -44,7 +45,11 @@ function shortest(net, from, to) {
 const EBL_TEXT = {
   recognised: 'recognised by statute',
   registry_only: 'recognised only through a government-designated registry',
+  enacted_not_in_force: 'enacted by the legislature, not yet promulgated or in force',
   bill_pending: 'a bill, not yet in force',
+  rules_extend: 'the carriage Rules extend to electronic documents, but no statute gives them title effect',
+  general_only: 'general electronic-document equivalence only; no rule on control or transfer',
+  unique_message: 'rights in goods may pass by a unique data message (e-commerce Model Law Art. 17 approach); no control register',
   no_statute: 'no statute on control of an electronic document of title',
   not_researched: 'not researched',
 };
@@ -60,6 +65,8 @@ export function composeLane(reg, fromKey, toKey) {
   let nm = 0; for (let i = 1; i < pts.length; i++) nm += nmBetween(pts[i - 1], pts[i]);
   nm = Math.round(nm);
   const days = Math.round((nm / net.speed_knots / 24) * 10) / 10;
+  const chk = ((net.distance_checks || {}).pairs || []).find((c) => (c.a === fromKey && c.b === toKey) || (c.a === toKey && c.b === fromKey));
+  const official = chk ? { nm: chk.nm, as_printed: chk.as_printed, page: chk.page, note: chk.note || '' } : null;
 
   const regimes = [], flags = [];
   const domestic = oc === 'CN' && dc === 'CN';
@@ -75,14 +82,14 @@ export function composeLane(reg, fromKey, toKey) {
   if ((oc === 'JP' || dc === 'JP') && oc !== dc) regimes.push({ key: 'JP-1', text: "Carriage to or from Japan is within the scope of Japan's International Carriage of Goods by Sea Act (Art. 1)." });
   if ((oc === 'TW' || dc === 'TW') && oc !== dc) regimes.push({ key: 'TW-77', text: "Taiwan's Maritime Act applies where it protects a Taiwanese consignee or shipper better than the law the conflicts statute picks (Art. 77)." });
   for (const [cc, pr, end] of [[oc, op, 'loading'], [dc, dp, 'discharge']]) {
-    if (['KR', 'VN', 'MY'].includes(cc) && !regimes.some((r) => r.key === cc)) regimes.push({ key: cc, text: `${reg.countries[cc].name} at the port of ${end}: ${pr.regime}. ${pr.applies_when}.` });
+    if (['KR', 'VN', 'MY', 'ID', 'PH', 'TH'].includes(cc) && !regimes.some((r) => r.key === cc)) regimes.push({ key: cc, text: `${reg.countries[cc].name} at the port of ${end}: ${pr.regime}. ${pr.applies_when}.` });
   }
 
   const caps = [], bars = [];
   const ends = domestic ? [[oc, op]] : [[oc, op], [dc, dp]];
   for (const [cc, pr] of ends) {
     const l = pr.limit;
-    caps.push(`${reg.countries[cc].name}: ${l.per_package} per package or ${l.per_kg} per kg (${l.unit}, ${l.article})`);
+    caps.push(l.text ? `${reg.countries[cc].name}: ${l.text}` : `${reg.countries[cc].name}: ${l.per_package} per package or ${l.per_kg} per kg (${l.unit}, ${l.article})`);
     bars.push(`${reg.countries[cc].name}: ${pr.time_bar.years == null ? 'not read' : pr.time_bar.years + ' year'} (${pr.time_bar.article})`);
   }
 
@@ -95,16 +102,24 @@ export function composeLane(reg, fromKey, toKey) {
     const ok = reg.countries.CN.mongolia_transit.designated_provinces.includes(o.province);
     if (!ok) flags.push({ level: 'note', text: `For Mongolian transit cargo, ${o.name.split(' (')[0]} (${o.province}) is outside the ports the 2014 China–Mongolia agreement designates (Liaoning, Hebei, Tianjin); it is usable only under Art. 2(1)(3).` });
   }
-  if (oc === 'SG' || dc === 'SG') flags.push({ level: 'note', text: "Singapore's Act states its limit in francs, not SDR; the ministerial order fixing the equivalent was not found." });
-  if (oc === 'MY' || dc === 'MY') flags.push({ level: 'note', text: "Malaysia's Hague-Visby figures are inferred from law-firm notes, not read from the gazette; Sabah and Sarawak keep the Hague Rules." });
-  if (['VN', 'TW', 'MY'].includes(oc) || ['VN', 'TW', 'MY'].includes(dc)) flags.push({ level: 'note', text: 'Electronic-bill law and customs rules at the Southeast Asian or Taiwanese end were not researched.' });
+  if (fromKey === 'LIANYUNGANG' && reg.countries.CN.kazakhstan_transit) flags.push({ level: 'note', text: 'Kazakh transit cargo uses Lianyungang under the China–Kazakhstan agreement of 11 Sep 1995: both states\' laws apply (Art. 2) and Chinese ships are to carry half of it (Art. 5).' });
+  if (dc === 'ID' || oc === 'ID') flags.push({ level: 'crit', text: "Indonesia sets no statutory cap; a carrier's stipulated cap may be as low as 600 rupiah (KUHD Art. 470). Agree a declared value or a contractual limit in the bill." });
+  if (dc === 'PH') flags.push({ level: 'note', text: 'The Philippine Civil Code applies the law of the destination to the carrier\'s liability (Art. 1753); COGSA caps at US$500 per package with no weight alternative, so declare value for bulk liquids in tanks.' });
+  if (dc === 'TH' || oc === 'TH') flags.push({ level: 'note', text: "Thailand's Act applies to carriage into or out of Thailand even against a foreign-law clause when a party is Thai (s. 4); Thai figures come from a reproduction, not the Royal Gazette." });
+  if (dc === 'VN' && !domestic) flags.push({ level: 'note', text: 'Vietnam counts a container as one package unless the bill lists the packages (Art. 152(2)): list the tanks and contents on the bill.' });
+  const dest = dp.destination || null;
+  if (dest && !domestic && dest.tallow === 'not_researched') flags.push({ level: 'note', text: `Customs and import quarantine were not read for ${reg.countries[dc].name}.` });
+  else if (dest && !domestic) {
+    flags.push({ level: ['quarantine', 'permit'].includes(dest.tallow) ? 'warn' : 'note', text: `Tallow at ${reg.countries[dc].name}: ${dest.quarantine}.` });
+  }
 
   const rejected = oc === 'RU' || dc === 'RU';
   if (rejected) flags.unshift({ level: 'crit', text: 'Rejected: Russia is a JWLA-034 named country (all ports and 12 nm), and Russian counterparties carry EU, UK and US sanctions exposure.' });
   const status = rejected ? 'rejected' : flags.some((f) => f.level === 'crit') ? 'caution' : 'clear';
   return {
-    id: `${fromKey}-${toKey}`, from: fromKey, to: toKey, from_cc: oc, to_cc: dc, domestic, status, path, nm, days,
+    id: `${fromKey}-${toKey}`, from: fromKey, to: toKey, from_cc: oc, to_cc: dc, domestic, status, path, nm, days, official,
     regimes, cap: caps, time_bar: bars, ebl,
+    destination: dest && !domestic ? { customs: dest.customs, quarantine: dest.quarantine, tallow: dest.tallow } : null,
     war_risk: rejected ? 'Listed: Russia is a JWLA-034 named country' : 'Not listed: JWLA-034 has no entry for these waters',
     flags,
   };
@@ -142,13 +157,14 @@ if (isMain) {
   const texts = [], idx = new Map();
   const t = (s) => { if (!idx.has(s)) { idx.set(s, texts.length); texts.push(s); } return idx.get(s); };
   const compact = lanes.map((l) => ({
-    id: l.id, from: l.from, to: l.to, status: l.status, nm: l.nm, days: l.days, path: l.path.join('>'),
+    id: l.id, from: l.from, to: l.to, status: l.status, nm: l.nm, days: l.days, ...(l.official ? { official_nm: l.official.nm } : {}), path: l.path.join('>'),
     regimes: l.regimes.map((r) => t(r.text)), cap: l.cap.map(t), time_bar: l.time_bar.map(t),
     ebl: [t(l.ebl.at_loading), t(l.ebl.at_discharge), t(l.ebl.verdict)], war_risk: t(l.war_risk),
-    flags: l.flags.map((f) => (f.level === 'crit' ? '!' : '') + t(f.text)),
+    ...(l.destination ? { customs: t(l.destination.customs) } : {}),
+    flags: l.flags.map((f) => (f.level === 'crit' ? '!' : f.level === 'warn' ? '~' : '') + t(f.text)),
   }));
   const out = { meta: { generated_from: 'ports.json v' + reg.meta.version, date: reg.meta.date, note: reg.sea_network.note, speed_knots: reg.sea_network.speed_knots, rules: reg.sea_lane_rules, counts,
-    format: 'Each lane lists numbers into texts[]. A flag starting with ! is critical. Use composeLane() in sea-lanes.mjs for one lane in full.' }, texts, lanes: compact };
+    format: 'Each lane lists numbers into texts[]. A flag starting with ! is critical, ~ is a warning (a clearance or permit to obtain), otherwise a note. official_nm is the NGA Pub. 151 figure where listed. Use composeLane() in sea-lanes.mjs for one lane in full.', distance_source: (reg.sea_network.distance_checks || {}).source }, texts, lanes: compact };
   fs.writeFileSync(new URL('sea-lanes.json', here), JSON.stringify(out, null, 0).replace(/\},\{"id"/g, '},\n{"id"') + '\n');
   console.log(`wrote ${lanes.length} lanes`, counts, `${texts.length} distinct texts`);
 }

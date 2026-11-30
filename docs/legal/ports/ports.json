@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "CargoCredit port and waterway registry (rail-sea legs)",
-    "version": "4.0",
-    "date": "2026-11-29",
+    "version": "4.1",
+    "date": "2026-11-30",
     "purpose": "Modular legal profile per port and per water crossing so a pilot leg can be composed from (origin port, destination port) instead of a fixed route. Every field cites the official list it was read from; fields not read from an official text are marked verification=unverified.",
     "primary_sources": {
       "smgs_annex5": "OSJD, Информационное руководство (Annex 5 to SMGS), Section 1.3 gauge/regime-change stations and Section 2 railway-ferry waterways; edition 1 July 2015 (Estonian State Gazette copy https://www.riigiteataja.ee/aktilisa/2220/3201/6004/Pril%205_SMGS_pdf.pdf ; Rail Cargo Hungaria copy with 2015 notices). Later OSJD amendments are issued as separate notices and were not consolidated.",
@@ -16,7 +16,8 @@
       "ru_kz_ferry_rules_2007": "Правила перевозок грузов в прямом международном железнодорожно-паромном сообщении через порты Астраханского водно-транспортного узла и Махачкала (Россия) и Актау (Казахстан), 19.05.2007 (CIS Rail Transport Council); read from a reproduction (consultant.parus.ua)",
       "national_codes_read_this_round": "SE Sjölag (1994:1009) 13 kap. 30 § (riksdagen.se, official); FI Merilaki 674/1994 13 luku 30 § (Finlex open-data Akoma Ntoso XML, official); NL Burgerlijk Wetboek Boek 8 art. 388 (wetten.overheid.nl, official, version 2025-07-01); AZ Ticarət Gəmiçiliyi Məcəlləsi maddə 132 (frameworks.e-qanun.az f_4355, official); TM Кодекс торгового мореплавания 2008 ст. 158–159 (FAOLEX copy); PL Kodeks morski Dz.U. 2001 nr 138 poz. 1545 art. 108, 167 (Sejm ELI PDF of the original act; later amendments not consolidated); RO Decret 343/1981 art. 2 (reproduction, legex.ro; Buletinul Oficial 95/28.11.1981)",
       "national_codes_read_final_round": "TR Türk Ticaret Kanunu 6102 m. 1186, 1188 (official mevzuat.gov.tr .doc, text decoded directly); BG КТК чл. 177, 357 (FAOLEX consolidation with amendments to ДВ бр. 108 от 22.12.2020); DE HGB § 504, § 605 (two independent reproductions, dejure.org and buzer.de, both citing BGBl. I 2013 S. 831); DK Søloven § 280, § 501 (one reproduction, danskelove.dk); GE Maritime Code Art. 369 (FAOLEX copy of the matsne text); AZ maddə 318.1 (FAOLEX copy); TM ст. 373 (FAOLEX copy); SE 19 kap. 1 § (riksdagen.se); FI 19 luku 1 § (Finlex open data); NL art. 8:1711 (wetten.overheid.nl)",
-      "sea_layer_2026_11_29": "East and Southeast Asian sea carriage, read 29 Nov 2026: CN Maritime Code 2025 (NPC Gazette PDF); KR 상법 (law.go.kr, official, 시행 2026.9.10, 법률 제21044호); JP 国際海上物品運送法 and 商法 (e-Gov law API, official); JP bill amending the Commercial Code for electronic bills of lading (Ministry of Justice PDFs and House of Representatives bill text); TW 海商法 (law.moj.gov.tw, official); HK Cap. 462 and Cap. 553 (elegislation.gov.hk, official, rendered in a browser); SG Carriage of Goods by Sea Act 1972 and Electronic Transactions Act 2010 (sso.agc.gov.sg, official, rendered in a browser); VN Bộ luật Hàng hải 2015 (signed original on datafiles.chinhphu.vn is a scan; articles read from a reproduction); MY Act A1613 and P.U.(A) 305/2021 (law-firm notes only); China–Mongolia transit agreement of 21 Aug 2014 (treaty.mfa.gov.cn PDF)."
+      "sea_layer_2026_11_29": "East and Southeast Asian sea carriage, read 29 Nov 2026: CN Maritime Code 2025 (NPC Gazette PDF); KR 상법 (law.go.kr, official, 시행 2026.9.10, 법률 제21044호); JP 国際海上物品運送法 and 商法 (e-Gov law API, official); JP bill amending the Commercial Code for electronic bills of lading (Ministry of Justice PDFs and House of Representatives bill text); TW 海商法 (law.moj.gov.tw, official); HK Cap. 462 and Cap. 553 (elegislation.gov.hk, official, rendered in a browser); SG Carriage of Goods by Sea Act 1972 and Electronic Transactions Act 2010 (sso.agc.gov.sg, official, rendered in a browser); VN Bộ luật Hàng hải 2015 (signed original on datafiles.chinhphu.vn is a scan; articles read from a reproduction); MY Act A1613 and P.U.(A) 305/2021 (law-firm notes only); China–Mongolia transit agreement of 21 Aug 2014 (treaty.mfa.gov.cn PDF).",
+      "verify_round_2026_11_30": "Read 30 Nov 2026 from official texts: VN Maritime Code (OCR of the signed scan; consolidations 101/VBHN-VPQH 2025, 36/VBHN-VPQH 2026, 80/VBHN-VPQH 2026; Circular 01/2026/TT-BNNMT); MY Act 527, Act A1613, P.U.(A) 305/2021, P.U.(B) 363/2021, Act 658, Act 235, Act 438, Act 728, Act 647 (lom.agc.gov.my); JP bill progress (shugiin.go.jp, sangiin.go.jp, moj.go.jp, kanpo.go.jp), 家畜伝染病予防法 and 施行規則, 関税法 (e-Gov); KR 국제사법, 가축전염병 예방법 and 시행규칙, 관세법 (law.go.kr); KR quarantine processing notice (2018 draft, WTO members.wto.org); TW 海商法, 民法, 電子簽章法, 動物傳染病防治條例, 關稅法 (law.moj.gov.tw); SG Currency Equivalents Order, Free Trade Zones Act, Customs Act, Animals and Birds Act and Importation Order, Wholesome Meat and Fish Act (sso.agc.gov.sg); HK Electronic Transactions (Amendment) Bill 2026 (elegislation.gov.hk, info.gov.hk), Caps 60, 109, 132AK, 139, 612; ID KUHD, UU 17/2008, UU 17/2006, UU 1/2024 (jdih.kemenkeu.go.id, jdih.komdigi.go.id) and UU 21/2019 (FAOLEX copy); PH Commonwealth Act No. 65, RA 8792, RA 10863, Civil Code (lawphil.net reproduction) and US COGSA 1936 (Statutes at Large, govinfo.gov); TH Carriage of Goods by Sea Act B.E. 2534 (reproduction, drthawip.com); NGA Pub. 151 (2001); China–Kazakhstan Lianyungang transit agreement of 11 Sep 1995 (treaty.mfa.gov.cn). Verbatim quotes: evidence file Part G."
     },
     "gauge_note": "1520 mm: KZ, AZ, GE, AM, UA, RU, BY, TM, LT, LV, EE, MD, MN. 1435 mm: BG, RO, TR, PL, DE, and all other EU states, UK, CN. Source for the change points: SMGS Annex 5 Section 1.3.",
     "jwc_method": "jwc.inside_defined_area is computed: a port with UN/LOCODE coordinates is 'inside' the JWLA-034 Black Sea/Azov defined waters when it lies north of the boundary line (a)–(e) interpolated at the port's longitude and east of the boundary's western start (29° 45.929'E); ports west of that start or south of the line are 'outside'. Ports without UN/LOCODE coordinates are placed from the boundary description (the line ends at the Russia–Georgia border at 43° 23.126'N, so every Georgian port is south of it; Varna and Burgas lie west of 29° 45.929'E). jwc.named_country is true where JWLA-034 lists the state ('Russia', 'Iran': ports and coastal waters to 12 nm). jwc.listed = inside_defined_area or named_country.",
@@ -36,7 +37,7 @@
       "QQ": "not defined on the Recommendation page read; appears in the release on old, unverified entries (Poti, Derince, Baltiysk, Sirkeci, Haydarpasa, Varna-Zapad)"
     },
     "pilot_route_note": "Version 3.0 adds the actual pilot route from the site on main (Ulaanbaatar → Zamyn-Üüd → Tianjin → Busan). The European and Caspian entries below remain as the registry for later corridors; they are not on the pilot route. Sources and verbatim quotes: evidence file Part E; analysis: ../pilot-1-ulaanbaatar-tianjin-busan.md.",
-    "sea_layer_note": "Version 4.0 adds every sea lane the site's corridors imply: exits from the Chinese ports open to Mongolian transit cargo and from Shandong and Jiangsu, Chinese domestic coastal carriage, and discharge in Korea, Japan, Taiwan, Hong Kong, Vietnam, Singapore and Malaysia. Russian Far East ports are carried so a route engine can reject them. Lanes are composed from sea_network and each state's sea_profile by sea-lanes.mjs; the output is sea-lanes.json."
+    "sea_layer_note": "Version 4.0 adds every sea lane the site's corridors imply: exits from the Chinese ports open to Mongolian transit cargo and from Shandong and Jiangsu, Chinese domestic coastal carriage, and discharge in Korea, Japan, Taiwan, Hong Kong, Vietnam, Singapore and Malaysia. Russian Far East ports are carried so a route engine can reject them. Lanes are composed from sea_network and each state's sea_profile by sea-lanes.mjs; the output is sea-lanes.json. Version 4.1 (30 Nov 2026) verifies Vietnam and Malaysia from official texts, records the destination customs and quarantine layer, updates the Japanese and Hong Kong electronic-bill status, fixes Singapore's limits in dollars, reroutes the network clear of land checks it against NGA Pub. 151, and adds Indonesia, the Philippines and Thailand (six ports)."
   },
   "countries": {
     "KZ": {
@@ -630,6 +631,15 @@
           "Tianjin"
         ],
         "verification": "read directly from the treaty text on treaty.mfa.gov.cn"
+      },
+      "kazakhstan_transit": {
+        "instrument": "中华人民共和国政府和哈萨克斯坦共和国政府关于利用连云港装卸和运输哈萨克斯坦过境货物的协定 (Beijing, 11 Sep 1995)",
+        "in_force": "from signature (Art. 8(1)); no fixed term; either party may end it on 180 days' notice (Art. 8(2)); the Russian text prevails on divergence",
+        "port": "LIANYUNGANG",
+        "scope": "Kazakh transit cargo between Kazakhstan and Southeast Asia and the Americas, both directions (Art. 1)",
+        "conditions": "Transit follows both states' laws (Art. 2), which brings in China's transit customs rules (GACC Order 260); no delay or restriction save force majeure (Art. 3); Chinese ships to carry 50% of Kazakh cargo handled at Lianyungang (Art. 5)",
+        "rail": "1992 China–Kazakhstan border railway agreement: interchange at Alashankou–Dostyk under SMGS rules (Art. 39); compensation under SMGS (Art. 49)",
+        "source": "treaty.mfa.gov.cn objid 1531876729381 (scanned Chinese, Kazakh and Russian texts) and 1531876668584"
       }
     },
     "KR": {
@@ -659,7 +669,7 @@
       "sanctions_flags": [],
       "sea_profile": {
         "regime": "상법 Part V (해상)",
-        "applies_when": "When Korean law governs the contract. Korean conflict-of-laws rules on bills choosing another law were not researched",
+        "applies_when": "When Korean law governs the contract. Under the Act on Private International Law a contract follows the law the parties chose (Art. 45); without a choice, the most closely connected law (Art. 46). The maritime chapter (Art. 94) covers only rights over the ship, owner's liability, general average and the master; it has no rule for carriage contracts or bills of lading",
         "limit": {
           "per_package": 666.67,
           "per_kg": 2,
@@ -676,7 +686,19 @@
           "status": "registry_only",
           "basis": "Art. 862: an electronic bill of lading has the effect of a paper bill when issued by registration with a registry designated by the Minister of Justice"
         },
-        "verification": "read directly from law.go.kr"
+        "verification": "read directly from law.go.kr",
+        "conflicts": {
+          "contract": "Art. 45 (party choice), Art. 46 (closest connection)",
+          "goods_in_transit": "Art. 36: rights in goods in transit follow the law of the destination country",
+          "security_over_documents": "Art. 37: a consensual security right over a document of title follows the law governing the right it represents",
+          "source": "국제사법, 법률 제18670호 (시행 2022. 7. 5.), law.go.kr"
+        },
+        "destination": {
+          "customs": "Foreign goods may be kept only in a bonded area (관세법 Art. 155); moving them in or out needs a report (Art. 157); no removal before the declaration is accepted (Art. 248(3)). No rule bars transfer: a transferee before declaration becomes liable for duty (Art. 19(1)1다). Customs may sell goods left past the storage period, and the pledgee must hand them to the buyer (Art. 208)",
+          "quarantine": "Animal fat is a designated quarantine article when not processed or sterilised (가축전염병예방법 시행규칙 Art. 31(1)10); import needs the exporting country's quarantine certificate (Act Art. 34) and inspection on arrival, which may happen in the bonded area (Art. 36). The agency's processing notice, in the 2018 draft notified to the WTO, excludes beef tallow only when sterilised and sealed in airtight containers for room-temperature storage, and lists HS 1502.10 beef tallow as a BSE-related item",
+          "tallow": "quarantine",
+          "source": "law.go.kr (Act 시행 2026.10.1, Rule 시행 2026.10.1; 관세법 시행 2026.10.2); WTO members.wto.org 18_3903 (draft notice, 2018)"
+        }
       }
     },
     "HK": {
@@ -713,10 +735,16 @@
           "from": "delivery, or the date it should have been made"
         },
         "ebl": {
-          "status": "no_statute",
-          "basis": "The Electronic Transactions Ordinance (Cap. 553) gives general effect to electronic writing and signatures; its exclusion list (Schedule 1 item 13) names negotiable instruments but not bills of lading. No provision on control or transfer of an electronic document of title was found"
+          "status": "bill_pending",
+          "basis": "Cap. 553 Schedule 1 item 13 still excludes negotiable instruments. The Electronic Transactions (Amendment) Bill 2026, gazetted 6 Nov 2026 (L.S. No. 3), adopts the UNCITRAL Model Law on Electronic Transferable Records, names bills of lading among transferable documents, and applies only where all parties consent (new s. 17D). First Reading 18 Nov 2026; Second Reading debate adjourned. Not enacted as of 20 Nov 2026"
         },
-        "verification": "read directly from elegislation.gov.hk"
+        "verification": "read directly from elegislation.gov.hk",
+        "destination": {
+          "customs": "Free port (Basic Law Art. 114). The Dutiable Commodities Ordinance covers only liquor, tobacco, certain hydrocarbon oils and methyl alcohol (Cap. 109 s. 3), not tallow, coal or ore; the Import and Export Ordinance controls licensable articles, not ownership or security. No rule on pledge or transfer of goods in transit or bond",
+          "quarantine": "The import health-certificate rule covers fresh or frozen meat (Cap. 132AK reg. 4, 'meat' in reg. 2); the animal-disease power covers live animals and birds (Cap. 139 s. 4). No instrument read names rendered fat. Edible tallow would need a registered food importer unless it stays on board for export (Cap. 612 s. 4)",
+          "tallow": "not_named",
+          "source": "elegislation.gov.hk; basiclaw.gov.hk"
+        }
       },
       "war_risk": "not in JWLA-034",
       "sanctions_flags": []
@@ -755,10 +783,16 @@
           "from": "delivery, or the day it should have been made; extendable by agreement after the loss"
         },
         "ebl": {
-          "status": "bill_pending",
-          "basis": "Bill to amend the Commercial Code and the International Carriage of Goods by Sea Act, approved by Cabinet 23 Oct 2026, would add 'electronic bill of lading records' (new Arts. 771–780), in force within one year of promulgation. The official Commercial Code still shows Arts. 771–787 as deleted"
+          "status": "enacted_not_in_force",
+          "basis": "The bill amending the Commercial Code and the International Carriage of Goods by Sea Act (222nd Diet, Cabinet bill No. 21) creates 'electronic bill of lading records'. It passed the House of Representatives on 10 Nov 2026 and the House of Councillors on 25 Nov 2026, unanimously in both. As of 30 Nov 2026 it has no promulgation date or law number; it takes effect on a date set by Cabinet Order within one year of promulgation (Supplementary Provisions Art. 1)"
         },
-        "verification": "read directly from e-Gov; bill from the Ministry of Justice and the House of Representatives"
+        "verification": "read directly from e-Gov; bill status from the House of Representatives and House of Councillors progress pages, the Ministry of Justice page and the Official Gazette contents to 30 Nov 2026",
+        "destination": {
+          "customs": "Foreign goods may be kept only in bonded areas (関税法 Art. 30); bonded storage up to two years (Art. 43-2); removal needs import permission (Art. 67) or security for duty (Art. 73). No article bars transfer or pledge; the Act assumes pledges: a pledgee must surrender seized goods (Art. 80-2) and is paid first from any surplus of a customs sale (Art. 85)",
+          "quarantine": "Fat of cloven-hoofed animals and horses, and products made from it, are designated quarantine articles unless the process clearly removes the disease risk (家畜伝染病予防法施行規則 Art. 45(3), (7)); import needs the exporting government's inspection certificate (Act Art. 37) and inspection on arrival (Art. 40). Which rendered fats fall in the exception was not read",
+          "tallow": "quarantine",
+          "source": "e-Gov law API"
+        }
       },
       "war_risk": "not in JWLA-034",
       "sanctions_flags": []
@@ -797,10 +831,16 @@
           "from": "receipt of the goods, or the day they should have been received"
         },
         "ebl": {
-          "status": "not_researched",
-          "basis": "Not researched"
+          "status": "general_only",
+          "basis": "The Maritime Act has no electronic provision; Art. 60 applies the Civil Code rules on bills, under which handing the bill to the person entitled equals handing over the goods (Civil Code Art. 629). The Electronic Signatures Act (amended 15 May 2024) makes electronic documents functionally equivalent (Art. 4), including where an original is required (Art. 7), but has no rule on control or transfer of a transferable record"
         },
-        "verification": "read directly from law.moj.gov.tw"
+        "verification": "read directly from law.moj.gov.tw",
+        "destination": {
+          "customs": "Goods may go into a bonded warehouse before release, and the owner or the warehouse-receipt holder may have them sorted or repacked there (關稅法 Art. 58). The only transfer ban covers goods on instalment or deferred duty (Art. 55). Customs sells goods not declared in time (Art. 73); unpaid duty ranks ahead of ordinary claims (Art. 95)",
+          "quarantine": "Fat is a quarantine article (動物傳染病防治條例 Art. 5); for articles the authority lists, the importer applies for quarantine on arrival with the exporting country's certificate, and the goods may not be moved until quarantine ends (Art. 34). The authority's list was not found, so whether tallow is on it is not verified",
+          "tallow": "unresolved",
+          "source": "law.moj.gov.tw"
+        }
       },
       "war_risk": "not in JWLA-034",
       "sanctions_flags": []
@@ -821,7 +861,7 @@
         "unit": "đơn vị tính toán (SDR)",
         "time_bar_years": 1,
         "articles": "152 (limits), 169 (one year)",
-        "verification": "the signed original on datafiles.chinhphu.vn is a scanned PDF with no text layer; articles read from a reproduction (hethongphapluat.com); a 2025 consolidated text exists and was not compared"
+        "verification": "OCR of the signed official scan (datafiles.chinhphu.vn), checked against the official consolidation 101/VBHN-VPQH of 26 Aug 2025: Arts. 152 and 169 unamended"
       },
       "sea_profile": {
         "regime": "Bộ luật Hàng hải 2015",
@@ -830,7 +870,7 @@
           "per_package": 666.67,
           "per_kg": 2,
           "unit": "SDR",
-          "article": "Art. 152"
+          "article": "Art. 152(1); a container counts as one package unless the document lists the packages in it (Art. 152(2))"
         },
         "delay": "Not researched",
         "time_bar": {
@@ -839,10 +879,16 @@
           "from": "delivery, or the day it should have been made"
         },
         "ebl": {
-          "status": "not_researched",
-          "basis": "Not researched"
+          "status": "general_only",
+          "basis": "The Maritime Code has no electronic bill of lading provision; order bills transfer by endorsement (Art. 162). The Law on Electronic Transactions 2023 gives data messages general effect (Arts. 8, 10) and allows transfer of an 'electronic certificate' (chứng thư điện tử, Art. 20), but defines that as a licence or certificate issued by a competent authority (Art. 3(5)), which a carrier's bill is not. No implementing decree on electronic bills of lading found"
         },
-        "verification": "reproduction; official file is a scan"
+        "verification": "OCR of the signed official scan (datafiles.chinhphu.vn), checked word for word against the official consolidation 101/VBHN-VPQH of 26 Aug 2025 (no amendment to Arts. 152 or 169). A later consolidation 52/VBHN-VPQH (18 Mar 2026) was not reachable",
+        "destination": {
+          "customs": "The owner of goods in a bonded warehouse may transfer ownership (Customs Law Art. 63(1)(b), and Decree 08/2015 Art. 83); storage up to 12 months, extendable once (Art. 61; 24 months from 1 Mar 2027). Transhipment, storage, splitting or a change of transport mode for goods under customs supervision needs prior customs approval (Art. 64(4)). Pledge is not mentioned",
+          "quarantine": "Animal products on the Ministry's list must be quarantined before import, bonded storage or transit (Veterinary Law Art. 37(2)); the importer registers for quarantine (Art. 46). The list (Circular 01/2026/TT-BNNMT, Annex I, in force 1 Jan 2026, replacing Circular 25/2016) names 'mỡ' (fat) in processed or semi-processed form",
+          "tallow": "quarantine",
+          "source": "datafiles.chinhphu.vn (official consolidations); WIPO Lex copy of Customs Law 54/2014"
+        }
       },
       "war_risk": "not in JWLA-034",
       "sanctions_flags": []
@@ -866,13 +912,13 @@
         "verification": "read directly from sso.agc.gov.sg (rendered in a browser), current version as at 29 Nov 2026"
       },
       "sea_profile": {
-        "regime": "Hague-Visby Rules without the 1979 SDR Protocol",
+        "regime": "Hague-Visby Rules without the 1979 SDR Protocol; limits in gold francs, converted by order",
         "applies_when": "The Rules have force of law, and also apply where the port of shipment is in Singapore (s. 3(1)–(2))",
         "limit": {
-          "per_package": "10,000",
-          "per_kg": "30",
-          "unit": "gold francs; the equivalent is fixed by ministerial order, not found",
-          "article": "Sch. Art. IV r. 5(a); s. 3(8)"
+          "per_package": "S$1,563.65",
+          "per_kg": "S$4.69",
+          "unit": "10,000 and 30 gold francs, fixed by the Carriage of Goods by Sea (Singapore Currency Equivalents) Order, G.N. No. S 172/1982",
+          "article": "Sch. Art. IV r. 5(a); Order para. 2"
         },
         "delay": "No delay cap in the Rules",
         "time_bar": {
@@ -884,7 +930,13 @@
           "status": "recognised",
           "basis": "Electronic Transactions Act 2010 Part 2A (2021) adopts the UNCITRAL Model Law on Electronic Transferable Records; 'bill of lading' includes one under the 1972 Act; possession is met by a reliable method establishing exclusive control (ss. 16B, 16H, 16I)"
         },
-        "verification": "read directly from sso.agc.gov.sg"
+        "verification": "read directly from sso.agc.gov.sg; the Order is the only subsidiary legislation under the Act (current as at 1 Dec 2026)",
+        "destination": {
+          "customs": "Goods in a free trade zone may be stored and sold there (Free Trade Zones Act s. 5(2)); goods in a zone or licensed warehouse are under customs control (Customs Act s. 3(2)) and removal needs a declaration (s. 59). The holder or endorsee of a Government-warehouse deposit receipt is deemed owner (s. 53(3)). No rule on pledge",
+          "quarantine": "Import or transhipment of any product of animals is prohibited without the Director-General's permission (Animals and Birds (Importation) Order 2009 paras 3–4), and 'import' includes goods in transit and for transhipment (Animals and Birds Act s. 2). Edible tallow also needs a licence under the Wholesome Meat and Fish Act (s. 5)",
+          "tallow": "permit",
+          "source": "sso.agc.gov.sg"
+        }
       },
       "war_risk": "not in JWLA-034",
       "sanctions_flags": []
@@ -902,31 +954,185 @@
         "name": "Carriage of Goods by Sea Act 1950 (Act 527) as amended by Act A1613 and P.U.(A) 305/2021",
         "limit_per_package": 666.67,
         "limit_per_kg": 2,
-        "unit": "SDR (by inference from the Hague-Visby Rules with the 1979 Protocol)",
+        "unit": "SDR (Art. IV r. 5(d))",
         "time_bar_years": 1,
-        "articles": "First Schedule (replaced 15 Jul 2021)",
-        "verification": "NOT read from the official text: law-firm notes (Skrine, Christopher & Lee Ong, Rajah & Tann) and Bernama; figures inferred from the Hague-Visby Rules. Peninsular Malaysia only; Sabah and Sarawak keep the Hague Rules"
+        "articles": "First Schedule Art. IV r. 5(a) and Art. III r. 6, as substituted by P.U.(A) 305/2021 (in force 15 Jul 2021)",
+        "verification": "read directly from the Attorney General's Chambers portal: Act 527 s. 1(2) (Peninsular Malaysia only), Act A1613, P.U.(B) 363/2021, P.U.(A) 305/2021"
       },
       "sea_profile": {
         "regime": "Hague-Visby Rules with SDR (Peninsular Malaysia, since 15 Jul 2021)",
-        "applies_when": "Peninsular Malaysia; Sabah and Sarawak keep the 1924 Hague Rules",
+        "applies_when": "Act 527 applies to Peninsular Malaysia only (s. 1(2)); Port Klang and Tanjung Pelepas are inside it. The Sabah and Sarawak regime was not found on the official portal",
         "limit": {
           "per_package": 666.67,
           "per_kg": 2,
-          "unit": "SDR (inferred)",
-          "article": "First Schedule Art. IV r. 5(a)"
+          "unit": "SDR (Art. IV r. 5(d))",
+          "article": "First Schedule Art. IV r. 5(a), as substituted by P.U.(A) 305/2021"
         },
         "delay": "No delay cap in the Rules",
         "time_bar": {
           "years": 1,
-          "article": "First Schedule Art. III r. 6 (inferred)",
-          "from": "delivery"
+          "article": "First Schedule Art. III r. 6, as amended by P.U.(A) 305/2021",
+          "from": "delivery, or the date it should have been made; extendable by agreement after the cause of action arises"
+        },
+        "ebl": {
+          "status": "rules_extend",
+          "basis": "Article IA, added by P.U.(A) 305/2021, applies the Rules to a sea carriage document in the form of a data message and treats it as transferred when the system used by the parties records a transfer. No statute gives an electronic bill the effect of a document of title: the Electronic Commerce Act 2006 excludes negotiable instruments (Schedule) and says nothing on control; no Model Law adoption appears in the official list of Acts to 27 Nov 2026"
+        },
+        "verification": "read directly from the Attorney General's Chambers portal (lom.agc.gov.my): Act 527 (2006 reprint), Act A1613, P.U.(B) 363/2021, P.U.(A) 305/2021",
+        "destination": {
+          "customs": "No express rule on pledge or on customs consent to a sale. The holder or endorsee of a customs-warehouse deposit receipt is deemed owner (Customs Act 1967 s. 67(3)); dutiable goods leave customs control only on payment, bonded transit or re-export (s. 75). In a free zone no one may deal with goods except as the Act allows (Free Zones Act 1990 s. 5(1)), though sale there is allowed",
+          "quarantine": "Import of any agricultural produce, defined as any product from an animal whether processed or not, needs a MAQIS permit, licence or certificate (Act 728 s. 11(1), s. 2); the Animals Act requires a permit for any product of animals (s. 6A). A veterinary health certificate is not stated in either Act",
+          "tallow": "permit",
+          "source": "lom.agc.gov.my"
+        }
+      },
+      "war_risk": "not in JWLA-034",
+      "sanctions_flags": []
+    },
+    "ID": {
+      "name": "Indonesia",
+      "customs": "national",
+      "sea_treaties": {
+        "hague_1924": false,
+        "hague_visby_1968": false,
+        "sdr_1979": false,
+        "hamburg_1978": false,
+        "note": "no entry in the Belgian depositary lists (1924, 1968, 1979) or the UN Hamburg status list"
+      },
+      "national_code": {
+        "name": "Kitab Undang-Undang Hukum Dagang (KUHD), Book II",
+        "limit_per_package": null,
+        "limit_per_kg": null,
+        "unit": "no statutory cap; a stipulated package cap may not be below 600 rupiah (Art. 470)",
+        "time_bar_years": 1,
+        "articles": "468, 470, 470a, 474, 477, 487, 517a, 517c",
+        "verification": "Ministry of Finance legal database (jdih.kemenkeu.go.id), text of Staatsblad 1847 No. 23"
+      },
+      "sea_profile": {
+        "regime": "Commercial Code (KUHD) Arts. 466–517d, with the Shipping Law (UU 17/2008) Arts. 40–41",
+        "applies_when": "Arts. 468–480 apply to every carriage by sea from Indonesian ports, and to Indonesian ports except that clauses valid under the law of the loading state survive Arts. 470(1) and 470a(2) (Art. 517c); loading, discharge and delivery rules apply whenever they happen in an Indonesian port (Art. 517d)",
+        "limit": {
+          "per_package": "none by statute",
+          "per_kg": "none",
+          "unit": "rupiah",
+          "article": "Art. 470",
+          "text": "No statutory cap. The carrier may stipulate a per-package cap, but not below 600 rupiah, a figure inflation has made negligible, and not for want of care in fitting out, crewing or handling (Art. 470); the shipowner-carrier's overall cap is 50 rupiah per cubic metre of net tonnage (Art. 474)"
+        },
+        "delay": "Liable for delay unless caused by an event it could not reasonably prevent or avoid (Art. 477)",
+        "time_bar": {
+          "years": 1,
+          "article": "KUHD Art. 487",
+          "from": "delivery, or the day it should have been made"
+        },
+        "ebl": {
+          "status": "general_only",
+          "basis": "The Electronic Information and Transactions Law (UU 11/2008, Art. 5 as replaced by UU 1/2024) makes electronic documents valid evidence unless another law provides otherwise; it has no rule on transferable records or control. Under KUHD Art. 517a, handing over the bill of lading (konosemen) before delivery counts as handing over the goods"
+        },
+        "verification": "KUHD and UU 17/2008 from the Ministry of Finance legal database; UU 1/2024 from the Ministry of Communication legal database (jdih.komdigi.go.id). The 2024 amendment to the Shipping Law (UU 66/2024) was not read: peraturan.bpk.go.id and berkas.dpr.go.id refused automated access",
+        "destination": {
+          "customs": "A bonded storage area (tempat penimbunan berikat) may store imported goods, sell them to designated persons and auction them before export or import (Customs Law Art. 44(1), as replaced by UU 17/2006). No rule on pledge found",
+          "quarantine": "Anyone bringing in an animal product must carry a health certificate from the country of origin, enter through a designated point and hand the goods to the quarantine officer (UU 21/2019 Art. 33(1)); 'animal product' includes processed material of animal origin for any use (Art. 1(20))",
+          "tallow": "quarantine",
+          "source": "jdih.kemenkeu.go.id (Customs Law); FAOLEX copy of the signed UU 21/2019"
+        }
+      },
+      "war_risk": "not in JWLA-034",
+      "sanctions_flags": []
+    },
+    "PH": {
+      "name": "Philippines",
+      "customs": "national",
+      "sea_treaties": {
+        "hague_1924": false,
+        "hague_visby_1968": "signatory only (Belgian list)",
+        "sdr_1979": false,
+        "hamburg_1978": "signatory only, 14 Jun 1978 (UN status list)"
+      },
+      "national_code": {
+        "name": "US Carriage of Goods by Sea Act 1936, accepted by Commonwealth Act No. 65 (1936); Civil Code Arts. 1732–1766",
+        "limit_per_package": 500,
+        "limit_per_kg": null,
+        "unit": "US dollars per package or customary freight unit",
+        "time_bar_years": 1,
+        "articles": "COGSA ss. 3(6), 4(5); CA 65 s. 1; Civil Code Arts. 1733, 1749–1753, 1766",
+        "verification": "CA 65 and the Civil Code from a reproduction (lawphil.net); COGSA figures from the official Statutes at Large, 49 Stat. 1207 (govinfo.gov)"
+      },
+      "sea_profile": {
+        "regime": "US Carriage of Goods by Sea Act 1936, accepted by Commonwealth Act No. 65, alongside the Civil Code on common carriers",
+        "applies_when": "COGSA applies to all contracts for the carriage of goods by sea to and from Philippine ports in foreign trade, without repealing the Code of Commerce (CA 65 s. 1). The Civil Code applies the law of the country of destination to the carrier's liability for loss or damage (Art. 1753) and special laws where it is silent (Art. 1766)",
+        "limit": {
+          "per_package": "US$500",
+          "per_kg": "none",
+          "unit": "US$ per package or customary freight unit",
+          "article": "COGSA s. 4(5)",
+          "text": "US$500 per package, or per customary freight unit for goods not shipped in packages, unless value is declared (COGSA s. 4(5)); no weight alternative"
+        },
+        "delay": "Not capped in COGSA",
+        "time_bar": {
+          "years": 1,
+          "article": "COGSA s. 3(6)",
+          "from": "delivery, or the date it should have been made"
+        },
+        "ebl": {
+          "status": "unique_message",
+          "basis": "The Electronic Commerce Act (RA 8792) s. 26(3): where a right must be conveyed by transferring a paper document, the requirement is met if it is conveyed by one or more unique electronic data messages; s. 26(5): once data messages are used to transfer rights in goods, a paper document is valid only after the electronic use is ended and replaced (the UNCITRAL e-commerce Model Law Art. 17 approach; no control-based register)"
+        },
+        "verification": "CA 65, RA 8792 and the Civil Code read from lawphil.net (the Senate, Official Gazette and Supreme Court e-Library hosts refused automated access); COGSA limit and time bar confirmed from the official Statutes at Large. lawphil's copy of COGSA misprints the limit as $600",
+        "destination": {
+          "customs": "Bonded warehouses are designated and supervised by the District Collector (Customs Modernization and Tariff Act s. 801); goods in transit move under a transit permit and may be transferred between means of transport only with seals intact (s. 600). No rule on pledge found",
+          "quarantine": "Not read",
+          "tallow": "not_researched",
+          "source": "lawphil.net reproduction of RA 10863"
+        }
+      },
+      "war_risk": "not in JWLA-034",
+      "sanctions_flags": []
+    },
+    "TH": {
+      "name": "Thailand",
+      "customs": "national",
+      "sea_treaties": {
+        "hague_1924": false,
+        "hague_visby_1968": false,
+        "sdr_1979": false,
+        "hamburg_1978": false,
+        "note": "no entry in the Belgian depositary lists (1924, 1968, 1979) or the UN Hamburg status list"
+      },
+      "national_code": {
+        "name": "พระราชบัญญัติการรับขนของทางทะเล พ.ศ. ๒๕๓๔ (Carriage of Goods by Sea Act B.E. 2534, 1991)",
+        "limit_per_package": 10000,
+        "limit_per_kg": 30,
+        "unit": "baht per shipping unit or per kg of net weight",
+        "time_bar_years": 1,
+        "articles": "4, 46, 58, 59, 60",
+        "verification": "reproduction (drthawip.com); the Royal Gazette and Council of State copies were not retrieved"
+      },
+      "sea_profile": {
+        "regime": "Carriage of Goods by Sea Act B.E. 2534 (1991)",
+        "applies_when": "Carriage by sea from Thailand to a place abroad or from abroad into Thailand; a bill choosing another law is respected unless a party is a Thai national or a Thai juristic person, in which case the Act applies anyway (s. 4)",
+        "limit": {
+          "per_package": "10,000 baht",
+          "per_kg": "30 baht",
+          "unit": "per shipping unit or per kg of net weight, whichever is higher",
+          "article": "s. 58"
+        },
+        "delay": "Two and a half times the freight on the delayed goods, not exceeding the total freight (s. 58)",
+        "time_bar": {
+          "years": 1,
+          "article": "s. 46",
+          "from": "delivery, or the date delivery fell due; suit or arbitration"
         },
         "ebl": {
           "status": "not_researched",
           "basis": "Not researched"
         },
-        "verification": "secondary sources only"
+        "verification": "read from a reproduction (drthawip.com); the Royal Gazette and Office of the Council of State copies were not retrieved",
+        "destination": {
+          "customs": "Not read",
+          "quarantine": "Not read",
+          "tallow": "not_researched",
+          "source": ""
+        }
       },
       "war_risk": "not in JWLA-034",
       "sanctions_flags": []
@@ -2433,7 +2639,7 @@
       "sources": [
         "evidence Part E: E10, E11"
       ],
-      "sea_gate": "KS_W"
+      "sea_gate": "BUSAN_OFF"
     },
     "CAOFEIDIAN": {
       "name": "Caofeidian (曹妃甸)",
@@ -2953,7 +3159,7 @@
       "sea": "Korea Strait",
       "rail_ferry_terminal": false,
       "customs": "KR",
-      "sea_gate": "KS_W",
+      "sea_gate": "NAMHAE_S",
       "sea_layer": true,
       "unlocode": {
         "code": "KRKAN",
@@ -3005,7 +3211,7 @@
       "sea": "Sea of Japan",
       "rail_ferry_terminal": false,
       "customs": "KR",
-      "sea_gate": "KS_E",
+      "sea_gate": "POHANG_OFF",
       "sea_layer": true,
       "unlocode": {
         "code": "KRKPO",
@@ -3316,7 +3522,7 @@
       "sea": "Singapore Strait",
       "rail_ferry_terminal": false,
       "customs": "MY",
-      "sea_gate": "SG_STRAIT",
+      "sea_gate": "SG_W",
       "sea_layer": true,
       "unlocode": {
         "code": "MYTPP",
@@ -3440,6 +3646,167 @@
       },
       "role": "Rejected",
       "sanctions": "Rejected: Russia is a JWLA-034 named country; EU, UK and US Russia regimes apply to counterparties"
+    },
+    "JAKARTA": {
+      "name": "Jakarta (Tanjung Priok)",
+      "country": "ID",
+      "sea": "Java Sea",
+      "rail_ferry_terminal": false,
+      "customs": "ID",
+      "sea_gate": "JAVA_W",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "IDJKT",
+        "name_in_locode": "Jakarta, Java",
+        "function": "12345---",
+        "status": "AI",
+        "date": "0407",
+        "coordinates": "0608S 10650E",
+        "lat": -6.1333,
+        "lon": 106.8333
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "role": "Indonesia's main container port. IDTPP (Tanjung Priok) carries only the road function in UN/LOCODE, so the city code is used"
+    },
+    "SURABAYA": {
+      "name": "Surabaya (Tanjung Perak)",
+      "country": "ID",
+      "sea": "Madura Strait",
+      "rail_ferry_terminal": false,
+      "customs": "ID",
+      "sea_gate": "SURABAYA_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "IDSUB",
+        "name_in_locode": "Surabaya",
+        "function": "123456--",
+        "status": "AI",
+        "date": "0407",
+        "coordinates": "0714S 11245E",
+        "lat": -7.2333,
+        "lon": 112.75
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "role": "East Java port"
+    },
+    "MANILA": {
+      "name": "Manila",
+      "country": "PH",
+      "sea": "Manila Bay",
+      "rail_ferry_terminal": false,
+      "customs": "PH",
+      "sea_gate": "MANILA_BAY",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "PHMNL",
+        "name_in_locode": "Manila",
+        "function": "1--45---",
+        "status": "AI",
+        "date": "9601",
+        "coordinates": "",
+        "lat": null,
+        "lon": null
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "role": "Main Philippine port (North and South Harbours: PHMNN, PHMNS)",
+      "approx": {
+        "lat": 14.6,
+        "lon": 120.96,
+        "source": "approximate: UN/LOCODE gives no coordinates for PHMNL, PHMNN or PHMNS"
+      }
+    },
+    "BATANGAS": {
+      "name": "Batangas",
+      "country": "PH",
+      "sea": "Batangas Bay",
+      "rail_ferry_terminal": false,
+      "customs": "PH",
+      "sea_gate": "BATANGAS_OFF",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "PHBTG",
+        "name_in_locode": "Batangas/Luzon",
+        "function": "1-3--6--",
+        "status": "AI",
+        "date": "1301",
+        "coordinates": "1345N 12103E",
+        "lat": 13.75,
+        "lon": 121.05
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "role": "Luzon port south of Manila"
+    },
+    "LAEMCHABANG": {
+      "name": "Laem Chabang",
+      "country": "TH",
+      "sea": "Gulf of Thailand",
+      "rail_ferry_terminal": false,
+      "customs": "TH",
+      "sea_gate": "GOT_N",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "THLCH",
+        "name_in_locode": "Laem Chabang",
+        "function": "1-3-----",
+        "status": "RL",
+        "date": "0401",
+        "coordinates": "1305N 10053E",
+        "lat": 13.0833,
+        "lon": 100.8833
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "role": "Thailand's main deep-sea port"
+    },
+    "BANGKOK": {
+      "name": "Bangkok",
+      "country": "TH",
+      "sea": "Chao Phraya River",
+      "rail_ferry_terminal": false,
+      "customs": "TH",
+      "sea_gate": "CHAO_PHRAYA",
+      "sea_layer": true,
+      "unlocode": {
+        "code": "THBKK",
+        "name_in_locode": "Bangkok",
+        "function": "12345---",
+        "status": "AI",
+        "date": "1207",
+        "coordinates": "1345N 10031E",
+        "lat": 13.75,
+        "lon": 100.5167
+      },
+      "jwc": {
+        "named_country": false,
+        "inside_defined_area": false,
+        "listed": false,
+        "method": "JWLA-034 has no entry for this state or sea (full text searched)"
+      },
+      "role": "River port; draught-limited"
     }
   },
   "waterways": [
@@ -3939,7 +4306,7 @@
     ]
   },
   "sea_network": {
-    "note": "Schematic shipping lanes for drawing and for indicative distances. Not a navigational chart; distances are great-circle sums between waypoints and understate real sailings.",
+    "note": "Schematic shipping lanes for drawing and for indicative distances; not a navigational chart. Distances are great-circle sums between waypoints. Checked against NGA Pub. 151 on 28 pairs (sea_network.distance_checks): median +4.8%, 22 within ±7%, range −15% (Lianyungang–Shanghai, where Pub. 151 measures up the Huangpu) to +9%. The pilot lane Tianjin–Busan is 706 nm against 702. Every edge is clear of land on the 1:50m coastline. Where Pub. 151 lists the pair, sea-lanes.mjs reports its figure alongside.",
     "nodes": {
       "BOHAI_W": {
         "lat": 38.9,
@@ -4022,8 +4389,8 @@
         "lon": 130.95
       },
       "SETO_W": {
-        "lat": 33.85,
-        "lon": 131.9
+        "lat": 33.75,
+        "lon": 131.85
       },
       "SETO_C": {
         "lat": 34.25,
@@ -4034,8 +4401,8 @@
         "lon": 135.15
       },
       "KII": {
-        "lat": 33.6,
-        "lon": 135.1
+        "lat": 33.55,
+        "lon": 135.05
       },
       "ISE_BAY": {
         "lat": 34.45,
@@ -4132,6 +4499,178 @@
       "MALACCA": {
         "lat": 2.6,
         "lon": 101.3
+      },
+      "LUSHUN_W": {
+        "lat": 38.85,
+        "lon": 120.95
+      },
+      "SHIDAO_OFF": {
+        "lat": 36.7,
+        "lon": 122.75
+      },
+      "BUSAN_OFF": {
+        "lat": 35.0,
+        "lon": 129.15
+      },
+      "JEJU_SE": {
+        "lat": 33.15,
+        "lon": 127.15
+      },
+      "NAMHAE_S": {
+        "lat": 34.6,
+        "lon": 127.85
+      },
+      "POHANG_OFF": {
+        "lat": 36.0,
+        "lon": 129.65
+      },
+      "IYO": {
+        "lat": 33.75,
+        "lon": 132.3
+      },
+      "KURUSHIMA": {
+        "lat": 34.1,
+        "lon": 132.95
+      },
+      "BISAN": {
+        "lat": 34.4,
+        "lon": 133.85
+      },
+      "HARIMA": {
+        "lat": 34.45,
+        "lon": 134.55
+      },
+      "AKASHI": {
+        "lat": 34.6,
+        "lon": 135.0
+      },
+      "KITAN": {
+        "lat": 34.27,
+        "lon": 135.0
+      },
+      "SHIONO": {
+        "lat": 33.3,
+        "lon": 135.8
+      },
+      "HAINAN_SW": {
+        "lat": 18.0,
+        "lon": 108.3
+      },
+      "VARELLA": {
+        "lat": 12.6,
+        "lon": 109.9
+      },
+      "DINH": {
+        "lat": 11.0,
+        "lon": 109.3
+      },
+      "SG_E": {
+        "lat": 1.3,
+        "lon": 104.45
+      },
+      "SG_W": {
+        "lat": 1.15,
+        "lon": 103.55
+      },
+      "IROZAKI_S": {
+        "lat": 34.5,
+        "lon": 138.9
+      },
+      "OSHIMA_W": {
+        "lat": 34.75,
+        "lon": 139.22
+      },
+      "SHODO_S": {
+        "lat": 34.4,
+        "lon": 134.25
+      },
+      "QZ_E": {
+        "lat": 20.25,
+        "lon": 110.75
+      },
+      "QZ_W": {
+        "lat": 20.2,
+        "lon": 109.85
+      },
+      "YANGTZE_N": {
+        "lat": 32.3,
+        "lon": 122.3
+      },
+      "GOT_N": {
+        "lat": 12.85,
+        "lon": 100.75
+      },
+      "CHAO_PHRAYA": {
+        "lat": 13.4,
+        "lon": 100.6
+      },
+      "GOT_S": {
+        "lat": 9.0,
+        "lon": 101.8
+      },
+      "CAMAU_S": {
+        "lat": 8.0,
+        "lon": 104.8
+      },
+      "BINTAN_E": {
+        "lat": 1.3,
+        "lon": 104.9
+      },
+      "LINGGA_E": {
+        "lat": -0.2,
+        "lon": 105.2
+      },
+      "GASPAR": {
+        "lat": -2.5,
+        "lon": 107.15
+      },
+      "JAVA_W": {
+        "lat": -5.75,
+        "lon": 106.85
+      },
+      "JAVA_C": {
+        "lat": -5.5,
+        "lon": 109.5
+      },
+      "SURABAYA_OFF": {
+        "lat": -6.75,
+        "lon": 112.55
+      },
+      "MANILA_BAY": {
+        "lat": 14.4,
+        "lon": 120.55
+      },
+      "LUZON_W": {
+        "lat": 14.3,
+        "lon": 119.8
+      },
+      "VERDE_W": {
+        "lat": 13.55,
+        "lon": 120.25
+      },
+      "BATANGAS_OFF": {
+        "lat": 13.62,
+        "lon": 120.98
+      },
+      "LUZON_NW": {
+        "lat": 18.6,
+        "lon": 120.0
+      },
+      "ANAMBAS_E": {
+        "lat": 3.0,
+        "lon": 106.7
+      },
+      "BELITUNG_S": {
+        "lat": -3.6,
+        "lon": 107.6
+      },
+      "ZAMBALES_W": {
+        "lat": 16.0,
+        "lon": 119.5
+      },
+      "KARIMATA": {
+        "lat": -2.0,
+        "lon": 108.9
       }
     },
     "edges": [
@@ -4149,10 +4688,6 @@
       ],
       [
         "BOHAI_N",
-        "BOHAI_STRAIT"
-      ],
-      [
-        "LIAODONG",
         "BOHAI_STRAIT"
       ],
       [
@@ -4186,10 +4721,6 @@
       [
         "SHANDONG_E",
         "INCHEON_OFF"
-      ],
-      [
-        "SHANDONG_E",
-        "QINGDAO_OFF"
       ],
       [
         "QINGDAO_OFF",
@@ -4252,10 +4783,6 @@
         "KS_E"
       ],
       [
-        "KS_W",
-        "TSUSHIMA_E"
-      ],
-      [
         "KS_E",
         "TSUSHIMA_E"
       ],
@@ -4284,40 +4811,12 @@
         "SETO_W"
       ],
       [
-        "SETO_W",
-        "SETO_C"
-      ],
-      [
-        "SETO_C",
-        "OSAKA_BAY"
-      ],
-      [
-        "OSAKA_BAY",
-        "KII"
-      ],
-      [
-        "KII",
-        "ISE_BAY"
-      ],
-      [
-        "KII",
-        "ENSHU"
-      ],
-      [
         "ENSHU",
         "ISE_BAY"
-      ],
-      [
-        "ENSHU",
-        "TOKYO_BAY"
       ],
       [
         "ECS_N",
         "SHANGHAI_OFF"
-      ],
-      [
-        "ECS_N",
-        "JEJU_N"
       ],
       [
         "SHANGHAI_OFF",
@@ -4381,39 +4880,583 @@
       ],
       [
         "HAINAN_S",
-        "TONKIN"
-      ],
-      [
-        "HAINAN_S",
         "SCS_W"
-      ],
-      [
-        "SCS_W",
-        "VN_SE"
       ],
       [
         "VN_SE",
         "SCS_SW"
       ],
       [
+        "LIAODONG",
+        "LUSHUN_W"
+      ],
+      [
+        "LUSHUN_W",
+        "BOHAI_STRAIT"
+      ],
+      [
+        "SHANDONG_E",
+        "SHIDAO_OFF"
+      ],
+      [
+        "SHIDAO_OFF",
+        "QINGDAO_OFF"
+      ],
+      [
+        "SHANDONG_E",
+        "KR_SW"
+      ],
+      [
+        "SHIDAO_OFF",
+        "YS_C"
+      ],
+      [
+        "QINGDAO_OFF",
+        "ECS_N"
+      ],
+      [
+        "SHANDONG_E",
+        "YS_S"
+      ],
+      [
+        "KS_W",
+        "BUSAN_OFF"
+      ],
+      [
+        "KS_E",
+        "BUSAN_OFF"
+      ],
+      [
+        "BUSAN_OFF",
+        "TSUSHIMA_E"
+      ],
+      [
+        "ECS_N",
+        "JEJU_SE"
+      ],
+      [
+        "JEJU_SE",
+        "KS_W"
+      ],
+      [
+        "ECS_S",
+        "JEJU_SE"
+      ],
+      [
+        "NAMHAE_S",
+        "KS_W"
+      ],
+      [
+        "NAMHAE_S",
+        "JEJU_N"
+      ],
+      [
+        "NAMHAE_S",
+        "JEJU_SE"
+      ],
+      [
+        "POHANG_OFF",
+        "KS_E"
+      ],
+      [
+        "POHANG_OFF",
+        "SOJ_S"
+      ],
+      [
+        "PETER_BAY",
+        "SOJ_S"
+      ],
+      [
+        "SOJ_S",
+        "BUSAN_OFF"
+      ],
+      [
+        "SETO_W",
+        "IYO"
+      ],
+      [
+        "IYO",
+        "KURUSHIMA"
+      ],
+      [
+        "KURUSHIMA",
+        "SETO_C"
+      ],
+      [
+        "SETO_C",
+        "BISAN"
+      ],
+      [
+        "HARIMA",
+        "AKASHI"
+      ],
+      [
+        "AKASHI",
+        "OSAKA_BAY"
+      ],
+      [
+        "OSAKA_BAY",
+        "KITAN"
+      ],
+      [
+        "KITAN",
+        "KII"
+      ],
+      [
+        "KII",
+        "SHIONO"
+      ],
+      [
+        "SHIONO",
+        "ENSHU"
+      ],
+      [
+        "HAINAN_S",
+        "HAINAN_SW"
+      ],
+      [
+        "HAINAN_SW",
+        "TONKIN"
+      ],
+      [
+        "SCS_W",
+        "VARELLA"
+      ],
+      [
+        "VARELLA",
+        "DINH"
+      ],
+      [
+        "DINH",
+        "VN_SE"
+      ],
+      [
         "SCS_SW",
+        "SG_E"
+      ],
+      [
+        "SG_E",
         "SG_STRAIT"
       ],
       [
         "SG_STRAIT",
+        "SG_W"
+      ],
+      [
+        "SG_W",
         "MALACCA"
+      ],
+      [
+        "ENSHU",
+        "IROZAKI_S"
+      ],
+      [
+        "IROZAKI_S",
+        "OSHIMA_W"
+      ],
+      [
+        "OSHIMA_W",
+        "TOKYO_BAY"
+      ],
+      [
+        "BISAN",
+        "SHODO_S"
+      ],
+      [
+        "SHODO_S",
+        "HARIMA"
+      ],
+      [
+        "SCS_N",
+        "QZ_E"
+      ],
+      [
+        "QZ_E",
+        "QZ_W"
+      ],
+      [
+        "QZ_W",
+        "TONKIN"
+      ],
+      [
+        "LYG_OFF",
+        "YANGTZE_N"
+      ],
+      [
+        "YANGTZE_N",
+        "SHANGHAI_OFF"
+      ],
+      [
+        "YANGTZE_N",
+        "YS_C"
+      ],
+      [
+        "YANGTZE_N",
+        "ECS_N"
+      ],
+      [
+        "GOT_N",
+        "CHAO_PHRAYA"
+      ],
+      [
+        "GOT_N",
+        "GOT_S"
+      ],
+      [
+        "GOT_S",
+        "CAMAU_S"
+      ],
+      [
+        "CAMAU_S",
+        "VN_SE"
+      ],
+      [
+        "CAMAU_S",
+        "SCS_SW"
+      ],
+      [
+        "GOT_S",
+        "SCS_SW"
+      ],
+      [
+        "SG_E",
+        "BINTAN_E"
+      ],
+      [
+        "BINTAN_E",
+        "LINGGA_E"
+      ],
+      [
+        "LINGGA_E",
+        "GASPAR"
+      ],
+      [
+        "GASPAR",
+        "JAVA_W"
+      ],
+      [
+        "JAVA_W",
+        "JAVA_C"
+      ],
+      [
+        "JAVA_C",
+        "SURABAYA_OFF"
+      ],
+      [
+        "MANILA_BAY",
+        "LUZON_W"
+      ],
+      [
+        "LUZON_W",
+        "VERDE_W"
+      ],
+      [
+        "VERDE_W",
+        "BATANGAS_OFF"
+      ],
+      [
+        "LUZON_W",
+        "SCS_N"
+      ],
+      [
+        "LUZON_W",
+        "SCS_W"
+      ],
+      [
+        "LUZON_NW",
+        "KAOHSIUNG_OFF"
+      ],
+      [
+        "LUZON_NW",
+        "SCS_N"
+      ],
+      [
+        "SCS_SW",
+        "ANAMBAS_E"
+      ],
+      [
+        "ANAMBAS_E",
+        "GASPAR"
+      ],
+      [
+        "GASPAR",
+        "BELITUNG_S"
+      ],
+      [
+        "BELITUNG_S",
+        "JAVA_C"
+      ],
+      [
+        "LUZON_W",
+        "ZAMBALES_W"
+      ],
+      [
+        "ZAMBALES_W",
+        "LUZON_NW"
+      ],
+      [
+        "ANAMBAS_E",
+        "KARIMATA"
+      ],
+      [
+        "KARIMATA",
+        "JAVA_C"
+      ],
+      [
+        "KARIMATA",
+        "SURABAYA_OFF"
+      ],
+      [
+        "BELITUNG_S",
+        "SURABAYA_OFF"
+      ],
+      [
+        "TW_STRAIT_S",
+        "LUZON_NW"
       ]
     ],
-    "speed_knots": 13
+    "speed_knots": 13,
+    "distance_checks": {
+      "source": "NGA Pub. 151, Distances Between Ports, 11th ed. 2001 (official NGA file as captured from msi.nga.mil on 2013-02-18 by the End of Term web archive, webarchive.library.unt.edu); msi.nga.mil served only a maintenance page on 30 Nov 2026",
+      "pages": "printed page numbers",
+      "pairs": [
+        {
+          "a": "TIANJIN",
+          "b": "BUSAN",
+          "nm": 702,
+          "as_printed": "Busan – Dagu (via Maenggol Sudo)",
+          "page": "p. 18; p. 28",
+          "note": "Dagu is the Hai He mouth, the closest listed point to Xingang"
+        },
+        {
+          "a": "TIANJIN",
+          "b": "YOKOHAMA",
+          "nm": 1394,
+          "as_printed": "Dagu – Yokohama (via Osumi Kaikyo)",
+          "page": "p. 28",
+          "note": "Tianjin city – Yokohama via Naikai is 1,465 (p. 114)"
+        },
+        {
+          "a": "TIANJIN",
+          "b": "SINGAPORE",
+          "nm": 2770,
+          "as_printed": "Dagu – Singapore",
+          "page": "p. 28",
+          "note": "Tianjin city – Singapore is 2,823 (p. 114)"
+        },
+        {
+          "a": "QINHUANGDAO",
+          "b": "XIAMEN",
+          "nm": 1114,
+          "as_printed": "Qinhuangdao – Xiamen",
+          "page": "p. 90",
+          "note": ""
+        },
+        {
+          "a": "DALIAN",
+          "b": "INCHEON",
+          "nm": 290,
+          "as_printed": "Dalian – Incheon",
+          "page": "p. 29",
+          "note": ""
+        },
+        {
+          "a": "DALIAN",
+          "b": "BUSAN",
+          "nm": 543,
+          "as_printed": "Busan – Dalian (via Maenggol Sudo)",
+          "page": "p. 18",
+          "note": ""
+        },
+        {
+          "a": "DALIAN",
+          "b": "KOBE",
+          "nm": 877,
+          "as_printed": "Dalian – Kobe",
+          "page": "p. 29",
+          "note": ""
+        },
+        {
+          "a": "QINGDAO",
+          "b": "SINGAPORE",
+          "nm": 2466,
+          "as_printed": "Qingdao – Singapore",
+          "page": "p. 90",
+          "note": ""
+        },
+        {
+          "a": "QINGDAO",
+          "b": "PORTKLANG",
+          "nm": 2686,
+          "as_printed": "Qingdao – Singapore 2,466 + Port Kelang – Singapore 220",
+          "page": "p. 90; p. 84",
+          "note": "sum through the Singapore junction point, as the preface directs"
+        },
+        {
+          "a": "LIANYUNGANG",
+          "b": "INCHEON",
+          "nm": 389,
+          "as_printed": "Lianyungang – Incheon",
+          "page": "p. 56",
+          "note": ""
+        },
+        {
+          "a": "LIANYUNGANG",
+          "b": "SHANGHAI",
+          "nm": 414,
+          "as_printed": "Lianyungang – Shanghai",
+          "page": "p. 56",
+          "note": "Pub. 151 measures up the Huangpu to Shanghai; the network stops at the river mouth"
+        },
+        {
+          "a": "SHANGHAI",
+          "b": "HAIPHONG",
+          "nm": 1285,
+          "as_printed": "Shanghai – Haiphong (via Steep Island Pass and Hainan Strait)",
+          "page": "p. 102",
+          "note": ""
+        },
+        {
+          "a": "HONGKONG",
+          "b": "BUSAN",
+          "nm": 1144,
+          "as_printed": "Hong Kong – Busan",
+          "page": "p. 43",
+          "note": ""
+        },
+        {
+          "a": "HONGKONG",
+          "b": "TIANJIN",
+          "nm": 1418,
+          "as_printed": "Hong Kong – Dagu",
+          "page": "p. 43",
+          "note": ""
+        },
+        {
+          "a": "VOSTOCHNY",
+          "b": "BUSAN",
+          "nm": 508,
+          "as_printed": "Nakhodka – Busan",
+          "page": "p. 68",
+          "note": "Vostochny is not listed; Nakhodka is the same bay"
+        },
+        {
+          "a": "TIANJIN",
+          "b": "MANILA",
+          "nm": 1732,
+          "as_printed": "Dagu – Manila (via Formosa Strait)",
+          "page": "p. 28",
+          "note": "Dagu for Xingang"
+        },
+        {
+          "a": "TIANJIN",
+          "b": "JAKARTA",
+          "nm": 3088,
+          "as_printed": "Dagu – Jakarta",
+          "page": "p. 28",
+          "note": "Dagu for Xingang"
+        },
+        {
+          "a": "TIANJIN",
+          "b": "SURABAYA",
+          "nm": 3174,
+          "as_printed": "Dagu – Surabaya",
+          "page": "p. 28",
+          "note": "Dagu for Xingang"
+        },
+        {
+          "a": "BUSAN",
+          "b": "BANGKOK",
+          "nm": 2533,
+          "as_printed": "Busan – Bangkok (outer bar)",
+          "page": "p. 18",
+          "note": "measured to the outer bar, not the river port"
+        },
+        {
+          "a": "BUSAN",
+          "b": "JAKARTA",
+          "nm": 2836,
+          "as_printed": "Busan – Jakarta",
+          "page": "p. 18",
+          "note": ""
+        },
+        {
+          "a": "HONGKONG",
+          "b": "MANILA",
+          "nm": 631,
+          "as_printed": "Hong Kong – Manila",
+          "page": "p. 43",
+          "note": ""
+        },
+        {
+          "a": "HONGKONG",
+          "b": "JAKARTA",
+          "nm": 1782,
+          "as_printed": "Hong Kong – Jakarta",
+          "page": "p. 43",
+          "note": ""
+        },
+        {
+          "a": "HONGKONG",
+          "b": "SURABAYA",
+          "nm": 1925,
+          "as_printed": "Hong Kong – Surabaya",
+          "page": "p. 43",
+          "note": ""
+        },
+        {
+          "a": "QINGDAO",
+          "b": "MANILA",
+          "nm": 1422,
+          "as_printed": "Qingdao – Manila",
+          "page": "p. 90",
+          "note": ""
+        },
+        {
+          "a": "QINGDAO",
+          "b": "SURABAYA",
+          "nm": 2864,
+          "as_printed": "Qingdao – Surabaya",
+          "page": "p. 90",
+          "note": ""
+        },
+        {
+          "a": "SHANGHAI",
+          "b": "MANILA",
+          "nm": 1166,
+          "as_printed": "Shanghai – Manila (via Formosa Strait)",
+          "page": "p. 102",
+          "note": ""
+        },
+        {
+          "a": "SHANGHAI",
+          "b": "JAKARTA",
+          "nm": 2522,
+          "as_printed": "Shanghai – Jakarta",
+          "page": "p. 102",
+          "note": ""
+        },
+        {
+          "a": "DALIAN",
+          "b": "MANILA",
+          "nm": 1571,
+          "as_printed": "Dalian – Manila (via Formosa Strait)",
+          "page": "p. 29",
+          "note": ""
+        }
+      ]
+    }
   },
   "sea_lane_rules": [
     "1. A sea lane is any pair of ports in different places on the network. Its law is composed from each end's sea_profile; nothing is assumed from the contract.",
     "2. If either end is in mainland China and the other is not, Chapter IV of the Chinese Maritime Code applies mandatorily (Art. 295), whatever law the bill chooses.",
     "3. If both ends are in mainland China, the carriage is domestic: Chapter IV still applies (Art. 43); only Chinese-flag ships may carry (Art. 5); the carrier loses the nautical-fault and fire defences (Art. 52); delay means failure to deliver in a reasonable time (Art. 51).",
-    "4. A shipment from Hong Kong carries Cap. 462 (Hague-Visby with SDR) by statute; a shipment from Singapore carries the 1972 Act (Hague-Visby limits in francs); any carriage to or from Japan is within the scope of Japan's Act (Art. 1); a bill to or from Taiwan gives way to Taiwan's Act where that protects a Taiwanese party better (Art. 77).",
-    "5. Every regime in this layer gives one year to sue, and every one except Singapore caps at 666.67 SDR per package or 2 SDR per kg.",
-    "6. Electronic bills: title works in mainland China and Singapore; Korea only through a designated registry; Japan's law is a bill, not yet in force; Hong Kong has no statute on control of an electronic document of title. Check both ends: title moves at loading, delivery happens at discharge.",
+    "4. A shipment from Hong Kong carries Cap. 462 (Hague-Visby with SDR) by statute; a shipment from Singapore carries the 1972 Act (Hague-Visby, limits of S$1,563.65 per package or S$4.69 per kg under the 1982 currency order); any carriage to or from Japan is within the scope of Japan's Act (Art. 1); a bill to or from Taiwan gives way to Taiwan's Act where that protects a Taiwanese party better (Art. 77); Malaysia's Act covers Peninsular ports; Indonesia's Commercial Code applies to all carriage from Indonesian ports (KUHD Art. 517c); the Philippines applies US COGSA to its foreign trade (CA 65) and the destination's law to carrier liability (Civil Code Art. 1753); Thailand's Act overrides a foreign-law clause when a party is Thai (s. 4).",
+    "5. Every regime in this layer gives one year to sue. Caps differ only at the edges: 666.67 SDR per package or 2 SDR per kg in most states; Singapore S$1,563.65 or S$4.69 per kg; Thailand 10,000 baht or 30 baht per kg; the Philippines US$500 per package with no weight alternative; Indonesia no statutory cap (a stipulated cap may be as low as 600 rupiah). Vietnam counts a container as one package unless the bill lists the packages (Art. 152(2)): list the tanks and their contents on the bill.",
+    "6. Electronic bills: title works by statute in mainland China and Singapore; Korea only through a designated registry; Japan's law passed the Diet on 25 Nov 2026 but is not promulgated or in force; Hong Kong's Model Law bill is before LegCo; Malaysia applies the carriage Rules to electronic documents but gives them no title effect; Taiwan, Vietnam and Indonesia have only general e-document equivalence; the Philippines lets rights in goods pass by a unique data message; Thailand was not researched. Check both ends: title moves at loading, delivery happens at discharge.",
     "7. Mongolian transit cargo: the 2014 China–Mongolia agreement designates the open ports of Liaoning, Hebei and Tianjin. Ports elsewhere (Qingdao, Rizhao, Lianyungang, the south) are usable only under its Art. 2(1)(3), the ordinary SMGS route; check with the forwarder before choosing one.",
-    "8. Russian Far East ports are rejected: Russia is a JWLA-034 named country and sanctions-exposed. No other East or Southeast Asian waters are listed in JWLA-034."
+    "8. Russian Far East ports are rejected: Russia is a JWLA-034 named country and sanctions-exposed. No other East or Southeast Asian waters are listed in JWLA-034.",
+    "9. Destination: rendered animal fat needs veterinary clearance at every discharge state read except Hong Kong (where no instrument names it). Korea, Japan and Vietnam treat untreated animal fat as a quarantine article needing the exporting country's certificate; Singapore and Malaysia need a permit for any animal product, Singapore even in transit. Indonesia also requires an origin health certificate for any animal product. Philippine and Thai quarantine were not read. Customs law at every destination read controls removal, not ownership; none bars a pledge, and Korea and Japan expressly contemplate pledgees of goods in bond.",
+    "10. Distances are indicative. Where NGA Pub. 151 lists the pair, use its figure (reported as official_nm)."
   ]
 }
