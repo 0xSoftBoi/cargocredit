@@ -68,7 +68,7 @@ export default function RedemptionStepper({ r, now, controller, wallet }: {
       action: r.stage === 1 ? {
         label: 'Run the waterfall',
         fn: 'settle' as const,
-        note: 'Anyone may call settle(). Pays senior → junior → cover → residual from the controller balance.',
+        note: 'The operator settles; anyone else may 7 days after the trigger. Pays senior → junior → cover → residual from the controller balance.',
         enabled: !!wallet,
         disabledReason: 'Connect a wallet to run the waterfall.',
       } : null,
