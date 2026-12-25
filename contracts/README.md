@@ -107,7 +107,7 @@ are unchanged.
 cd contracts
 forge build
 forge build --sizes   # fails if any contract exceeds 24,576 bytes
-forge test            # 111 tests in 15 files, also run in CI
+forge test            # also run in CI
 ```
 
 ```sh
