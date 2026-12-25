@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { isAddress, type Address } from 'viem'
@@ -132,6 +133,7 @@ function WaterfallBars({ rows, total }: { rows: { label: string; value: bigint; 
  * Every figure is a live contract read.
  */
 export default function CargoDetail() {
+  usePageMeta('Cargo', "One cargo's notes, attestations, redemption state and waterfall, read from its controller.")
   const { controller } = useParams()
   const { address } = useWallet()
   const valid = !!controller && isAddress(controller)

@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
@@ -38,6 +39,7 @@ const STAGE_LABEL = ['Active', 'Redemption triggered', 'Settled']
  * the compliance profile and the notification feed.
  */
 export default function Dashboard() {
+  usePageMeta('Dashboard', 'Your positions across every cargo, claimable amounts, compliance profile and notifications.')
   const { address, connecting, error, connect } = useWallet()
   // Loaded data is tagged with the address it was fetched for; `loading` is
   // derived (no synchronous setState inside the effect) so a wallet switch

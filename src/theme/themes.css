@@ -1,0 +1,76 @@
+/*
+ * Cargo Credit brand tokens. One identity, two copies of the same document:
+ *
+ *   original  ivory paper, navy ink, a navy seal, one gilt hairline. Default.
+ *   carbon    the carbon copy: midnight navy ground, ivory ink, the seal and the gilt lifted for contrast.
+ *
+ * Rules the tokens encode:
+ *   - Navy is the house colour. The seal, the mark, the rules, the financed container. It is never brightened.
+ *   - Gilt is the single second hue, used at the smallest sizes only: the emphasis hairline, a pending file,
+ *     the redemption seal. Never a fill, never a heading.
+ *   - Claret exists for a genuine error and nothing else. A rejected entry is struck through in ink first.
+ *   - References are distinguished by an underline, not by a colour.
+ *   - Rules are ink at full strength (--rule) or at a hairline (--line). There are no glows, gradients or blurs.
+ *   - Legacy names (--accent, --chop, --blue, --manila, --lime, --ok, --franc, --amber, --bad) alias the tokens above.
+ */
+
+:root, [data-theme="original"] {
+  --paper: #f8f7f3; --field: #ffffff; --paper-2: #efeee8;
+  /* midnight: the full-bleed panel the corridor is printed on, light ink on dark, and the closing band */
+  --midnight: #0c1828; --midnight-2: #13233a; --on-midnight: #eef1f6; --on-midnight-2: rgba(238, 241, 246, 0.68); --on-midnight-line: rgba(238, 241, 246, 0.16);
+  --bg: var(--paper); --bg-2: var(--field); --bg-3: var(--paper-2);
+  --panel: rgba(22, 35, 59, 0.025); --panel-2: rgba(22, 35, 59, 0.055);
+  --rule: #16233b; --line: rgba(22, 35, 59, 0.16); --line-2: rgba(22, 35, 59, 0.3);
+  --ink: #16233b; --ink-2: #3b4860; --pencil: #5b6372; --muted: var(--pencil); --faint: #626b7d;
+  --navy: #1c3557; --navy-2: #132542; --navy-tint: rgba(28, 53, 87, 0.07); --navy-line: rgba(28, 53, 87, 0.4);
+  --gilt: #816735; --gilt-2: #6b5429; --gilt-tint: rgba(129, 103, 53, 0.1);
+  --claret: #8c2f39; --claret-tint: rgba(140, 47, 57, 0.09);
+  --art-bg: var(--field); --art-stroke: #16233b; --art-stroke-2: rgba(22, 35, 59, 0.5);
+  --sea: #e4e9f0; --sea-2: #c9d4e3; --sky: var(--field); --sky-2: var(--field); --land: #eceae3; --land-2: #dcd9d0;
+  --hull: #3b4860; --hull-2: #16233b; --steel-2: #6e7789; --box: #1c3557; --box-2: #132542;
+  --shadow: 0 1px 0 rgba(22, 35, 59, 0.06), 0 28px 56px -28px rgba(22, 35, 59, 0.22);
+  --nav-bg: var(--paper); --grid-line: rgba(22, 35, 59, 0.055);
+  --viz-surface: #ffffff; --viz-ink: #16233b; --viz-ink-2: #3b4860; --viz-muted: #5b6372; --viz-grid: #e6e4dc; --viz-axis: #c8c5bb;
+  --viz-s1: #1c3557; --viz-s2: #5b7ba6; --viz-s3: #9a7b3f; --viz-s4: #4a6b63; --viz-pos: #1c3557; --viz-neg: #8c2f39; --viz-neutral: #dcd9d0; --viz-other: #9ba2b0;
+  --viz-tip-bg: #ffffff;
+  --selection: rgba(28, 53, 87, 0.14);
+  color-scheme: light;
+}
+
+[data-theme="carbon"] {
+  --midnight: #070f1b; --midnight-2: #0d1a2c; --on-midnight: #eef1f6; --on-midnight-2: rgba(238, 241, 246, 0.68); --on-midnight-line: rgba(238, 241, 246, 0.14);
+  --paper: #0e1726; --field: #131e31; --paper-2: #1a2639;
+  --bg: var(--paper); --bg-2: var(--field); --bg-3: var(--paper-2);
+  --panel: rgba(237, 239, 243, 0.03); --panel-2: rgba(237, 239, 243, 0.07);
+  --rule: #e7eaf0; --line: rgba(231, 234, 240, 0.16); --line-2: rgba(231, 234, 240, 0.3);
+  --ink: #e7eaf0; --ink-2: #c1c9d6; --pencil: #8a94a6; --muted: var(--pencil); --faint: #7d8799;
+  --navy: #9db6dc; --navy-2: #bccde9; --navy-tint: rgba(157, 182, 220, 0.12); --navy-line: rgba(157, 182, 220, 0.45);
+  --gilt: #c3a45e; --gilt-2: #d6ba7c; --gilt-tint: rgba(195, 164, 94, 0.14);
+  --claret: #c4737c; --claret-tint: rgba(196, 115, 124, 0.14);
+  --art-bg: var(--field); --art-stroke: #e7eaf0; --art-stroke-2: rgba(231, 234, 240, 0.5);
+  --sea: #16243b; --sea-2: #1d3050; --sky: var(--field); --sky-2: var(--field); --land: #1a2639; --land-2: #223148;
+  --hull: #c1c9d6; --hull-2: #e7eaf0; --steel-2: #8a94a6; --box: #9db6dc; --box-2: #6d8cbb;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 28px 56px -28px rgba(0, 0, 0, 0.65);
+  --nav-bg: var(--paper); --grid-line: rgba(231, 234, 240, 0.06);
+  --viz-surface: #131e31; --viz-ink: #e7eaf0; --viz-ink-2: #c1c9d6; --viz-muted: #8a94a6; --viz-grid: #1f2c42; --viz-axis: #2c3a52;
+  --viz-s1: #9db6dc; --viz-s2: #6d8cbb; --viz-s3: #c3a45e; --viz-s4: #6f9a90; --viz-pos: #9db6dc; --viz-neg: #c4737c; --viz-neutral: #2c3a52; --viz-other: #646e80;
+  --viz-tip-bg: #1a2639;
+  --selection: rgba(157, 182, 220, 0.26);
+  color-scheme: dark;
+}
+
+/* Aliases for components written against the earlier token names. */
+:root, [data-theme] {
+  --accent: var(--navy); --accent-ink: var(--field); --accent-hover: var(--navy-2); --accent-dim: var(--navy-tint); --accent-line: var(--navy-line);
+  --chop: var(--navy); --chop-2: var(--navy-2); --chop-tint: var(--navy-tint); --chop-line: var(--navy-line);
+  --lime: var(--navy); --lime-dim: var(--navy-tint); --ok: var(--navy); --ok-dim: var(--navy-tint);
+  --blue: var(--navy); --blue-2: var(--navy-2); --blue-tint: var(--navy-tint);
+  --franc: var(--navy); --franc-dim: var(--navy-tint); --franc-2: var(--navy-2);
+  --chf: var(--navy); --chf-dim: var(--navy-tint); --violet: var(--navy-2); --violet-dim: var(--navy-tint);
+  --manila: var(--gilt); --manila-tint: var(--gilt-tint); --amber: var(--gilt); --amber-dim: var(--gilt-tint);
+  --bad: var(--claret); --bad-dim: var(--claret-tint);
+  --cyan: var(--navy); --steel: var(--line-2); --print: var(--navy); --print-dim: var(--navy-tint);
+}
+
+/* Cross-fade between copies; nothing animates on first paint. */
+html.theme-fade, html.theme-fade * { transition: background-color .3s ease, border-color .3s ease, color .2s ease, fill .3s ease, stroke .3s ease !important; }

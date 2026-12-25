@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
@@ -11,6 +12,7 @@ import { useWaitlistSubmit, refreshKycToken } from '../lib/waitlist'
  * reviewer approves admission; approval registers the wallet in LPRegistry.
  */
 export default function WaitlistLP() {
+  usePageMeta('Provide liquidity', 'Join the LP waitlist: accredited investors and institutions, KYC or KYB, subscribing in USDT.')
   const [form, setForm] = useState({ name: '', email: '', type: '', jurisdiction: '', wallet: '', ticket: '' })
   const { state, submit } = useWaitlistSubmit()
 

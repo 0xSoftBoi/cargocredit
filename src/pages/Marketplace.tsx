@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Address } from 'viem'
@@ -29,6 +30,7 @@ const STAGE_LABEL = ['Active', 'Redemption triggered', 'Settled']
  * the marketplace reads empty — honestly.
  */
 export default function Marketplace() {
+  usePageMeta('Marketplace', 'Every cargo note issued through CargoFactory, read live from Ethereum mainnet.')
   const [deals, setDeals] = useState<DealCard[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   // Pure env read — safe during render; the effect below stays free of

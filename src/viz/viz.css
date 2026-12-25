@@ -1,22 +1,7 @@
-/* Chart kit tokens. The site is deliberately single-theme (dark); every chart color is declared here and validated
-   against the card surface #171716 with the dataviz palette validator (gold → blue → red → aqua passes adjacent-pair
-   CVD and contrast gates; diverging blue ↔ red with a neutral gray midpoint). Text never wears series color. */
+/* Chart kit. Every chart colour comes from the active theme (src/theme/themes.css): --viz-surface, --viz-ink*, --viz-grid,
+   --viz-axis, the four series slots s1–s4 (gold → blue → red → aqua, validated for adjacent-pair CVD and contrast on each
+   theme's card surface), the diverging poles and the de-emphasis grey. Text never wears series colour. */
 .viz {
-  color-scheme: dark;
-  --viz-surface: #171716;
-  --viz-ink: #ffffff;
-  --viz-ink-2: #c3c2b7;
-  --viz-muted: #898781;
-  --viz-grid: #2c2c2a;
-  --viz-axis: #383835;
-  --viz-s1: #c98500;  /* slot 1 · gold */
-  --viz-s2: #3987e5;  /* slot 2 · blue */
-  --viz-s3: #e66767;  /* slot 3 · red */
-  --viz-s4: #199e70;  /* slot 4 · aqua (needs direct labels beside red) */
-  --viz-pos: #3987e5; /* diverging: inflow / positive pole */
-  --viz-neg: #e66767; /* diverging: outflow / negative pole */
-  --viz-neutral: #383835;
-  --viz-other: #6b6a64; /* de-emphasis */
   --viz-good: #0ca30c; --viz-warning: #fab219; --viz-serious: #ec835a; --viz-critical: #d03b3b;
   --viz-font: var(--font, system-ui, sans-serif);
   --viz-mono: var(--mono, ui-monospace, monospace);
@@ -29,7 +14,7 @@
 .viz-sub { font-size: 13px; color: var(--viz-muted); margin-top: 3px; max-width: 64ch; }
 .viz-toggle { display: inline-flex; border: 1px solid var(--line-2, rgba(255,255,255,.2)); border-radius: 6px; overflow: hidden; }
 .viz-toggle button { background: transparent; border: 0; color: var(--viz-ink-2); font: 500 12px var(--viz-font); padding: 6px 10px; cursor: pointer; }
-.viz-toggle button[aria-pressed="true"] { background: rgba(255,255,255,.08); color: var(--viz-ink); }
+.viz-toggle button[aria-pressed="true"] { background: var(--panel-2); color: var(--viz-ink); }
 .viz-toggle button:focus-visible { outline: 2px solid var(--viz-s2); outline-offset: -2px; }
 .viz-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 12.5px; color: var(--viz-ink-2); }
 .viz-legend span { display: inline-flex; align-items: center; gap: 7px; }
@@ -42,7 +27,7 @@
 .viz-body text.tick { font-variant-numeric: tabular-nums; }
 .viz-body text.lbl { fill: var(--viz-ink-2); font-size: 12px; }
 .viz-body text.lbl-strong { fill: var(--viz-ink); font-weight: 600; font-size: 12.5px; }
-.viz-tip { position: absolute; pointer-events: none; background: #1f1e1c; border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; min-width: 150px; box-shadow: 0 10px 30px rgba(0,0,0,.4); z-index: 3; }
+.viz-tip { position: absolute; pointer-events: none; background: var(--viz-tip-bg); border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; min-width: 150px; box-shadow: var(--shadow); z-index: 3; }
 .viz-tip .t { color: var(--viz-muted); font-size: 11.5px; margin-bottom: 4px; }
 .viz-tip .r { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
 .viz-tip .r i { width: 12px; height: 2px; display: inline-block; flex: none; }

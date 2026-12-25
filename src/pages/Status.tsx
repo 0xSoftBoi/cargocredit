@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/seo'
 import { useState } from 'react'
 import Reveal from '../components/Reveal'
 import { API_BASE } from '../lib/chain'
@@ -24,6 +25,7 @@ const STATUS_LABEL: Record<string, string> = {
  * unknown tokens get a bare "not found", no distinguishing detail.
  */
 export default function Status() {
+  usePageMeta('Application status', 'Check where an issuer or LP application stands.')
   const [token, setToken] = useState('')
   const [result, setResult] = useState<StatusResult | null>(null)
   const [error, setError] = useState<string | null>(null)

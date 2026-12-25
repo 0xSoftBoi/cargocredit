@@ -3,15 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#121212" />
+    <meta name="theme-color" content="#f8f7f3" />
     <meta name="description" content="CargoCredit — an open marketplace for commodity trade finance. Approved issuers deploy per-cargo USDT notes with first-loss cover and an on-chain waterfall; accredited investors and institutions subscribe under Rule 506(c) / Regulation S." />
     <meta property="og:title" content="Cargo Credit — the cargo proves itself" />
     <meta property="og:description" content="Per-cargo USDT notes with first-loss cover and an on-chain waterfall. Accredited investors and institutions; Rule 506(c) / Regulation S." />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/bricolage-grotesque-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin />
     <title>Cargo Credit — issue a note against a cargo</title>
+    <script>
+      // Apply the saved copy (original = paper, carbon = dark) before first paint so there is no flash. Mirrors src/theme/ThemeContext.tsx.
+      (function () {
+        try {
+          var t = localStorage.getItem('cc.copy.v2');
+          if (t === 'carbon') { document.documentElement.setAttribute('data-theme', 'carbon'); document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0e1726'); }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
