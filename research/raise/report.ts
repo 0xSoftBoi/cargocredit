@@ -4,7 +4,7 @@
 import { BASE_TERMS, cargo } from './cargo.ts'
 import { COMPANY_BASE, FEES_BOTH, FEES_PROTOCOL_25, FEES_SUBSCRIPTION, FEES_UPSIDE, LOSS_STRESS, RAMPS, simulate } from './program.ts'
 
-const T = { ...BASE_TERMS, couponPct: 10.92 } // SOFR 3.92% (NY Fed, 5 Nov 2026) + 7.00%
+const T = { ...BASE_TERMS, couponPct: 11.19 } // SOFR 4.19% (NY Fed, 23 Dec 2026) + 7.00%
 const k = (n: number) => `${n < 0 ? '−' : ''}US$${Math.round(Math.abs(n) / 1000).toLocaleString('en-US')}k`
 const pc = (x: number, d = 1) => `${(x * 100).toFixed(d)}%`
 const FEE_FIX = FEES_BOTH

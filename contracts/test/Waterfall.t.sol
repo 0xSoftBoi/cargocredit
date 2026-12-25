@@ -133,6 +133,7 @@ contract WaterfallTest is Test {
 
         // LC payment arrives: 1.3M collections
         usdt.mint(address(controller), 1_300_000e6);
+        vm.prank(issuerA); // the operator settles; others wait SETTLE_GRACE
         controller.settle();
 
         // Senior owed: 1,000,000 principal + 90d coupon at 8% = 19,726.027397 USDT
@@ -175,6 +176,7 @@ contract WaterfallTest is Test {
         controller.triggerRedemption();
 
         usdt.mint(address(controller), 1_100_000e6);
+        vm.prank(issuerA); // the operator settles; others wait SETTLE_GRACE
         controller.settle();
 
         uint256 expectedSenior = 1_000_000e6 + 19_726_027_397;
@@ -195,6 +197,7 @@ contract WaterfallTest is Test {
     function test_waterfall_doubleSettleReverted() public {
         vm.prank(issuerA);
         controller.triggerRedemption();
+        vm.prank(issuerA); // the operator settles; others wait SETTLE_GRACE
         controller.settle();
         vm.expectRevert("settled");
         controller.settle();

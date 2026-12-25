@@ -137,6 +137,7 @@ contract ParityViewsTest is Test {
     function test_redemptionStatus_settled() public {
         vm.prank(issuerA);
         controller.triggerRedemption();
+        vm.prank(issuerA); // the operator settles; others wait SETTLE_GRACE
         controller.settle();
         AdvanceController.RedemptionStatus memory st = controller.redemptionStatus();
         assertTrue(st.stage == AdvanceController.RedemptionStage.SETTLED);
@@ -159,6 +160,7 @@ contract ParityViewsTest is Test {
         uint256 coupon = (1_000_000e6 * COUPON_BPS * 45) / (10_000 * 365);
         uint256 seniorOwed_ = 1_000_000e6 + coupon;
 
+        vm.prank(issuerA); // the operator settles; others wait SETTLE_GRACE
         controller.settle();
         assertEq(controller.totalSeniorPaid(), seniorOwed_);
         assertEq(controller.totalJuniorPaid(), 200_000e6);
@@ -245,6 +247,7 @@ contract ParityViewsTest is Test {
         AdvanceController.WaterfallResult memory preview = controller.previewWaterfall(balance);
 
         uint256 settledAt_ = block.timestamp;
+        vm.prank(issuerA); // the operator settles; others wait SETTLE_GRACE
         controller.settle();
 
         assertEq(preview.seniorPaid, controller.totalSeniorPaid(), "seniorPaid");

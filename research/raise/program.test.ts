@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BASE_TERMS, cargo } from './cargo.ts'
 import { COMPANY_BASE, FEES_BOTH, FEES_TODAY, FEES_UPSIDE, LOSS, LOSS_STRESS, RAMPS, cargoRevenue, lossToShortfall, rng, simulate, tri } from './program.ts'
 
-const T = { ...BASE_TERMS, couponPct: 10.92 } // SOFR 3.92% (NY Fed, 5 Nov 2026) + 7.00%
+const T = { ...BASE_TERMS, couponPct: 11.19 } // SOFR 4.19% (NY Fed, 23 Dec 2026) + 7.00%
 const ANNUAL_COST_Y2 = (COMPANY_BASE.opex[COMPANY_BASE.opex.length - 1] + COMPANY_BASE.bdPartnerPerQuarter) * 4
 
 describe('one cargo on the contract waterfall', () => {

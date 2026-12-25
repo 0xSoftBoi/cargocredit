@@ -31,7 +31,7 @@ Every note is a standard ERC-20 with **6 decimals** (matching USDT) and a transf
 |---|---|
 | `subscribe(senior, junior, usdtIn)` | approved LP; requires USDT allowance |
 | `triggerRedemptionAfterLegalFinal()` | anyone, after legal final |
-| `settle()` | anyone, once triggered and funded |
+| `settle()` | the operator once triggered; anyone else 7 days after the trigger |
 | `claim()` | each holder, once |
 | `ERC20.transfer(to, amount)` | approved LP to approved LP; the hook enforces tranche profile |
 

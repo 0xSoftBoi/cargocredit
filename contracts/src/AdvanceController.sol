@@ -140,6 +140,14 @@ contract AdvanceController is AccessControl {
     uint256 public totalSeniorPaid;
     uint256 public totalJuniorPaid;
     uint256 public totalJuniorResidual;
+    /// @notice Note supplies when the waterfall settled. Claims burn notes, so pro-rata shares
+    /// must divide by these, not by the live supply (which would overpay later claimers).
+    uint256 public seniorSupplyAtSettle;
+    uint256 public juniorSupplyAtSettle;
+    /// @notice After redemption is triggered, only the operator can settle until this has
+    /// passed, so nobody can settle between the trigger and the collections arriving
+    /// (settle runs once; anything deposited later would be stranded).
+    uint256 public constant SETTLE_GRACE = 7 days;
     uint256 public coverReturnable;
     uint256 public feeShare;
     mapping(address => bool) public hasClaimed;
@@ -167,6 +175,7 @@ contract AdvanceController is AccessControl {
     error AlreadyTriggered();
     error NotTriggered();
     error NotSettled();
+    error SettleTooEarly(uint256 allowedAt);
     error BelowMinimumInvestment(uint256 required, uint256 provided);
     error TimelockNotElapsed(uint64 effectiveAt);
     error NothingPending();
@@ -615,16 +624,22 @@ contract AdvanceController is AccessControl {
     }
 
     /**
-     * @notice Run the waterfall once. Anyone can call after redemption.
+     * @notice Run the waterfall once. The operator can call it any time after redemption;
+     * anyone else after SETTLE_GRACE (the liveness backstop).
      * @dev Pays from the controller's whole USDT balance (collections +
      * un-drawn subscriptions + cover). Cover absorbs the first loss because
-     * it is paid out last.
+     * it is paid out last. Records the note supplies so claims stay pro-rata.
      */
     function settle() external {
         if (redeemedAt == 0) revert NotTriggered();
         require(!settled, "settled");
+        if (!hasRole(OPERATOR_ROLE, msg.sender) && block.timestamp < redeemedAt + SETTLE_GRACE) {
+            revert SettleTooEarly(redeemedAt + SETTLE_GRACE);
+        }
         settled = true;
         settledAt = uint64(block.timestamp);
+        seniorSupplyAtSettle = seniorNote.totalSupply();
+        juniorSupplyAtSettle = juniorNote.totalSupply();
 
         WaterfallResult memory r =
             _waterfall(usdt.balanceOf(address(this)), _seniorOwed(redeemedAt), juniorOwed());
@@ -649,8 +664,8 @@ contract AdvanceController is AccessControl {
         uint256 jBal = juniorNote.balanceOf(msg.sender);
         uint256 payout;
 
-        uint256 sSupply = seniorNote.totalSupply();
-        uint256 jSupply = juniorNote.totalSupply();
+        uint256 sSupply = seniorSupplyAtSettle;
+        uint256 jSupply = juniorSupplyAtSettle;
         if (sSupply > 0 && sBal > 0) {
             payout += (totalSeniorPaid * sBal) / sSupply;
             seniorNote.burn(msg.sender, sBal);
@@ -713,8 +728,8 @@ contract AdvanceController is AccessControl {
         pos.seniorBalance = address(seniorNote) == address(0) ? 0 : seniorNote.balanceOf(lp);
         pos.juniorBalance = address(juniorNote) == address(0) ? 0 : juniorNote.balanceOf(lp);
         if (settled) {
-            uint256 sSupply = seniorNote.totalSupply();
-            uint256 jSupply = juniorNote.totalSupply();
+            uint256 sSupply = seniorSupplyAtSettle;
+            uint256 jSupply = juniorSupplyAtSettle;
             if (sSupply > 0 && pos.seniorBalance > 0) {
                 pos.claimableSenior = (totalSeniorPaid * pos.seniorBalance) / sSupply;
             }
