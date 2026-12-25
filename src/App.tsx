@@ -32,14 +32,15 @@ const Compliance = lazy(() => import('./pages/Compliance'))
 const Security = lazy(() => import('./pages/Security'))
 
 function ScrollToTop() {
-  const { pathname, hash } = useLocation()
+  // key: following a section link a second time scrolls to it again
+  const { pathname, hash, key } = useLocation()
   useEffect(() => {
     if (hash) {
       const el = document.querySelector(hash)
       if (el) { el.scrollIntoView({ behavior: 'smooth' }); return }
     }
     window.scrollTo({ top: 0 })
-  }, [pathname, hash])
+  }, [pathname, hash, key])
   return null
 }
 

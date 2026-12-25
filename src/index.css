@@ -4,8 +4,10 @@
 /*
  * Cargo Credit. The site is set like the paperwork it finances: a bill of lading, a consignment note, a warehouse receipt.
  * Ruled fields under numbered references, entries in a monospace, capitalised labels, and a navy seal where an instrument
- * has been executed. Navy ink on ivory, one gilt hairline, generous margins. One typeface and one monospace, both set
- * quietly: nothing is heavier than medium. No italics, no gradients, no glows, no radius over 2 px.
+ * has been executed. Navy ink on ivory, one gilt hairline, generous margins. One text face (Inter, in --font and
+ * --display) and one monospace, both set quietly; Bricolage Grotesque (--brand) sets only the seal's initials and the
+ * wordmark. No italics, no gradients, no glows, no radius over 2 px.
+ * Heading sizes, weights and tracking below are base values: theme/institutional.css, loaded next, overrides most of them.
  */
 :root {
   --font: "Inter", "Helvetica Neue", Arial, sans-serif;
@@ -36,8 +38,8 @@ a { color: inherit; text-decoration: none; }
 a:hover { color: var(--ink); }
 img, svg { max-width: 100%; }
 button { font: inherit; }
-/* Headings are set light and tight, at scale: the register of a firm that does not need to raise its voice. Weight 300
-   with roughly -4% tracking at display size is what makes a large headline read as quiet rather than loud. */
+/* Base heading styles, in Inter. institutional.css sets the weight and tracking in use: 500 at -1.8% for h1 and h2, 600
+   for h3 and h4. */
 h1, h2 { margin: 0; font-family: var(--display); font-weight: 340; font-stretch: 100%; letter-spacing: -0.026em; line-height: 1.06; }
 h3, h4 { margin: 0; font-family: var(--font); font-weight: 500; letter-spacing: -0.008em; line-height: 1.3; }
 p { margin: 0; }
@@ -63,8 +65,7 @@ code, .mono { font-family: var(--mono); font-size: 0.86em; }
 .eyebrow.bad { color: var(--claret); }
 
 .h-display {
-  /* -3.4%, not the -4.5% a narrower face takes: Bricolage is a wide grotesk, and tracked any tighter at weight 300 its
-     letters touch ('fi', 'ti') at display size */
+  /* institutional.css sets the weight, tracking and size in use: 500, -2.4%, up to 54 px */
   font-family: var(--display); font-weight: 300; font-stretch: 100%; letter-spacing: -0.034em; line-height: 0.98;
   font-size: clamp(46px, 7.1vw, 106px);
 }

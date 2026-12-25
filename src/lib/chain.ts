@@ -198,14 +198,14 @@ export async function fetchDeals(): Promise<CargoDeal[]> {
     abi: factoryAbi,
     functionName: 'dealCount',
   })
-  if (count === 0n) return []
-  const deals = await publicClient.readContract({
+  // Every deal, 100 per call. listDeals clamps the last page.
+  const pages = await Promise.all(Array.from({ length: Math.ceil(Number(count) / 100) }, (_, i) => publicClient.readContract({
     address: FACTORY_ADDRESS!,
     abi: factoryAbi,
     functionName: 'listDeals',
-    args: [0n, count > 100n ? 100n : count],
-  })
-  return deals as CargoDeal[]
+    args: [BigInt(i * 100), 100n],
+  })))
+  return pages.flat() as CargoDeal[]
 }
 
 export type ComplianceProfile = {

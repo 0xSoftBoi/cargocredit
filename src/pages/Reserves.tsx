@@ -86,7 +86,7 @@ export default function Reserves() {
         crumbs={[['Risk and compliance'], ['Proof of reserves']]}
         title="Proof of reserves"
         lede="Reconciliation of each cargo’s USDT, advances, first-loss cover, notes outstanding and lien, read from Ethereum mainnet in your browser and published as a JSON feed. Monthly independent attestation is planned and not yet engaged."
-        actions={<><a href="#feed" className="tl">Public feed</a><Link to="/reports" className="tl">Auditor reports</Link></>}
+        actions={<><Link to="#feed" className="tl">Public feed</Link><Link to="/reports" className="tl">Auditor reports</Link></>}
         art={<PlateTerminal />} />
 
       <section className="section tight">
@@ -143,7 +143,7 @@ export default function Reserves() {
           <div className="sec-head"><h2 className="sec-label">How backing is verified</h2></div>
           <div className="blocks">
             <div className="block"><span className="block-n">01</span><h3>On-chain, continuously</h3><p>The controller’s USDT balance, its advances, the cover and the notes’ supply are public contract state. Anyone can read them at any block; this page does it in your browser.</p></div>
-            <div className="block"><span className="block-n">02</span><h3>One cargo, one lien</h3><p>Each cargo’s salted commitment is registered in LienRegistry and held by its own controller until settlement. A second lien on the same commitment reverts, so the same cargo cannot back two note sets.</p></div>
+            <div className="block"><span className="block-n">02</span><h3>One cargo, one lien</h3><p>No advance can be drawn until the cargo’s salted commitment is registered in LienRegistry in the name of its own controller, and that lien can be released only after settlement. A second lien on the same commitment reverts, so the same cargo cannot back two note sets.</p></div>
             <div className="block"><span className="block-n">03</span><h3>Signed by those who hold the goods</h3><p>The cargo itself is evidenced by attestations from the terminal holding it, the carrier moving it, the inspector who assayed it and the bank that issued the letter of credit, each from a registered key.</p></div>
             <div className="block"><span className="block-n">04</span><h3>Monthly attestation <span className="chop sm void">Coming soon</span></h3><p>An independent accountant will compare the off-chain evidence (warehouse receipts, eBLs, LCs) with the on-chain positions each month and publish the report here. No auditor has been engaged yet.</p></div>
           </div>

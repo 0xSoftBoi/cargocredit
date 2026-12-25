@@ -31,7 +31,7 @@ export default function Trade() {
         crumbs={[['Markets', '/markets/cargo-notes'], ['Trade']]}
         title="Trade"
         lede={<>Secondary trading in senior and junior Cargo Notes among approved liquidity providers, quoted per 100 of face value and settled in USDT. The order book is a preview; block transfers between approved LPs settle on-chain.</>}
-        actions={<><Link to="/markets/cargo-notes" className="tl">Contract specifications</Link><a href="#transfer" className="tl">Block transfer</a><Link to="/markets/cargo-notes/fees" className="tl">Fees</Link></>}
+        actions={<><Link to="/markets/cargo-notes" className="tl">Contract specifications</Link><Link to="#transfer" className="tl">Block transfer</Link><Link to="/markets/cargo-notes/fees" className="tl">Fees</Link></>}
         art={<Ticker />} />
 
       <section className="section tight">

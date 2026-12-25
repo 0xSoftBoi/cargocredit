@@ -71,7 +71,7 @@ export default function Brand() {
             <p className="muted" style={{ marginTop: 14, maxWidth: '62ch' }}>Two initials at reading weight, in navy, within the double rule of a hand stamp. It is the only seal on the site that does not itself record a signature, which is the intention: the mark and the seal are one device.</p></Reveal>
           <div className="brand-marks" style={{ marginTop: 32 }}>
             <div className="box"><div className="box-k"><i>1.1</i>Mark</div><div className="brand-mark-row"><Mark size={96} /><Mark size={48} /><Mark size={28} /><Mark size={16} /></div><p className="small muted">Legible at 16 px. Minimum clear space on all sides: the width of the inner rule.</p></div>
-            <div className="box"><div className="box-k"><i>1.2</i>Wordmark</div><div className="brand-mark-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 22 }}><Wordmark size={44} /><Wordmark size={22} /></div><p className="small muted">Bricolage Grotesque, weight 500, width 98, tracking +0.5%. Mark and name appear together in a header; neither is used alone.</p></div>
+            <div className="box"><div className="box-k"><i>1.2</i>Wordmark</div><div className="brand-mark-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 22 }}><Wordmark size={44} /><Wordmark size={22} /></div><p className="small muted">Bricolage Grotesque, weight 450, width 99, tracking +1.2%. It is used here and for the initials in the mark, and nowhere else. Mark and name appear together in a header; neither is used alone.</p></div>
             <div className="box"><div className="box-k"><i>1.3</i>Chops</div><div className="brand-mark-row" style={{ flexWrap: 'wrap', gap: 18 }}><span className="chop">Executed · inspector</span><span className="chop void">Void · wrong role</span><span className="chop gilt">Redeemed · day 40</span><span className="chop sm">Indicative</span><span className="chop flat sm void">Pre-launch</span></div><p className="small muted">Navy where an instrument is executed, a hairline where it is void or outstanding, gilt on redemption. A degree off square, except where set flat in a header.</p></div>
           </div>
         </div>
@@ -100,18 +100,18 @@ export default function Brand() {
       <section className="section">
         <div className="wrap">
           <Reveal><div className="eyebrow">03 · Type</div>
-            <h2 className="h2">One grotesk on a width axis, and a monospace for every entry.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Bricolage Grotesque carries the whole setting. Display is set light and large — weight 300, tracked −3.4%, up to 106 px — because a large headline set light reads as quiet, not loud; headings at 340; section names in heavy capitals at 15 px, the one place weight is used, so the page can be scanned by its left edge. JetBrains Mono sets every figure, identifier, date and entry, so that a number is never mistaken for prose. There are no italics; emphasis in a headline is carried by a gilt hairline beneath the word, as a completed blank.</p></Reveal>
+            <h2 className="h2">One neutral grotesque, and a monospace for every entry.</h2>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>Inter sets all text and headings, at the working sizes exchange and trading-house sites use. Display and headings are medium, weight 500, tracked −1.8 to −2.4%, up to 54 px; subheadings and section names are 600, the section names in 13 px capitals so the page can be scanned by its left edge. Bricolage Grotesque is kept for the wordmark and the initials in the seal. JetBrains Mono sets every figure, identifier, date and entry, so that a number is never mistaken for prose. There are no italics; emphasis in a headline is carried by a gilt hairline beneath the word, as a completed blank.</p></Reveal>
           <div className="box-row" style={{ marginTop: 32, border: '1px solid var(--rule)' }}>
             <div className="box" style={{ border: 0 }}>
-              <div className="box-k"><i>3.1</i>Display · 300 / tracking −3.4%</div>
-              <div className="h-display" style={{ fontSize: 'clamp(40px, 5.4vw, 76px)' }}>The open market for <em>cargo-backed credit.</em></div>
+              <div className="box-k"><i>3.1</i>Display · Inter 500 / tracking −2.4%</div>
+              <div className="h-display">The open market for <em>cargo-backed credit.</em></div>
               <div className="h2" style={{ marginTop: 16 }}>From signature to drawdown.</div>
             </div>
             <div className="box" style={{ border: 0 }}>
-              <div className="box-k"><i>3.2</i>Reading · 400 / width 100</div>
+              <div className="box-k"><i>3.2</i>Reading · Inter 400</div>
               <p className="lede">Per-cargo senior and junior notes in USDT, each secured on one identified cargo and priced from attestations signed by independent parties rather than from the borrower's balance sheet.</p>
-              <p className="muted" style={{ marginTop: 12 }}>Body is 16 px on 1.55. Secondary text is set in pencil, never in a lighter weight.</p>
+              <p className="muted" style={{ marginTop: 12 }}>Body is 16 px on 1.62. Secondary text is set in pencil, never in a lighter weight.</p>
             </div>
           </div>
           <div className="box-row" style={{ marginTop: 18, border: '1px solid var(--rule)' }}>
@@ -247,7 +247,7 @@ export default function Brand() {
               <ul className="brand-list">
                 <li>Italics, serifs, gradients, glows, frosted panels or shadow on a card.</li>
                 <li>A second blue, a brightened navy, or gilt used as a fill rather than a hairline.</li>
-                <li>A second typeface, a weight above medium, or a wall of logos belonging to institutions that have not executed.</li>
+                <li>Bricolage Grotesque outside the wordmark and the seal, a heading heavier than 600, or a wall of logos belonging to institutions that have not executed.</li>
                 <li>Rounded pills, soft corners, translucent navigation.</li>
                 <li>Seamless, unlock, leverage as a verb, revolutionise, ecosystem.</li>
               </ul>

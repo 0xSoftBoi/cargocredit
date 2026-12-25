@@ -38,8 +38,8 @@ export default function Protocol() {
             <h2 className="h2">The issuer registers a cargo. Attestors sign. The protocol prices, issues and repays.</h2></Reveal>
           <Reveal delay={1}><div style={{ marginTop: 40 }}><Pipeline /></div></Reveal>
           <div className="grid cols-3" style={{ marginTop: 24 }}>
-            <Reveal delay={1}><div className="card"><h3>Attestations are signatures</h3><p>Each document is hashed, and the party that issued it signs an EIP-712 attestation over that hash, from a key registered to that role. A signature from the wrong role is rejected: the issuer cannot attest to its own cargo.</p></div></Reveal>
-            <Reveal delay={2}><div className="card"><h3>One cargo, one lien</h3><p>A registrar keeps salted commitments. A second lien request on a live commitment is rejected with "already pledged" and nothing else. Commitments are also registered into MonetaGo's duplicate-financing check.</p></div></Reveal>
+            <Reveal delay={1}><div className="card"><h3>Attestations are signatures</h3><p>Each document is hashed, and the party that issued it signs an EIP-712 attestation over that hash, from a key registered to that role. A signature from the wrong role is rejected, and issuers are not registered as attestors.</p></div></Reveal>
+            <Reveal delay={2}><div className="card"><h3>One cargo, one lien</h3><p>A registrar keeps salted commitments. A second lien request on a live commitment is rejected with "already pledged" and nothing else. Registering commitments with an outside duplicate-financing check, such as MonetaGo’s, is planned; no integration exists yet.</p></div></Reveal>
             <Reveal delay={3}><div className="card"><h3>Same rules for everyone</h3><p>Advance function, eligibility, waterfall and fees live in code. The first issuer's cargo and a stranger's twentieth are underwritten identically. That is what makes it a protocol rather than a fund.</p></div></Reveal>
           </div>
         </div>
@@ -162,7 +162,7 @@ export default function Protocol() {
         <div className="wrap">
           <Reveal><div className="eyebrow muted">Competition, and a correction</div>
             <h2 className="h2">Document registries exist. Nothing issues against a cargo.</h2>
-            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>MonetaGo runs Singapore's Trade Finance Registry and a duplicate-financing check over SWIFT. Komgo has 200-plus banks and traders. We register our commitments into MonetaGo and treat Komgo as a sales channel. What neither does is bind signed documents to one lien, one note and one repayment, for a trader a bank will not touch.</p></Reveal>
+            <p className="muted" style={{ marginTop: 14, maxWidth: '64ch' }}>MonetaGo runs Singapore's Trade Finance Registry and a duplicate-financing check over SWIFT. Komgo has 200-plus banks and traders. We plan to register our commitments with MonetaGo and to treat Komgo as a sales channel; neither integration exists yet. What neither does is bind signed documents to one lien, one note and one repayment, for a trader a bank will not touch.</p></Reveal>
           <Reveal delay={1}><div className="table-wrap" style={{ marginTop: 32 }}>
             <table className="table stack">
               <thead><tr><th></th><th>MonetaGo</th><th>Komgo / Trakk</th><th>Centrifuge / Maple</th><th style={{ color: 'var(--lime)' }}>Cargo Credit</th></tr></thead>

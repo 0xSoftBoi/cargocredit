@@ -148,7 +148,7 @@ export default function CargoNotes() {
                   </tbody>
                 </table>
               </div>
-              <p className="xp-fine">Source: CargoFactory.listDeals() and each controller and note, read from Ethereum mainnet in your browser. Prices are not published: no secondary venue is operating. The same figures, with reserves, are available as JSON at <Link to="/reserves#feed">/api/reserves</Link>.</p>
+              <p className="xp-fine">Source: CargoFactory.listDeals() and each controller and note, read from Ethereum mainnet in your browser. Prices are not published: no secondary venue is operating. Notes outstanding and reserves are also available as JSON at <a href="/api/reserves" target="_blank" rel="noreferrer">/api/reserves</a>.</p>
             </>
           )}
 
@@ -166,7 +166,8 @@ export default function CargoNotes() {
                 <table className="dtable">
                   <thead><tr><th>Cargo</th><th>Senior</th><th>Junior</th><th>Created</th><th>Legal final</th><th>Status</th></tr></thead>
                   <tbody>
-                    {!chain.configured || chain.rows?.length === 0 ? <tr><td colSpan={6} className="dt-empty">No cargoes. No notes have been deployed.</td></tr>
+                    {chain.error ? <tr><td colSpan={6} className="dt-empty bad">Chain read failed: {chain.error}</td></tr>
+                      : !chain.configured || chain.rows?.length === 0 ? <tr><td colSpan={6} className="dt-empty">No cargoes. No notes have been deployed.</td></tr>
                       : !chain.rows ? <tr><td colSpan={6} className="dt-empty">Reading Ethereum mainnet…</td></tr>
                       : [...chain.rows].sort((a, b) => Number(a.legalFinal - b.legalFinal)).map((r) => (
                         <tr key={r.controller}><td className="mono">{shortAddr(r.cargo)}</td><td className="mono">{r.srSymbol}</td><td className="mono">{r.jrSymbol}</td><td>{fmtDate(r.created)}</td><td>{fmtDate(r.legalFinal)}</td><td>{STAGE[r.stage]}</td></tr>

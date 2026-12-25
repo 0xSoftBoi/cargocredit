@@ -25,7 +25,7 @@ const PARTS: Part[] = [
   { n: '3', title: 'Issuance', rules: [
     ['3.1', 'A Cargo is created only by an Issuer, through CargoFactory.createCargo(), which deploys the Controller and both Notes.'],
     ['3.2', 'The Issuer shall post first-loss cover of not less than 200 basis points of landed cost in the same transaction (CargoFactory.MIN_COVER_BPS). Creation without cover fails.'],
-    ['3.3', 'The Controller shall hold the Cargo’s lien in its own name. A second lien on a live commitment is rejected (LienRegistry).'],
+    ['3.3', 'Before any advance, the Issuer shall have the Controller take the Cargo’s lien in the Controller’s own name. A second lien on a live commitment is rejected (LienRegistry).'],
     ['3.4', 'The senior coupon rate, face value and legal final are fixed at creation and cannot be changed afterwards.'],
   ] },
   { n: '4', title: 'Subscription', rules: [
@@ -33,7 +33,7 @@ const PARTS: Part[] = [
     ['4.2', 'Subscriptions are paid in USDT and Notes are minted one-for-one against face value.'],
   ] },
   { n: '5', title: 'Attestation and advances', rules: [
-    ['5.1', 'A document counts towards an advance only if attested by an Attestor registered for the role that issues that document. Attestations by the trader about its own cargo have no effect.'],
+    ['5.1', 'A document counts towards an advance only if attested by an Attestor registered for the role that issues that document. The Operator shall not register a trader as an Attestor. The registry checks the signer’s role, not its connection to the Cargo.'],
     ['5.2', 'No advance may be made without an attested assay and an attested letter of credit.'],
     ['5.3', 'Advances are limited to 40% of contract value on a rail consignment note, and to 80% on title by electronic bill of lading or bonded terminal receipt (ADVANCE_TRANSIT, ADVANCE_CAP).'],
     ['5.4', 'Advances shall never exceed 90% of landed cost (MAX_LTV) or the amount the trader has paid out, and require a live lien held by the Controller.'],
@@ -41,11 +41,11 @@ const PARTS: Part[] = [
   ] },
   { n: '6', title: 'Transfers', rules: [
     ['6.1', 'Notes may be transferred only between Approved LPs satisfying the tranche profile of the Note: any Approved LP; non-US persons; accredited individuals; or institutions (NoteTransferHook).'],
-    ['6.2', 'The Operator may freeze an address for a Note where required by law or sanctions. Transfers to or from a frozen address fail.'],
+    ['6.2', 'The approver named when the Cargo was created, which manages its transfer hook, may freeze an address for a Note where required by law or sanctions. Transfers to or from a frozen address fail.'],
     ['6.3', 'No secondary market is promised. Order-matched trading, if offered, will be operated by a licensed venue partner under its own rules.'],
   ] },
   { n: '7', title: 'Redemption and settlement', rules: [
-    ['7.1', 'The Issuer may trigger redemption when proceeds have been received. After legal final, any address may trigger it.'],
+    ['7.1', 'The Issuer may trigger redemption when proceeds have been received. This is a rule of conduct: the Controller accepts the Issuer’s trigger at any time and does not check for proceeds. After legal final, any address may trigger it.'],
     ['7.2', 'On settlement the Controller pays, in order: senior principal and accrued coupon; junior principal; the Issuer’s cover; and the residual, 85% to junior Holders and 15% to the manager (the Controller’s fee recipient).'],
     ['7.3', 'Each Holder claims its own share once. The lien is released only after settlement.'],
   ] },
