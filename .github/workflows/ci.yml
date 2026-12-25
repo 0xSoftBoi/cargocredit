@@ -67,7 +67,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Noir toolchain
         run: |
-          curl -sSfL -o "$RUNNER_TEMP/noirup" "https://raw.githubusercontent.com/noir-lang/noirup/$INSTALLER_COMMIT/noirup"
+          curl -sSfL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/noirup" "https://raw.githubusercontent.com/noir-lang/noirup/$INSTALLER_COMMIT/noirup"
           echo "$INSTALLER_SHA256  $RUNNER_TEMP/noirup" | sha256sum -c -
           bash "$RUNNER_TEMP/noirup" --version "$NOIR_VERSION"
           echo "$HOME/.nargo/bin" >> "$GITHUB_PATH"
