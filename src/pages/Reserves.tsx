@@ -86,7 +86,7 @@ export default function Reserves() {
         crumbs={[['Risk and compliance'], ['Proof of reserves']]}
         title="Proof of reserves"
         lede="Reconciliation of each cargo’s USDT, advances, first-loss cover, notes outstanding and lien, read from Ethereum mainnet in your browser and published as a JSON feed. Monthly independent attestation is planned and not yet engaged."
-        actions={<><a href="#feed" className="tl">Public feed</a><Link to="/reports" className="tl">Auditor reports</Link></>}
+        actions={<><Link to="#feed" className="tl">Public feed</Link><Link to="/reports" className="tl">Auditor reports</Link></>}
         art={<PlateTerminal />} />
 
       <section className="section tight">

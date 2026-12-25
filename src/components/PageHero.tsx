@@ -12,7 +12,7 @@ export default function PageHero({ kicker, crumbs, title, lede, actions, art, da
     <section className="section pg-hero">
       <div className={'wrap ph' + (art ? '' : ' ph-solo')}>
         <div className="ph-copy">
-          {crumbs ? <Crumbs trail={crumbs} /> : kicker ? <p className="kicker">{kicker}</p> : null}
+          {crumbs?.length ? <Crumbs trail={crumbs} /> : kicker ? <p className="kicker">{kicker}</p> : null}
           <h1>{title}</h1>
           <p className="lede">{lede}</p>
           {actions && <div className="btn-row" style={{ marginTop: 26 }}>{actions}</div>}

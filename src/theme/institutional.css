@@ -69,8 +69,8 @@ h3, h4 { font-weight: 600; letter-spacing: -0.006em; }
   .hdr-nav.open { display: flex; }
   .hdr-grp { flex-direction: column; }
   .hdr-btn { padding: 14px 0; justify-content: space-between; border-bottom: 1px solid var(--line); font-size: 16px; }
-  .hdr-btn svg { display: none; }
-  .hdr-mega { display: block; position: static; box-shadow: none; border: 0; background: transparent; }
+  .hdr-grp.on .hdr-btn svg { transform: rotate(180deg); }
+  .hdr-mega { position: static; box-shadow: none; border: 0; background: transparent; }
   .hdr-mega-in { grid-template-columns: 1fr; gap: 8px; padding: 6px 0 12px 12px; }
   .hdr-col h3 { display: none; }
   .hdr-col a { padding: 7px 0; } .hdr-col a span { display: none; }

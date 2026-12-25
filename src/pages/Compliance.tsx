@@ -58,7 +58,7 @@ export default function Compliance() {
           <aside className="xp-side">
             <div className="xp-box">
               <h3>On this page</h3>
-              <ul>{AREAS.map((a) => <li key={a.k}><a href={'#' + a.k}>{a.title}</a></li>)}</ul>
+              <ul>{AREAS.map((a) => <li key={a.k}><Link to={'#' + a.k}>{a.title}</Link></li>)}</ul>
             </div>
             <div className="xp-box">
               <h3>Related</h3>

@@ -31,8 +31,8 @@ export default function Legal() {
               How Cargo Credit operates within Swiss, Singapore and Hong Kong law: which law governs which contract, which offer exemptions are relied on, who may hold a note, how it is marketed, and what has to change before the protocol opens to other traders. Indicative and for counsel; nothing here is legal or investment advice.
             </p>
             <div className="btn-row" style={{ marginTop: 26 }}>
-              <a href="#framework" className="btn">The framework</a>
-              <a href="#important" className="btn ghost">Important information</a>
+              <Link to="#framework" className="btn">The framework</Link>
+              <Link to="#important" className="btn ghost">Important information</Link>
             </div>
           </div>
           <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', border: '1px solid var(--line)' }}><PlateTerminal /></div>

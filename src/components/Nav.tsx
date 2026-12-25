@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 
 /**
@@ -103,6 +103,9 @@ export default function Nav() {
   const barRef = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
   const close = () => { setOpen(false); setMenu(null) }
+  // Hover opens a group for a mouse on the wide layout only. On touch it would fire just before the tap's click, which
+  // would then close the group again; in the phone menu (open) groups open by tap.
+  const hover = (e: ReactPointerEvent, gi: number | null) => { if (e.pointerType === 'mouse' && !open) setMenu(gi) }
 
   useEffect(() => {
     document.body.classList.toggle('menu-open', open)
@@ -131,17 +134,17 @@ export default function Nav() {
           <Link to="/" className="brand" onClick={close} aria-label="Cargo Credit, home"><Mark /><span>Cargo Credit</span></Link>
           <nav id="primary-nav" className={'hdr-nav' + (open ? ' open' : '')} aria-label="Primary">
             {MENU.map((g, gi) => (
-              <div key={g.label} className={'hdr-grp' + (menu === gi ? ' on' : '')} onMouseEnter={() => setMenu(gi)} onMouseLeave={() => setMenu(null)}>
-                <button className={'hdr-btn' + (activeGroup === gi ? ' active' : '')} aria-expanded={menu === gi} onClick={() => setMenu(menu === gi ? null : gi)}>
+              <div key={g.label} className={'hdr-grp' + (menu === gi ? ' on' : '')} onPointerEnter={(e) => hover(e, gi)} onPointerLeave={(e) => hover(e, null)}>
+                <button className={'hdr-btn' + (activeGroup === gi ? ' active' : '')} aria-expanded={menu === gi} aria-controls={'hdr-mega-' + gi} onClick={() => setMenu(menu === gi ? null : gi)}>
                   {g.label}<svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>
                 </button>
-                <div className="hdr-mega" role="menu">
+                <div className="hdr-mega" id={'hdr-mega-' + gi}>
                   <div className="wrap hdr-mega-in">
                     {g.cols.map((c) => (
                       <div key={c.h} className="hdr-col">
                         <h3>{c.h}</h3>
                         {c.items.map((i) => (
-                          <NavLink key={i.to} to={i.to} end role="menuitem" onClick={close}><b>{i.label}</b>{i.d && <span>{i.d}</span>}</NavLink>
+                          <NavLink key={i.to} to={i.to} end onClick={close}><b>{i.label}</b>{i.d && <span>{i.d}</span>}</NavLink>
                         ))}
                       </div>
                     ))}
@@ -155,7 +158,7 @@ export default function Nav() {
             </div>
           </nav>
           <div className="hdr-cta">
-            <Link to="/contact" className="btn sm primary hdr-contact">Contact the desk</Link>
+            <Link to="/contact" className="btn sm primary hdr-contact" onClick={close}>Contact the desk</Link>
             <button className="nav-burger" aria-label={open ? 'Close menu' : 'Menu'} aria-expanded={open} aria-controls="primary-nav" onClick={() => setOpen((o) => !o)}>
               {open
                 ? <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 2l14 14M16 2L2 16" /></svg>
