@@ -57,13 +57,20 @@ jobs:
       # Nargo.toml sets no compiler_version; this is the toolchain that built
       # target/advance.json (noir_version 1.0.0-rc.2). Bump both together.
       NOIR_VERSION: 1.0.0-rc.2
+      # noirup, pinned to a commit and checked before it runs. The repo's `install` script is
+      # skipped because it always fetches the latest noirup release. To bump: read the new
+      # `noirup` file, then set its commit and sha256 (`sha256sum noirup`) here. Do not call
+      # these NOIRUP_*: noirup reads those names (NOIRUP_COMMIT means "build Noir from source").
+      INSTALLER_COMMIT: b6d3d6164977586b8338ff23a32a6a77bbb4510a
+      INSTALLER_SHA256: b37012eb25a0c44fa84a1b524c3c6d3acbb86d56c8a0bdc3982fddb7772d4772
     steps:
       - uses: actions/checkout@v4
       - name: Install Noir toolchain
         run: |
-          curl -sSfL https://raw.githubusercontent.com/noir-lang/noirup/refs/heads/main/install | bash
+          curl -sSfL -o "$RUNNER_TEMP/noirup" "https://raw.githubusercontent.com/noir-lang/noirup/$INSTALLER_COMMIT/noirup"
+          echo "$INSTALLER_SHA256  $RUNNER_TEMP/noirup" | sha256sum -c -
+          bash "$RUNNER_TEMP/noirup" --version "$NOIR_VERSION"
           echo "$HOME/.nargo/bin" >> "$GITHUB_PATH"
-          "$HOME/.nargo/bin/noirup" --version "$NOIR_VERSION"
       - run: nargo --version
       - name: Test
         run: nargo test
