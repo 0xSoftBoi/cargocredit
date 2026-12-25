@@ -35,10 +35,10 @@ export default function About() {
   return (
     <main className="pg">
       <PageHero
-        kicker="About"
-        title="Financing cargo with the paperwork it already carries."
+        crumbs={[['About']]}
+        title="About Cargo Credit"
         lede="Commodity trade finance is a multi-trillion-dollar market run on bilateral relationships, opaque pricing and documents that can be pledged twice. Cargo Credit puts it on a marketplace: issuance, pricing, settlement and secondary trading, each one enforced in code."
-        actions={<><Link to="/contact" className="btn primary">Get in touch</Link><Link to="/learn" className="btn">Learn how it works</Link></>}
+        actions={<><Link to="/contact" className="tl">Get in touch</Link><Link to="/learn" className="tl">Learn how it works</Link></>}
         art={<PlateVessel />} />
 
       <section className="section">
@@ -81,7 +81,7 @@ export default function About() {
         <div className="wrap split top">
           <div>
             <div className="sec-head"><h2 className="sec-label">The company</h2></div>
-            <h3 className="pg-statement">Zero 1 Labs, from Singapore, Hong Kong and Zürich.</h3>
+            <p className="xp-p">Zero 1 Labs · Singapore, Hong Kong and Zürich</p>
           </div>
           <div className="prose" style={{ fontSize: 15.5 }}>
             <p>Cargo Credit is built by Zero 1 Labs. The first corridor is Mongolian rendered fats moving by rail through Tianjin to Busan, chosen because its documents are standard, its offtakers pay by letter of credit, and its traders are under-served by banks.</p>
@@ -92,7 +92,7 @@ export default function About() {
 
       <section className="close-band on-midnight" style={{ padding: 'clamp(64px,8vw,120px) 0' }}>
         <div className="wrap close-grid">
-          <h2 className="h-display" style={{ color: 'var(--on-midnight)' }}>Trade finance on infrastructure built for it.</h2>
+          <h2 className="h2" style={{ color: 'var(--on-midnight)' }}>Contact the desk</h2>
           <div className="btn-row"><Link to="/contact" className="btn light">Get in touch</Link><Link to="/marketplace" className="btn">Browse the marketplace</Link></div>
         </div>
       </section>

@@ -35,7 +35,7 @@ export default function Investors() {
         <div className="wrap" style={{ position: 'relative' }}>
           <Reveal>
             <div className="eyebrow">For investors</div>
-            <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Senior and junior USDT notes, <em>backed by signed cargo documents.</em></h1>
+            <h1 className="h-display" style={{ fontSize: 'clamp(40px, 5.6vw, 68px)' }}>Information for liquidity providers</h1>
             <p className="lede" style={{ marginTop: 22, maxWidth: '68ch' }}>
               CargoCredit is an open marketplace for cargo-backed credit on Ethereum. KYB-verified issuers deploy per-cargo AdvanceController and senior/junior notes via CargoFactory; liquidity providers subscribe in USDT. Advances are priced from signed EIP-712 attestations by registered inspectors, terminals, carriers and banks. The issuer posts a 200bps first-loss cover at creation.
             </p>

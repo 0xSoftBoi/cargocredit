@@ -122,11 +122,24 @@ export function yieldToFinal(px: number, coupon: number, legalFinal: string, now
   return ((100 - px) / years + coupon) / ((100 + px) / 2) * 100
 }
 
+/**
+ * Text a spreadsheet would run as a formula: = + - @ (or their full-width forms) first, also behind spaces or
+ * invisible characters, or a leading tab or line break. Note symbols come from the issuer's contract, so a cell is
+ * never trusted.
+ */
+const FORMULA = /^(?:[\t\r\n]|[\s\p{C}]*[=+\-@＝＋－＠])/u
+
+/** One CSV cell. Text that reads as a formula gets a leading apostrophe; numbers, negative ones included, are left alone. */
+function csvCell(v: unknown): string {
+  let s = String(v ?? '')
+  if (typeof v !== 'number' && typeof v !== 'bigint' && FORMULA.test(s)) s = `'${s}`
+  return /[",;\t\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
+
 export function toCsv(rows: Record<string, unknown>[]): string {
   if (!rows.length) return ''
   const keys = Object.keys(rows[0])
-  const esc = (v: unknown) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s }
-  return [keys.join(','), ...rows.map((r) => keys.map((k) => esc(r[k])).join(','))].join('\n')
+  return [keys.map(csvCell).join(','), ...rows.map((r) => keys.map((k) => csvCell(r[k])).join(','))].join('\n')
 }
 
 export function download(name: string, text: string, type = 'text/csv') {

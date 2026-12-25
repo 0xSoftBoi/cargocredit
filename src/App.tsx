@@ -3,7 +3,6 @@ import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Home from './pages/Home'
-import JourneyStrip from './graphics/journey/JourneyStrip'
 
 const Desk = lazy(() => import('./pages/Desk'))
 const Docs = lazy(() => import('./pages/Docs'))
@@ -25,6 +24,12 @@ const About = lazy(() => import('./pages/About'))
 const Learn = lazy(() => import('./pages/Learn'))
 const Contact = lazy(() => import('./pages/Contact'))
 const Reports = lazy(() => import('./pages/Reports'))
+const CargoNotes = lazy(() => import('./pages/CargoNotes'))
+const Notices = lazy(() => import('./pages/Notices'))
+const Documents = lazy(() => import('./pages/Documents'))
+const Rulebook = lazy(() => import('./pages/Rulebook'))
+const Compliance = lazy(() => import('./pages/Compliance'))
+const Security = lazy(() => import('./pages/Security'))
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -51,7 +56,6 @@ export default function App() {
     <Router basename={basename}>
       <ScrollToTop />
       <Nav />
-      <JourneyStrip />
       <Suspense fallback={<Loading />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -77,6 +81,15 @@ export default function App() {
           <Route path="/learn" element={<Learn />} />
           <Route path="/learn/:slug" element={<Learn />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/markets" element={<Navigate to="/markets/cargo-notes" replace />} />
+          <Route path="/markets/cargo-notes" element={<CargoNotes />} />
+          <Route path="/markets/cargo-notes/:tab" element={<CargoNotes />} />
+          <Route path="/notices" element={<Notices />} />
+          <Route path="/notices/:ref" element={<Notices />} />
+          <Route path="/documents" element={<Documents />} />
+          <Route path="/rulebook" element={<Rulebook />} />
+          <Route path="/compliance" element={<Compliance />} />
+          <Route path="/security" element={<Security />} />
           <Route path="/design" element={<Navigate to="/brand" replace />} />
           <Route path="/docs" element={<Docs />} />
           <Route path="/docs/:slug" element={<Docs />} />
