@@ -20,7 +20,7 @@
 .eng-seal { display: block; color: var(--navy); }
 /* at 80-odd pixels across, a legend set smaller or looser than this stops being readable and becomes grey fur */
 .eng-seal-legend { font-family: var(--mono); font-weight: 500; font-size: 8.2px; letter-spacing: .1em; }
-.eng-seal-initials { font-family: var(--display); font-weight: 450; font-size: 19px; letter-spacing: .04em; }
+.eng-seal-initials { font-family: var(--brand); font-weight: 450; font-size: 19px; letter-spacing: .04em; }
 
 /* ---- plates ---- */
 .eng-plate-art { border: 1px solid var(--line); background: var(--field); overflow: hidden; }

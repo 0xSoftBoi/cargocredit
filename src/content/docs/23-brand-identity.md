@@ -35,10 +35,11 @@ Rules are ink at full strength (1 px) or a hairline of ink at 16%. There are no 
 
 ## Type
 
-- **Bricolage Grotesque** (variable: weight 200–800, width 75–100, optical size 12–96), self-hosted. Display at weight 300, width 100, tracking −3.4%, leading 0.98, up to 106 px; headings at 340, tracking −2.6%. Section names in heavy capitals (650, 15 px, +7%) — the only weight on the page, so it can be scanned by its left edge. Not the −4.5% a narrow face takes: Bricolage is wide, and tracked tighter its letters touch at display size. Reading at weight 400, width 100, 16 px on 1.62. Labels at 10–10.5 px, weight 500, caps, tracking +18–20%.
-- **JetBrains Mono** for every number, identifier, date, unit, hash and typed field in running text, tables and forms, so a figure is never mistaken for prose. The one exception is a display numeral — a headline figure such as the advance rate on the gauge or the denomination on the certificate — which is set in the grotesk at display size, where it reads as a heading rather than as an entry.
+- **Inter** (variable: weight 100–900), self-hosted, for all text and headings: a neutral grotesque at working sizes, as exchange and trading-house sites set theirs. Display at weight 500, tracking −2.4%, leading 1.08, up to 54 px; headings at 500, tracking −1.8%; subheadings at 600. Section names in capitals (600, 13 px, +8%), so the page can be scanned by its left edge. Reading at weight 400, 16 px on 1.62. Labels are set in the monospace at 10–10.5 px, weight 500, caps, tracking +18–20%.
+- **Bricolage Grotesque** (variable: weight 200–800, width 75–100), self-hosted, for the wordmark and the initials in the seal only. It carried the whole site until the redesign of November 2026.
+- **JetBrains Mono** for every number, identifier, date, unit, hash and typed field in running text, tables and forms, so a figure is never mistaken for prose. The one exception is a display numeral — a headline figure such as the advance rate on the gauge or the denomination on the certificate — which is set in Inter at display size, where it reads as a heading rather than as an entry.
 - No italics. Emphasis in a headline is carried by a gilt hairline beneath the word, as a completed blank.
-- No serif. The previous serif-with-Inter pairing is the default register of generated sites, and was withdrawn.
+- No serif. An earlier serif-with-Inter pairing is the default register of generated sites, and was withdrawn. Inter is now used without a serif.
 
 ISO dates, document references as issued (`SMGS 00417`, `eBL TJBU-88112`), units with a thin space.
 
@@ -109,6 +110,6 @@ Words that do not appear: seamless, unlock, leverage as a verb, revolutionise, e
 
 ## Implementation
 
-`src/theme/themes.css` holds the eight colours in both copies and aliases the earlier token names so that every component follows. `src/fonts.css` loads the two families. `src/index.css` carries the form system: `.box`, `.box-row`, `.box-k`, `.chop`, the ruled `.btn`, `.table` and `.pill`, and the ledger ruling behind the heroes. The mark and wordmark are in `src/components/Nav.tsx`; the blank specimen certificate is `src/components/Specimen.tsx`. `/brand` supersedes `/design`.
+`src/theme/themes.css` holds the eight colours in both copies and aliases the earlier token names so that every component follows. `src/fonts.css` loads the three families. `src/index.css` carries the form system: `.box`, `.box-row`, `.box-k`, `.chop`, the ruled `.btn`, `.table` and `.pill`, and the ledger ruling behind the heroes. The mark and wordmark are in `src/components/Nav.tsx`; the blank specimen certificate is `src/components/Specimen.tsx`. `/brand` supersedes `/design`.
 
 The engraving lives in `src/graphics/engraved/`: `geometry.ts` (the rosette, band and oval curves and the cylinder tone bands), `engraving.tsx` (the frame, medallion, hatch patterns, seal and plate caption), `modelling.tsx` (cylinders, shadows, boxes, the figure, ranges), `engraved.css`, `vignettes.tsx` (the three plates) and `CorridorChart.tsx` (the Admiralty sheet). The corridor names they depict come from `src/graphics/corridor.ts`, the same demo cargo `src/lib/issuance.ts` uses. Nothing there imports a library or loads a bitmap.

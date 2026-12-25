@@ -49,10 +49,11 @@ notes inside the approved-LP set. Full docs in `contracts/README.md`.
 ## Design
 
 The site is set in the register of the paperwork it finances: navy ink on ivory with one gilt hairline and a midnight
-panel, display type set light and large (Bricolage Grotesque) over a monospace for every figure and reference
-(JetBrains Mono), ruled fields under numbered references. Two copies of one document — **original** (paper, default)
-and **carbon** (dark) — are selected by `data-theme` on `<html>`, applied before first paint and remembered in the
-browser; `src/theme/themes.css` aliases the older token names (`--lime`, `--amber`, `--panel`…) so every page follows.
+panel, text and headings in Inter over a monospace for every figure and reference (JetBrains Mono), Bricolage Grotesque
+for the wordmark and the seal's initials only, ruled fields under numbered references. Two copies of one document —
+**original** (paper, default) and **carbon** (dark) — are selected by `data-theme` on `<html>`, applied before first
+paint and remembered in the browser; `src/theme/themes.css` aliases the older token names (`--lime`, `--amber`,
+`--panel`…) so every page follows.
 
 Every graphic is engraved and drawn in code, with no bitmaps and no drawing library: guilloché, copperplate hatching
 that crosses for the darks, shaded cylinders and cast shadows, three plates, an Admiralty sheet of the corridor and the
