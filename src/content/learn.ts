@@ -61,7 +61,7 @@ The ocean carrier issues an electronic bill of lading to the SPV's order on an M
 ## On-chain
 None of this is published. What goes on-chain is:
 
-- a **salted commitment** to the cargo, with one live lien held by its controller;
+- a **salted commitment** to the cargo, with a live lien held by its controller before any advance;
 - an **attestation** per document, signed by the registered terminal, carrier, surveyor or bank, binding that commitment and the document's hash.
 
 Anyone can verify that the right parties signed for the same cargo; nobody learns which cargo it is. Read the live reconciliation on [Proof of reserves](/reserves).`, ['bonded-warehouse', 'spv', 'cargo-commitment']),
@@ -88,7 +88,7 @@ A junior note has no fixed coupon. It is paid principal after senior, then 85% o
   E('life-of-a-cargo-note', 'The life of a cargo note, from creation to claim', '2026-11-06',
     'A day-by-day walk through one cargo: creation, lien, attestations, subscription, advances, delivery, settlement and claims.',
     `## Day 0 — creation
-The issuer calls \`CargoFactory.createCargo()\`. One transaction deploys the controller and both notes and pulls the first-loss cover. The cargo's lien is registered in the controller's name.
+The issuer calls \`CargoFactory.createCargo()\`. One transaction deploys the controller and both notes and pulls the first-loss cover. In a second transaction, \`requestLien()\`, the issuer registers the cargo's lien in the controller's name; nothing can be advanced before that.
 
 ## Days 1–5 — attestations and subscription
 The bank attests the letter of credit; the rail carrier attests the consignment note. Approved LPs subscribe in USDT; notes are minted to them.
@@ -128,7 +128,7 @@ Two caps sit on top: never more than **90% loan-to-value**, and never more than 
 
 - A signature that does not verify — the document was altered after signing.
 - A signer who is not registered for any role.
-- A signer registered for the wrong role — a carrier signing an assay, or the trader signing anything about its own cargo.
+- A signer registered for the wrong role — a carrier signing an assay. Traders are not registered for any role, so a trader’s signature on its own cargo is rejected too.
 
 You can try all three in the [attestation desk](/desk).`, ['eip-712', 'advance-rate', 'what-backs-a-cargo-note']),
 
@@ -139,7 +139,7 @@ You can try all three in the [attestation desk](/desk).`, ['eip-712', 'advance-r
 ## The four layers
 
 1. **The cargo.** Evidenced by its title document (an eBL or a bonded receipt to the SPV’s order), an independent assay, and the offtaker’s letter of credit, each attested by its issuer.
-2. **The lien.** A salted commitment to the cargo is registered in the LienRegistry and held by the cargo’s own controller until settlement. A second lien on the same commitment reverts.
+2. **The lien.** A salted commitment to the cargo is registered in the LienRegistry in the name of the cargo’s own controller. No advance can be drawn without it, and it can be released only after settlement. A second lien on the same commitment reverts.
 3. **The controller.** Every subscription lands in a per-cargo AdvanceController. USDT leaves it only as an advance within the attested limit, or through the waterfall.
 4. **The cover.** The issuer posts at least 200 bps of first-loss cover when the cargo is created. It is paid back last, so it absorbs losses first.
 
@@ -155,11 +155,11 @@ See the live reconciliation on [Proof of reserves](/reserves).`, ['first-loss-co
 
 ## Who can trigger
 
-The issuer (as operator) can trigger redemption when proceeds have arrived. After the notes’ **legal final**, anyone can — so a silent issuer cannot trap holders.
+The issuer (as operator) can trigger redemption at any time. It is meant to do so once proceeds have arrived, but the contract does not check. After the notes’ **legal final**, anyone can — so a silent issuer cannot trap holders.
 
 ## The order of payment
 
-1. Senior principal plus coupon accrued to settlement.
+1. Senior principal plus coupon accrued until redemption was triggered.
 2. Junior principal.
 3. The issuer’s first-loss cover, back to the issuer.
 4. Any residual: 85% to junior holders pro rata, 15% to the manager.
@@ -287,7 +287,7 @@ Each is a problem of **evidence**, not of the underlying asset. A cargo with an 
 Two design choices address this directly:
 
 1. **A shared lien registry.** Every financed cargo registers a salted commitment. A second lien on a live commitment reverts. Lenders do not need to trust each other or share data; they only need to use the same registry.
-2. **Role-bound signatures.** A document only counts when signed by a registered party of the right role. A trader cannot attest its own warehouse receipt.
+2. **Role-bound signatures.** A document only counts when signed by a registered party of the right role. Traders are not registered, so a trader cannot attest its own warehouse receipt.
 
 Neither makes fraud impossible — a corrupt terminal can still sign a false receipt — but both move the failure from the courtroom to the registration step, and put a named, registered signer on every document.`, ['lien-registry', 'warehouse-receipt']),
 
@@ -326,7 +326,7 @@ For Cargo Credit this matters at the 80% advance tier: an eBL made out to the SP
   /* ------------------------------ glossary ------------------------------ */
   G('borrowing-base', 'Borrowing base', 'The amount a borrower may draw at a given moment, computed from eligible collateral.', 'On Cargo Credit the borrowing base is the attested advance rate × contract value, capped at 90% LTV and at paid-out.'),
   G('confirmed-lc', 'Confirmed letter of credit', 'An LC to which a second bank adds its own undertaking to pay.', 'Confirmation removes the risk of the issuing bank or its country.', ['letter-of-credit']),
-  G('coupon', 'Coupon', 'The fixed rate a senior note accrues on its principal.', 'Accrues from subscription to settlement and is paid before junior principal.'),
+  G('coupon', 'Coupon', 'The fixed rate a senior note accrues on its principal.', 'Accrues from the creation of the notes until redemption is triggered, and is paid before junior principal.'),
   G('delivery-versus-payment', 'Delivery versus payment (DvP)', 'Settlement in which the asset and the payment move together or not at all.', 'Arrives with the venue partner; today block transfers are free of payment.'),
   G('demurrage', 'Demurrage', 'A charge for holding a ship, container or tank beyond the agreed time.', 'A cost that can eat into a cargo’s margin when documents are late.'),
   G('face-value', 'Face value', 'The principal amount a note represents: one unit is one USDT of face.', 'Prices are quoted per 100 of face.'),

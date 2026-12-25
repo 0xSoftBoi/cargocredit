@@ -25,7 +25,7 @@ export default function Pipeline() {
           </li>
         ))}
       </ol>
-      <figcaption className="pipe-foot">Issuers cannot self-attest · attestors are paid per signed document · no protocol token</figcaption>
+      <figcaption className="pipe-foot">Issuers are not registered as attestors · attestors are paid per signed document · no protocol token</figcaption>
     </figure>
   )
 }
